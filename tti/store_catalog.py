@@ -3,7 +3,12 @@ import json,re
 from pathlib import Path
 PATH=Path(__file__).resolve().parent.parent/'store-catalog.json'
 def load():
-    return json.loads(PATH.read_text(encoding='utf-8'))
+    catalog = json.loads(PATH.read_text(encoding='utf-8'))
+    reference = PATH.parent / 'assets' / 'reference' / 'stores.json'
+    if reference.is_file():
+        names = json.loads(reference.read_text(encoding='utf-8'))
+        catalog['names'] = {**names, **catalog['names']}
+    return catalog
 def label(value, catalog):
     if value is None:return 'Empty'
     if value=='<CLEAN>':return 'Empty (explicit CLEAN)'

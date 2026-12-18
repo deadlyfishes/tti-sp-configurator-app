@@ -1,0 +1,4 @@
+Store names and exact simulator IDs from pydcs contributors, LGPL v3.
+https://github.com/pydcs/dcs/blob/master/dcs/weapons_data.py
+Source SHA-256 8774d96d22671b1c85fdf92ab135c7cea73f8b7dfa2a7f729f22f11ae9cb6f62
+2026-12-18: extracted only clsid and name fields into a standalone, replaceable JSON mapping. No pydcs executable code is included. See LICENSE.txt and GPL.txt. Distributed without warranty.

@@ -73,7 +73,7 @@ def logo(filename, width, fallback):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13a'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13b'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -89,7 +89,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.13a', 'muted')
+        version = label('Mission Configurator    v0.13b', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -246,7 +246,10 @@ class Window(QMainWindow):
         p,_=QFileDialog.getOpenFileName(self,'Import TTI mission','','DCS mission (*.miz)')
         if p: self.run(lambda:self.import_path(p))
     def import_path(self,p):
-        m=Mission(p); self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
+        m=Mission(p)
+        if self.ai_panel.reference:
+            self.ai_panel.reference.close()
+        self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.nav.setCurrentRow(0); self.page(0)
     def refresh_overview(self):
         while self.ov.count():

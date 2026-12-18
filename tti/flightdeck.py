@@ -1,7 +1,7 @@
 """Offline aircraft backgrounds. Images and credits are independent of mission data."""
-from PySide6.QtCore import Qt, QSettings, QTimer, QVariantAnimation
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPixmap
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QPushButton, QLabel
+from PySide6.QtCore import QUrl, Qt, QSettings, QTimer, QVariantAnimation
+from PySide6.QtGui import QDesktopServices, QColor, QLinearGradient, QPainter, QPixmap
+from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QPushButton, QLabel
 from tti.core import ROOT
 
 PHOTOS = (
@@ -34,6 +34,7 @@ class FlightDeck(QWidget):
         bar = QHBoxLayout(self.controls)
         bar.setContentsMargins(0, 4, 0, 0)
         self.caption = QLabel()
+        self.caption.setMinimumWidth(0)
         self.caption.setObjectName('credit')
         bar.addWidget(self.caption, 1)
         for title, callback in [('Previous', lambda: self.advance(-1)), ('Next', self.advance),
@@ -43,7 +44,21 @@ class FlightDeck(QWidget):
             button.clicked.connect(lambda _, fn=callback: fn())
             bar.addWidget(button)
         self.buttons = self.controls.findChildren(QPushButton)
+        bar.addSpacing(10)
+        self.links = []
+        for text, url in [('Join Discord', 'https://discord.gg/throughtheinferno'),
+                          ('TTI Website', 'https://throughtheinferno.com/')]:
+            link = QPushButton(text)
+            link.setObjectName('photoControl')
+            link.setToolTip(url)
+            link.clicked.connect(lambda _, target=url: self.open_link(target))
+            bar.addWidget(link)
+            self.links.append(link)
         self.sync()
+
+    def open_link(self, target):
+        if not QDesktopServices.openUrl(QUrl(target)):
+            QMessageBox.warning(self, 'Unable to open browser', target)
 
     def sync(self):
         active = self.mode != 'Off'

@@ -2,6 +2,7 @@ from PySide6.QtWidgets import *
 from PySide6.QtCore import Qt
 from tti.ai_loadouts import values,stations
 from tti.presentation import AIRCRAFT
+from tti.store_reference import StoreReference
 def visible_template(name):
     return not name.casefold().startswith(("a2a_spawn_init", "a2a_init"))
 
@@ -13,6 +14,10 @@ class AIPanel(QWidget):
         self.side=QComboBox();self.side.addItems(['Blue','Red']);top.addWidget(self.side)
         self.search=QLineEdit();self.search.setPlaceholderText('Search aircraft or template');top.addWidget(self.search)
         self.modified=QCheckBox('Modified only');top.addWidget(self.modified)
+        self.reference = None
+        self.reference_button = QPushButton('CLSID reference…')
+        self.reference_button.clicked.connect(self.show_reference)
+        top.addWidget(self.reference_button)
         split=QSplitter(Qt.Horizontal);l.addWidget(split,1)
         self.list=QListWidget();self.list.setMinimumWidth(180);split.addWidget(self.list)
         right=QWidget();r=QVBoxLayout(right);r.setContentsMargins(0,0,0,0);split.addWidget(right)
@@ -30,6 +35,16 @@ class AIPanel(QWidget):
         for label,tip,fn in [('Restore defaults','Restore the imported template',self.reset),('Copy loadout…','Copy a same-aircraft template',self.copy),('Export databases…','Export both AI Lua databases',self.export)]:
             b=QPushButton(label);b.setToolTip(tip);b.clicked.connect(fn);actions.addWidget(b)
         self.side.currentIndexChanged.connect(self.refresh);self.search.textChanged.connect(self.refresh);self.modified.toggled.connect(self.refresh);self.list.currentItemChanged.connect(self.select)
+    def show_reference(self):
+        if self.reference is None:
+            self.reference = StoreReference(self)
+        self.reference.reload(self.model)
+        self.reference.show()
+        self.reference.raise_()
+        self.reference.activateWindow()
+        self.reference.search.setFocus()
+        self.reference.search.selectAll()
+
     @property
     def model(self):return self.window.model.ai if self.window.model else None
     def aircraft_name(self,typ):
