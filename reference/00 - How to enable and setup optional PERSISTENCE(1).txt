@@ -1,0 +1,2 @@
+Go to this link for a detailed guide on how to enable ground mission persistence and allow this feature to work:
+https://docs.google.com/document/d/13DKBwkw-q2nG8yon6lsHlRbLo4uef9lBQXKbf3WiBP0/edit?tab=t.0

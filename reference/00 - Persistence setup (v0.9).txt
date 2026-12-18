@@ -1,0 +1,22 @@
+OPTIONAL PERSISTENCE — DCS WORLD / TTI SINGLE PLAYER
+
+What it does
+TTI saves completed mission-zone IDs between sessions. It does not save aircraft position, loadouts, every unit, or the entire battlefield.
+
+1. Close DCS World.
+2. Back up the original DCS installation file Scripts\MissionScripting.lua (not the Saved Games folder).
+3. Open that file in a text editor with the necessary permissions. Find the sanitizeModule calls for 'io' and 'lfs'. Comment out just those two calls by adding -- before each. Leave other protections, including os, unchanged unless a separate trusted requirement calls for them. Do not remove the whole sanitization block.
+4. In this Configurator, General Mission Settings > Mission settings, enable Save completed mission zones between sessions (tti_enableMissionZonePersistence).
+5. Export a new MIZ and launch that copy in DCS. Complete a mission zone, then check the persistence folder.
+
+The supplied Trigger List SP.lua uses lfs.writedir() and writes:
+%USERPROFILE%\Saved Games\DCS[.variant]\TTI_SP_PERSISTENCE\<TTI mission name>\completed_mission_zones.lua
+The actual Saved Games root and mission name depend on your DCS installation and TTI mission. The file is created on the first successful save. The script expects Lua data and reloads it using dofile. Do not edit or open untrusted persistence files in DCS.
+
+If no file appears, check Saved Games\DCS[.variant]\Logs\dcs.log for TTI SP PERSIST messages, and verify read/write permissions. The bundled mission's helper may fail to create nested folders; if it reports a folder failure, create the expected folder manually using the actual TTI mission name. To restart progress, close DCS and move the completed_mission_zones.lua file to a backup location, or disable persistence. Renaming the MIZ alone may not change the internal TTI mission name.
+
+Security: permitting io and lfs gives mission scripts filesystem access. Only run trusted missions while this is enabled; restore the original backup afterward. Updates or repairs can restore the default MissionScripting.lua. This app never modifies DCS installation files.
+
+Source: original supplied persistence reference points to a Google document (not accessible during this revision). The file requirements, save location and behavior above were checked against the supplied mission's embedded Trigger List SP.lua. Runtime behavior has not been tested in DCS.
+
+IMPORTANT FOR GEORGIAN COAST v2.8.2a_test: Trigger List SP.lua also assigns tti_enableMissionZonePersistence = true after the settings trigger. The configurator preserves this original resource, so switching the settings checkbox off may be overridden by the mission's bundled runtime script. To guarantee persistence is disabled without editing mission scripts, restore the original DCS script sandbox. The app cannot guarantee the checkbox is honored in this build.

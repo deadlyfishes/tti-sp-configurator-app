@@ -1,0 +1,354 @@
+﻿variable,display_name,source_comment
+enable_ctld,Enable helicopter logistics (CTLD),enable CTLD Helo Script
+ctld_load_method,Load helicopter logistics,"load ctld at start or wait for player to spawn in Helo use ""onHeloSpawn"" or ""onMissionStart"""
+ctld_enableSmokeLoadingAreas,CTLD enable smoke loading areas,enable smoke at loading areas where loading areas are
+ctld_pickupZonesSmokeColor,CTLD pickup zones smoke color,enable smoke at loading areas where loading areas are determine color of smoke at loading areas if enabled
+ctld_crateDistance,CTLD crate distance,distance of crate list and load
+ctld_packDistance,CTLD pack distance,distance of pack distance
+minLoadHoverHeight,Min load hover height,mix and max hover height to load crates in METERS
+maxLoadHoverHeight,Max load hover height,mix and max hover height to load crates in METERS
+ctld_buildTime,CTLD build time,build time of ctld units in SECONDS
+ctld_repairTime,CTLD repair time,repair time of ctld units in SECONDS
+disableBuildInLoadZones,Disable build in load zones,disable building within loadzones
+moveCrateBeforeAllowBuild,Move crate before allow build,crate must be moved before they can be built
+ctld_loadCrates,CTLD load crates,general loading settings (global settings for all CTLD helos)
+ctld_loadTroops,CTLD load troops,general loading settings (global settings for all CTLD helos)
+ctld_crateLoadLimit,CTLD crate load limit,general loading settings (global settings for all CTLD helos)
+ctld_troopLoadLimit,CTLD troop load limit,general loading settings (global settings for all CTLD helos)
+ctld_ropeLength,CTLD rope length,general loading settings (global settings for all CTLD helos)
+ctld_cargoWeightLimit,CTLD cargo weight limit,general loading settings (global settings for all CTLD helos)
+ctld_troop_weight,CTLD troop weight,general loading settings (global settings for all CTLD helos)
+moveDroppedUnitsToNearestMissionZone,Move dropped units to nearest mission zone,dropped vehicles and troops will automatically move towards nearest mission zone
+maxDistanceToMoveDroppedUnits,Max distance to move dropped units,dropped vehicles and troops max distance in meters from zone so that they will move towards it automatically
+slingLoad,Sling load,define real helo slingloading:
+enableBuildableFARP,Enable buildable FARP,
+farpCratesRequired,FARP crates required,
+buildableFarpName,Buildable FARP name,
+deploySmokeAtBuildableFarp,Deploy smoke at buildable FARP,
+ctld_buildableFarpSmokeColor,CTLD buildable FARP smoke color,
+enableBuildableFOB,Enable buildable FOB,
+fobCratesRequired,FOB crates required,
+enableBuildableRepairVehicle,Enable buildable repair vehicle,
+repairCratesRequired,Repair crates required,
+enable_csar,Enable combat search and rescue (CSAR),CSAR SETTINGS enable CSAR helo rescue script:
+csar_load_method,Load combat search and rescue,"load csar at start or wait for player to spawn in Helo use ""onHeloSpawn"" or ""onMissionStart"""
+allow_csar_mapMarkers,Allow CSAR map markers,"load csar at start or wait for player to spawn in Helo use ""onHeloSpawn"" or ""onMissionStart"""
+spawnEnemiesAround_DownedPilot,Spawn enemies around downed pilot,
+numCsarGroupsMin,Minimum enemy groups around downed pilot,
+numCsarGroupsMax,Maximum enemy groups around downed pilot,
+csarEnemiesSpawnDistMin,CSAR enemies spawn dist min,
+csarEnemiesSpawnDistMax,CSAR enemies spawn dist max,
+cv_cvn_enable,Enable aircraft carrier (CVN),CARRIER AVAILABLE SETTINGS
+cv_lha_enable,Enable amphibious assault ship (LHA),CARRIER AVAILABLE SETTINGS
+cv_kuz_enable,Enable Admiral Kuznetsov,CARRIER AVAILABLE SETTINGS
+cv_essex_enable,Enable Essex-class carrier,CARRIER AVAILABLE SETTINGS
+spawn_cvn_carrier_on_cvn_player_spawn,Spawn CVN carrier on CVN player spawn,"if true above and true for these, carrier will only spawn once compatible fixed wing aircraft are occupied by player"
+spawn_kuz_carrier_on_kuz_player_spawn,Spawn kuz carrier on kuz player spawn,"if true above and true for these, carrier will only spawn once compatible fixed wing aircraft are occupied by player"
+spawn_lha_carrier_on_lha_player_spawn,Spawn LHA carrier on LHA player spawn,"if true above and true for these, carrier will only spawn once compatible fixed wing aircraft are occupied by player"
+spawn_essex_carrier_on_essex_player_spawn,Spawn essex carrier on essex player spawn,"if true above and true for these, carrier will only spawn once compatible fixed wing aircraft are occupied by player"
+carrier_groups_hold_fire,Carrier groups hold fire,friendly carrier groups hold fire against enemy air
+enable_sc_cvn_deck_template_on_start,Enable sc CVN deck template on start,allow static deck objects to spawn on super carrier at mission start
+airboss_enable,Airboss enable,AIRBOSS SETTINGS
+airboss_enable_markzones,Airboss enable markzones,
+airboss_enable_smokezones,Airboss enable smokezones,
+airboss_enable_niceguy,Airboss enable niceguy,
+airboss_enable_tanker,Airboss enable tanker,
+airboss_enable_rescue_helo,Airboss enable rescue helicopter,
+force_airboss_case,Force airboss case,FORCE SET AIRBOSS CASE 1/2/3
+airboss_case_override,Airboss case override,"FORCE SET AIRBOSS CASE 1/2/3 only use 1/2/3, and only active if above setting is true"
+carrier_hold_when_no_players_enable,Carrier hold when no players enable,
+carrier_hold_radius_nm,Carrier hold radius NM,
+carrier_hold_scan_interval,Carrier hold scan interval,
+mission_era,Mission era,
+ww2_asset_pack_enable,Enable WWII asset pack,
+tti_enableMissionZonePersistence,Save completed mission zones between sessions,enable persistence (saves completed zones and persists between sessions) requires sanitized/edited DCS installation file MissionScripting.lua edit
+a2g_easy_autostart,Air-to-ground easy automatic start,Change if missions are auto-generated or not: SET TRUE OR FALSE
+a2g_hard_autostart,Air-to-ground hard automatic start,Change if missions are auto-generated or not: SET TRUE OR FALSE
+a2g_sead_autostart,Air-to-ground SEAD automatic start,Change if missions are auto-generated or not: SET TRUE OR FALSE
+a2g_helo_autostart,Air-to-ground helicopter automatic start,Change if missions are auto-generated or not: SET TRUE OR FALSE
+a2g_helo_inf_autostart,Air-to-ground helicopter Infantry mission automatic start,Change if missions are auto-generated or not: SET TRUE OR FALSE
+antiship_autostart,Antiship automatic start,Change if missions are auto-generated or not: SET TRUE OR FALSE
+singleRandomMissionModeEnabled,Single random mission mode,
+a2g_easy_smm_enable,Air-to-ground easy single mission mode enable,
+a2g_hard_smm_enable,Air-to-ground hard single mission mode enable,
+a2g_sead_smm_enable,Air-to-ground SEAD single mission mode enable,
+a2g_helo_smm_enable,Air-to-ground helicopter single mission mode enable,
+a2g_inf_smm_enable,Air-to-ground Infantry mission single mission mode enable,
+a2g_convoy_smm_enable,Air-to-ground convoy single mission mode enable,
+a2g_ship_convoy_smm_enable,Air-to-ground ship convoy single mission mode enable,
+a2g_as_smm_enable,Air-to-ground as single mission mode enable,
+enableMissionsSequence,Mission sequence mode,mission sequence settings
+mrMaxMissionA2gSequence,Easy ground mission max mission Air-to-ground sequence,mission sequence settings
+agMaxMissionA2gSequence,Hard ground mission max mission Air-to-ground sequence,mission sequence settings
+aghMaxMissionA2gSequence,Helicopter ground mission max mission Air-to-ground sequence,mission sequence settings
+infMaxMissionA2gSequence,Infantry mission max mission Air-to-ground sequence,mission sequence settings
+asMaxMissionA2gSequence,As max mission Air-to-ground sequence,mission sequence settings
+seadMaxMissionA2gSequence,SEAD max mission Air-to-ground sequence,mission sequence settings
+enableAcceptNextMissionMenu,Require acceptance of next mission,enable require accepting mission in F10 menu to start next mission after completion
+requireAcceptFirstAutoStartMission,Require acceptance of first automatic mission,require initial auto start mission to be accepted first through F10 Menu
+mission_objective_enable,Enable structure strike objectives,allow static building strike mission objectives for missions
+MR_ObjectiveType,Easy ground mission objective type,
+AG_ObjectiveType,Hard ground mission objective type,
+AGH_ObjectiveType,Helicopter ground mission objective type,
+INF_ObjectiveType,Infantry mission objective type,
+SEAD_ObjectiveType,SEAD objective type,
+MR_ObjectiveSize,Easy ground mission objective size,"""medium"" ""large"" ""random"""
+AG_ObjectiveSize,Hard ground mission objective size,"""medium"" ""large"" ""random"""
+AGH_ObjectiveSize,Helicopter ground mission objective size,"""medium"" ""large"" ""random"""
+INF_ObjectiveSize,Infantry mission objective size,"""medium"" ""large"" ""random"""
+SEAD_ObjectiveSize,SEAD objective size,"""medium"" ""large"" ""random"""
+objective_hit_tolerance_meters,Objective hit tolerance meters,
+objective_min_separation_from_units_meters,Objective min separation from units meters,
+objective_oil_tank_cluster_size,Objective oil tank cluster size,
+enemy_ship_ai,Enemy ship AI,"defines static non-moving enemy ship ai to attack or do nothing, set true or false"
+convoy_missions_autostart,Convoy missions automatic start,
+convoy_map_markers,Convoy map markers,
+redGroundConvoyMaxUnits,Red ground convoy max units,set the number of units in the red ground convoy
+ship_convoy_missions_autostart,Ship convoy missions automatic start,
+ship_convoy_map_markers,Ship convoy map markers,
+redSeaConvoyMaxUnits,Red sea convoy max units,set the number of units in the red sea convoy
+enable_jtac_drones,Enable JTAC drones,
+enable_sead_jtac_drones,Enable SEAD JTAC drones,
+jtac_smoke_targets,JTAC smoke targets,
+jtac_default_laser_code,JTAC default laser code,
+jtac_default_laser_code2,JTAC default laser code2,
+enableSecondjtac,Enable secondjtac,
+jtac_prioritize_air_defences,JTAC prioritize air defences,
+randomizeJtacAvailability,Randomize JTAC availability,
+sam_enable,SAM enable,
+sam_site_jtacs_enable,SAM site jtacs enable,
+random_sam_hard_amount,Random SAM hard amount,
+random_sam_easy_amount,Random SAM easy amount,
+sam_respawn_time,SAM respawn time,
+atis_enable,Atis enable,ATIS settings
+auto_start_atis,Auto start atis,ATIS settings
+stop_atis_on_fc3_spawn,Stop atis on fc3 spawn,ATIS settings
+main_airbase_atis_freq,Main airbase atis freq,ATIS settings
+tanker_boom_slow_enable,Tanker boom slow enable,enable tanker types that are available during the mission
+tanker_boom_fast_enable,Tanker boom fast enable,enable tanker types that are available during the mission
+tanker_basket_enable,Tanker basket enable,enable tanker types that are available during the mission
+tanker_boom_slow_force_spawn_at_start,Tanker boom slow force spawn at start,force autostart tanker types regardless of player's aircraft type at the start of the mission leave at false if you wish tankers to only spawn when relevant aircraft is occupied by player
+tanker_basket_force_spawn_at_start,Tanker basket force spawn at start,force autostart tanker types regardless of player's aircraft type at the start of the mission leave at false if you wish tankers to only spawn when relevant aircraft is occupied by player
+tanker_boom_fast_force_spawn_at_start,Tanker boom fast force spawn at start,force autostart tanker types regardless of player's aircraft type at the start of the mission leave at false if you wish tankers to only spawn when relevant aircraft is occupied by player
+tanker_boom_fast_speed_tas_kts,Tanker boom fast speed tas kts,set tanker speeds in TAS KTS
+tanker_boom_slow_speed_tas_kts,Tanker boom slow speed tas kts,set tanker speeds in TAS KTS
+tanker_basket_speed_tas_kts,Tanker basket speed tas kts,set tanker speeds in TAS KTS
+allow_tanker_alt_override,Allow tanker alt override,"override tanker alt, only works when true"
+tankerAlt_override,Tanker alt override,"override tanker alt, only works when true"
+voice_lines_audio,Notification audio mode,"allow voice lines for notification pop-ups use ""silent"", ""enabled"", ""ui_sounds"""
+enable_a2a_kill_messages,Enable Air-to-air kill messages,allow message and sound to the specific player who made the kill when an enemy or friendly air/ground vehicle is destroyed by the player
+enable_a2g_kill_messages,Enable Air-to-ground kill messages,allow message and sound to the specific player who made the kill when an enemy or friendly air/ground vehicle is destroyed by the player
+enable_player_global_killfeed,Enable player global killfeed,enable a global kill confirmation message to all players
+enable_global_killfeed_sound,Enable global killfeed sound,enable a global kill confirmation message to all players
+enemy_global_killfeed_messages,Enemy global killfeed messages,enable global kill messages for player friendlies killed by AI
+enable_ai_global_killfeed,Enable AI global killfeed,enable global kill messages for friendly AI aircraft killed
+enable_ai_a2a_kill_messages,Enable AI Air-to-air kill messages,enable global kill messages for friendly AI killing enemy aircraft (text only)
+enable_troops_air_support_request_messages,Enable troops air support request messages,"allow message, sound and map marker when friendly troops take on casualties:"
+a2a_manual_spawn_stacking,Air-to-air manual spawn stacking,allow manual air missions to be stacked
+a2a_auto_spawn_stacking,Air-to-air auto spawn stacking,allow a2a auto spawns to be stacked
+maxActiveEnemyAirGroups,Maximum active enemy air groups,"set max air groups of each a2a spawn type that can exist at once careful with this setting 10, is a safe amount for performance"
+respawnA2aConstantMethod,Constant enemy air respawn method,"method of spawning a2a constant spawn, use ""time"" or ""kill"""
+maxConstantAirGroupsAllowed,Maximum constant enemy air groups,how many constant air groups will be allowed at any given for the constant a2a spawn cannot be higher than maxActiveEnemyAirGroups
+constantAirSpawnDelayAfterKilled,Respawn delay after destruction (seconds),How long until next a2a respawn after kill event Only applies if respawn on constant killed is true
+a2aEasyMaxGroupSize,Air-to-air easy max group size,"set # of units in a2a groups, max 2"
+a2aNormMaxGroupSize,Air-to-air norm max group size,"set # of units in a2a groups, max 2"
+a2aHardMaxGroupSize,Air-to-air hard max group size,"set # of units in a2a groups, max 2"
+a2aWw2MaxGroupSize,Air-to-air WWII max group size,"set # of units in a2a groups, max 2"
+a2aHeloMaxGroupSize,Air-to-air helicopter max group size,"set # of units in a2a groups, max 2"
+a2aBomberEscortMaxGroupSize,Air-to-air bomber escort max group size,"set # of units in a2a groups, max 2"
+red_ai_aircraft_skill,Red AI aircraft skill,"set ai skill for all redfor aircraft: Use one of the following: ""Average"", ""Good"", ""High"", ""Excellent"", or ""Random"""
+blue_ai_aircraft_skill,Blue AI aircraft skill,"set ai skill for all redfor aircraft: Use one of the following: ""Average"", ""Good"", ""High"", ""Excellent"", or ""Random"""
+a2a_autospawn_enable,Automatically spawn enemy fighters,
+a2a_intercept_autospawn_enable,Air-to-air intercept automatic spawn enable,
+a2a_helo_autospawn_enable,Air-to-air helicopter automatic spawn enable,
+enable_airbase_bombers,Enable airbase bombers,
+enable_bomber_escorts,Enable bomber escorts,
+ground_bomber_amount,Ground bomber amount,define how many bombers  at each spawn
+a2a_respawn_time_min,Air-to-air respawn time min,
+a2a_respawn_time_max,Air-to-air respawn time max,
+a2a_intercept_respawn_time_min,Air-to-air intercept respawn time min,
+a2a_intercept_respawn_time_max,Air-to-air intercept respawn time max,
+a2a_helo_respawn_time_min,Air-to-air helicopter respawn time min,
+a2a_helo_respawn_time_max,Air-to-air helicopter respawn time max,
+spawn_a2a_ace_on_kill_count,Spawn Air-to-air ace on kill count,enemy ace squadron will spawn after certain number of a2a kills made by players
+a2aAceKillCountThreshold,Air-to-air ace kill count threshold,number of kills before a2a hard ace mission spawns
+backup_cap_autospawn_enable,Backup cap automatic spawn enable,
+backup_cap_allow_cv_cvn_spawns,Backup cap allow cv CVN spawns,allows cap backup from carriers that are spawned on the map allow cap backup spawn on cv cvn
+backup_cap_allow_cv_kuz_spawns,Backup cap allow cv kuz spawns,allows cap backup from carriers that are spawned on the map allow cap backup spawn on cv cvn allow cap backup on spawn on cv kuznetsov
+backup_respawn_time_min,Backup respawn time min,
+backup_respawn_time_max,Backup respawn time max,
+enable_blue_cap_backup,Enable blue cap backup,enable blue CAP backup reinforcements in spawning menu
+ewr_scriptEnabled,EWR script enabled,allow the EWR script system to load
+ewrEnableReports,EWR enable reports,make EWR popup messages on by default you can change this mid-session via the F10 Other - EWR menu
+ewr_displayContactType,EWR display contact type,display the contact type name
+ewr_reportNameNATO,EWR report name nato,determine if the contact type name is NATO reporting name or DCS unit type name
+ewr_unknownAircraftText,EWR unknown aircraft text,text to display when detected ewr contact type name is hidden
+ewr_enableEwrDisplayHelperHeader,EWR enable EWR display helper header,allow to display EWR helper header for contact report text you can disable or enable this optionally on a per-client basis
+ewr_enableAttentionWarningSounds,EWR enable attention warning sounds,enable sounds when the ATTN! warning appears for close aircraft
+enable_map_markers,Enable map markers,allow map markers and info boxes to be created for ground missions and logistics
+enable_drawn_markers,Enable drawn markers,allow map markers and info boxes to be created for ground missions and logistics
+enable_map_info_boxes,Enable map info boxes,allow map markers and info boxes to be created for ground missions and logistics
+blue_ground_battalion_enable,Blue ground battalion enable,enable friendly armored ground vehicle battalion to attack at specific mission types
+blue_ground_battalion_easy,Blue ground battalion easy,enable friendly armored ground vehicle battalion to attack at specific mission types
+blue_ground_battalion_hard,Blue ground battalion hard,enable friendly armored ground vehicle battalion to attack at specific mission types
+blue_ground_battalion_helo,Blue ground battalion helicopter,enable friendly armored ground vehicle battalion to attack at specific mission types
+blue_ground_battalion_inf,Blue ground battalion Infantry mission,enable friendly armored ground vehicle battalion to attack at specific mission types
+blue_battallion_attack_point,Blue battallion attack point,"final attack point within the mission area, use ""center"" or ""random"""
+red_veh_battalion_hard,Red veh battalion hard,
+red_veh_battalion_easy,Red veh battalion easy,
+red_veh_battalion_helo,Red veh battalion helicopter,
+red_veh_battalion_inf,Red veh battalion Infantry mission,
+red_veh_battalion_sead,Red veh battalion SEAD,
+red_inf_battalion_enable,Red Infantry mission battalion enable,
+RandomRedResupplyStartTime,Random red resupply start time,
+red_veh_resupply_easy,Red veh resupply easy,
+red_veh_resupply_hard,Red veh resupply hard,
+red_veh_resupply_inf,Red veh resupply Infantry mission,
+red_veh_resupply_helo,Red veh resupply helicopter,
+red_veh_resupply_sead,Red veh resupply SEAD,
+redGroundResupplyMaxUnits,Red ground resupply max units,
+redResupplyOuterSpawnRadius,Red resupply outer spawn radius,
+redResupplyInnerSpawnRadius,Red resupply inner spawn radius,
+AGH_MissionDist_Min,Helicopter ground – minimum range (NM),MissionZone Bands
+AGH_MissionDist_Max,Helicopter ground – maximum range (NM),MissionZone Bands
+INF_MissionDist_Min,Infantry – minimum range (NM),
+INF_MissionDist_Max,Infantry – maximum range (NM),
+MR_MissionDist_Min,Easy ground – minimum range (NM),
+MR_MissionDist_Max,Easy ground – maximum range (NM),
+AG_MissionDist_Min,Hard ground – minimum range (NM),
+AG_MissionDist_Max,Hard ground – maximum range (NM),
+SEAD_MissionDist_Min,SEAD – minimum range (NM),
+SEAD_MissionDist_Max,SEAD – maximum range (NM),
+randomAnyZone_MR,Easy ground – ignore range limits,ignore mission zone distance bands
+randomAnyZone_AG,Hard ground – ignore range limits,ignore mission zone distance bands
+randomAnyZone_AGH,Helicopter ground – ignore range limits,ignore mission zone distance bands
+randomAnyZone_INF,Infantry – ignore range limits,ignore mission zone distance bands
+randomAnyZone_SEAD,SEAD – ignore range limits,ignore mission zone distance bands
+startWithMainAirbaseOnMovingCvn,Start with main airbase on moving CVN,distance bands reference on moving carriers
+startWithMainAirbaseHeloOnMovingCvn,Start with main airbase helicopter on moving CVN,distance bands reference on moving carriers
+startWithMainAirbaseOnMovingLha,Start with main airbase on moving LHA,
+startWithMainAirbaseHeloOnMovingLha,Start with main airbase helicopter on moving LHA,
+startWithMainAirbaseOnMovingKuz,Start with main airbase on moving kuz,
+startWithMainAirbaseHeloOnMovingKuz,Start with main airbase helicopter on moving kuz,
+startWithMainAirbaseOnMovingEssex,Start with main airbase on moving essex,
+startWithMainAirbaseHeloOnMovingEssex,Start with main airbase helicopter on moving essex,
+carrier_ref_point_update_time,Carrier ref point update time,
+a2g_hard_misc,Air-to-ground hard misc,(# of UNIT TYPES AT MISSIONS!)
+a2g_hard_aa,Air-to-ground hard Anti-air,(# of UNIT TYPES AT MISSIONS!)
+a2g_hard_sam_easy,Air-to-ground hard SAM easy,(# of UNIT TYPES AT MISSIONS!)
+a2g_hard_sam_hard,Air-to-ground hard SAM hard,(# of UNIT TYPES AT MISSIONS!)
+a2g_easy_misc,Air-to-ground easy misc,
+a2g_easy_aa,Air-to-ground easy Anti-air,
+a2g_easy_sam_easy,Air-to-ground easy SAM easy,
+a2g_easy_sam_hard,Air-to-ground easy SAM hard,
+a2g_sead_misc,Air-to-ground SEAD misc,
+a2g_sead_aa,Air-to-ground SEAD Anti-air,
+a2g_sead_sam_easy,Air-to-ground SEAD SAM easy,
+a2g_sead_sam_hard,Air-to-ground SEAD SAM hard,
+a2g_helo_misc,Air-to-ground helicopter misc,
+a2g_helo_aa,Air-to-ground helicopter Anti-air,
+a2g_helo_sam_easy,Air-to-ground helicopter SAM easy,
+a2g_helo_sam_hard,Air-to-ground helicopter SAM hard,
+a2g_inf_troops,Air-to-ground Infantry mission troops,
+a2g_inf_misc,Air-to-ground Infantry mission misc,
+a2g_inf_aa,Air-to-ground Infantry mission Anti-air,
+a2g_inf_sam_easy,Air-to-ground Infantry mission SAM easy,
+a2g_inf_sam_hard,Air-to-ground Infantry mission SAM hard,
+a2g_antiship,Air-to-ground antiship,
+groundMissionUnitThreshold,Ground mission unit threshold,Number of units remaining before all units left are cleaned up and then the mission completes itself this helps avoiding having to look for a glitched unit or one last unit that is impossible to find
+groundMissionInfantryThreshold,Ground mission infantry threshold,Number of units remaining before all units left are cleaned up and then the mission completes itself this helps avoiding having to look for a glitched unit or one last unit that is impossible to find
+shipMissionUnitThreshold,Ship mission unit threshold,Number of units remaining before all units left are cleaned up and then the mission completes itself this helps avoiding having to look for a glitched unit or one last unit that is impossible to find
+enableTransportCargoMissions,Enable transport cargo missions,enable transport cargo missions
+transportCargoMissionMaxDistance,Transport cargo mission max distance,"distance in nm for max distance for deliveries, will default to closest if none"
+enable_ai_transport_ops,Enable AI transport ops,allow friendly ai helo troop transport insertion ops
+transport_helo_markers_enable,Transport helicopter markers enable,allow map markers to show transport helo landing and insertion points
+allow_troop_transport_ag_easy,Allow troop transport Hard ground mission easy,
+allow_troop_transport_ag_hard,Allow troop transport Hard ground mission hard,
+allow_troop_transport_ag_helo,Allow troop transport Hard ground mission helicopter,
+allow_troop_transport_ag_inf,Allow troop transport Hard ground mission Infantry mission,
+transportStartNearMissionZone_ag_easy,Transport start near mission zone Hard ground mission easy,"For each helo transport spawn, enable spawning it near the mission zone or at home base home base zone spawn is pickzone1"
+transportStartNearMissionZone_ag_hard,Transport start near mission zone Hard ground mission hard,"For each helo transport spawn, enable spawning it near the mission zone or at home base home base zone spawn is pickzone1"
+transportStartNearMissionZone_ag_helo,Transport start near mission zone Hard ground mission helicopter,"For each helo transport spawn, enable spawning it near the mission zone or at home base home base zone spawn is pickzone1"
+transportStartNearMissionZone_ag_inf,Transport start near mission zone Hard ground mission Infantry mission,"For each helo transport spawn, enable spawning it near the mission zone or at home base home base zone spawn is pickzone1"
+heloTransportDelayTime,Helicopter transport delay time,time in seconds helo troop transport starts after selected mission above starts
+lz_outer_radius,Lz outer radius,max distance of the randomized landing zone point for normal a2g troop insertions
+lz_inner_radius,Lz inner radius,max distance of the randomized landing zone point for normal a2g troop insertions
+zeus_lz_outer_radius,Zeus lz outer radius,max distance of the zeus created landing zone point
+zeus_lz_inner_radius,Zeus lz inner radius,max distance of the zeus created landing zone point
+enable_friendly_airbase_aa_1,Enable friendly airbase Anti-air 1,set friendly airbase anti-air units to protect airbase use units from spawning list document or briefing
+mainAirbaseAntiAirType_Modern_1,Main airbase anti air type modern 1,set friendly airbase anti-air units to protect airbase use units from spawning list document or briefing
+mainAirbaseAntiAirType_ColdWar_1,Main airbase anti air type cold war 1,set friendly airbase anti-air units to protect airbase use units from spawning list document or briefing
+mainAirbaseAntiAirType_KoreanWar_1,Main airbase anti air type korean war 1,set friendly airbase anti-air units to protect airbase use units from spawning list document or briefing
+mainAirbaseAntiAirType_WW2_1,Main airbase anti air type WWII 1,set friendly airbase anti-air units to protect airbase use units from spawning list document or briefing
+enable_friendly_airbase_aa_2,Enable friendly airbase Anti-air 2,
+mainAirbaseAntiAirType_Modern_2,Main airbase anti air type modern 2,
+mainAirbaseAntiAirType_ColdWar_2,Main airbase anti air type cold war 2,
+mainAirbaseAntiAirType_KoreanWar_2,Main airbase anti air type korean war 2,
+mainAirbaseAntiAirType_WW2_2,Main airbase anti air type WWII 2,
+show_groundMissionHdgRngIntel,Show ground mission hdg rng intel,show HDG/RNG in ground mission intel
+iads_script_enable,Iads script enable,enables Skynet IADS script
+splash_damage_script_enable,Splash damage script enable,enables splash damage script
+iads_radio_menu_enable,Iads radio menu enable,enables f10 iads menu when iads script is enabled
+allow_debug_menu,Allow debug menu,allows the debug menu to be available in-mission
+allow_missionSpawningMenu,Allow mission spawning menu,allows spawning menu
+allow_autospawn_menu_settings,Allow automatic spawn menu settings,allows autospawn menu to be available in-mission
+show_tti_init_status_message_at_start,Show tti init status message at start,show tti init status message at starts
+allowMissionStartFromMapMarkerCommands,Allow mission start from map marker commands,allows spawning missions using map marker commands
+allowFarpBuildFromMapMarkerCommands,Allow FARP build from map marker commands,Allow players to construct FARPs using Zeus map marker commands. Commands: -build farp_large or -build farp_small
+enable_rat_f10_menu,Enable Air traffic f10 menu,allow RAT F10 Menu for all players
+random_blue_large_civ_air_traffic,Random blue large civ air traffic,
+random_blue_large_mil_air_traffic,Random blue large mil air traffic,
+random_blue_fighter_air_traffic,Random blue fighter air traffic,
+enable_blue_fighters,Enable blue fighters,fighter jet RAT
+rat_blue_fighter_count,Air traffic blue fighter count,fighter jet RAT
+ratBlueFightersGroupSize,Air traffic blue fighters group size,fighter jet RAT
+enable_blue_fighters_player_landing,Enable blue fighters player landing,"# of civ aircraft spawns PER TYPE,"
+rat_blue_fighter_landing_trigger_count,Air traffic blue fighter landing trigger count,How many RAT fighter GROUPS to spawn per landing event
+rat_blue_fighter_trigger_group_size,Air traffic blue fighter trigger group size,How many RAT fighter GROUPS to spawn per landing event
+blue_large_rat_spawns,Blue large Air traffic spawns,"set # of fighter aircraft spawns, for each type individually"
+blue_fighter_rat_f14a_spawns,Blue fighter Air traffic f14a spawns,
+blue_fighter_rat_f14b_spawns,Blue fighter Air traffic f14b spawns,
+blue_fighter_rat_f18_spawns,Blue fighter Air traffic f18 spawns,
+blue_fighter_rat_a6e_spawns,Blue fighter Air traffic a6e spawns,
+blue_fighter_rat_su33_spawns,Blue fighter Air traffic su33 spawns,
+blue_fighter_rat_av8b_spawns,Blue fighter Air traffic av8b spawns,
+blue_fighter_rat_f4u_spawns,Blue fighter Air traffic f4u spawns,
+rat_random_lha_rat_helo_spawns,Air traffic random LHA Air traffic helicopter spawns,
+ratBlueCvnFightersGroupSize,Air traffic blue CVN fighters group size,"set # of units in fighter groups, max 2"
+ratBlueLhaFightersGroupSize,Air traffic blue LHA fighters group size,"set # of units in fighter groups, max 2"
+ratBlueLhaHeloGroupSize,Air traffic blue LHA helicopter group size,"set # of units in fighter groups, max 2"
+air_traffic_flight_level,Air traffic flight level,
+max_distance_destination,Max distance destination,
+large_allow_immortal,Large allow immortal,
+large_allow_invisible,Large allow invisible,
+fighter_jet_combat_mode,AI fighter rules of engagement,
+fighter_jet_immortal,Fighter jet immortal,
+fighter_jet_invisible,Fighter jet invisible,
+cv_takeoff_mode,Carrier AI takeoff mode,"change takeoff setting for carrier ai aircraft use ""hot"", ""cold"", or ""runway"""
+enable_large_civ_1,Enable large civ 1,enable or disable ai aircraft types that will spawn in (use true or false)
+enable_large_civ_2,Enable large civ 2,enable or disable ai aircraft types that will spawn in (use true or false)
+enable_large_mil_1,Enable large mil 1,enable or disable ai aircraft types that will spawn in (use true or false)
+enable_large_mil_2,Enable large mil 2,enable or disable ai aircraft types that will spawn in (use true or false)
+enable_f14a,Enable f14a,carrier aircraft
+enable_f14b,Enable f14b,carrier aircraft
+enable_f18,Enable f18,carrier aircraft
+enable_s3b,Enable s3b,carrier aircraft
+enable_a6e,Enable a6e,carrier aircraft
+enable_e2d,Enable e2d,carrier aircraft
+enable_f4u,Enable f4u,carrier aircraft
+enable_av8b,Enable av8b,
+enable_su33,Enable su33,
+enable_random_cvn_rat_plane,Enable random CVN Air traffic plane,
+enable_random_lha_rat_helo,Enable random LHA Air traffic helicopter,
+su33_ai_traffic_start_on_su33_spawn,Su33 AI traffic start on su33 spawn,
+av8b_ai_traffic_start_on_av8b_spawn,Av8b AI traffic start on av8b spawn,
+cvn_ai_traffic_start_on_cvn_spawn,CVN AI traffic start on CVN spawn,
+essex_ai_traffic_start_on_essex_spawn,Essex AI traffic start on essex spawn,
+random_red_air_large_civ_traffic,Random red air large civ traffic,RED RAT PLANES
+random_red_air_large_mil_traffic,Random red air large mil traffic,RED RAT PLANES
+random_red_air_fighter_traffic,Random red air fighter traffic,RED RAT PLANES
+rat_red_large_civ_spawns,Air traffic red large civ spawns,
+rat_red_large_mil_spawns,Air traffic red large mil spawns,
+rat_red_fighter_spawns,Air traffic red fighter spawns,
+ratRedFightersGroupSize,Air traffic red fighters group size,
+ratRedLargeGroupSize,Air traffic red large group size,

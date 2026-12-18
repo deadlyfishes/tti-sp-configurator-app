@@ -1,0 +1,21 @@
+Declared database templates: 786
+Unique roster settings identifiers: 442
+Unmatched settings identifiers: 9
+Unmatched active identifiers: 3
+Distinct family photos: 49
+Declared templates with family photo: 131
+Player aircraft types with family photo: 52 / 63
+Client slots with family photo: 59 / 70
+
+Missing declarations, not eligible for new additions (original settings preserved):
+blue_cap_mf1_bd [enabled in at least one supplied pool]
+blue_cas_mf1_bd [commented only]
+blue_cas_su24m [commented only]
+blue_cas_su34 [commented only]
+blue_cas_wingloong [commented only]
+blue_helo_ah64a [commented only]
+red_cap_la7 [enabled in at least one supplied pool]
+red_helo_ah64a [enabled in at least one supplied pool]
+red_transport_il76 [commented only]
+
+Origin/classification coverage is partial. Photos are family references; exact variants may differ. Custom photos may be imported or replaced via the GUI.

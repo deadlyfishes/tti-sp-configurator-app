@@ -1,0 +1,68 @@
+test_export (test_ai.AITest.test_export) ... ok
+test_ai_layout (unittest.loader._FailedTest.test_ai_layout) ... ERROR
+test_empty_roundtrip (test_ai_stations.StationTest.test_empty_roundtrip) ... ok
+test_actual_group_names_types (test_catalog.CatalogueTest.test_actual_group_names_types) ... ok
+test_photo_manifest (test_catalog.CatalogueTest.test_photo_manifest) ... ok
+test_assignment (test_categories.Categories.test_assignment) ... ok
+test_import (test_core.Integration.test_import) ... ok
+test_lua_compile (test_core.Integration.test_lua_compile) ... skipped 'Optional lupa dependency unavailable'
+test_rosters (test_core.Integration.test_rosters) ... ok
+test_round_trip (test_core.Integration.test_round_trip) ... ok
+test_select_none_and_each_formerly_locked_slot (test_core.Integration.test_select_none_and_each_formerly_locked_slot) ... ok
+test_validation_and_preset (test_core.Integration.test_validation_and_preset) ... ok
+test_all_reference_files (test_core.UnitTests.test_all_reference_files) ... ok
+test_pool (test_core.UnitTests.test_pool) ... ok
+test_quotes (test_core.UnitTests.test_quotes) ... ok
+test_pack (test_datapack.PackTest.test_pack) ... ok
+test_empty_labels (test_empty_display.EmptyDisplayTest.test_empty_labels) ... ok
+test_all_pages (test_gui.GuiSmoke.test_all_pages) ... skipped 'Requires PySide6'
+test_icons (test_identity.IdentityTest.test_icons) ... ok
+test_identity (test_identity.IdentityTest.test_identity) ... ok
+test_pack (test_identity.IdentityTest.test_pack) ... ok
+test_manual_empty_and_invalid (test_manual_entry.ManualEntryTest.test_manual_empty_and_invalid) ... ok
+test_manual_roundtrip (test_manual_entry.ManualEntryTest.test_manual_roundtrip) ... ok
+test_all_fields_routed (test_qol.QolTests.test_all_fields_routed) ... ok
+test_data_pack (test_qol.QolTests.test_data_pack) ... ok
+test_diff_reset_and_dependencies (test_qol.QolTests.test_diff_reset_and_dependencies) ... ok
+test_gui_recap (test_recap.RecapTests.test_gui_recap) ... ERROR
+test_live_and_changes (test_recap.RecapTests.test_live_and_changes) ... ok
+
+======================================================================
+ERROR: test_ai_layout (unittest.loader._FailedTest.test_ai_layout)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_ai_layout
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/1874cd90e214/v012c/TTI-Configurator/tests/test_ai_layout.py", line 3, in <module>
+    from app import QApplication,Window,STYLE
+  File "/workspace/scratch/1874cd90e214/v012c/TTI-Configurator/app.py", line 2, in <module>
+    from PySide6.QtCore import Qt, QSize
+ModuleNotFoundError: No module named 'PySide6'
+
+
+======================================================================
+ERROR: test_gui_recap (test_recap.RecapTests.test_gui_recap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/1874cd90e214/v012c/TTI-Configurator/tests/test_recap.py", line 31, in test_gui_recap
+    from app import Window,QApplication
+  File "/workspace/scratch/1874cd90e214/v012c/TTI-Configurator/app.py", line 2, in <module>
+    from PySide6.QtCore import Qt, QSize
+ModuleNotFoundError: No module named 'PySide6'
+
+----------------------------------------------------------------------
+Ran 28 tests in 26.165s
+
+FAILED (errors=2, skipped=2)
+
+--- Additional GUI regression (added after first discovery) ---
+test_dialog_cancel_and_confirm (test_manual_gui.ManualGuiTest.test_dialog_cancel_and_confirm) ... skipped 'PySide6 unavailable'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK (skipped=1)

@@ -1,0 +1,246 @@
+"""Non-executing Lua source editor for the supplied TTI mission format."""
+import re, json, zipfile, pathlib, tempfile, os
+from dataclasses import dataclass, replace
+from collections import Counter
+from tti.rosters import databases,pool_side,role
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+REF = ROOT / 'reference'
+STR = r'"(?:[^"\\]|\\[\s\S])*"'
+TOKEN = re.compile(r'--\[\[.*?\]\]|--[^\n]*|'+STR+r'|\[\[.*?\]\]|[{}]',re.S)
+ASSIGN = re.compile(r'^(\s*)([A-Za-z_]\w*)(\s*=\s*)(true|false|' + STR + r'|[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)(?=\s*(?:--.*)?$)')
+POOL = re.compile(r'^(\s*)(--\s*)?("(?:[^"\\]|\\.)*")(\s*,?\s*(?:--.*)?)$')
+TABLE = re.compile(r'^\s*(\w+)\s*=\s*\{')
+def unquote(s):
+    return re.sub(r'\\([\s\S])',lambda m: {'n':'\n','r':'\r','t':'\t','\n':'\n','"':'"','\\':'\\'}.get(m[1],m[0]),s[1:-1])
+def quote(s):
+    return '"'+s.replace('\\','\\\\').replace('"','\\"').replace('\n','\\\n').replace('\r','\\r').replace('\t','\\t')+'"'
+def canonical(p): return re.sub(r'\(\d+\)(?=\.lua$)','',p.name)
+def anchor(s): return re.search(r'^\s*([A-Za-z_]\w*)\s*=',s,re.M)[1]
+def patches(s, edits):
+    for a,b,v in sorted(edits,reverse=True): s=s[:a]+v+s[b:]
+    return s
+@dataclass
+class Field:
+    line:int; key:str; value:str; context:str; kind:str; table:str=''
+def fields(s):
+    table=''; comments=[]; block=False
+    for i,line in enumerate(s.splitlines()):
+        if re.match(r'^\s*--\[\[',line): block=True
+        if block:
+            if ']]' in line: block=False
+            continue
+        if TABLE.match(line): table=TABLE.match(line)[1]; comments=[]; continue
+        if re.match(r'^\s*}',line): table=''; comments=[]; continue
+        if table:
+            p=POOL.match(line)
+            if p: yield Field(i,unquote(p[3]),'false' if p[2] else 'true',' '.join(comments[-3:]),'pool',table); continue
+        else:
+            a=ASSIGN.match(line)
+            if a: yield Field(i,a[2],a[4],' '.join(comments[-3:]),'bool' if a[4] in ('true','false') else 'string' if a[4].startswith('"') else 'number'); continue
+        if line.strip().startswith('--'): comments.append(line.strip().lstrip('-').strip())
+        elif not line.strip(): comments=[]
+def edit_script(s, changes):
+    lines=s.splitlines(keepends=True)
+    for f in fields(s):
+        if f.line not in changes: continue
+        v=changes[f.line]
+        if v==f.value: continue
+        line=lines[f.line]; eol=line[len(line.rstrip('\r\n')):]; line=line.rstrip('\r\n')
+        if f.kind=='pool':
+            if v not in ('true','false'): raise ValueError(f.key)
+            p=POOL.match(line); line=p[1]+('' if v=='true' else '--')+p[3]+p[4]
+        else:
+            if f.kind=='bool' and v not in ('true','false'): raise ValueError(f.key)
+            if f.kind=='number' and not re.fullmatch(r'[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?',v): raise ValueError(f.key)
+            if f.kind=='string' and not re.fullmatch(STR,v): raise ValueError(f.key)
+            a=ASSIGN.match(line); line=line[:a.start(4)]+v+line[a.end(4):]
+        lines[f.line]=line+eol
+    return ''.join(lines)
+def script_tokens(m, anchors):
+    found={}
+    for match in TOKEN.finditer(m):
+        raw=match[0]
+        if not raw.startswith('"') or not any(a in raw for a in anchors): continue
+        outer=unquote(raw); inner=outer; wrapped=False
+        if outer.startswith('a_do_script('):
+            inner_match=re.fullmatch(r'a_do_script\(('+STR+r')\);?',outer,re.S)
+            if not inner_match: continue
+            inner=unquote(inner_match[1]); wrapped=True
+        for a in anchors:
+            if re.search(r'^\s*'+re.escape(a)+r'\s*=',inner,re.M):
+                found.setdefault(a,[]).append((match.start(),match.end(),inner,wrapped,outer.endswith(';')))
+    return found
+@dataclass
+class Slot:
+    group_id:int; name:str; aircraft:str; count:int; start:int; end:int; parent:int; index:int; safe:bool; reason:str
+def groups(m):
+    # Scan balanced Lua tables without interpreting any executable script.
+    stack=[]; slots=[]
+    for tok in TOKEN.finditer(m):
+        if tok[0]=='{': stack.append(tok.start())
+        elif tok[0]=='}':
+            start=stack.pop(); end=tok.end()
+            pre=m[max(0,start-70):start]
+            idx=re.search(r'\[(\d+)\]\s*=\s*$',pre)
+            if not idx: continue
+            # Only group tables have a direct groupId; use indentation of closing brace.
+            indent=m[m.rfind('\n',0,tok.start())+1:tok.start()]
+            if indent.strip(): continue
+            body=m[start:end]; direct=re.compile(r'^'+re.escape(indent)+'\t\["(\w+)"\]\s*=\s*([^\n]+)',re.M)
+            d=dict(direct.findall(body))
+            if 'groupId' not in d or 'units' not in d: continue
+            skills=re.findall(r'\["skill"\]\s*=\s*"([^"]+)"',body)
+            count=sum(s in ('Client','Player') for s in skills)
+            if not count: continue
+            gid=int(d['groupId'].rstrip(',')); name=unquote(d['name'].rstrip(','))
+            types=re.findall(r'\["skill"\]\s*=\s*"(?:Client|Player)"[\s\S]*?\["type"\]\s*=\s*("(?:[^"\\]|\\.)*")',body)
+            aircraft=', '.join(dict.fromkeys(map(unquote,types))) or 'Aircraft'
+            a=start-len(idx[0]); b=end
+            tail=re.match(r',?[^\S\n]*(?:--[^\n]*)?\n?',m[b:]); b+=len(tail[0])
+            # Availability is controlled by the mission author. Only mixed AI/client
+            # groups are structurally unsafe to remove as a whole.
+            safe=count==len(skills)
+            slots.append(Slot(gid,name,aircraft,count,a,b,stack[-1],int(idx[1]),safe,'Mixed AI/client group' if not safe else ''))
+    return slots
+
+class Mission:
+    def __init__(self,path):
+        self.path=pathlib.Path(path); self.reference={canonical(p):p.read_text(encoding='utf-8-sig') for p in REF.glob('*.lua')}
+        with zipfile.ZipFile(path) as z:
+            if len(set(z.namelist()))!=len(z.namelist()): raise ValueError('Duplicate archive entries')
+            self.m=z.read('mission').decode('utf-8'); self.entries=len(z.namelist()); self.database=databases(z)
+            from tti.ai_loadouts import AIModel
+            self.ai=AIModel(z)
+        self.anchors={anchor(s):name for name,s in self.reference.items()}
+        self.tokens=script_tokens(self.m,[*self.anchors,'mission_settings_load_from'])
+        self.scripts={}
+        for a,name in self.anchors.items():
+            hits=self.tokens.get(a,[])
+            if len(hits)!=2 or hits[0][2]!=hits[1][2]: raise ValueError(f'Unsupported or inconsistent trigger copies: {name} ({len(hits)})')
+            self.scripts[name]=hits[0][2]
+        self.slots=groups(self.m)
+        self.changes={}; self.disabled=set(); self.additions={}
+    def roster_candidates(self,name,table):
+        fs=[f for f in fields(self.scripts[name]) if f.table==table and f.kind=='pool']
+        keys={f.key for f in fs}; side=pool_side(table,keys)
+        domain='air' if 'Air Mission' in name or name.startswith('RAT') else 'ground'
+        roles={role(k) for k in keys}
+        # Only appropriate template families observed in the target pool; no cross-coalition templates.
+        return {k for k,(s,d,_) in self.database.items() if s==side and d==domain and role(k) in roles}
+    def roster(self,name,table):
+        return {f.key for f in fields(self.edited()[name]) if f.table==table and f.kind=='pool' and f.value=='true'}
+    def set_roster_unit(self,name,table,key,enabled):
+        fs=[f for f in fields(self.scripts[name]) if f.kind=='pool' and f.table==table and f.key==key]
+        additions=self.additions.setdefault(name,{}).setdefault(table,set())
+        if enabled and key not in self.roster_candidates(name,table):raise ValueError('Template is not eligible for this coalition / pool.')
+        if fs:
+            for f in fs:self.changes.setdefault(name,{})[f.line]='true' if enabled else 'false'
+        elif enabled:additions.add(key)
+        else:additions.discard(key)
+    def edited(self):
+        result={}
+        if not self.additions.keys()<=self.scripts.keys():raise ValueError('Unknown roster source')
+        for name,s in self.scripts.items():
+            edited=edit_script(s,self.changes.get(name,{}))
+            for table,keys in self.additions.get(name,{}).items():
+                if not keys:continue
+                if not keys<=self.roster_candidates(name,table):raise ValueError('Invalid database template for '+table)
+                match=re.search(r'^\s*'+re.escape(table)+r'\s*=\s*\{[^\n]*\n',edited,re.M)
+                if not match:raise ValueError('Missing pool '+table)
+                # Insert at start so existing final entry need not have a trailing comma.
+                edited=edited[:match.end()]+''.join(quote(k)+',\n' for k in sorted(keys))+edited[match.end():]
+            result[name]=edited
+        return result
+    def validate(self):
+        errors=[]; vals={}
+        for name,s in self.edited().items():
+            pools=Counter(); active=Counter()
+            for f in fields(s):
+                if f.kind=='pool': pools[f.table]+=1; active[f.table]+=f.value=='true'
+                else: vals[f.key]=f.value
+            # Only newly emptied pools are blocked; preserve preexisting empty pools.
+            old=Counter(f.table for f in fields(self.scripts[name]) if f.kind=='pool' and f.value=='true')
+            errors += [f'{name}: {p} would become empty' for p in pools if old[p] and not active[p]]
+        for k,v in vals.items():
+            if k.endswith('Min') and k[:-3]+'Max' in vals:
+                try:
+                    if float(v)>float(vals[k[:-3]+'Max']): errors.append(f'{k} exceeds maximum')
+                except ValueError: pass
+        choices={'mission_era':{'modern','cold_war','korean_war','ww2'}}
+        for k in vals:
+            if k.endswith('_ObjectiveType'): choices[k]={'vehicle','structure','random'}
+            if k.endswith('_ObjectiveSize'): choices[k]={'small','medium','large','random'}
+        for k,allowed in choices.items():
+            if k in vals and unquote(vals[k]) not in allowed: errors.append(f'{k}: select one of '+', '.join(sorted(allowed)))
+        if self.slots and not any(s.group_id not in self.disabled for s in self.slots): errors.append('At least one player aircraft slot must be enabled before exporting a flyable mission.')
+        for s in self.slots:
+            if s.group_id in self.disabled and not s.safe: errors.append(f'Cannot remove {s.name}: {s.reason}')
+        return errors
+    def render(self,saved=False):
+        errors=self.validate()
+        if errors: raise ValueError('\n'.join(errors))
+        edits=[]; edited=self.edited()
+        for a,name in self.anchors.items():
+            new=edited[name]
+            for start,end,old,wrapped,semi in self.tokens[a]:
+                if old!=new: edits.append((start,end,quote('a_do_script('+quote(new)+')'+(';' if semi else '')) if wrapped else quote(new)))
+        for start,end,old,wrapped,semi in self.tokens['mission_settings_load_from']:
+            new=re.sub(r'(mission_settings_load_from\s*=\s*)"[^"]+"',lambda x:x[1]+quote('savedgamesfolder' if saved else 'missioneditor'),old)
+            if old!=new: edits.append((start,end,quote('a_do_script('+quote(new)+')'+(';' if semi else '')) if wrapped else quote(new)))
+        # Remove complete client groups and compact all subsequent numeric keys in their parent group array.
+        removed=[s for s in self.slots if s.group_id in self.disabled]
+        for s in removed: edits.append((s.start,s.end,''))
+        for parent in set(s.parent for s in removed):
+            depth=0
+            for t in TOKEN.finditer(self.m,parent):
+                if t[0]=='{':
+                    if depth==1:
+                        p=re.search(r'\[(\d+)\]\s*=\s*$',self.m[max(parent,t.start()-70):t.start()])
+                        if p:
+                            idx=int(p[1]); shift=sum(s.parent==parent and s.index<idx for s in removed)
+                            if shift and not any(s.parent==parent and s.index==idx for s in removed):
+                                pos=t.start()-len(p[0])+1; edits.append((pos,pos+len(p[1]),str(idx-shift)))
+                    depth+=1
+                elif t[0]=='}':
+                    depth-=1
+                    if depth==0: break
+        return patches(self.m,edits)
+    def export(self,target,saved=False):
+        target=pathlib.Path(target)
+        if target.resolve()==self.path.resolve() or target.exists(): raise ValueError('Choose a new output filename; originals are never overwritten.')
+        data=self.render(saved).encode(); ai_data=self.ai.rendered()
+        fd,tmp=tempfile.mkstemp(dir=target.parent,suffix='.miz'); os.close(fd)
+        try:
+            with zipfile.ZipFile(self.path) as src,zipfile.ZipFile(tmp,'w') as dest:
+                dest.comment=src.comment
+                for info in src.infolist(): dest.writestr(info,data if info.filename=='mission' else ai_data.get(info.filename,src.read(info)))
+            with zipfile.ZipFile(tmp) as check:
+                if check.testzip(): raise ValueError('ZIP integrity failure')
+            os.replace(tmp,target)
+        finally:
+            if os.path.exists(tmp): os.unlink(tmp)
+    def save_games(self,parent):
+        if self.validate(): raise ValueError('\n'.join(self.validate()))
+        out=pathlib.Path(parent)/'TTI SP Mission Settings'
+        out.mkdir(exist_ok=False)
+        for name,s in self.edited().items(): (out/name).write_text(s,encoding='utf-8',newline='\n')
+        return out
+    def preset(self):
+        return {'version':1,'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+    def load_preset(self,p):
+        changes={}
+        for n, items in p['settings'].items():
+            if n not in self.scripts: raise ValueError(n)
+            fs={(f.line,f.key,f.table):f for f in fields(self.scripts[n])}
+            for i in items:
+                k=(i['line'],i['key'],i['table'])
+                if k not in fs: raise ValueError('Preset differs from mission: '+i['key'])
+                changes.setdefault(n,{})[i['line']]=i['value']
+        disabled=set(p['disabled'])
+        if not disabled <= {s.group_id for s in self.slots}: raise ValueError('Unknown slot IDs')
+        old=self.changes,self.disabled,self.additions; self.changes,self.disabled,self.additions=changes,disabled,{n:{t:set(v) for t,v in ts.items()} for n,ts in p.get("additions",{}).items()}
+        try:
+            if self.validate(): raise ValueError('\n'.join(self.validate()))
+        except Exception:
+            self.changes,self.disabled,self.additions=old; raise

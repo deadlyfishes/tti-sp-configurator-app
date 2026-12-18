@@ -1,0 +1,4636 @@
+{
+  "schema": 1,
+  "settings": {
+    "Carrier and Airboss Settings.lua::cv_cvn_enable": {
+      "name": "Enable aircraft carrier (CVN)",
+      "description": "Turn aircraft carrier (cvn) on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::cv_lha_enable": {
+      "name": "Enable amphibious assault ship (LHA)",
+      "description": "Turn amphibious assault ship (lha) on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::cv_kuz_enable": {
+      "name": "Enable Admiral Kuznetsov",
+      "description": "Turn admiral kuznetsov on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::cv_essex_enable": {
+      "name": "Enable Essex-class carrier",
+      "description": "Turn essex-class carrier on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::spawn_cvn_carrier_on_cvn_player_spawn": {
+      "name": "Spawn CVN carrier on CVN player spawn",
+      "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
+    },
+    "Carrier and Airboss Settings.lua::spawn_kuz_carrier_on_kuz_player_spawn": {
+      "name": "Spawn kuz carrier on kuz player spawn",
+      "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
+    },
+    "Carrier and Airboss Settings.lua::spawn_lha_carrier_on_lha_player_spawn": {
+      "name": "Spawn LHA carrier on LHA player spawn",
+      "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
+    },
+    "Carrier and Airboss Settings.lua::spawn_essex_carrier_on_essex_player_spawn": {
+      "name": "Spawn essex carrier on essex player spawn",
+      "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
+    },
+    "Carrier and Airboss Settings.lua::carrier_groups_hold_fire": {
+      "name": "Carrier groups hold fire",
+      "description": "Prevent friendly carrier groups from firing at enemy aircraft."
+    },
+    "Carrier and Airboss Settings.lua::enable_sc_cvn_deck_template_on_start": {
+      "name": "Enable sc CVN deck template on start",
+      "description": "Allow static deck objects to spawn on super carrier at mission start."
+    },
+    "Carrier and Airboss Settings.lua::airboss_enable": {
+      "name": "Airboss enable",
+      "description": "Turn airboss on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::airboss_enable_markzones": {
+      "name": "Airboss enable markzones",
+      "description": "Turn airboss enable markzones on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::airboss_enable_smokezones": {
+      "name": "Airboss enable smokezones",
+      "description": "Turn airboss enable smokezones on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::airboss_enable_niceguy": {
+      "name": "Airboss enable \"niceguy\"",
+      "description": "Turn airboss enable \"niceguy\" on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::airboss_enable_tanker": {
+      "name": "Airboss enable tanker",
+      "description": "Turn airboss enable tanker on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::airboss_enable_rescue_helo": {
+      "name": "Airboss enable rescue helicopter",
+      "description": "Turn airboss enable rescue helicopter on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::force_airboss_case": {
+      "name": "Force airboss case",
+      "description": "Use a fixed carrier recovery case instead of allowing Airboss to determine it."
+    },
+    "Carrier and Airboss Settings.lua::airboss_case_override": {
+      "name": "Airboss case override",
+      "description": "Select carrier recovery Case I, II, or III when forced recovery case is enabled."
+    },
+    "Carrier and Airboss Settings.lua::carrier_hold_when_no_players_enable": {
+      "name": "Carrier hold when no players enable",
+      "description": "Turn carrier hold when no players on or off for this mission."
+    },
+    "Carrier and Airboss Settings.lua::carrier_hold_radius_nm": {
+      "name": "Carrier hold radius NM",
+      "description": "Radius in nautical miles used to check for nearby players before carrier holding behavior."
+    },
+    "Carrier and Airboss Settings.lua::carrier_hold_scan_interval": {
+      "name": "Carrier hold scan interval",
+      "description": "Time in seconds between carrier player-proximity checks."
+    },
+    "CTLD and CSAR Settings.lua::enable_ctld": {
+      "name": "Enable helicopter logistics (CTLD)",
+      "description": "Enable CTLD Helo Script."
+    },
+    "CTLD and CSAR Settings.lua::ctld_load_method": {
+      "name": "CTLD Script Load Method",
+      "description": "Choose whether helicopter logistics initializes at mission start or when a player occupies a helicopter."
+    },
+    "CTLD and CSAR Settings.lua::ctld_enableSmokeLoadingAreas": {
+      "name": "CTLD Enable Smoke at Loading Areas",
+      "description": "Enable smoke at loading areas where loading areas are."
+    },
+    "CTLD and CSAR Settings.lua::ctld_pickupZonesSmokeColor": {
+      "name": "CTLD Pickup Zones Load Color",
+      "description": "Select the smoke color used to identify this location."
+    },
+    "CTLD and CSAR Settings.lua::ctld_crateDistance": {
+      "name": "CTLD Crate Distance",
+      "description": "Distance used by CTLD for listing and loading nearby crates."
+    },
+    "CTLD and CSAR Settings.lua::ctld_packDistance": {
+      "name": "CTLD Pack Distance",
+      "description": "Distance used by CTLD for packing nearby equipment."
+    },
+    "CTLD and CSAR Settings.lua::minLoadHoverHeight": {
+      "name": "Min load hover height",
+      "description": "Minimum helicopter hover height in meters for loading crates."
+    },
+    "CTLD and CSAR Settings.lua::maxLoadHoverHeight": {
+      "name": "Max load hover height",
+      "description": "Maximum helicopter hover height in meters for loading crates."
+    },
+    "CTLD and CSAR Settings.lua::ctld_buildTime": {
+      "name": "CTLD Unit Build Time",
+      "description": "Build time of ctld units in SECONDS."
+    },
+    "CTLD and CSAR Settings.lua::ctld_repairTime": {
+      "name": "CTLD Repair Time",
+      "description": "Repair time of ctld units in SECONDS."
+    },
+    "CTLD and CSAR Settings.lua::disableBuildInLoadZones": {
+      "name": "Disable build in load zones",
+      "description": "Disable building within loadzones."
+    },
+    "CTLD and CSAR Settings.lua::moveCrateBeforeAllowBuild": {
+      "name": "Move crate before allow build",
+      "description": "Crate must be moved before they can be built."
+    },
+    "CTLD and CSAR Settings.lua::ctld_loadCrates": {
+      "name": "CTLD Enable Load Crates",
+      "description": "Turn ctld enable load crates on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::ctld_loadTroops": {
+      "name": "CTLD Enable Load Troops",
+      "description": "Turn ctld enable load troops on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::ctld_crateLoadLimit": {
+      "name": "CTLD Crate Load Limit",
+      "description": "Maximum number of crates a helicopter can carry using CTLD."
+    },
+    "CTLD and CSAR Settings.lua::ctld_troopLoadLimit": {
+      "name": "CTLD Troop Load Limit",
+      "description": "Maximum number of troops a helicopter can carry using CTLD."
+    },
+    "CTLD and CSAR Settings.lua::ctld_ropeLength": {
+      "name": "CTLD Rope Limit",
+      "description": "Length of the sling-loading rope used by helicopter logistics."
+    },
+    "CTLD and CSAR Settings.lua::ctld_cargoWeightLimit": {
+      "name": "CTLD Cargo Weight Limit",
+      "description": "Maximum cargo weight allowed by helicopter logistics."
+    },
+    "CTLD and CSAR Settings.lua::ctld_troop_weight": {
+      "name": "CTLD Troop Weight",
+      "description": "Weight assigned to each transported troop when calculating cargo weight."
+    },
+    "CTLD and CSAR Settings.lua::moveDroppedUnitsToNearestMissionZone": {
+      "name": "Move dropped units to nearest mission zone",
+      "description": "Dropped vehicles and troops will automatically move towards nearest mission zone."
+    },
+    "CTLD and CSAR Settings.lua::maxDistanceToMoveDroppedUnits": {
+      "name": "Max distance to move dropped units",
+      "description": "Dropped vehicles and troops max distance in meters from zone so that they will move towards it automatically."
+    },
+    "CTLD and CSAR Settings.lua::slingLoad": {
+      "name": "Sling load",
+      "description": "Define real helo slingloading."
+    },
+    "CTLD and CSAR Settings.lua::enableBuildableFARP": {
+      "name": "Enable buildable FARP",
+      "description": "Turn buildable farp on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::farpCratesRequired": {
+      "name": "FARP crates required",
+      "description": "Number of crates required to construct this item through helicopter logistics."
+    },
+    "CTLD and CSAR Settings.lua::buildableFarpName": {
+      "name": "Buildable FARP Name",
+      "description": "Set buildable farp name using a value supported by the TTI mission."
+    },
+    "CTLD and CSAR Settings.lua::deploySmokeAtBuildableFarp": {
+      "name": "Deploy smoke at buildable FARP",
+      "description": "Turn deploy smoke at buildable farp on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::ctld_buildableFarpSmokeColor": {
+      "name": "CTLD Buildable FARP Smoke Color",
+      "description": "Select the smoke color used to identify this location."
+    },
+    "CTLD and CSAR Settings.lua::enableBuildableFOB": {
+      "name": "Enable buildable FOB",
+      "description": "Turn buildable fob on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::fobCratesRequired": {
+      "name": "FOB crates required",
+      "description": "Number of crates required to construct this item through helicopter logistics."
+    },
+    "CTLD and CSAR Settings.lua::enableBuildableRepairVehicle": {
+      "name": "Enable buildable repair vehicle",
+      "description": "Turn buildable repair vehicle on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::repairCratesRequired": {
+      "name": "Repair crates required",
+      "description": "Number of crates required to construct this item through helicopter logistics."
+    },
+    "CTLD and CSAR Settings.lua::enable_csar": {
+      "name": "Enable combat search and rescue (CSAR)",
+      "description": "CSAR SETTINGS enable CSAR helo rescue script."
+    },
+    "CTLD and CSAR Settings.lua::csar_load_method": {
+      "name": "CSAR Script Load Method",
+      "description": "Choose whether combat search and rescue initializes at mission start or when a player occupies a helicopter."
+    },
+    "CTLD and CSAR Settings.lua::allow_csar_mapMarkers": {
+      "name": "Allow CSAR Map Markers",
+      "description": "Turn allow csar map markers on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::spawnEnemiesAround_DownedPilot": {
+      "name": "Spawn enemies around downed pilot",
+      "description": "Turn spawn enemies around downed pilot on or off for this mission."
+    },
+    "CTLD and CSAR Settings.lua::numCsarGroupsMin": {
+      "name": "Minimum enemy groups around downed pilot",
+      "description": "Minimum number of hostile groups that can appear near a downed pilot."
+    },
+    "CTLD and CSAR Settings.lua::numCsarGroupsMax": {
+      "name": "Maximum enemy groups around downed pilot",
+      "description": "Maximum number of hostile groups that can appear near a downed pilot."
+    },
+    "CTLD and CSAR Settings.lua::csarEnemiesSpawnDistMin": {
+      "name": "CSAR Enemy Spawn Distance - Min",
+      "description": "Minimum distance from a downed pilot at which hostile groups may spawn."
+    },
+    "CTLD and CSAR Settings.lua::csarEnemiesSpawnDistMax": {
+      "name": "CSAR Enemy Spawn Distance - Max",
+      "description": "Maximum distance from a downed pilot at which hostile groups may spawn."
+    },
+    "Mission Era.lua::mission_era": {
+      "name": "Mission Era",
+      "description": "Choose the era used to select TTI AI spawn pools. This does not remove player aircraft slots."
+    },
+    "Mission Era.lua::ww2_asset_pack_enable": {
+      "name": "Enable WWII Paid Asset Pack",
+      "description": "Allow units from the WWII Assets Pack. Enable only if you have the required assets."
+    },
+    "Mission Settings.lua::tti_enableMissionZonePersistence": {
+      "name": "Save completed mission zones between sessions",
+      "description": "Remember completed mission zones between DCS sessions. Requires io and lfs access in MissionScripting.lua; see Documentation > Persistence setup. Note: the supplied v2.8.2a runtime also sets this flag to true, so disabling it here may be overridden."
+    },
+    "Mission Settings.lua::a2g_easy_autostart": {
+      "name": "Air-to-ground easy automatic start",
+      "description": "Automatically start air-to-ground easy without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::a2g_hard_autostart": {
+      "name": "Air-to-ground hard automatic start",
+      "description": "Automatically start air-to-ground hard without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::a2g_sead_autostart": {
+      "name": "Air-to-ground SEAD automatic start",
+      "description": "Automatically start air-to-ground sead without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::a2g_helo_autostart": {
+      "name": "Air-to-ground helicopter automatic start",
+      "description": "Automatically start air-to-ground helicopter without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::a2g_helo_inf_autostart": {
+      "name": "Air-to-ground helicopter Infantry mission automatic start",
+      "description": "Automatically start air-to-ground helicopter infantry mission without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::antiship_autostart": {
+      "name": "Antiship automatic start",
+      "description": "Automatically start antiship without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::singleRandomMissionModeEnabled": {
+      "name": "Single random mission mode",
+      "description": "Run one randomly selected mission at a time from the enabled single-mission categories."
+    },
+    "Mission Settings.lua::a2g_easy_smm_enable": {
+      "name": "Air-to-ground easy single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground easy."
+    },
+    "Mission Settings.lua::a2g_hard_smm_enable": {
+      "name": "Air-to-ground hard single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground hard."
+    },
+    "Mission Settings.lua::a2g_sead_smm_enable": {
+      "name": "Air-to-ground SEAD single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground SEAD."
+    },
+    "Mission Settings.lua::a2g_helo_smm_enable": {
+      "name": "Air-to-ground helicopter single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground helicopter."
+    },
+    "Mission Settings.lua::a2g_inf_smm_enable": {
+      "name": "Air-to-ground Infantry mission single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground Infantry mission."
+    },
+    "Mission Settings.lua::a2g_convoy_smm_enable": {
+      "name": "Air-to-ground convoy single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground convoy."
+    },
+    "Mission Settings.lua::a2g_ship_convoy_smm_enable": {
+      "name": "Air-to-ground ship convoy single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground ship convoy."
+    },
+    "Mission Settings.lua::a2g_as_smm_enable": {
+      "name": "Air-to-ground as single mission mode enable",
+      "description": "Include this mission category in the random single-mission selection when single random mission mode is enabled: Air-to-ground as."
+    },
+    "Mission Settings.lua::enableMissionsSequence": {
+      "name": "Mission sequence mode",
+      "description": "Enable a sequence of ground missions instead of unrestricted mission generation."
+    },
+    "Mission Settings.lua::mrMaxMissionA2gSequence": {
+      "name": "Easy ground mission max mission Air-to-ground sequence",
+      "description": "Maximum number of successive missions of this category in mission sequence mode."
+    },
+    "Mission Settings.lua::agMaxMissionA2gSequence": {
+      "name": "Hard ground mission max mission Air-to-ground sequence",
+      "description": "Maximum number of successive missions of this category in mission sequence mode."
+    },
+    "Mission Settings.lua::aghMaxMissionA2gSequence": {
+      "name": "Helicopter ground mission max mission Air-to-ground sequence",
+      "description": "Maximum number of successive missions of this category in mission sequence mode."
+    },
+    "Mission Settings.lua::infMaxMissionA2gSequence": {
+      "name": "Infantry mission max mission Air-to-ground sequence",
+      "description": "Maximum number of successive missions of this category in mission sequence mode."
+    },
+    "Mission Settings.lua::asMaxMissionA2gSequence": {
+      "name": "As max mission Air-to-ground sequence",
+      "description": "Maximum number of successive missions of this category in mission sequence mode."
+    },
+    "Mission Settings.lua::seadMaxMissionA2gSequence": {
+      "name": "SEAD max mission Air-to-ground sequence",
+      "description": "Maximum number of successive missions of this category in mission sequence mode."
+    },
+    "Mission Settings.lua::enableAcceptNextMissionMenu": {
+      "name": "Require acceptance of next mission",
+      "description": "Require the player to accept the next mission in the F10 radio menu after completing the current one."
+    },
+    "Mission Settings.lua::requireAcceptFirstAutoStartMission": {
+      "name": "Require acceptance of first automatic mission",
+      "description": "Require acceptance of the initial automatic mission through the F10 menu."
+    },
+    "Mission Settings.lua::mission_objective_enable": {
+      "name": "Enable structure strike objectives",
+      "description": "Allow ground missions to use static structure strike objectives."
+    },
+    "Mission Settings.lua::MR_ObjectiveType": {
+      "name": "Easy ground mission objective type",
+      "description": "Choose vehicle targets, structure targets, or a random choice for easy ground missions."
+    },
+    "Mission Settings.lua::AG_ObjectiveType": {
+      "name": "Hard ground mission objective type",
+      "description": "Choose vehicle targets, structure targets, or a random choice for hard ground missions."
+    },
+    "Mission Settings.lua::AGH_ObjectiveType": {
+      "name": "Helicopter ground mission objective type",
+      "description": "Choose vehicle targets, structure targets, or a random choice for helicopter ground missions."
+    },
+    "Mission Settings.lua::INF_ObjectiveType": {
+      "name": "Infantry mission objective type",
+      "description": "Choose vehicle targets, structure targets, or a random choice for infantry missions."
+    },
+    "Mission Settings.lua::SEAD_ObjectiveType": {
+      "name": "SEAD objective type",
+      "description": "Choose vehicle targets, structure targets, or a random choice for SEAD missions."
+    },
+    "Mission Settings.lua::MR_ObjectiveSize": {
+      "name": "Easy ground mission objective size",
+      "description": "Choose the size of structure targets for easy ground missions: small, medium, large, or random."
+    },
+    "Mission Settings.lua::AG_ObjectiveSize": {
+      "name": "Hard ground mission objective size",
+      "description": "Choose the size of structure targets for hard ground missions: small, medium, large, or random."
+    },
+    "Mission Settings.lua::AGH_ObjectiveSize": {
+      "name": "Helicopter ground mission objective size",
+      "description": "Choose the size of structure targets for helicopter ground missions: small, medium, large, or random."
+    },
+    "Mission Settings.lua::INF_ObjectiveSize": {
+      "name": "Infantry mission objective size",
+      "description": "Choose the size of structure targets for infantry missions: small, medium, large, or random."
+    },
+    "Mission Settings.lua::SEAD_ObjectiveSize": {
+      "name": "SEAD objective size",
+      "description": "Choose the size of structure targets for SEAD missions: small, medium, large, or random."
+    },
+    "Mission Settings.lua::objective_hit_tolerance_meters": {
+      "name": "Objective hit tolerance meters",
+      "description": "Distance in meters used to determine whether a weapon impact counts as hitting a structure objective."
+    },
+    "Mission Settings.lua::objective_min_separation_from_units_meters": {
+      "name": "Objective min separation from units meters",
+      "description": "Minimum spacing in meters between structure objectives and mission units."
+    },
+    "Mission Settings.lua::objective_oil_tank_cluster_size": {
+      "name": "Objective oil tank cluster size",
+      "description": "Number of oil tanks in a structure-objective cluster."
+    },
+    "Mission Settings.lua::enemy_ship_ai": {
+      "name": "Enemy ship AI",
+      "description": "Allow static enemy ships to engage targets instead of remaining passive."
+    },
+    "Mission Settings.lua::convoy_missions_autostart": {
+      "name": "Convoy missions automatic start",
+      "description": "Automatically start convoy missions without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::convoy_map_markers": {
+      "name": "Convoy map markers",
+      "description": "Turn convoy map markers on or off for this mission."
+    },
+    "Mission Settings.lua::redGroundConvoyMaxUnits": {
+      "name": "Red ground convoy max units",
+      "description": "Number of vehicles generated in an enemy ground convoy. The roster controls which eligible types may be drawn."
+    },
+    "Mission Settings.lua::ship_convoy_missions_autostart": {
+      "name": "Ship convoy missions automatic start",
+      "description": "Automatically start ship convoy missions without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::ship_convoy_map_markers": {
+      "name": "Ship convoy map markers",
+      "description": "Turn ship convoy map markers on or off for this mission."
+    },
+    "Mission Settings.lua::redSeaConvoyMaxUnits": {
+      "name": "Red sea convoy max units",
+      "description": "Number of vessels generated in an enemy sea convoy. The roster controls which eligible types may be drawn."
+    },
+    "Mission Settings.lua::enable_jtac_drones": {
+      "name": "Enable JTAC drones",
+      "description": "Turn jtac drones on or off for this mission."
+    },
+    "Mission Settings.lua::enable_sead_jtac_drones": {
+      "name": "Enable SEAD JTAC drones",
+      "description": "Turn sead jtac drones on or off for this mission."
+    },
+    "Mission Settings.lua::jtac_smoke_targets": {
+      "name": "JTAC smoke targets",
+      "description": "Turn jtac smoke targets on or off for this mission."
+    },
+    "Mission Settings.lua::jtac_default_laser_code": {
+      "name": "JTAC default laser code",
+      "description": "Default laser designator code used by the primary JTAC."
+    },
+    "Mission Settings.lua::jtac_default_laser_code2": {
+      "name": "JTAC default laser code2",
+      "description": "Default laser designator code used by the second JTAC."
+    },
+    "Mission Settings.lua::enableSecondjtac": {
+      "name": "Enable secondjtac",
+      "description": "Turn secondjtac on or off for this mission."
+    },
+    "Mission Settings.lua::jtac_prioritize_air_defences": {
+      "name": "JTAC prioritize air defences",
+      "description": "Turn jtac prioritize air defences on or off for this mission."
+    },
+    "Mission Settings.lua::randomizeJtacAvailability": {
+      "name": "Randomize JTAC availability",
+      "description": "Turn randomize jtac availability on or off for this mission."
+    },
+    "Mission Settings.lua::sam_enable": {
+      "name": "SAM enable",
+      "description": "Turn sam on or off for this mission."
+    },
+    "Mission Settings.lua::sam_site_jtacs_enable": {
+      "name": "SAM site jtacs enable",
+      "description": "Turn sam site jtacs on or off for this mission."
+    },
+    "Mission Settings.lua::random_sam_hard_amount": {
+      "name": "Random SAM hard amount",
+      "description": "Number of randomly generated hard surface-to-air missile sites."
+    },
+    "Mission Settings.lua::random_sam_easy_amount": {
+      "name": "Random SAM easy amount",
+      "description": "Number of randomly generated easy surface-to-air missile sites."
+    },
+    "Mission Settings.lua::sam_respawn_time": {
+      "name": "SAM respawn time",
+      "description": "Delay before destroyed SAM sites respawn, in seconds."
+    },
+    "Mission Settings.lua::atis_enable": {
+      "name": "Atis enable",
+      "description": "Turn atis on or off for this mission."
+    },
+    "Mission Settings.lua::auto_start_atis": {
+      "name": "Auto start atis",
+      "description": "Turn auto start atis on or off for this mission."
+    },
+    "Mission Settings.lua::stop_atis_on_fc3_spawn": {
+      "name": "Stop atis on fc3 spawn",
+      "description": "Turn stop atis on fc3 spawn on or off for this mission."
+    },
+    "Mission Settings.lua::main_airbase_atis_freq": {
+      "name": "Main airbase atis freq",
+      "description": "Radio frequency for the main airbase ATIS broadcast."
+    },
+    "Mission Settings.lua::tanker_boom_slow_enable": {
+      "name": "Tanker boom slow enable",
+      "description": "Enable tanker types that are available during the mission."
+    },
+    "Mission Settings.lua::tanker_boom_fast_enable": {
+      "name": "Tanker boom fast enable",
+      "description": "Enable tanker types that are available during the mission."
+    },
+    "Mission Settings.lua::tanker_basket_enable": {
+      "name": "Tanker basket enable",
+      "description": "Enable tanker types that are available during the mission."
+    },
+    "Mission Settings.lua::tanker_boom_slow_force_spawn_at_start": {
+      "name": "Tanker boom slow force spawn at start",
+      "description": "Spawn this tanker at mission start rather than waiting for a player to occupy a compatible aircraft."
+    },
+    "Mission Settings.lua::tanker_basket_force_spawn_at_start": {
+      "name": "Tanker basket force spawn at start",
+      "description": "Spawn this tanker at mission start rather than waiting for a player to occupy a compatible aircraft."
+    },
+    "Mission Settings.lua::tanker_boom_fast_force_spawn_at_start": {
+      "name": "Tanker boom fast force spawn at start",
+      "description": "Spawn this tanker at mission start rather than waiting for a player to occupy a compatible aircraft."
+    },
+    "Mission Settings.lua::tanker_boom_fast_speed_tas_kts": {
+      "name": "Tanker boom fast speed tas kts",
+      "description": "Set the tanker cruising true airspeed in knots."
+    },
+    "Mission Settings.lua::tanker_boom_slow_speed_tas_kts": {
+      "name": "Tanker boom slow speed tas kts",
+      "description": "Set the tanker cruising true airspeed in knots."
+    },
+    "Mission Settings.lua::tanker_basket_speed_tas_kts": {
+      "name": "Tanker basket speed tas kts",
+      "description": "Set the tanker cruising true airspeed in knots."
+    },
+    "Mission Settings.lua::allow_tanker_alt_override": {
+      "name": "Allow tanker alt override",
+      "description": "Override tanker alt, only works when true."
+    },
+    "Mission Settings.lua::tankerAlt_override": {
+      "name": "Tanker alt override",
+      "description": "Override tanker alt, only works when true."
+    },
+    "Mission Settings.lua::voice_lines_audio": {
+      "name": "Notification audio mode",
+      "description": "Choose spoken messages with UI sounds, UI sounds only, or silent notifications."
+    },
+    "Mission Settings.lua::enable_a2a_kill_messages": {
+      "name": "Enable Air-to-air kill messages",
+      "description": "Show the corresponding kill notification during the mission when enabled."
+    },
+    "Mission Settings.lua::enable_a2g_kill_messages": {
+      "name": "Enable Air-to-ground kill messages",
+      "description": "Show the corresponding kill notification during the mission when enabled."
+    },
+    "Mission Settings.lua::enable_player_global_killfeed": {
+      "name": "Enable player global killfeed",
+      "description": "Show the corresponding kill notification during the mission when enabled."
+    },
+    "Mission Settings.lua::enable_global_killfeed_sound": {
+      "name": "Enable global killfeed sound",
+      "description": "Play audio with global kill notifications."
+    },
+    "Mission Settings.lua::enemy_global_killfeed_messages": {
+      "name": "Enemy global killfeed messages",
+      "description": "Show the corresponding kill notification during the mission when enabled."
+    },
+    "Mission Settings.lua::enable_ai_global_killfeed": {
+      "name": "Enable AI global killfeed",
+      "description": "Show the corresponding kill notification during the mission when enabled."
+    },
+    "Mission Settings.lua::enable_ai_a2a_kill_messages": {
+      "name": "Enable AI Air-to-air kill messages",
+      "description": "Show the corresponding kill notification during the mission when enabled."
+    },
+    "Mission Settings.lua::enable_troops_air_support_request_messages": {
+      "name": "Enable troops air support request messages",
+      "description": "Allow message, sound and map marker when friendly troops take on casualties."
+    },
+    "Mission Settings.lua::a2a_manual_spawn_stacking": {
+      "name": "Air-to-air manual spawn stacking",
+      "description": "Allow manual air missions to be stacked."
+    },
+    "Mission Settings.lua::a2a_auto_spawn_stacking": {
+      "name": "Air-to-air auto spawn stacking",
+      "description": "Allow a2a auto spawns to be stacked."
+    },
+    "Mission Settings.lua::maxActiveEnemyAirGroups": {
+      "name": "Maximum active enemy air groups",
+      "description": "Maximum simultaneous enemy groups of each air mission type. Higher limits can affect performance."
+    },
+    "Mission Settings.lua::respawnA2aConstantMethod": {
+      "name": "Constant enemy air respawn method",
+      "description": "Choose whether constant enemy air groups respawn on a timer or after destruction."
+    },
+    "Mission Settings.lua::maxConstantAirGroupsAllowed": {
+      "name": "Maximum constant enemy air groups",
+      "description": "Maximum simultaneous constant-spawn enemy air groups; keep this at or below the active enemy air group limit."
+    },
+    "Mission Settings.lua::constantAirSpawnDelayAfterKilled": {
+      "name": "Respawn delay after destruction (seconds)",
+      "description": "Wait this many seconds after a constant enemy air group is destroyed before replacing it. Applies only in destruction-based mode."
+    },
+    "Mission Settings.lua::a2aEasyMaxGroupSize": {
+      "name": "Air-to-air easy max group size",
+      "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
+    },
+    "Mission Settings.lua::a2aNormMaxGroupSize": {
+      "name": "Air-to-air norm max group size",
+      "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
+    },
+    "Mission Settings.lua::a2aHardMaxGroupSize": {
+      "name": "Air-to-air hard max group size",
+      "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
+    },
+    "Mission Settings.lua::a2aWw2MaxGroupSize": {
+      "name": "Air-to-air WWII max group size",
+      "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
+    },
+    "Mission Settings.lua::a2aHeloMaxGroupSize": {
+      "name": "Air-to-air helicopter max group size",
+      "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
+    },
+    "Mission Settings.lua::a2aBomberEscortMaxGroupSize": {
+      "name": "Air-to-air bomber escort max group size",
+      "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
+    },
+    "Mission Settings.lua::red_ai_aircraft_skill": {
+      "name": "Red AI aircraft skill",
+      "description": "Set the default skill level for enemy AI aircraft."
+    },
+    "Mission Settings.lua::blue_ai_aircraft_skill": {
+      "name": "Blue AI aircraft skill",
+      "description": "Set the default skill level for friendly AI aircraft."
+    },
+    "Mission Settings.lua::a2a_autospawn_enable": {
+      "name": "Automatically spawn enemy fighters",
+      "description": "Automatically start enemy fighters without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::a2a_intercept_autospawn_enable": {
+      "name": "Air-to-air intercept automatic spawn enable",
+      "description": "Automatically start air-to-air intercept without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::a2a_helo_autospawn_enable": {
+      "name": "Air-to-air helicopter automatic spawn enable",
+      "description": "Automatically start air-to-air helicopter without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::enable_airbase_bombers": {
+      "name": "Enable airbase bombers",
+      "description": "Turn airbase bombers on or off for this mission."
+    },
+    "Mission Settings.lua::enable_bomber_escorts": {
+      "name": "Enable bomber escorts",
+      "description": "Turn bomber escorts on or off for this mission."
+    },
+    "Mission Settings.lua::ground_bomber_amount": {
+      "name": "Ground bomber amount",
+      "description": "Define how many bombers at each spawn."
+    },
+    "Mission Settings.lua::a2a_respawn_time_min": {
+      "name": "Air-to-air respawn time min",
+      "description": "Minimum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::a2a_respawn_time_max": {
+      "name": "Air-to-air respawn time max",
+      "description": "Maximum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::a2a_intercept_respawn_time_min": {
+      "name": "Air-to-air intercept respawn time min",
+      "description": "Minimum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::a2a_intercept_respawn_time_max": {
+      "name": "Air-to-air intercept respawn time max",
+      "description": "Maximum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::a2a_helo_respawn_time_min": {
+      "name": "Air-to-air helicopter respawn time min",
+      "description": "Minimum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::a2a_helo_respawn_time_max": {
+      "name": "Air-to-air helicopter respawn time max",
+      "description": "Maximum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::spawn_a2a_ace_on_kill_count": {
+      "name": "Spawn Air-to-air ace on kill count",
+      "description": "Enemy ace squadron will spawn after certain number of a2a kills made by players."
+    },
+    "Mission Settings.lua::a2aAceKillCountThreshold": {
+      "name": "Air-to-air ace kill count threshold",
+      "description": "Number of kills before a2a hard ace mission spawns."
+    },
+    "Mission Settings.lua::backup_cap_autospawn_enable": {
+      "name": "Backup cap automatic spawn enable",
+      "description": "Automatically start backup cap without requesting it manually in the F10 menu."
+    },
+    "Mission Settings.lua::backup_cap_allow_cv_cvn_spawns": {
+      "name": "Backup cap allow cv CVN spawns",
+      "description": "Allows cap backup from carriers that are spawned on the map allow cap backup spawn on cv cvn."
+    },
+    "Mission Settings.lua::backup_cap_allow_cv_kuz_spawns": {
+      "name": "Backup cap allow cv kuz spawns",
+      "description": "Allows cap backup from carriers that are spawned on the map allow cap backup spawn on cv cvn allow cap backup on spawn on cv kuznetsov."
+    },
+    "Mission Settings.lua::backup_respawn_time_min": {
+      "name": "Backup respawn time min",
+      "description": "Minimum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::backup_respawn_time_max": {
+      "name": "Backup respawn time max",
+      "description": "Maximum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
+    },
+    "Mission Settings.lua::enable_blue_cap_backup": {
+      "name": "Enable blue cap backup",
+      "description": "Enable blue CAP backup reinforcements in spawning menu."
+    },
+    "Mission Settings.lua::ewr_scriptEnabled": {
+      "name": "EWR script enabled",
+      "description": "Enable the early warning radar reporting system."
+    },
+    "Mission Settings.lua::ewrEnableReports": {
+      "name": "EWR enable reports",
+      "description": "Show early warning radar reports by default; the player can change this via the F10 menu."
+    },
+    "Mission Settings.lua::ewr_displayContactType": {
+      "name": "EWR display contact type",
+      "description": "Include detected aircraft type in early warning radar reports."
+    },
+    "Mission Settings.lua::ewr_reportNameNATO": {
+      "name": "EWR report name nato",
+      "description": "Use NATO reporting names instead of DCS aircraft type names in EWR reports."
+    },
+    "Mission Settings.lua::ewr_unknownAircraftText": {
+      "name": "EWR unknown aircraft text",
+      "description": "Text shown in early warning radar reports when aircraft type is hidden."
+    },
+    "Mission Settings.lua::ewr_enableEwrDisplayHelperHeader": {
+      "name": "EWR enable EWR display helper header",
+      "description": "Allow to display EWR helper header for contact report text you can disable or enable this optionally on a per-client basis."
+    },
+    "Mission Settings.lua::ewr_enableAttentionWarningSounds": {
+      "name": "EWR enable attention warning sounds",
+      "description": "Enable sounds when the ATTN! warning appears for close aircraft."
+    },
+    "Mission Settings.lua::enable_map_markers": {
+      "name": "Enable map markers",
+      "description": "Allow map markers and info boxes to be created for ground missions and logistics."
+    },
+    "Mission Settings.lua::enable_drawn_markers": {
+      "name": "Enable drawn markers",
+      "description": "Allow map markers and info boxes to be created for ground missions and logistics."
+    },
+    "Mission Settings.lua::enable_map_info_boxes": {
+      "name": "Enable map info boxes",
+      "description": "Allow map markers and info boxes to be created for ground missions and logistics."
+    },
+    "Mission Settings.lua::blue_ground_battalion_enable": {
+      "name": "Blue ground battalion enable",
+      "description": "Enable friendly armored ground vehicle battalion to attack at specific mission types."
+    },
+    "Mission Settings.lua::blue_ground_battalion_easy": {
+      "name": "Blue ground battalion easy",
+      "description": "Enable friendly armored ground vehicle battalion to attack at specific mission types."
+    },
+    "Mission Settings.lua::blue_ground_battalion_hard": {
+      "name": "Blue ground battalion hard",
+      "description": "Enable friendly armored ground vehicle battalion to attack at specific mission types."
+    },
+    "Mission Settings.lua::blue_ground_battalion_helo": {
+      "name": "Blue ground battalion helicopter",
+      "description": "Enable friendly armored ground vehicle battalion to attack at specific mission types."
+    },
+    "Mission Settings.lua::blue_ground_battalion_inf": {
+      "name": "Blue ground battalion Infantry mission",
+      "description": "Enable friendly armored ground vehicle battalion to attack at specific mission types."
+    },
+    "Mission Settings.lua::blue_battallion_attack_point": {
+      "name": "Blue battallion attack point",
+      "description": "Choose the center or a random point inside the mission zone as the friendly battalion attack destination."
+    },
+    "Mission Settings.lua::red_veh_battalion_hard": {
+      "name": "Red veh battalion hard",
+      "description": "Turn red veh battalion hard on or off for this mission."
+    },
+    "Mission Settings.lua::red_veh_battalion_easy": {
+      "name": "Red veh battalion easy",
+      "description": "Turn red veh battalion easy on or off for this mission."
+    },
+    "Mission Settings.lua::red_veh_battalion_helo": {
+      "name": "Red veh battalion helicopter",
+      "description": "Turn red veh battalion helicopter on or off for this mission."
+    },
+    "Mission Settings.lua::red_veh_battalion_inf": {
+      "name": "Red veh battalion Infantry mission",
+      "description": "Turn red veh battalion infantry mission on or off for this mission."
+    },
+    "Mission Settings.lua::red_veh_battalion_sead": {
+      "name": "Red veh battalion SEAD",
+      "description": "Turn red veh battalion sead on or off for this mission."
+    },
+    "Mission Settings.lua::red_inf_battalion_enable": {
+      "name": "Red Infantry mission battalion enable",
+      "description": "Turn red infantry mission battalion on or off for this mission."
+    },
+    "Mission Settings.lua::RandomRedResupplyStartTime": {
+      "name": "Random red resupply start time",
+      "description": "Controls the randomized enemy reinforcement start time. The supplied setting does not document its unit."
+    },
+    "Mission Settings.lua::red_veh_resupply_easy": {
+      "name": "Red veh resupply easy",
+      "description": "Allow enemy vehicle reinforcement convoys to support this ground mission category."
+    },
+    "Mission Settings.lua::red_veh_resupply_hard": {
+      "name": "Red veh resupply hard",
+      "description": "Allow enemy vehicle reinforcement convoys to support this ground mission category."
+    },
+    "Mission Settings.lua::red_veh_resupply_inf": {
+      "name": "Red veh resupply Infantry mission",
+      "description": "Allow enemy vehicle reinforcement convoys to support this ground mission category."
+    },
+    "Mission Settings.lua::red_veh_resupply_helo": {
+      "name": "Red veh resupply helicopter",
+      "description": "Allow enemy vehicle reinforcement convoys to support this ground mission category."
+    },
+    "Mission Settings.lua::red_veh_resupply_sead": {
+      "name": "Red veh resupply SEAD",
+      "description": "Allow enemy vehicle reinforcement convoys to support this ground mission category."
+    },
+    "Mission Settings.lua::redGroundResupplyMaxUnits": {
+      "name": "Red ground resupply max units",
+      "description": "Number of vehicles generated in an enemy reinforcement convoy. The reinforcement roster is defined in the bundled runtime script, not the editable era files."
+    },
+    "Mission Settings.lua::redResupplyOuterSpawnRadius": {
+      "name": "Red resupply outer spawn radius",
+      "description": "Outer limit of the reinforcement spawn area around the objective."
+    },
+    "Mission Settings.lua::redResupplyInnerSpawnRadius": {
+      "name": "Red resupply inner spawn radius",
+      "description": "Inner limit of the reinforcement spawn area around the objective."
+    },
+    "Mission Settings.lua::AGH_MissionDist_Min": {
+      "name": "Helicopter ground – minimum range (NM)",
+      "description": "Set the minimum distance from the reference base for helicopter ground missions, in nautical miles."
+    },
+    "Mission Settings.lua::AGH_MissionDist_Max": {
+      "name": "Helicopter ground – maximum range (NM)",
+      "description": "Set the maximum distance from the reference base for helicopter ground missions, in nautical miles."
+    },
+    "Mission Settings.lua::INF_MissionDist_Min": {
+      "name": "Infantry – minimum range (NM)",
+      "description": "Set the minimum distance from the reference base for infantry missions, in nautical miles."
+    },
+    "Mission Settings.lua::INF_MissionDist_Max": {
+      "name": "Infantry – maximum range (NM)",
+      "description": "Set the maximum distance from the reference base for infantry missions, in nautical miles."
+    },
+    "Mission Settings.lua::MR_MissionDist_Min": {
+      "name": "Easy ground – minimum range (NM)",
+      "description": "Set the minimum distance from the reference base for easy ground missions, in nautical miles."
+    },
+    "Mission Settings.lua::MR_MissionDist_Max": {
+      "name": "Easy ground – maximum range (NM)",
+      "description": "Set the maximum distance from the reference base for easy ground missions, in nautical miles."
+    },
+    "Mission Settings.lua::AG_MissionDist_Min": {
+      "name": "Hard ground – minimum range (NM)",
+      "description": "Set the minimum distance from the reference base for hard ground missions, in nautical miles."
+    },
+    "Mission Settings.lua::AG_MissionDist_Max": {
+      "name": "Hard ground – maximum range (NM)",
+      "description": "Set the maximum distance from the reference base for hard ground missions, in nautical miles."
+    },
+    "Mission Settings.lua::SEAD_MissionDist_Min": {
+      "name": "SEAD – minimum range (NM)",
+      "description": "Set the minimum distance from the reference base for SEAD missions, in nautical miles."
+    },
+    "Mission Settings.lua::SEAD_MissionDist_Max": {
+      "name": "SEAD – maximum range (NM)",
+      "description": "Set the maximum distance from the reference base for SEAD missions, in nautical miles."
+    },
+    "Mission Settings.lua::randomAnyZone_MR": {
+      "name": "Easy ground – ignore range limits",
+      "description": "Allow easy ground missions to select any eligible zone, ignoring the distance band."
+    },
+    "Mission Settings.lua::randomAnyZone_AG": {
+      "name": "Hard ground – ignore range limits",
+      "description": "Allow hard ground missions to select any eligible zone, ignoring the distance band."
+    },
+    "Mission Settings.lua::randomAnyZone_AGH": {
+      "name": "Helicopter ground – ignore range limits",
+      "description": "Allow helicopter ground missions to select any eligible zone, ignoring the distance band."
+    },
+    "Mission Settings.lua::randomAnyZone_INF": {
+      "name": "Infantry – ignore range limits",
+      "description": "Allow infantry missions to select any eligible zone, ignoring the distance band."
+    },
+    "Mission Settings.lua::randomAnyZone_SEAD": {
+      "name": "SEAD – ignore range limits",
+      "description": "Allow SEAD missions to select any eligible zone, ignoring the distance band."
+    },
+    "Mission Settings.lua::startWithMainAirbaseOnMovingCvn": {
+      "name": "Start with main airbase on moving CVN",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::startWithMainAirbaseHeloOnMovingCvn": {
+      "name": "Start with main airbase helicopter on moving CVN",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::startWithMainAirbaseOnMovingLha": {
+      "name": "Start with main airbase on moving LHA",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::startWithMainAirbaseHeloOnMovingLha": {
+      "name": "Start with main airbase helicopter on moving LHA",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::startWithMainAirbaseOnMovingKuz": {
+      "name": "Start with main airbase on moving kuz",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::startWithMainAirbaseHeloOnMovingKuz": {
+      "name": "Start with main airbase helicopter on moving kuz",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::startWithMainAirbaseOnMovingEssex": {
+      "name": "Start with main airbase on moving essex",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::startWithMainAirbaseHeloOnMovingEssex": {
+      "name": "Start with main airbase helicopter on moving essex",
+      "description": "Use this moving carrier as the mission distance reference point for the relevant aircraft category."
+    },
+    "Mission Settings.lua::carrier_ref_point_update_time": {
+      "name": "Carrier ref point update time",
+      "description": "Interval between updates to the moving carrier mission distance reference point, in seconds."
+    },
+    "Mission Settings.lua::a2g_hard_misc": {
+      "name": "Air-to-ground hard misc",
+      "description": "Number of unit types selected for hard ground missions from the miscellaneous vehicle pool."
+    },
+    "Mission Settings.lua::a2g_hard_aa": {
+      "name": "Air-to-ground hard Anti-air",
+      "description": "Number of unit types selected for hard ground missions from the anti-aircraft pool."
+    },
+    "Mission Settings.lua::a2g_hard_sam_easy": {
+      "name": "Air-to-ground hard SAM easy",
+      "description": "Number of unit types selected for hard ground missions from the easy SAM pool."
+    },
+    "Mission Settings.lua::a2g_hard_sam_hard": {
+      "name": "Air-to-ground hard SAM hard",
+      "description": "Number of unit types selected for hard ground missions from the hard SAM pool."
+    },
+    "Mission Settings.lua::a2g_easy_misc": {
+      "name": "Air-to-ground easy misc",
+      "description": "Number of unit types selected for easy ground missions from the miscellaneous vehicle pool."
+    },
+    "Mission Settings.lua::a2g_easy_aa": {
+      "name": "Air-to-ground easy Anti-air",
+      "description": "Number of unit types selected for easy ground missions from the anti-aircraft pool."
+    },
+    "Mission Settings.lua::a2g_easy_sam_easy": {
+      "name": "Air-to-ground easy SAM easy",
+      "description": "Number of unit types selected for easy ground missions from the easy SAM pool."
+    },
+    "Mission Settings.lua::a2g_easy_sam_hard": {
+      "name": "Air-to-ground easy SAM hard",
+      "description": "Number of unit types selected for easy ground missions from the hard SAM pool."
+    },
+    "Mission Settings.lua::a2g_sead_misc": {
+      "name": "Air-to-ground SEAD misc",
+      "description": "Number of unit types selected for sead ground missions from the miscellaneous vehicle pool."
+    },
+    "Mission Settings.lua::a2g_sead_aa": {
+      "name": "Air-to-ground SEAD Anti-air",
+      "description": "Number of unit types selected for sead ground missions from the anti-aircraft pool."
+    },
+    "Mission Settings.lua::a2g_sead_sam_easy": {
+      "name": "Air-to-ground SEAD SAM easy",
+      "description": "Number of unit types selected for sead ground missions from the easy SAM pool."
+    },
+    "Mission Settings.lua::a2g_sead_sam_hard": {
+      "name": "Air-to-ground SEAD SAM hard",
+      "description": "Number of unit types selected for sead ground missions from the hard SAM pool."
+    },
+    "Mission Settings.lua::a2g_helo_misc": {
+      "name": "Air-to-ground helicopter misc",
+      "description": "Number of unit types selected for helicopter ground missions from the miscellaneous vehicle pool."
+    },
+    "Mission Settings.lua::a2g_helo_aa": {
+      "name": "Air-to-ground helicopter Anti-air",
+      "description": "Number of unit types selected for helicopter ground missions from the anti-aircraft pool."
+    },
+    "Mission Settings.lua::a2g_helo_sam_easy": {
+      "name": "Air-to-ground helicopter SAM easy",
+      "description": "Number of unit types selected for helicopter ground missions from the easy SAM pool."
+    },
+    "Mission Settings.lua::a2g_helo_sam_hard": {
+      "name": "Air-to-ground helicopter SAM hard",
+      "description": "Number of unit types selected for helicopter ground missions from the hard SAM pool."
+    },
+    "Mission Settings.lua::a2g_inf_troops": {
+      "name": "Air-to-ground Infantry mission troops",
+      "description": "Number of unit types selected for infantry ground missions from the infantry pool."
+    },
+    "Mission Settings.lua::a2g_inf_misc": {
+      "name": "Air-to-ground Infantry mission misc",
+      "description": "Number of unit types selected for infantry ground missions from the miscellaneous vehicle pool."
+    },
+    "Mission Settings.lua::a2g_inf_aa": {
+      "name": "Air-to-ground Infantry mission Anti-air",
+      "description": "Number of unit types selected for infantry ground missions from the anti-aircraft pool."
+    },
+    "Mission Settings.lua::a2g_inf_sam_easy": {
+      "name": "Air-to-ground Infantry mission SAM easy",
+      "description": "Number of unit types selected for infantry ground missions from the easy SAM pool."
+    },
+    "Mission Settings.lua::a2g_inf_sam_hard": {
+      "name": "Air-to-ground Infantry mission SAM hard",
+      "description": "Number of unit types selected for infantry ground missions from the hard SAM pool."
+    },
+    "Mission Settings.lua::a2g_antiship": {
+      "name": "Air-to-ground antiship",
+      "description": "Number of ship unit types drawn for an anti-ship mission."
+    },
+    "Mission Settings.lua::groundMissionUnitThreshold": {
+      "name": "Ground mission unit threshold",
+      "description": "Complete a ground mission and clean up remaining vehicles once this many or fewer remain."
+    },
+    "Mission Settings.lua::groundMissionInfantryThreshold": {
+      "name": "Ground mission infantry threshold",
+      "description": "Complete an infantry mission and clean up remaining infantry once this many or fewer remain."
+    },
+    "Mission Settings.lua::shipMissionUnitThreshold": {
+      "name": "Ship mission unit threshold",
+      "description": "Complete a naval mission and clean up remaining ships once this many or fewer remain."
+    },
+    "Mission Settings.lua::enableTransportCargoMissions": {
+      "name": "Enable transport cargo missions",
+      "description": "Enable transport cargo missions."
+    },
+    "Mission Settings.lua::transportCargoMissionMaxDistance": {
+      "name": "Transport cargo mission max distance",
+      "description": "Maximum cargo delivery distance in nautical miles; chooses the closest destination if none qualify."
+    },
+    "Mission Settings.lua::enable_ai_transport_ops": {
+      "name": "Enable AI transport ops",
+      "description": "Allow friendly ai helo troop transport insertion ops."
+    },
+    "Mission Settings.lua::transport_helo_markers_enable": {
+      "name": "Transport helicopter markers enable",
+      "description": "Allow map markers to show transport helo landing and insertion points."
+    },
+    "Mission Settings.lua::allow_troop_transport_ag_easy": {
+      "name": "Allow troop transport Hard ground mission easy",
+      "description": "Allow friendly AI helicopter troop insertion for this ground mission category."
+    },
+    "Mission Settings.lua::allow_troop_transport_ag_hard": {
+      "name": "Allow troop transport Hard ground mission hard",
+      "description": "Allow friendly AI helicopter troop insertion for this ground mission category."
+    },
+    "Mission Settings.lua::allow_troop_transport_ag_helo": {
+      "name": "Allow troop transport Hard ground mission helicopter",
+      "description": "Allow friendly AI helicopter troop insertion for this ground mission category."
+    },
+    "Mission Settings.lua::allow_troop_transport_ag_inf": {
+      "name": "Allow troop transport Hard ground mission Infantry mission",
+      "description": "Allow friendly AI helicopter troop insertion for this ground mission category."
+    },
+    "Mission Settings.lua::transportStartNearMissionZone_ag_easy": {
+      "name": "Transport start near mission zone Hard ground mission easy",
+      "description": "Start the AI helicopter transport near the mission zone rather than at its home pickup zone."
+    },
+    "Mission Settings.lua::transportStartNearMissionZone_ag_hard": {
+      "name": "Transport start near mission zone Hard ground mission hard",
+      "description": "Start the AI helicopter transport near the mission zone rather than at its home pickup zone."
+    },
+    "Mission Settings.lua::transportStartNearMissionZone_ag_helo": {
+      "name": "Transport start near mission zone Hard ground mission helicopter",
+      "description": "Start the AI helicopter transport near the mission zone rather than at its home pickup zone."
+    },
+    "Mission Settings.lua::transportStartNearMissionZone_ag_inf": {
+      "name": "Transport start near mission zone Hard ground mission Infantry mission",
+      "description": "Start the AI helicopter transport near the mission zone rather than at its home pickup zone."
+    },
+    "Mission Settings.lua::heloTransportDelayTime": {
+      "name": "Helicopter transport delay time",
+      "description": "Time in seconds helo troop transport starts after selected mission above starts."
+    },
+    "Mission Settings.lua::lz_outer_radius": {
+      "name": "Lz outer radius",
+      "description": "Max distance of the randomized landing zone point for normal a2g troop insertions."
+    },
+    "Mission Settings.lua::lz_inner_radius": {
+      "name": "Lz inner radius",
+      "description": "Max distance of the randomized landing zone point for normal a2g troop insertions."
+    },
+    "Mission Settings.lua::zeus_lz_outer_radius": {
+      "name": "Zeus lz outer radius",
+      "description": "Max distance of the zeus created landing zone point."
+    },
+    "Mission Settings.lua::zeus_lz_inner_radius": {
+      "name": "Zeus lz inner radius",
+      "description": "Max distance of the zeus created landing zone point."
+    },
+    "Mission Settings.lua::enable_friendly_airbase_aa_1": {
+      "name": "Enable friendly airbase Anti-air 1",
+      "description": "Turn friendly airbase anti-air 1 on or off for this mission."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_Modern_1": {
+      "name": "Main airbase anti air type modern 1",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_ColdWar_1": {
+      "name": "Main airbase anti air type cold war 1",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_KoreanWar_1": {
+      "name": "Main airbase anti air type korean war 1",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_WW2_1": {
+      "name": "Main airbase anti air type WWII 1",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::enable_friendly_airbase_aa_2": {
+      "name": "Enable friendly airbase Anti-air 2",
+      "description": "Turn friendly airbase anti-air 2 on or off for this mission."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_Modern_2": {
+      "name": "Main airbase anti air type modern 2",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_ColdWar_2": {
+      "name": "Main airbase anti air type cold war 2",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_KoreanWar_2": {
+      "name": "Main airbase anti air type korean war 2",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::mainAirbaseAntiAirType_WW2_2": {
+      "name": "Main airbase anti air type WWII 2",
+      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+    },
+    "Mission Settings.lua::show_groundMissionHdgRngIntel": {
+      "name": "Show ground mission hdg rng intel",
+      "description": "Show HDG/RNG in ground mission intel."
+    },
+    "Mission Settings.lua::iads_script_enable": {
+      "name": "Iads script enable",
+      "description": "Enables Skynet IADS script."
+    },
+    "Mission Settings.lua::splash_damage_script_enable": {
+      "name": "Splash damage script enable",
+      "description": "Enables splash damage script."
+    },
+    "Mission Settings.lua::iads_radio_menu_enable": {
+      "name": "Iads radio menu enable",
+      "description": "Enables f10 iads menu when iads script is enabled."
+    },
+    "Mission Settings.lua::allow_debug_menu": {
+      "name": "Allow debug menu",
+      "description": "Allows the debug menu to be available in-mission."
+    },
+    "Mission Settings.lua::allow_missionSpawningMenu": {
+      "name": "Allow mission spawning menu",
+      "description": "Turn allow mission spawning menu on or off for this mission."
+    },
+    "Mission Settings.lua::allow_autospawn_menu_settings": {
+      "name": "Allow automatic spawn menu settings",
+      "description": "Allows autospawn menu to be available in-mission."
+    },
+    "Mission Settings.lua::show_tti_init_status_message_at_start": {
+      "name": "Show tti init status message at start",
+      "description": "Show tti init status message at starts."
+    },
+    "Mission Settings.lua::allowMissionStartFromMapMarkerCommands": {
+      "name": "Allow mission start from map marker commands",
+      "description": "Allow players to start missions by entering commands in map markers."
+    },
+    "Mission Settings.lua::allowFarpBuildFromMapMarkerCommands": {
+      "name": "Allow FARP build from map marker commands",
+      "description": "Allow players to construct FARPs using map commands: -build farp_large or -build farp_small."
+    },
+    "RAT Settings.lua::enable_rat_f10_menu": {
+      "name": "Enable Air traffic f10 menu",
+      "description": "Allow RAT F10 Menu for all players."
+    },
+    "RAT Settings.lua::random_blue_large_civ_air_traffic": {
+      "name": "Random blue large civ air traffic",
+      "description": "Turn random blue large civ air traffic on or off for this mission."
+    },
+    "RAT Settings.lua::random_blue_large_mil_air_traffic": {
+      "name": "Random blue large mil air traffic",
+      "description": "Turn random blue large mil air traffic on or off for this mission."
+    },
+    "RAT Settings.lua::random_blue_fighter_air_traffic": {
+      "name": "Random blue fighter air traffic",
+      "description": "Turn random blue fighter air traffic on or off for this mission."
+    },
+    "RAT Settings.lua::enable_blue_fighters": {
+      "name": "Enable blue fighters",
+      "description": "Turn blue fighters on or off for this mission."
+    },
+    "RAT Settings.lua::rat_blue_fighter_count": {
+      "name": "Air traffic blue fighter count",
+      "description": "Number of friendly fighter traffic spawns."
+    },
+    "RAT Settings.lua::ratBlueFightersGroupSize": {
+      "name": "Air traffic blue fighters group size",
+      "description": "Set the number of aircraft per AI traffic group."
+    },
+    "RAT Settings.lua::enable_blue_fighters_player_landing": {
+      "name": "Enable blue fighters player landing",
+      "description": "Turn blue fighters player landing on or off for this mission."
+    },
+    "RAT Settings.lua::rat_blue_fighter_landing_trigger_count": {
+      "name": "Air traffic blue fighter landing trigger count",
+      "description": "How many RAT fighter GROUPS to spawn per landing event."
+    },
+    "RAT Settings.lua::rat_blue_fighter_trigger_group_size": {
+      "name": "Air traffic blue fighter trigger group size",
+      "description": "How many RAT fighter GROUPS to spawn per landing event."
+    },
+    "RAT Settings.lua::blue_large_rat_spawns": {
+      "name": "Blue large Air traffic spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::blue_fighter_rat_f14a_spawns": {
+      "name": "Blue fighter Air traffic f14a spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::blue_fighter_rat_f14b_spawns": {
+      "name": "Blue fighter Air traffic f14b spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::blue_fighter_rat_f18_spawns": {
+      "name": "Blue fighter Air traffic f18 spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::blue_fighter_rat_a6e_spawns": {
+      "name": "Blue fighter Air traffic a6e spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::blue_fighter_rat_su33_spawns": {
+      "name": "Blue fighter Air traffic su33 spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::blue_fighter_rat_av8b_spawns": {
+      "name": "Blue fighter Air traffic av8b spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::blue_fighter_rat_f4u_spawns": {
+      "name": "Blue fighter Air traffic f4u spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::rat_random_lha_rat_helo_spawns": {
+      "name": "Air traffic random LHA Air traffic helicopter spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::ratBlueCvnFightersGroupSize": {
+      "name": "Air traffic blue CVN fighters group size",
+      "description": "Set the number of aircraft per AI traffic group."
+    },
+    "RAT Settings.lua::ratBlueLhaFightersGroupSize": {
+      "name": "Air traffic blue LHA fighters group size",
+      "description": "Set the number of aircraft per AI traffic group."
+    },
+    "RAT Settings.lua::ratBlueLhaHeloGroupSize": {
+      "name": "Air traffic blue LHA helicopter group size",
+      "description": "Set the number of aircraft per AI traffic group."
+    },
+    "RAT Settings.lua::air_traffic_flight_level": {
+      "name": "Air traffic flight level",
+      "description": "Cruising flight level assigned to random air traffic."
+    },
+    "RAT Settings.lua::max_distance_destination": {
+      "name": "Max distance destination",
+      "description": "Maximum distance considered when selecting random air traffic destinations."
+    },
+    "RAT Settings.lua::large_allow_immortal": {
+      "name": "Large allow immortal",
+      "description": "Prevent aircraft in this traffic category from being destroyed."
+    },
+    "RAT Settings.lua::large_allow_invisible": {
+      "name": "Large allow invisible",
+      "description": "Make aircraft in this traffic category invisible to AI detection."
+    },
+    "RAT Settings.lua::fighter_jet_combat_mode": {
+      "name": "AI fighter rules of engagement",
+      "description": "Set random fighter traffic rules of engagement: weapons free, hold, or return fire."
+    },
+    "RAT Settings.lua::fighter_jet_immortal": {
+      "name": "Fighter jet immortal",
+      "description": "Prevent aircraft in this traffic category from being destroyed."
+    },
+    "RAT Settings.lua::fighter_jet_invisible": {
+      "name": "Fighter jet invisible",
+      "description": "Make aircraft in this traffic category invisible to AI detection."
+    },
+    "RAT Settings.lua::cv_takeoff_mode": {
+      "name": "Carrier AI takeoff mode",
+      "description": "Choose hot, cold, or runway departure for carrier AI traffic."
+    },
+    "RAT Settings.lua::enable_large_civ_1": {
+      "name": "Enable large civ 1",
+      "description": "Turn large civ 1 on or off for this mission."
+    },
+    "RAT Settings.lua::enable_large_civ_2": {
+      "name": "Enable large civ 2",
+      "description": "Turn large civ 2 on or off for this mission."
+    },
+    "RAT Settings.lua::enable_large_mil_1": {
+      "name": "Enable large mil 1",
+      "description": "Turn large mil 1 on or off for this mission."
+    },
+    "RAT Settings.lua::enable_large_mil_2": {
+      "name": "Enable large mil 2",
+      "description": "Turn large mil 2 on or off for this mission."
+    },
+    "RAT Settings.lua::enable_f14a": {
+      "name": "Enable f14a",
+      "description": "Turn f14a on or off for this mission."
+    },
+    "RAT Settings.lua::enable_f14b": {
+      "name": "Enable f14b",
+      "description": "Turn f14b on or off for this mission."
+    },
+    "RAT Settings.lua::enable_f18": {
+      "name": "Enable f18",
+      "description": "Turn f18 on or off for this mission."
+    },
+    "RAT Settings.lua::enable_s3b": {
+      "name": "Enable s3b",
+      "description": "Turn s3b on or off for this mission."
+    },
+    "RAT Settings.lua::enable_a6e": {
+      "name": "Enable a6e",
+      "description": "Turn a6e on or off for this mission."
+    },
+    "RAT Settings.lua::enable_e2d": {
+      "name": "Enable e2d",
+      "description": "Turn e2d on or off for this mission."
+    },
+    "RAT Settings.lua::enable_f4u": {
+      "name": "Enable f4u",
+      "description": "Turn f4u on or off for this mission."
+    },
+    "RAT Settings.lua::enable_av8b": {
+      "name": "Enable av8b",
+      "description": "Turn av8b on or off for this mission."
+    },
+    "RAT Settings.lua::enable_su33": {
+      "name": "Enable su33",
+      "description": "Turn su33 on or off for this mission."
+    },
+    "RAT Settings.lua::enable_random_cvn_rat_plane": {
+      "name": "Enable random CVN Air traffic plane",
+      "description": "Turn random cvn air traffic plane on or off for this mission."
+    },
+    "RAT Settings.lua::enable_random_lha_rat_helo": {
+      "name": "Enable random LHA Air traffic helicopter",
+      "description": "Turn random lha air traffic helicopter on or off for this mission."
+    },
+    "RAT Settings.lua::su33_ai_traffic_start_on_su33_spawn": {
+      "name": "Su33 AI traffic start on su33 spawn",
+      "description": "Turn su33 ai traffic start on su33 spawn on or off for this mission."
+    },
+    "RAT Settings.lua::av8b_ai_traffic_start_on_av8b_spawn": {
+      "name": "Av8b AI traffic start on av8b spawn",
+      "description": "Turn av8b ai traffic start on av8b spawn on or off for this mission."
+    },
+    "RAT Settings.lua::cvn_ai_traffic_start_on_cvn_spawn": {
+      "name": "CVN AI traffic start on CVN spawn",
+      "description": "Turn cvn ai traffic start on cvn spawn on or off for this mission."
+    },
+    "RAT Settings.lua::essex_ai_traffic_start_on_essex_spawn": {
+      "name": "Essex AI traffic start on essex spawn",
+      "description": "Turn essex ai traffic start on essex spawn on or off for this mission."
+    },
+    "RAT Settings.lua::random_red_air_large_civ_traffic": {
+      "name": "Random red air large civ traffic",
+      "description": "Turn random red air large civ traffic on or off for this mission."
+    },
+    "RAT Settings.lua::random_red_air_large_mil_traffic": {
+      "name": "Random red air large mil traffic",
+      "description": "Turn random red air large mil traffic on or off for this mission."
+    },
+    "RAT Settings.lua::random_red_air_fighter_traffic": {
+      "name": "Random red air fighter traffic",
+      "description": "Turn random red air fighter traffic on or off for this mission."
+    },
+    "RAT Settings.lua::rat_red_large_civ_spawns": {
+      "name": "Air traffic red large civ spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::rat_red_large_mil_spawns": {
+      "name": "Air traffic red large mil spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::rat_red_fighter_spawns": {
+      "name": "Air traffic red fighter spawns",
+      "description": "Set the number of random air traffic spawns for this aircraft category."
+    },
+    "RAT Settings.lua::ratRedFightersGroupSize": {
+      "name": "Air traffic red fighters group size",
+      "description": "Set the number of aircraft per AI traffic group."
+    },
+    "RAT Settings.lua::ratRedLargeGroupSize": {
+      "name": "Air traffic red large group size",
+      "description": "Set the number of aircraft per AI traffic group."
+    }
+  },
+  "units": {
+    "bofors40": {
+      "name": "Bofors 40 mm",
+      "role": "Anti-aircraft gun",
+      "origin": "Sweden",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "HEMTT_C-RAM_Phalanx": {
+      "name": "HEMTT C-RAM Phalanx",
+      "role": "Air defense",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "SON_9": {
+      "name": "SON-9",
+      "role": "Gun fire control radar",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "flak18": {
+      "name": "flak18",
+      "role": "Air defense",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "flak30": {
+      "name": "flak30",
+      "role": "Air defense",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "flak36": {
+      "name": "flak36",
+      "role": "Air defense",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "flak37": {
+      "name": "flak37",
+      "role": "Air defense",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "flak38": {
+      "name": "flak38",
+      "role": "Air defense",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "flak41": {
+      "name": "flak41",
+      "role": "Air defense",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "Flakscheinwerfer_37": {
+      "name": "Flakscheinwerfer 37",
+      "role": "Air defense",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "Gepard": {
+      "name": "Flakpanzer Gepard",
+      "role": "Self-propelled anti-aircraft gun",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "HL_DSHK": {
+      "name": "HL DSHK",
+      "role": "Air defense",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "HL_KORD": {
+      "name": "HL KORD",
+      "role": "Air defense",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "KS-19 / SON_9": {
+      "name": "KS-19 with SON-9 radar",
+      "role": "Anti-aircraft artillery",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "M1_37mm": {
+      "name": "M1 37mm",
+      "role": "Air defense",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "M45_Quadmount": {
+      "name": "M45 Quadmount",
+      "role": "Air defense",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "QF_37_AA": {
+      "name": "QF 37 AA",
+      "role": "Air defense",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "S-60_Type59_Artillery / SON_9": {
+      "name": "S-60 Type59 Artillery / SON 9",
+      "role": "Air defense",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "ZSU-23-4 Shilka": {
+      "name": "ZSU-23-4 Shilka",
+      "role": "Self-propelled anti-aircraft gun",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "tt_DSHK": {
+      "name": "tt DSHK",
+      "role": "Air defense",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "tt_KORD": {
+      "name": "tt KORD",
+      "role": "Air defense",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "Type_96_25mm_AA": {
+      "name": "Type 96 25mm AA",
+      "role": "Air defense",
+      "origin": "Japan",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "Type_94_25mm_AA_Truck": {
+      "name": "Type 94 25mm AA Truck",
+      "role": "Air defense",
+      "origin": "Japan",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "CHAP_Ural4320_ZU232": {
+      "name": "CHAP Ural4320 ZU232",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "Vulcan": {
+      "name": "M163 VADS",
+      "role": "Self-propelled anti-aircraft gun",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "ZSU_57_2": {
+      "name": "ZSU 57 2",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "ZU-23 Emplacement Closed": {
+      "name": "ZU-23 Emplacement Closed",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "ZU-23 Emplacement": {
+      "name": "ZU-23 Emplacement",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "ZU-23 Insurgent": {
+      "name": "ZU-23 Insurgent",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "ZU-23 Closed Insurgent": {
+      "name": "ZU-23 Closed Insurgent",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "Ural-375 ZU-23 Insurgent": {
+      "name": "Ural-375 ZU-23 Insurgent",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "Ural-375 ZU-23": {
+      "name": "Ural-375 ZU-23",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "1L13 EWR": {
+      "name": "1L13 EWR",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "55G6 EWR": {
+      "name": "55G6 EWR",
+      "role": "Air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Dog Ear radar": {
+      "name": "Dog Ear radar",
+      "role": "Air defense radar",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "p-19 s-125 sr": {
+      "name": "P-19 radar",
+      "role": "Air surveillance radar",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "CHAP_IRISTSLM_CP / CHAP_IRISTSLM_STR / CHAP_IRISTSLM_LN / M 818": {
+      "name": "IRIS-T SLM",
+      "role": "Surface-to-air missile system",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Hawk pcp / Hawk cwar / Hawk sr / Hawk tr / Hawk ln / M 818": {
+      "name": "MIM-23 Hawk",
+      "role": "Surface-to-air missile system",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "HQ-7_STR_SP / HQ-7_LN_SP": {
+      "name": "HQ-7",
+      "role": "Surface-to-air missile system",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "SA-18 Igla-S manpad / SA-18 Igla-S comm": {
+      "name": "Igla MANPADS",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "NASAMS_Command_Post / NASAMS_LN_C / NASAMS_LN_B / M 818": {
+      "name": "NASAMS",
+      "role": "Surface-to-air missile system",
+      "origin": "Norway / United States",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Patriot AMG / Patriot ECS / Patriot EPP / Patriot cp / Patriot str / Patriot ln / M48 Chaparral / Gepard / M 818": {
+      "name": "MIM-104 Patriot",
+      "role": "Surface-to-air missile system",
+      "origin": "United States",
+      "era": "",
+      "photo": "Patriot missile launcher",
+      "classification": "SAM"
+    },
+    "rapier_fsa_launcher / rapier_fsa_blindfire_radar / rapier_fsa_optical_tracker_unit / M 818": {
+      "name": "Rapier",
+      "role": "Surface-to-air missile system",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Roland Radar / Roland ADS": {
+      "name": "Roland",
+      "role": "Surface-to-air missile system",
+      "origin": "France",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "S-300PS 54K6 cp / S-300PS 64H6E sr / S-300PS 40B6M tr / S-300PS 5P85C ln / Tor 9A331 / SA-18 Igla-S manpad / SA-18 Igla-S comm / Ural-375": {
+      "name": "S-300PS (SA-10)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "SA-11 Buk CC 9S470M1 / SA-11 Buk SR 9S18M1 / SA-11 Buk LN 9A310M1 / 2S6 Tunguska / SA-18 Igla-S manpad / SA-18 Igla-S comm / Ural-375": {
+      "name": "Buk (SA-11)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "SNR_75V / S_75M_Volhov / ATMZ-5 / SKP-11 / Ural-4320T / p-19 s-125 sr / Ural-4320 APA-5D": {
+      "name": "S-75 (SA-2)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "snr s-125 tr / 5p73 s-125 ln / ZSU-23-4 Shilka / p-19 s-125 sr / Ural-375": {
+      "name": "S-125 (SA-3)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "RPC_5N62V / S-200_Launcher / RLS_19J6 / ZSU-23-4 Shilka / Ural-375 / P14_SR": {
+      "name": "RPC 5N62V / S-200 Launcher / RLS 19J6 / ZSU-23-4 Shilka / Ural-375 / P14 SR",
+      "role": "Surface-to-air missile system",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Kub 1S91 str / Kub 2P25 ln / 2S6 Tunguska / SA-18 Igla-S manpad / SA-18 Igla-S comm / Ural-375": {
+      "name": "Kub (SA-6)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Soldier stinger / Stinger comm dsr / Stinger comm": {
+      "name": "Stinger MANPADS",
+      "role": "Surface-to-air missile system",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "M1097 Avenger": {
+      "name": "Avenger",
+      "role": "Surface-to-air missile system",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "CHAP_PantsirS1": {
+      "name": "Pantsir-S1",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "M48 Chaparral": {
+      "name": "Chaparral",
+      "role": "Surface-to-air missile system",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "M6 Linebacker": {
+      "name": "M6 Linebacker",
+      "role": "Surface-to-air missile system",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Soldier stinger": {
+      "name": "MANPADS team",
+      "role": "Surface-to-air missile system",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Strela-10M3": {
+      "name": "Strela-10",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Tor 9A331": {
+      "name": "Tor",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "2S6 Tunguska": {
+      "name": "Tunguska",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Osa 9A33 ln": {
+      "name": "Osa",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Strela-1 9P31": {
+      "name": "Strela-1",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "CHAP_TorM2": {
+      "name": "CHAP TorM2",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "B-52H": {
+      "name": "B-52H",
+      "role": "Maritime strike aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "Boeing B-52 Stratofortress",
+      "classification": "Attacker"
+    },
+    "Tu-22M3": {
+      "name": "Tu-22M3",
+      "role": "Maritime strike aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Tu-142": {
+      "name": "Tu-142",
+      "role": "Maritime strike aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "AAV7": {
+      "name": "AAV7",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Cobra": {
+      "name": "Cobra",
+      "role": "Armored vehicle",
+      "origin": "Türkiye",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_Atlet": {
+      "name": "Atlet",
+      "role": "Armored vehicle",
+      "origin": "Ukraine",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "BRDM-2": {
+      "name": "BRDM-2",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "BRDM-2_malyutka": {
+      "name": "BRDM-2 malyutka",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "BMD-1": {
+      "name": "BMD-1",
+      "role": "Airborne infantry fighting vehicle",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "BMD-1",
+      "classification": "Armored"
+    },
+    "BMP-1": {
+      "name": "BMP-1",
+      "role": "Infantry fighting vehicle",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "BMP-1",
+      "classification": "Armored"
+    },
+    "BMP-2": {
+      "name": "BMP-2",
+      "role": "Infantry fighting vehicle",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "BMP-2",
+      "classification": "Armored"
+    },
+    "BMP-3": {
+      "name": "BMP-3",
+      "role": "Infantry fighting vehicle",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_BMP3_ERA": {
+      "name": "CHAP BMP3 ERA",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M-2 Bradley": {
+      "name": "M2 Bradley",
+      "role": "Infantry fighting vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "M2 Bradley infantry fighting vehicle",
+      "classification": "Armored"
+    },
+    "BTR-60": {
+      "name": "BTR-60",
+      "role": "Armored personnel carrier",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "BTR-70": {
+      "name": "BTR-70",
+      "role": "Armored personnel carrier",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "BTR-80": {
+      "name": "BTR-80",
+      "role": "Armored personnel carrier",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "BTR-80 armored personnel carrier",
+      "classification": "Armored"
+    },
+    "BTR-82A": {
+      "name": "BTR-82A",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "BTR_D": {
+      "name": "BTR D",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_BMD2": {
+      "name": "CHAP BMD2",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_BMPT": {
+      "name": "CHAP BMPT",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_M1130": {
+      "name": "CHAP M1130",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_MATV": {
+      "name": "M-ATV",
+      "role": "Armored tactical vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Daimler_AC": {
+      "name": "Daimler AC",
+      "role": "Armored vehicle",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Grad_FDDM": {
+      "name": "Grad FDDM",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "TPZ": {
+      "name": "TPZ",
+      "role": "Armored vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M1043 HMMWV Armament": {
+      "name": "M1043 HMMWV Armament",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M1045 HMMWV TOW": {
+      "name": "M1045 HMMWV TOW",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Sd_Kfz_251": {
+      "name": "Sd Kfz 251",
+      "role": "Armored vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "LAV-25": {
+      "name": "LAV-25",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M-113": {
+      "name": "M113",
+      "role": "Armored personnel carrier",
+      "origin": "United States",
+      "era": "",
+      "photo": "M113 APC",
+      "classification": "Armored"
+    },
+    "CHAP_M1296": {
+      "name": "M1296 Stryker Dragoon",
+      "role": "Infantry carrier",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M2A1_halftrack": {
+      "name": "M2A1 halftrack",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M8_Greyhound": {
+      "name": "M8 Greyhound",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Marder": {
+      "name": "Marder",
+      "role": "Armored vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M-1 Abrams": {
+      "name": "M1 Abrams",
+      "role": "Main battle tank",
+      "origin": "United States",
+      "era": "",
+      "photo": "M1 Abrams",
+      "classification": "Armored"
+    },
+    "Centaur_IV": {
+      "name": "Centaur IV",
+      "role": "Main battle tank",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_FV101": {
+      "name": "CHAP FV101",
+      "role": "Main battle tank",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_T64BV": {
+      "name": "T-64BV",
+      "role": "Main battle tank",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_T84OplotM": {
+      "name": "T-84 Oplot-M",
+      "role": "Main battle tank",
+      "origin": "Ukraine",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_T90M": {
+      "name": "T-90M",
+      "role": "Main battle tank",
+      "origin": "Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Challenger2": {
+      "name": "Challenger 2",
+      "role": "Main battle tank",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Churchill_VII": {
+      "name": "Churchill VII",
+      "role": "Main battle tank",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Cromwell_IV": {
+      "name": "Cromwell IV",
+      "role": "Main battle tank",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Elefant_SdKfz_184": {
+      "name": "Elefant SdKfz 184",
+      "role": "Main battle tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_FV107": {
+      "name": "CHAP FV107",
+      "role": "Main battle tank",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Jagdpanther_G1": {
+      "name": "Jagdpanther G1",
+      "role": "Main battle tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "JagdPz_IV": {
+      "name": "JagdPz IV",
+      "role": "Main battle tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Leclerc": {
+      "name": "AMX Leclerc",
+      "role": "Main battle tank",
+      "origin": "France",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Leopard1A3": {
+      "name": "Leopard 1A3",
+      "role": "Main battle tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Leopard-2": {
+      "name": "Leopard 2",
+      "role": "Main battle tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "Leopard 2 main battle tank",
+      "classification": "Armored"
+    },
+    "M10_GMC": {
+      "name": "M10 GMC",
+      "role": "Main battle tank",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Merkava_Mk4": {
+      "name": "Merkava Mk IV",
+      "role": "Main battle tank",
+      "origin": "Israel",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M-60": {
+      "name": "M60 Patton",
+      "role": "Main battle tank",
+      "origin": "United States",
+      "era": "",
+      "photo": "M60 tank",
+      "classification": "Armored"
+    },
+    "Pz_IV_H": {
+      "name": "Panzer IV Ausf. H",
+      "role": "Medium tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Pz_V_Panther_G": {
+      "name": "Panther Ausf. G",
+      "role": "Medium tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M1A2C_SEP_V3": {
+      "name": "M1A2 SEP v3 Abrams",
+      "role": "Main battle tank",
+      "origin": "United States",
+      "era": "",
+      "photo": "M1 Abrams",
+      "classification": "Armored"
+    },
+    "M4_Sherman": {
+      "name": "M4 Sherman",
+      "role": "Medium tank",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M4A4_Sherman_FF": {
+      "name": "M4A4 Sherman FF",
+      "role": "Main battle tank",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Stug_IV": {
+      "name": "Stug IV",
+      "role": "Main battle tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "SturmPzIV": {
+      "name": "SturmPzIV",
+      "role": "Main battle tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "T-34-85": {
+      "name": "T-34-85",
+      "role": "Medium tank",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "T-55": {
+      "name": "T-55",
+      "role": "Main battle tank",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "T62M": {
+      "name": "T-62M",
+      "role": "Main battle tank",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "T-62",
+      "classification": "Armored"
+    },
+    "T-72B": {
+      "name": "T-72B",
+      "role": "Main battle tank",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "T-72 tank",
+      "classification": "Armored"
+    },
+    "T-72B3": {
+      "name": "T-72B3",
+      "role": "Main battle tank",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "T-72 tank",
+      "classification": "Armored"
+    },
+    "T-80B": {
+      "name": "T-80B",
+      "role": "Main battle tank",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "T-80UD": {
+      "name": "T-80UD",
+      "role": "Main battle tank",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "T-90": {
+      "name": "T-90",
+      "role": "Main battle tank",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Tiger_I": {
+      "name": "Tiger I",
+      "role": "Heavy tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Tiger_II_H": {
+      "name": "Tiger II",
+      "role": "Heavy tank",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Type_89_I_Go": {
+      "name": "Type 89 I Go",
+      "role": "Main battle tank",
+      "origin": "Japan",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Type_98_Ke_Ni": {
+      "name": "Type 98 Ke Ni",
+      "role": "Main battle tank",
+      "origin": "Japan",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_ZTQ15": {
+      "name": "Type 15",
+      "role": "Light tank",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "ZTZ96B": {
+      "name": "Type 96B",
+      "role": "Main battle tank",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "MCV-80": {
+      "name": "MCV-80",
+      "role": "Armored vehicle",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M1134 Stryker ATGM": {
+      "name": "M1134 Stryker",
+      "role": "Anti-tank missile carrier",
+      "origin": "United States",
+      "era": "",
+      "photo": "Stryker",
+      "classification": "Armored"
+    },
+    "MTLB": {
+      "name": "MTLB",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "PT_76": {
+      "name": "PT 76",
+      "role": "Armored vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Sd_Kfz_234_2_Puma": {
+      "name": "Sd Kfz 234 2 Puma",
+      "role": "Armored vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M1126 Stryker ICV": {
+      "name": "M1126 Stryker ICV",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M1128 Stryker MGS": {
+      "name": "M1128 Stryker MGS",
+      "role": "Armored vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Tetrarch": {
+      "name": "Tetrarch",
+      "role": "Armored vehicle",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_Titan": {
+      "name": "CHAP Titan",
+      "role": "Armored vehicle",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "ZBD04A": {
+      "name": "ZBD-04A",
+      "role": "Infantry fighting vehicle",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "SAU Akatsia": {
+      "name": "SAU Akatsia",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Grad-URAL": {
+      "name": "Grad-URAL",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_9K720_Cluster": {
+      "name": "CHAP 9K720 Cluster",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_9K720_HE": {
+      "name": "CHAP 9K720 HE",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_M142_GMLRS_M30": {
+      "name": "CHAP M142 GMLRS M30",
+      "role": "Artillery",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_M142_GMLRS_M31": {
+      "name": "CHAP M142 GMLRS M31",
+      "role": "Artillery",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_M142_ATACMS_M39A1": {
+      "name": "CHAP M142 ATACMS M39A1",
+      "role": "Artillery",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_M142_ATACMS_M48": {
+      "name": "CHAP M142 ATACMS M48",
+      "role": "Artillery",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "CHAP_TOS1A": {
+      "name": "CHAP TOS1A",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "TOS-1",
+      "classification": "Armored"
+    },
+    "SpGH_Dana": {
+      "name": "SpGH Dana",
+      "role": "Artillery",
+      "origin": "Czechoslovakia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "MLRS FDDM": {
+      "name": "M270 fire direction vehicle",
+      "role": "Fire control vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "SAU Gvozdika": {
+      "name": "SAU Gvozdika",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "2S1 Gvozdika",
+      "classification": "Armored"
+    },
+    "HL_B8M1": {
+      "name": "HL B8M1",
+      "role": "Artillery",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M12_GMC": {
+      "name": "M12 GMC",
+      "role": "Artillery",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "MLRS": {
+      "name": "M270 MLRS",
+      "role": "Rocket artillery",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Soldier M249 / 2B11 mortar": {
+      "name": "Soldier M249 / 2B11 mortar",
+      "role": "Artillery",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "2B11 mortar": {
+      "name": "2B11 mortar",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "SAU Msta": {
+      "name": "SAU Msta",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "M-109": {
+      "name": "M109 Paladin",
+      "role": "Self-propelled artillery",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "PLZ05": {
+      "name": "PLZ05",
+      "role": "Artillery",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "SAU 2-C9": {
+      "name": "SAU 2-C9",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Smerch": {
+      "name": "Smerch",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Smerch_HE": {
+      "name": "Smerch HE",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "T155_Firtina": {
+      "name": "T155 Firtina",
+      "role": "Artillery",
+      "origin": "Türkiye",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "tt_B8M1": {
+      "name": "tt B8M1",
+      "role": "Artillery",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "Uragan_BM-27": {
+      "name": "Uragan BM-27",
+      "role": "Artillery",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "A-20G": {
+      "name": "A-20G",
+      "role": "Strike aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "B-17G": {
+      "name": "B-17G",
+      "role": "Strike aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "Boeing B-17 Flying Fortress",
+      "classification": "Attacker"
+    },
+    "B-1B": {
+      "name": "B-1B",
+      "role": "Strike aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "Rockwell B-1 Lancer",
+      "classification": "Attacker"
+    },
+    "H-6J": {
+      "name": "H-6J",
+      "role": "Maritime bomber",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Ju-88A4": {
+      "name": "Junkers Ju 88 A-4",
+      "role": "Bomber",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "MosquitoFBMkVI": {
+      "name": "Mosquito FB Mk VI",
+      "role": "Fighter-bomber",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Su-34": {
+      "name": "Su-34",
+      "role": "Strike aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Tornado IDS": {
+      "name": "Panavia Tornado IDS",
+      "role": "Strike aircraft",
+      "origin": "United Kingdom / Germany / Italy",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "AJS37": {
+      "name": "AJS 37 Viggen",
+      "role": "Strike aircraft",
+      "origin": "Sweden",
+      "era": "",
+      "photo": "AJS 37 Viggen aircraft",
+      "classification": "Attacker"
+    },
+    "Bf-109K-4": {
+      "name": "Bf 109 K-4",
+      "role": "Fighter",
+      "origin": "Germany",
+      "era": "",
+      "photo": "Messerschmitt Bf 109",
+      "classification": "CAP"
+    },
+    "C-101CC": {
+      "name": "C-101 Aviojet",
+      "role": "Light attack aircraft",
+      "origin": "Spain",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "F-100D": {
+      "name": "F-100D Super Sabre",
+      "role": "Fighter-bomber",
+      "origin": "United States",
+      "era": "",
+      "photo": "North American F-100 Super Sabre",
+      "classification": "Attacker"
+    },
+    "F-14A-135-GR": {
+      "name": "F-14A Tomcat",
+      "role": "Carrier-based fleet defense fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-14 Tomcat",
+      "classification": "CAP"
+    },
+    "F-14B": {
+      "name": "F-14B Tomcat",
+      "role": "Carrier-based fleet defense fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-14 Tomcat",
+      "classification": "CAP"
+    },
+    "F-14BU": {
+      "name": "F-14BU",
+      "role": "Fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-14 Tomcat",
+      "classification": "CAP"
+    },
+    "F-15C": {
+      "name": "F-15C Eagle",
+      "role": "Air superiority fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-15 Eagle",
+      "classification": "CAP"
+    },
+    "F-16C_50": {
+      "name": "F-16C Viper",
+      "role": "Multirole fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-16 Fighting Falcon",
+      "classification": "CAP"
+    },
+    "FA-18C_hornet": {
+      "name": "F/A-18C Hornet",
+      "role": "Carrier-capable multirole fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F/A-18 Hornet",
+      "classification": "CAP"
+    },
+    "F-4E-45MC": {
+      "name": "F-4E Phantom II",
+      "role": "Multirole fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-4 Phantom II",
+      "classification": "CAP"
+    },
+    "F4U-1D": {
+      "name": "F4U-1D Corsair",
+      "role": "Carrier fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F4U Corsair aircraft",
+      "classification": "CAP"
+    },
+    "F4U-1D_CW": {
+      "name": "F4U-1D CW",
+      "role": "Fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F4U Corsair aircraft",
+      "classification": "CAP"
+    },
+    "F-5E-3": {
+      "name": "F-5E Tiger II",
+      "role": "Light fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-5 Tiger aircraft",
+      "classification": "CAP"
+    },
+    "F-86F Sabre": {
+      "name": "F-86F Sabre",
+      "role": "Early jet fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-86 Sabre aircraft",
+      "classification": "CAP"
+    },
+    "FW-190D9": {
+      "name": "Fw 190 D-9",
+      "role": "Fighter",
+      "origin": "Germany",
+      "era": "",
+      "photo": "Focke Wulf Fw 190",
+      "classification": "CAP"
+    },
+    "I-16": {
+      "name": "Polikarpov I-16",
+      "role": "Fighter",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "Polikarpov I-16",
+      "classification": "CAP"
+    },
+    "J-11A": {
+      "name": "J-11A",
+      "role": "Air superiority fighter",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "JF-17": {
+      "name": "JF-17 Thunder",
+      "role": "Multirole fighter",
+      "origin": "China / Pakistan",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "L-39ZA": {
+      "name": "L-39ZA Albatros",
+      "role": "Light attack aircraft",
+      "origin": "Czechoslovakia",
+      "era": "",
+      "photo": "Aero L-39 Albatros",
+      "classification": "Attacker"
+    },
+    "La-7": {
+      "name": "Lavochkin La-7",
+      "role": "Fighter",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "M-2000C": {
+      "name": "Mirage 2000C",
+      "role": "Air defense fighter",
+      "origin": "France",
+      "era": "",
+      "photo": "Dassault Mirage 2000",
+      "classification": "CAP"
+    },
+    "Mirage 2000-5": {
+      "name": "Mirage 2000-5",
+      "role": "Fighter",
+      "origin": "France",
+      "era": "",
+      "photo": "Dassault Mirage 2000",
+      "classification": "CAP"
+    },
+    "MB-339A": {
+      "name": "MB-339A",
+      "role": "Advanced jet trainer / light attack aircraft",
+      "origin": "Italy",
+      "era": "",
+      "photo": "Aermacchi MB-339",
+      "classification": "Attacker"
+    },
+    "Mirage-F1CE": {
+      "name": "Mirage-F1CE",
+      "role": "Fighter",
+      "origin": "France",
+      "era": "",
+      "photo": "Mirage F1 aircraft",
+      "classification": "CAP"
+    },
+    "Mirage F1BD": {
+      "name": "Mirage F1BD",
+      "role": "Fighter / trainer",
+      "origin": "France",
+      "era": "",
+      "photo": "Mirage F1 aircraft",
+      "classification": "CAP"
+    },
+    "MiG-15bis": {
+      "name": "MiG-15bis",
+      "role": "Early jet fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "MiG-15 fighter",
+      "classification": "CAP"
+    },
+    "MiG-19P": {
+      "name": "MiG-19P",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "MiG-19 fighter",
+      "classification": "CAP"
+    },
+    "MiG-21Bis": {
+      "name": "MiG-21Bis",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "MiG-21",
+      "classification": "CAP"
+    },
+    "MiG-23MLD": {
+      "name": "MiG-23MLD",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "MiG-25PD": {
+      "name": "MiG-25PD",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "MiG-27K": {
+      "name": "MiG-27K",
+      "role": "Ground attack aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "MiG-29A": {
+      "name": "MiG-29A",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "MiG-29 aircraft",
+      "classification": "CAP"
+    },
+    "MiG-29S": {
+      "name": "MiG-29S",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "MiG-29 aircraft",
+      "classification": "CAP"
+    },
+    "MiG-31": {
+      "name": "MiG-31",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "P-47D-30": {
+      "name": "P-47D Thunderbolt",
+      "role": "Fighter-bomber",
+      "origin": "United States",
+      "era": "",
+      "photo": "Republic P-47 Thunderbolt",
+      "classification": "Attacker"
+    },
+    "P-51D-30-NA": {
+      "name": "P-51D Mustang",
+      "role": "Fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "P-51 Mustang",
+      "classification": "CAP"
+    },
+    "SpitfireLFMkIX": {
+      "name": "Spitfire LF Mk IX",
+      "role": "Fighter",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "Su-17M4": {
+      "name": "Su-17M4",
+      "role": "Fighter-bomber",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Su-24M": {
+      "name": "Su-24M",
+      "role": "Strike aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Su-24MR": {
+      "name": "Su-24MR",
+      "role": "Tactical reconnaissance aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "Su-27": {
+      "name": "Su-27",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "Sukhoi Su-27 aircraft",
+      "classification": "CAP"
+    },
+    "Su-30": {
+      "name": "Su-30",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "Su-33": {
+      "name": "Su-33",
+      "role": "Fighter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "A-10C": {
+      "name": "A-10C Thunderbolt II",
+      "role": "Close air support aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "A-10 Thunderbolt II",
+      "classification": "Attacker"
+    },
+    "A6E": {
+      "name": "A6E",
+      "role": "Ground attack aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "AV8BNA": {
+      "name": "AV-8B Harrier II",
+      "role": "Strike aircraft",
+      "origin": "United States / United Kingdom",
+      "era": "",
+      "photo": "AV-8B Harrier II aircraft",
+      "classification": "Attacker"
+    },
+    "F-117A": {
+      "name": "F-117A",
+      "role": "Ground attack aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "F-15E": {
+      "name": "F-15E",
+      "role": "Ground attack aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-15 Eagle",
+      "classification": "Attacker"
+    },
+    "MQ-9 Reaper": {
+      "name": "MQ-9 Reaper",
+      "role": "Uncrewed aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Su-25": {
+      "name": "Su-25 Frogfoot",
+      "role": "Ground attack aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Su-25T": {
+      "name": "Su-25T Frogfoot",
+      "role": "Ground attack aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Tornado GR4": {
+      "name": "Tornado GR4",
+      "role": "Strike aircraft",
+      "origin": "United Kingdom / Germany / Italy",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Wing Loong I": {
+      "name": "Wing Loong I",
+      "role": "Uncrewed ground attack aircraft",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "E-2C": {
+      "name": "E-2C",
+      "role": "Airborne early warning aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "S-3B": {
+      "name": "S-3B",
+      "role": "Unit",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "houseA_arm": {
+      "name": "houseA arm",
+      "role": "Fortification",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "house1arm": {
+      "name": "house1arm",
+      "role": "Fortification",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "Sandbox": {
+      "name": "Sandbox",
+      "role": "Fortification",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "Bunker": {
+      "name": "Bunker",
+      "role": "Fortification",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "outpost": {
+      "name": "outpost",
+      "role": "Fortification",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "outpost_road": {
+      "name": "outpost road",
+      "role": "Fortification",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "house2arm": {
+      "name": "house2arm",
+      "role": "Fortification",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Other"
+    },
+    "AH-1W": {
+      "name": "AH-1W",
+      "role": "Helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "Apache (commented-out group)": {
+      "name": "Apache (commented-out group)",
+      "role": "Attack helicopter",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "AH-64D_BLK_II": {
+      "name": "AH-64D Apache Longbow",
+      "role": "Attack helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "AH-64 Apache",
+      "classification": "Helicopter"
+    },
+    "CH-53E": {
+      "name": "CH-53E",
+      "role": "Helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "CH-47D": {
+      "name": "CH-47D",
+      "role": "Helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "CH-47 Chinook",
+      "classification": "Helicopter"
+    },
+    "Ka-27": {
+      "name": "Ka-27",
+      "role": "Helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "Ka-50": {
+      "name": "Ka-50 Black Shark",
+      "role": "Attack helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "Ka-50",
+      "classification": "Helicopter"
+    },
+    "Mi-24V": {
+      "name": "Mi-24V",
+      "role": "Helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "Mi-24 helicopter",
+      "classification": "Helicopter"
+    },
+    "Mi-26": {
+      "name": "Mi-26",
+      "role": "Helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "Mi-28N": {
+      "name": "Mi-28N",
+      "role": "Helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "Mi-8MT": {
+      "name": "Mi-8MTV-2",
+      "role": "Utility and transport helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "Mi-8 helicopter",
+      "classification": "Helicopter"
+    },
+    "OH-58D": {
+      "name": "OH-58D",
+      "role": "Helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "SA342L": {
+      "name": "SA 342 Gazelle L",
+      "role": "Light attack helicopter",
+      "origin": "France",
+      "era": "",
+      "photo": "SA 342 Gazelle helicopter",
+      "classification": "Helicopter"
+    },
+    "SA342M": {
+      "name": "SA 342 Gazelle M",
+      "role": "Light anti-tank helicopter",
+      "origin": "France",
+      "era": "",
+      "photo": "SA 342 Gazelle helicopter",
+      "classification": "Helicopter"
+    },
+    "SA342Mistral": {
+      "name": "SA 342 Gazelle Mistral",
+      "role": "Light air-defense helicopter",
+      "origin": "France",
+      "era": "",
+      "photo": "SA 342 Gazelle helicopter",
+      "classification": "Helicopter"
+    },
+    "SH-60B": {
+      "name": "SH-60B",
+      "role": "Helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "UH-1H": {
+      "name": "UH-1H Huey",
+      "role": "Utility helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "UH-1 Huey",
+      "classification": "Helicopter"
+    },
+    "UH-60A": {
+      "name": "UH-60A",
+      "role": "Helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Helicopter"
+    },
+    "Soldier AK": {
+      "name": "Soldier AK",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Soldier M4 GRG": {
+      "name": "Soldier M4 GRG",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Infantry AK Ins": {
+      "name": "Infantry AK Ins",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Soldier M249": {
+      "name": "Soldier M249",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Soldier M4": {
+      "name": "Soldier M4",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Paratrooper AKS-74": {
+      "name": "Paratrooper AKS-74",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Paratrooper RPG-16": {
+      "name": "Paratrooper RPG-16",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Infantry AK": {
+      "name": "Infantry AK",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Infantry AK ver2": {
+      "name": "Infantry AK ver2",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "Infantry AK ver3": {
+      "name": "Infantry AK ver3",
+      "role": "Infantry",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "soldier_wwii_br_01": {
+      "name": "British WWII infantry",
+      "role": "Infantry",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "soldier_mauser98": {
+      "name": "Mauser-equipped infantry",
+      "role": "Infantry",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "soldier_wwii_us": {
+      "name": "US WWII infantry",
+      "role": "Infantry",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Infantry"
+    },
+    "leander-gun-achilles": {
+      "name": "leander-gun-achilles",
+      "role": "Naval vessel",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Type_071": {
+      "name": "Type 071",
+      "role": "Naval vessel",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "leander-gun-andromeda": {
+      "name": "leander-gun-andromeda",
+      "role": "Naval vessel",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "leander-gun-ariadne": {
+      "name": "leander-gun-ariadne",
+      "role": "Naval vessel",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "USS_Arleigh_Burke_IIa": {
+      "name": "USS Arleigh Burke IIa",
+      "role": "Naval vessel",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Dry-cargo ship-2": {
+      "name": "Dry-cargo ship-2",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Dry-cargo ship-1": {
+      "name": "Dry-cargo ship-1",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "CastleClass_01": {
+      "name": "Castle-class",
+      "role": "Corvette",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "CHAP_Project22160": {
+      "name": "CHAP Project22160",
+      "role": "Naval vessel",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "ZWEZDNY": {
+      "name": "ZWEZDNY",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "leander-gun-condell": {
+      "name": "leander-gun-condell",
+      "role": "Naval vessel",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "052B": {
+      "name": "052B",
+      "role": "Naval vessel",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "052C": {
+      "name": "052C",
+      "role": "Naval vessel",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "054A": {
+      "name": "054A",
+      "role": "Naval vessel",
+      "origin": "China",
+      "era": "",
+      "photo": "Type 054A frigate",
+      "classification": "Ship"
+    },
+    "ALBATROS": {
+      "name": "Albatros-class",
+      "role": "Corvette",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "HandyWind": {
+      "name": "HandyWind",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "hms_invincible": {
+      "name": "hms invincible",
+      "role": "Naval vessel",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "La_Combattante_II": {
+      "name": "La Combattante II",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "BDK-775": {
+      "name": "Project 775 Ropucha",
+      "role": "Landing ship",
+      "origin": "Poland / Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "leander-gun-lynch": {
+      "name": "leander-gun-lynch",
+      "role": "Naval vessel",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "MOLNIYA": {
+      "name": "Molniya-class",
+      "role": "Missile boat",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "MOSCOW": {
+      "name": "Moskva",
+      "role": "Guided missile cruiser",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "NEUSTRASH": {
+      "name": "Neustrashimy-class",
+      "role": "Frigate",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "PERRY": {
+      "name": "PERRY",
+      "role": "Naval vessel",
+      "origin": "United States",
+      "era": "",
+      "photo": "Oliver Hazard Perry-class frigate",
+      "classification": "Ship"
+    },
+    "PIOTR": {
+      "name": "Pyotr Velikiy",
+      "role": "Battlecruiser",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "REZKY": {
+      "name": "Rezky",
+      "role": "Frigate",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Seawise_Giant": {
+      "name": "Seawise Giant",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "speedboat": {
+      "name": "speedboat",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Ship_Tilde_Supply": {
+      "name": "Ship Tilde Supply",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "ELNYA": {
+      "name": "ELNYA",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "TICONDEROG": {
+      "name": "TICONDEROG",
+      "role": "Naval vessel",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "HarborTug": {
+      "name": "HarborTug",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Higgins_boat": {
+      "name": "Higgins boat",
+      "role": "Landing craft",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "LST_Mk2": {
+      "name": "LST Mk2",
+      "role": "Naval vessel",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Schnellboot_type_S130": {
+      "name": "Schnellboot type S130",
+      "role": "Naval vessel",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Uboat_VIIC": {
+      "name": "Uboat VIIC",
+      "role": "Naval vessel",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "USS_Samuel_Chase": {
+      "name": "USS Samuel Chase",
+      "role": "Naval vessel",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "Type 093": {
+      "name": "Type 093",
+      "role": "Submarine",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "santafe": {
+      "name": "ARA Santa Fe",
+      "role": "Submarine",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "SOM": {
+      "name": "SOM",
+      "role": "Submarine",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "KILO": {
+      "name": "Kilo-class",
+      "role": "Submarine",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Ship"
+    },
+    "An-26B": {
+      "name": "An-26B",
+      "role": "Transport aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "An-30M": {
+      "name": "An-30M",
+      "role": "Transport aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "A-50": {
+      "name": "Beriev A-50",
+      "role": "Airborne early warning aircraft",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "KJ-2000": {
+      "name": "KJ-2000",
+      "role": "Transport aircraft",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "C-130": {
+      "name": "C-130",
+      "role": "Transport aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "C-130 Hercules aircraft",
+      "classification": "Transport"
+    },
+    "C-17A": {
+      "name": "C-17A",
+      "role": "Transport aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "IL-76MD": {
+      "name": "Il-76MD",
+      "role": "Transport aircraft",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "Tu-95MS": {
+      "name": "Tu-95MS",
+      "role": "Strategic bomber",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Yak-40": {
+      "name": "Yak-40",
+      "role": "Transport aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "AA8": {
+      "name": "AA8",
+      "role": "Support vehicle",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Ural-4320 APA-5D": {
+      "name": "Ural-4320 APA-5D",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "ZiL-131 APA-80": {
+      "name": "ZiL-131 APA-80",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Tigr_233036": {
+      "name": "GAZ Tigr",
+      "role": "Armored utility vehicle",
+      "origin": "Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Armored"
+    },
+    "ATZ-5": {
+      "name": "ATZ-5",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "ATZ-60_Maz": {
+      "name": "ATZ-60 Maz",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Bedford_MWD": {
+      "name": "Bedford MWD",
+      "role": "Support vehicle",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Blitz_36-6700A": {
+      "name": "Blitz 36-6700A",
+      "role": "Support vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "CCKW_353": {
+      "name": "CCKW 353",
+      "role": "Support vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Predator GCS": {
+      "name": "Predator ground control station",
+      "role": "Support unit",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Predator TrojanSpirit": {
+      "name": "Trojan Spirit",
+      "role": "Communications vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "SKP-11": {
+      "name": "SKP-11",
+      "role": "Support vehicle",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Ural ATsP-6": {
+      "name": "Ural ATsP-6",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "ATMZ-5": {
+      "name": "ATMZ-5",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "ATZ-10": {
+      "name": "ATZ-10",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "GAZ-3307": {
+      "name": "GAZ-3307",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "GAZ-3308": {
+      "name": "GAZ-3308",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "GAZ-66": {
+      "name": "GAZ-66",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "HEMTT TFFT": {
+      "name": "HEMTT TFFT",
+      "role": "Support vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Hummer": {
+      "name": "HMMWV",
+      "role": "Utility vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Horch_901_typ_40_kfz_21": {
+      "name": "Horch 901 typ 40 kfz 21",
+      "role": "Support vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "IKARUS Bus": {
+      "name": "IKARUS Bus",
+      "role": "Support vehicle",
+      "origin": "Hungary",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Sd_Kfz_2": {
+      "name": "Sd Kfz 2",
+      "role": "Support vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Sd_Kfz_7": {
+      "name": "Sd Kfz 7",
+      "role": "Support vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "KAMAZ Truck": {
+      "name": "KAMAZ Truck",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "KrAZ6322": {
+      "name": "KrAZ6322",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Kubelwagen_82": {
+      "name": "Kubelwagen 82",
+      "role": "Support vehicle",
+      "origin": "Germany",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Land_Rover_101_FC": {
+      "name": "Land Rover 101 FC",
+      "role": "Support vehicle",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Land_Rover_109_S3": {
+      "name": "Land Rover 109 S3",
+      "role": "Support vehicle",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "LAZ Bus": {
+      "name": "LAZ bus",
+      "role": "Transport vehicle",
+      "origin": "Soviet Union",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "LiAZ Bus": {
+      "name": "LiAZ bus",
+      "role": "Transport vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "M30_CC": {
+      "name": "M30 CC",
+      "role": "Support vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "M4_Tractor": {
+      "name": "M4 Tractor",
+      "role": "Support vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "M 818": {
+      "name": "M 818",
+      "role": "Support vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "MAZ-6303": {
+      "name": "MAZ-6303",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "M978 HEMTT Tanker": {
+      "name": "M978 HEMTT Tanker",
+      "role": "Support vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Type_98_So_Da": {
+      "name": "Type 98 So Da",
+      "role": "Support vehicle",
+      "origin": "Japan",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "TZ-22_KrAZ": {
+      "name": "TZ-22 KrAZ",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "UAZ-469": {
+      "name": "UAZ-469",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Ural-375": {
+      "name": "Ural-375",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Ural-4320-31": {
+      "name": "Ural-4320-31",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Ural-4320T": {
+      "name": "Ural-4320T",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Ural-375 PBU": {
+      "name": "Ural-375 PBU",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "VAZ Car": {
+      "name": "VAZ Car",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Willys_MB": {
+      "name": "Willys MB",
+      "role": "Support vehicle",
+      "origin": "United States",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "ZIL-131 KUNG": {
+      "name": "ZIL-131 KUNG",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "ZIL-135": {
+      "name": "ZIL-135",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "ZIL-4331": {
+      "name": "ZIL-4331",
+      "role": "Support vehicle",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "Trolley bus": {
+      "name": "Trolley bus",
+      "role": "Support vehicle",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "",
+      "classification": "Unarmed"
+    },
+    "CHAP_PGZ09": {
+      "name": "CHAP PGZ09",
+      "role": "Air defense",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "AAA"
+    },
+    "rapier_fsa_blindfire_radar / rapier_fsa_launcher / rapier_fsa_optical_tracker_unit / M 818": {
+      "name": "Rapier",
+      "role": "Surface-to-air missile system",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "S-300PS 64H6E sr / S-300PS 54K6 cp / S-300PS 40B6M tr / S-300PS 5P85C ln / Ural-375": {
+      "name": "S-300PS (SA-10)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "SA-11 Buk SR 9S18M1 / SA-11 Buk CC 9S470M1 / SA-11 Buk LN 9A310M1 / Ural-375": {
+      "name": "Buk (SA-11)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "snr s-125 tr / 5p73 s-125 ln / p-19 s-125 sr / ZSU-23-4 Shilka / Ural-375": {
+      "name": "S-125 (SA-3)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Kub 1S91 str / Kub 2P25 ln / Ural-375": {
+      "name": "Kub (SA-6)",
+      "role": "Surface-to-air missile system",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "SAM"
+    },
+    "Mirage-F1CH": {
+      "name": "Mirage-F1CH",
+      "role": "Fighter",
+      "origin": "France",
+      "era": "",
+      "photo": "Mirage F1 aircraft",
+      "classification": "CAP"
+    },
+    "Mirage-F1BD": {
+      "name": "Mirage-F1BD",
+      "role": "Fighter / trainer",
+      "origin": "France",
+      "era": "",
+      "photo": "Mirage F1 aircraft",
+      "classification": "CAP"
+    },
+    "WingLoong-I": {
+      "name": "Wing Loong I",
+      "role": "Uncrewed aircraft",
+      "origin": "China",
+      "era": "",
+      "photo": "",
+      "classification": "Attacker"
+    },
+    "Il-76MD": {
+      "name": "Il-76MD",
+      "role": "Transport aircraft",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "",
+      "classification": "Transport"
+    },
+    "SA342Minigun": {
+      "name": "SA 342 Gazelle Minigun",
+      "role": "Light armed reconnaissance helicopter",
+      "origin": "France",
+      "era": "",
+      "photo": "SA 342 Gazelle helicopter",
+      "classification": "Helicopter"
+    },
+    "Mi-24P": {
+      "name": "Mi-24P Hind",
+      "role": "Attack and assault transport helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "Mi-24 helicopter",
+      "classification": "Helicopter"
+    },
+    "Ka-50_3": {
+      "name": "Ka-50 Black Shark III",
+      "role": "Attack helicopter",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "Ka-50",
+      "classification": "Helicopter"
+    },
+    "OH58D": {
+      "name": "OH-58D Kiowa Warrior",
+      "role": "Armed reconnaissance helicopter",
+      "origin": "Not catalogued",
+      "era": "",
+      "photo": "Bell OH-58 Kiowa",
+      "classification": "Helicopter"
+    },
+    "CH-47Fbl1": {
+      "name": "CH-47F Chinook",
+      "role": "Heavy-lift transport helicopter",
+      "origin": "United States",
+      "era": "",
+      "photo": "CH-47 Chinook",
+      "classification": "Helicopter"
+    },
+    "SpitfireLFMkIXCW": {
+      "name": "Spitfire LF Mk. IX CW",
+      "role": "Piston-engine combat aircraft",
+      "origin": "United Kingdom",
+      "era": "",
+      "photo": "",
+      "classification": "CAP"
+    },
+    "P-51D": {
+      "name": "P-51D Mustang",
+      "role": "Fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "P-51 Mustang",
+      "classification": "CAP"
+    },
+    "P-47D-40": {
+      "name": "P-47D-40",
+      "role": "Piston-engine combat aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "Republic P-47 Thunderbolt",
+      "classification": "CAP"
+    },
+    "FW-190A8": {
+      "name": "Fw 190 A-8",
+      "role": "Piston-engine combat aircraft",
+      "origin": "Germany",
+      "era": "",
+      "photo": "Focke Wulf Fw 190",
+      "classification": "CAP"
+    },
+    "L-39C": {
+      "name": "L-39C Albatros",
+      "role": "Jet trainer / light attack aircraft",
+      "origin": "Czechoslovakia",
+      "era": "",
+      "photo": "Aero L-39 Albatros",
+      "classification": "Attacker"
+    },
+    "MiG-29G": {
+      "name": "MiG-29G",
+      "role": "Fighter / air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "MiG-29 aircraft",
+      "classification": "CAP"
+    },
+    "A-10A": {
+      "name": "A-10A Thunderbolt II",
+      "role": "Close air support aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "A-10 Thunderbolt II",
+      "classification": "Attacker"
+    },
+    "MiG-29 Fulcrum": {
+      "name": "MiG-29A Fulcrum",
+      "role": "Fighter / air defense",
+      "origin": "Soviet Union / Russia",
+      "era": "",
+      "photo": "MiG-29 aircraft",
+      "classification": "CAP"
+    },
+    "A-10C_2": {
+      "name": "A-10C II Thunderbolt II",
+      "role": "Close air support aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "A-10 Thunderbolt II",
+      "classification": "Attacker"
+    },
+    "Mirage-F1EE": {
+      "name": "Mirage F1EE",
+      "role": "Fighter / air defense",
+      "origin": "France",
+      "era": "",
+      "photo": "Mirage F1 aircraft",
+      "classification": "CAP"
+    },
+    "F-15ESE": {
+      "name": "F-15E Strike Eagle",
+      "role": "Multirole strike fighter",
+      "origin": "United States",
+      "era": "",
+      "photo": "F-15 Eagle",
+      "classification": "Attacker"
+    },
+    "C-130J-30": {
+      "name": "C-130J-30",
+      "role": "Transport aircraft",
+      "origin": "United States",
+      "era": "",
+      "photo": "C-130 Hercules aircraft",
+      "classification": "Transport"
+    },
+    "F-104G": {
+      "name": "F-104 Starfighter",
+      "role": "Supersonic fighter / interceptor",
+      "origin": "United States",
+      "era": "Cold War",
+      "classification": "CAP",
+      "photo": ""
+    }
+  },
+  "mission_images": {}
+}

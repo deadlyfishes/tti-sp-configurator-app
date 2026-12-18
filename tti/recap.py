@@ -1,0 +1,111 @@
+"""Read-only projection of the currently edited mission, not a runtime simulation."""
+from collections import defaultdict
+from dataclasses import dataclass
+from tti.core import fields,unquote
+from tti.qol import location,dependencies,different,SECTIONS
+from tti.presentation import human,display
+from tti.datapack import setting
+from tti.rosters import pool_name
+from tti.identity import identity,current_era,ERAS
+PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts'}
+@dataclass
+class Entry:
+    page:int
+    section:str
+    label:str
+    original:str
+    current:str
+    note:str=''
+    target:tuple=()
+    changed:bool=False
+def pretty(f,v):
+    if f.kind=='bool':return 'Enabled' if v=='true' else 'Disabled'
+    if f.kind=='string':return display(unquote(v)) if f.key in ('mission_era','voice_lines_audio','respawnA2aConstantMethod','ctld_load_method','csar_load_method','fighter_jet_combat_mode') else unquote(v)
+    if '_MissionDist_' in f.key:return v+' NM'
+    if f.kind=='number' and ('seconds' in f.context.lower() or 'respawn_time_' in f.key):
+        try:
+            n=int(float(v));return f'{n//60} min {n%60} sec'
+        except ValueError:pass
+    return v
+def snapshot(model,pack):
+    vals={}; names={}; scalars=[]
+    for n,s in model.scripts.items():
+        for f in fields(s):
+            if f.kind=='pool':continue
+            v=model.changes.get(n,{}).get(f.line,f.value)
+            name,desc=setting(pack,n,f.key,human(f.key),f.context)
+            vals[f.key]=v; names[f.key]=name; scalars.append((n,f,v,name,desc))
+    entries=[]
+    from tti.ai_loadouts import stations,values
+    for k,t in model.ai.templates.items():
+        current=model.ai.current(k)
+        entries.append(Entry(9,'Blue AI' if '_Blue_' in k[0] else 'Red AI',t.aircraft+' — '+t.name,str(len(stations(t.payload)))+' stations',str(len(stations(current)))+' stations',str(values(current))+'; '+str(stations(current)),('ai',*k),k in model.ai.changes))
+    for n,f,v,name,desc in scalars:
+        p,sec=location(n,f.key)
+        inactive=[names.get(k,k) for k,expected in dependencies(f.key) if k in vals and vals[k]!=expected]
+        note=('Inactive under current configuration: '+', '.join(inactive)+'. ' if inactive else '')+desc
+        entries.append(Entry(p,sec,name,pretty(f,f.value),pretty(f,v),note,('setting',n,f.key),different(model,n,f)))
+    for s in model.slots:
+        typ=s.aircraft; name=pack['units'].get(typ,{}).get('name',typ)
+        entries.append(Entry(2,'Aircraft availability',name+' — '+str(s.count)+' slot(s)','Available','Disabled' if s.group_id in model.disabled else 'Available',f'{s.count} player slot(s)',('slot',s.group_id),s.group_id in model.disabled))
+    before=defaultdict(set); after=defaultdict(set)
+    for n,s in model.scripts.items():
+        for f in fields(s):
+            if f.kind=='pool':
+                before[n,f.table]
+                if f.value=='true':before[n,f.table].add(f.key)
+    for n,s in model.edited().items():
+        for f in fields(s):
+            if f.kind=='pool':
+                after[n,f.table]
+                if f.value=='true':after[n,f.table].add(f.key)
+    era=ERAS.get(current_era(model),'Modern')
+    for n,t in sorted(before.keys()|after.keys()):
+        old,new=before[n,t],after[n,t]
+        p=4 if n.startswith('Air Mission') else 5 if n.startswith('Ground Mission') else 6 if n.startswith('RAT') else 8
+        sec='Aircraft spawn pools' if p==4 else 'Convoy settings & rosters' if p==5 and 'CONVOY' in t.upper() else 'Ground unit spawn pools' if p==5 else 'Traffic spawn pools' if p==6 else 'CSAR hostile spawn pools'
+        active=('Other era' if 'Mission Spawns' in n and not n.endswith(era+'.lua') else 'Configured roster')
+        count=f'{len(new)} templates'
+        note=f'{active}; permitted template types, not simultaneous spawned units.\n'+', '.join(sorted(new))
+        if old!=new:note+='\nAdded: '+(', '.join(sorted(new-old)) or 'None')+'\nRemoved: '+(', '.join(sorted(old-new)) or 'None')
+        entries.append(Entry(p,sec,pool_name(t)+' — '+n.removesuffix('.lua'),f'{len(old)} templates',count,note,('pool',n,t),old!=new))
+    bands=[]
+    for pre,name in [('MR','Easy ground'),('AG','Hard ground'),('SEAD','SEAD'),('AGH','Helicopter'),('INF','Infantry')]:
+        try:
+            lo=float(vals[pre+'_MissionDist_Min']); hi=float(vals[pre+'_MissionDist_Max'])
+            bands.append((name,lo,hi,vals.get('randomAnyZone_'+pre)=='true'))
+        except (KeyError,ValueError):pass
+    warnings=[]
+    try:
+        maxair=float(vals['maxActiveEnemyAirGroups'])
+        if maxair>10:warnings.append('Enemy air group limit exceeds 10, the performance-safe amount recommended in the supplied Mission Settings.lua comment. Actual frame rate depends on hardware and mission activity.')
+        if float(vals['maxConstantAirGroupsAllowed'])>maxair:warnings.append('Constant enemy group limit exceeds total active enemy group limit (documented constraint).')
+    except (KeyError,ValueError):pass
+    for name,lo,hi,ignore in bands:
+        if not ignore and (lo<0 or hi<lo):warnings.append(f'{name}: invalid configured distance band.')
+    if vals.get('tti_enableMissionZonePersistence')=='false':warnings.append('Persistence off is configured; the supplied v2.8.2a runtime can override this value. See Documentation.')
+    # The supplied performance suggestions specifically identify these features.
+    for k,label in [('convoy_missions_autostart','Ground convoy autostart'),('ship_convoy_missions_autostart','Ship convoy autostart'),('airboss_enable','Airboss'),('atis_enable','ATIS'),('enable_sc_cvn_deck_template_on_start','Carrier deck statics')]:
+        if vals.get(k)=='true':warnings.append(label+' enabled; supplied performance guide recommends disabling it when unused.')
+    rat=[k for k,v in vals.items() if k.startswith('random_') and 'traffic' in k and v=='true']
+    if rat:warnings.append(f'{len(rat)} random traffic categories enabled; supplied performance guide recommends limiting unused traffic.')
+    warnings.extend(model.validate())
+    entries.sort(key=lambda e:(e.page,SECTIONS.get(e.page,[]).index(e.section) if e.section in SECTIONS.get(e.page,[]) else 99))
+    return entries,bands,warnings
+def report(model,pack,changed=False):
+    entries,bands,warnings=snapshot(model,pack)
+    name,version,terrain=identity(model)
+    lines=[name+' '+version,'Terrain: '+terrain+' | Era: '+ERAS.get(current_era(model),current_era(model)),'Configured values (not an in-game runtime guarantee).','']
+    if warnings:lines+=['REVIEW',*['- '+w for w in warnings],'']
+    for p,title in PAGE_NAMES.items():
+        rows=[e for e in entries if e.page==p and (not changed or e.changed)]
+        if not rows:continue
+        lines += [title.upper()]
+        last=None
+        for e in rows:
+            if e.section!=last:lines.append('  '+e.section);last=e.section
+            lines.append('    '+e.label+': '+(e.original+' → ' if changed else '')+e.current)
+            if e.target[0]=='pool' or e.note.startswith('Inactive'):lines.append('      '+e.note.replace('\n','\n      '))
+        lines.append('')
+    if changed and not any(e.changed for e in entries):lines.append('No modifications from imported defaults.')
+    return '\n'.join(lines)

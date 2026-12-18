@@ -1,0 +1,552 @@
+{
+  "F-16 Fighting Falcon": {
+    "file": "photos/f-16-fighting-falcon.jpg",
+    "title": "File:A USAF F-16 pilot breaking right on final approach over northern Las Vegas.jpg",
+    "author": "Master Sgt. Benjamin Bloker",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:A_USAF_F-16_pilot_breaking_right_on_final_approach_over_northern_Las_Vegas.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/A_USAF_F-16_pilot_breaking_right_on_final_approach_over_northern_Las_Vegas.jpg/500px-A_USAF_F-16_pilot_breaking_right_on_final_approach_over_northern_Las_Vegas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "F-15 Eagle": {
+    "file": "photos/f-15-eagle.jpg",
+    "title": "File:F-15 vertical deploy.jpg",
+    "author": "Staff Sergeant Jeffrey Allen",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:F-15_vertical_deploy.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/F-15_vertical_deploy.jpg/500px-F-15_vertical_deploy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "F-14 Tomcat": {
+    "file": "photos/f-14-tomcat.jpg",
+    "title": "File:F-14A Tomcat over Iraq during Southern Watch.jpg",
+    "author": "Cdr. David Baranek, U.S. Navy photo 330-CFD-DN-SD-00-03487",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:F-14A_Tomcat_over_Iraq_during_Southern_Watch.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/F-14A_Tomcat_over_Iraq_during_Southern_Watch.jpg/500px-F-14A_Tomcat_over_Iraq_during_Southern_Watch.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "F/A-18 Hornet": {
+    "file": "photos/f-a-18-hornet.jpg",
+    "title": "File:011218-N-9769P-047 F-A-18 With Weapons Ready for Mission.jpg",
+    "author": "U.S. Navy photo by Photographer's Mate 3rd Class Jayme Pastoric.",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:011218-N-9769P-047_F-A-18_With_Weapons_Ready_for_Mission.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/011218-N-9769P-047_F-A-18_With_Weapons_Ready_for_Mission.jpg/500px-011218-N-9769P-047_F-A-18_With_Weapons_Ready_for_Mission.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "A-10 Thunderbolt II": {
+    "file": "photos/a-10-thunderbolt-ii.jpg",
+    "title": "File:US Air Force A-10 Thunderbolt II formation flight over Wake Island - June 2025.jpg",
+    "author": "Senior Airman Audree Campbell, USAF",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:US_Air_Force_A-10_Thunderbolt_II_formation_flight_over_Wake_Island_-_June_2025.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/US_Air_Force_A-10_Thunderbolt_II_formation_flight_over_Wake_Island_-_June_2025.jpg/500px-US_Air_Force_A-10_Thunderbolt_II_formation_flight_over_Wake_Island_-_June_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "AH-64 Apache": {
+    "file": "photos/ah-64-apache.jpg",
+    "title": "File:AH-64 Apache front quarter.jpg",
+    "author": "DiverAndy1",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:AH-64_Apache_front_quarter.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/AH-64_Apache_front_quarter.jpg/500px-AH-64_Apache_front_quarter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "UH-1 Huey": {
+    "file": "photos/uh-1-huey.jpg",
+    "title": "File:OCSD Duke 6 Bell UH 1H N186SD by Don Ramey Logan.jpg",
+    "author": "Don Ramey Logan",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:OCSD_Duke_6_Bell_UH_1H_N186SD_by_Don_Ramey_Logan.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/OCSD_Duke_6_Bell_UH_1H_N186SD_by_Don_Ramey_Logan.jpg/500px-OCSD_Duke_6_Bell_UH_1H_N186SD_by_Don_Ramey_Logan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "CH-47 Chinook": {
+    "file": "photos/ch-47-chinook.jpg",
+    "title": "File:An Army CH-47 Chinook helicopter during a training exercise (210120-A-II094-096M).jpg",
+    "author": "Elena Baladelli (according to Exif data)",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:An_Army_CH-47_Chinook_helicopter_during_a_training_exercise_(210120-A-II094-096M).jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/An_Army_CH-47_Chinook_helicopter_during_a_training_exercise_%28210120-A-II094-096M%29.jpg/500px-An_Army_CH-47_Chinook_helicopter_during_a_training_exercise_%28210120-A-II094-096M%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "F-4 Phantom II": {
+    "file": "photos/f-4-phantom-ii.jpg",
+    "title": "File:McDonnell Douglas F-4 Phantom II - A742758.jpg",
+    "author": "Rjcastillo",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_F-4_Phantom_II_-_A742758.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/McDonnell_Douglas_F-4_Phantom_II_-_A742758.jpg/500px-McDonnell_Douglas_F-4_Phantom_II_-_A742758.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "P-51 Mustang": {
+    "file": "photos/p-51-mustang.jpg",
+    "title": "File:P-51 Mustang edit1.jpg",
+    "author": "U.S. Air Force photo by Tech. Sgt. Ben Bloker",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:P-51_Mustang_edit1.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/P-51_Mustang_edit1.jpg/500px-P-51_Mustang_edit1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "MiG-21": {
+    "file": "photos/mig-21.jpg",
+    "title": "File:MiG-21 number 01, Polish Aviation Museum, 39 Jana Pawła II Avenue, Kraków, Poland.jpg",
+    "author": "Igor123121",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:MiG-21_number_01,_Polish_Aviation_Museum,_39_Jana_Paw%C5%82a_II_Avenue,_Krak%C3%B3w,_Poland.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/MiG-21_number_01%2C_Polish_Aviation_Museum%2C_39_Jana_Paw%C5%82a_II_Avenue%2C_Krak%C3%B3w%2C_Poland.jpg/500px-MiG-21_number_01%2C_Polish_Aviation_Museum%2C_39_Jana_Paw%C5%82a_II_Avenue%2C_Krak%C3%B3w%2C_Poland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Mi-8 helicopter": {
+    "file": "photos/mi-8-helicopter.jpg",
+    "title": "File:Mi-8 Kyiv Museum 2018 G1.jpg",
+    "author": "George Chernilevsky",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mi-8_Kyiv_Museum_2018_G1.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Mi-8_Kyiv_Museum_2018_G1.jpg/500px-Mi-8_Kyiv_Museum_2018_G1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Mi-24 helicopter": {
+    "file": "photos/mi-24-helicopter.jpg",
+    "title": "File:3368 Czech Republic Air Force Mil Mi-24V Hind E ILA Berlin 2016 03.jpg",
+    "author": "Julian Herzog (Website)",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:3368_Czech_Republic_Air_Force_Mil_Mi-24V_Hind_E_ILA_Berlin_2016_03.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/3368_Czech_Republic_Air_Force_Mil_Mi-24V_Hind_E_ILA_Berlin_2016_03.jpg/500px-3368_Czech_Republic_Air_Force_Mil_Mi-24V_Hind_E_ILA_Berlin_2016_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Ka-50": {
+    "file": "photos/ka-50.jpg",
+    "title": "File:Ka-50.jpg",
+    "author": "Kobel",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ka-50.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Ka-50.jpg/500px-Ka-50.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "M1 Abrams": {
+    "file": "photos/m1-abrams.jpg",
+    "title": "File:M1-A1 Abrams Fire.jpg",
+    "author": "U.S. Navy photo by Photographer’s Mate 1st Class Ted Banks.",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:M1-A1_Abrams_Fire.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/M1-A1_Abrams_Fire.jpg/500px-M1-A1_Abrams_Fire.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "BMP-2": {
+    "file": "photos/bmp-2.jpg",
+    "title": "File:BMP-2 military parade rehearsal.jpg",
+    "author": "Фальшивомонетчик (original picture) SuperTank17 (crop)",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:BMP-2_military_parade_rehearsal.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/BMP-2_military_parade_rehearsal.jpg/500px-BMP-2_military_parade_rehearsal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "BMP-1": {
+    "file": "photos/bmp-1.jpg",
+    "title": "File:BMP-1 03.jpg",
+    "author": "Unknown (U.S. DoD Photos)",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:BMP-1_03.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/BMP-1_03.jpg/500px-BMP-1_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "T-72 tank": {
+    "file": "photos/t-72-tank.jpg",
+    "title": "File:A T-72 Main Battle Tank Prepares to Fire 15683.jpg",
+    "author": "Sgt. 1st Class Brent Hunt",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:A_T-72_Main_Battle_Tank_Prepares_to_Fire_15683.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/A_T-72_Main_Battle_Tank_Prepares_to_Fire_15683.jpg/500px-A_T-72_Main_Battle_Tank_Prepares_to_Fire_15683.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Patriot missile launcher": {
+    "file": "photos/patriot-missile-launcher.jpg",
+    "title": "File:Dutch Patriot missile in Poland 3.jpg",
+    "author": "Defensie",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dutch_Patriot_missile_in_Poland_3.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Dutch_Patriot_missile_in_Poland_3.jpg/500px-Dutch_Patriot_missile_in_Poland_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "MiG-29 aircraft": {
+    "file": "photos/mig-29-aircraft.jpg",
+    "title": "File:105 Polish Air Force MiG-29A Fulcrum ILA Berlin 2016 10.jpg",
+    "author": "Julian Herzog (Website)",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:105_Polish_Air_Force_MiG-29A_Fulcrum_ILA_Berlin_2016_10.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/105_Polish_Air_Force_MiG-29A_Fulcrum_ILA_Berlin_2016_10.jpg/500px-105_Polish_Air_Force_MiG-29A_Fulcrum_ILA_Berlin_2016_10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Sukhoi Su-27 aircraft": {
+    "file": "photos/sukhoi-su-27-aircraft.jpg",
+    "title": "File:Su-27 on landing.jpg",
+    "author": "Dmitry A. Mottl",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Su-27_on_landing.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Su-27_on_landing.jpg/500px-Su-27_on_landing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "M2 Bradley infantry fighting vehicle": {
+    "file": "photos/m2-bradley-infantry-fighting-vehicle.jpg",
+    "title": "File:A front view of an M2 Bradley infantry fighting vehicle (IFV), 2nd Armored Division (DA-ST-84-06794).jpg",
+    "author": "Unknown",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:A_front_view_of_an_M2_Bradley_infantry_fighting_vehicle_(IFV),_2nd_Armored_Division_(DA-ST-84-06794).jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/A_front_view_of_an_M2_Bradley_infantry_fighting_vehicle_%28IFV%29%2C_2nd_Armored_Division_%28DA-ST-84-06794%29.jpg/500px-A_front_view_of_an_M2_Bradley_infantry_fighting_vehicle_%28IFV%29%2C_2nd_Armored_Division_%28DA-ST-84-06794%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "BTR-80 armored personnel carrier": {
+    "file": "photos/btr-80-armored-personnel-carrier.jpg",
+    "title": "File:Moscow 2012 Victory Day Parade Rehearsal, BTR-80 APC, Russia.jpg",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Moscow_2012_Victory_Day_Parade_Rehearsal,_BTR-80_APC,_Russia.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Moscow_2012_Victory_Day_Parade_Rehearsal%2C_BTR-80_APC%2C_Russia.jpg/500px-Moscow_2012_Victory_Day_Parade_Rehearsal%2C_BTR-80_APC%2C_Russia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Leopard 2 main battle tank": {
+    "file": "photos/leopard-2-main-battle-tank.jpg",
+    "title": "File:Leopard 2 A5 in dust.jpg",
+    "author": "Boevaya mashina",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leopard_2_A5_in_dust.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Leopard_2_A5_in_dust.jpg/500px-Leopard_2_A5_in_dust.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "BMD-1": {
+    "file": "photos/bmd-1-airborne-vehicle.jpg",
+    "title": "File:BMD-1.JPG",
+    "author": "Olegvdv68",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:BMD-1.JPG",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/BMD-1.JPG/500px-BMD-1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "M113 APC": {
+    "file": "photos/m113-apc.jpg",
+    "title": "File:2022-10-15 M113 Pinatubo.jpg",
+    "author": "Rhk111",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2022-10-15_M113_Pinatubo.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/2022-10-15_M113_Pinatubo.jpg/500px-2022-10-15_M113_Pinatubo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "F-86 Sabre aircraft": {
+    "file": "photos/f-86-sabre-aircraft.jpg",
+    "title": "File:North American F-86F Sabre of the ROKAF.jpg",
+    "author": "Photographer: Mosbatho",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:North_American_F-86F_Sabre_of_the_ROKAF.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/North_American_F-86F_Sabre_of_the_ROKAF.jpg/500px-North_American_F-86F_Sabre_of_the_ROKAF.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "C-130 Hercules aircraft": {
+    "file": "photos/c-130-hercules-aircraft.jpg",
+    "title": "File:20180512 C-130J Super Hercules Dyess AFB Air Show 2018 1.jpg",
+    "author": "Balon Greyjoy",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:20180512_C-130J_Super_Hercules_Dyess_AFB_Air_Show_2018_1.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/20180512_C-130J_Super_Hercules_Dyess_AFB_Air_Show_2018_1.jpg/500px-20180512_C-130J_Super_Hercules_Dyess_AFB_Air_Show_2018_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "F-5 Tiger aircraft": {
+    "file": "photos/f-5-tiger-aircraft.jpg",
+    "title": "File:F-5 E Tiger II Mexico.jpg",
+    "author": "PurpleThursday",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:F-5_E_Tiger_II_Mexico.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/F-5_E_Tiger_II_Mexico.jpg/500px-F-5_E_Tiger_II_Mexico.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "F4U Corsair aircraft": {
+    "file": "photos/f4u-corsair-aircraft.jpg",
+    "title": "File:F4U-Corsair OE-EAS OTT 2013 06.jpg",
+    "author": "Julian Herzog (Website)",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:F4U-Corsair_OE-EAS_OTT_2013_06.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/F4U-Corsair_OE-EAS_OTT_2013_06.jpg/500px-F4U-Corsair_OE-EAS_OTT_2013_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Republic P-47 Thunderbolt": {
+    "file": "photos/republic-p-47-thunderbolt.jpg",
+    "title": "File:Republic P-47N Thunderbolt in flight.jpg",
+    "author": "US Air Force",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Republic_P-47N_Thunderbolt_in_flight.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Republic_P-47N_Thunderbolt_in_flight.jpg/500px-Republic_P-47N_Thunderbolt_in_flight.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Messerschmitt Bf 109": {
+    "file": "photos/messerschmitt-bf-109.jpg",
+    "title": "File:Messerschmitt Bf 109 1190 Duxford 2006 (01).jpg",
+    "author": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Messerschmitt_Bf_109_1190_Duxford_2006_(01).jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Messerschmitt_Bf_109_1190_Duxford_2006_%2801%29.jpg/500px-Messerschmitt_Bf_109_1190_Duxford_2006_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Focke Wulf Fw 190": {
+    "file": "photos/focke-wulf-fw-190.jpg",
+    "title": "File:Focke-Wulf Fw 190 (15083343579).jpg",
+    "author": "SDASM Archives",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Focke-Wulf_Fw_190_(15083343579).jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Focke-Wulf_Fw_190_%2815083343579%29.jpg/500px-Focke-Wulf_Fw_190_%2815083343579%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Mirage F1 aircraft": {
+    "file": "photos/mirage-f1-aircraft.jpg",
+    "title": "File:Mirage F1 - CAEA.jpg",
+    "author": "Duch",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mirage_F1_-_CAEA.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Mirage_F1_-_CAEA.jpg/500px-Mirage_F1_-_CAEA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "SA 342 Gazelle helicopter": {
+    "file": "photos/sa-342-gazelle-helicopter.jpg",
+    "title": "File:Heli Air Zermatt at Sion Airshow 1982 SA.342J Gazelle HB-XMU.jpg",
+    "author": "Anidaat",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Heli_Air_Zermatt_at_Sion_Airshow_1982_SA.342J_Gazelle_HB-XMU.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Heli_Air_Zermatt_at_Sion_Airshow_1982_SA.342J_Gazelle_HB-XMU.jpg/500px-Heli_Air_Zermatt_at_Sion_Airshow_1982_SA.342J_Gazelle_HB-XMU.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "AJS 37 Viggen aircraft": {
+    "file": "photos/ajs-37-viggen-aircraft.jpg",
+    "title": "File:SAAB AJS 37 Viggen 7-52-8915 - Flickr - Ragnhild & Neil Crawford.jpg",
+    "author": "Ragnhild&Neil Crawford from Sweden",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:SAAB_AJS_37_Viggen_7-52-8915_-_Flickr_-_Ragnhild_%26_Neil_Crawford.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/SAAB_AJS_37_Viggen_7-52-8915_-_Flickr_-_Ragnhild_%26_Neil_Crawford.jpg/500px-SAAB_AJS_37_Viggen_7-52-8915_-_Flickr_-_Ragnhild_%26_Neil_Crawford.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "AV-8B Harrier II aircraft": {
+    "file": "photos/av-8b-harrier-ii-aircraft.jpg",
+    "title": "File:A left side view of an AV-8B Harrier aircraft in flight during the joint US South Korean Exercise TEAM SPIRIT 87 DN-SN-89-05002.jpg",
+    "author": "PHCS Ron Bayles, USN",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:A_left_side_view_of_an_AV-8B_Harrier_aircraft_in_flight_during_the_joint_US_South_Korean_Exercise_TEAM_SPIRIT_87_DN-SN-89-05002.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/A_left_side_view_of_an_AV-8B_Harrier_aircraft_in_flight_during_the_joint_US_South_Korean_Exercise_TEAM_SPIRIT_87_DN-SN-89-05002.jpg/500px-A_left_side_view_of_an_AV-8B_Harrier_aircraft_in_flight_during_the_joint_US_South_Korean_Exercise_TEAM_SPIRIT_87_DN-SN-89-05002.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "MiG-15 fighter": {
+    "file": "photos/mig-15-fighter.jpg",
+    "title": "File:MiG-15 Museum Vinnytsia 2016 G1.jpg",
+    "author": "George Chernilevsky",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:MiG-15_Museum_Vinnytsia_2016_G1.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/MiG-15_Museum_Vinnytsia_2016_G1.jpg/500px-MiG-15_Museum_Vinnytsia_2016_G1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "MiG-19 fighter": {
+    "file": "photos/mig-19-fighter.jpg",
+    "title": "File:MiG-19 Farmer.jpg",
+    "author": "The original uploader was Victor12 at English Wikipedia., 2006-07-06 (original upload date)",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:MiG-19_Farmer.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/MiG-19_Farmer.jpg/500px-MiG-19_Farmer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "North American F-100 Super Sabre": {
+    "file": "photos/v08-north-american-f-100-super-sabre.jpg",
+    "title": "File:F-100 Airventure 2015.jpg",
+    "author": "Michaela Pereckas",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:F-100_Airventure_2015.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/F-100_Airventure_2015.jpg/960px-F-100_Airventure_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Resized and converted to JPEG"
+  },
+  "Polikarpov I-16": {
+    "file": "photos/v08-polikarpov-i-16.jpg",
+    "title": "File:Polikarpov I-16 republicano.jpg",
+    "author": "Angelmersaenz",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Polikarpov_I-16_republicano.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Polikarpov_I-16_republicano.jpg/960px-Polikarpov_I-16_republicano.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Resized and converted to JPEG"
+  },
+  "Boeing B-52 Stratofortress": {
+    "file": "photos/v08-boeing-b-52-stratofortress.jpg",
+    "title": "File:B-52 Stratofortress assigned to the 307th Bomb Wing (cropped).jpg",
+    "author": "Airman 1st Class Victor J. Caputo",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:B-52_Stratofortress_assigned_to_the_307th_Bomb_Wing_(cropped).jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/B-52_Stratofortress_assigned_to_the_307th_Bomb_Wing_%28cropped%29.jpg/960px-B-52_Stratofortress_assigned_to_the_307th_Bomb_Wing_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Resized and converted to JPEG"
+  },
+  "Stryker": {
+    "file": "photos/v08-stryker.jpg",
+    "title": "File:Stryker ICV front q.jpg",
+    "author": "U.S. Army",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Stryker_ICV_front_q.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/51/Stryker_ICV_front_q.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "changes": "Resized and converted to JPEG"
+  },
+  "T-62": {
+    "file": "photos/v08-t-62.jpg",
+    "title": "File:ParkPatriot2015part10-12.jpg",
+    "author": "Vitaly V. Kuzmin",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:ParkPatriot2015part10-12.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/ParkPatriot2015part10-12.jpg/960px-ParkPatriot2015part10-12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Resized and converted to JPEG"
+  },
+  "M60 tank": {
+    "file": "photos/v08-m60-tank.jpg",
+    "title": "File:M60 Patton Tank Fort Lewis Military Museum.jpg",
+    "author": "Articseahorse",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:M60_Patton_Tank_Fort_Lewis_Military_Museum.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/M60_Patton_Tank_Fort_Lewis_Military_Museum.jpg/960px-M60_Patton_Tank_Fort_Lewis_Military_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Resized and converted to JPEG"
+  },
+  "Bell OH-58 Kiowa": {
+    "file": "photos/v08-16724.jpg",
+    "title": "Bell OH-58 Kiowa",
+    "author": "Staff Sgt. Ryan Matson",
+    "license": "Public domain",
+    "license_url": "https://www.dvidshub.net/about/copyright",
+    "source": "https://www.dvidshub.net/image/16724/oh-58d-kiowa-warrior",
+    "image_url": "https://d1ldvf68ux039x.cloudfront.net/thumbs/photos/0603/16724/1000w_q95.jpg",
+    "changes": "Resized to JPEG; DoD imagery does not imply endorsement."
+  },
+  "Aero L-39 Albatros": {
+    "file": "photos/v08-7725389.jpg",
+    "title": "Aero L-39 Albatros",
+    "author": "Airman 1st Class Zachary Foster",
+    "license": "Public domain",
+    "license_url": "https://www.dvidshub.net/about/copyright",
+    "source": "https://www.dvidshub.net/image/7725389/world-wide-aircraft-make-appearance-sun-n-fun",
+    "image_url": "https://d1ldvf68ux039x.cloudfront.net/thumbs/photos/2304/7725389/1000w_q95.jpg",
+    "changes": "Resized to JPEG; DoD imagery does not imply endorsement."
+  },
+  "Boeing B-17 Flying Fortress": {
+    "file": "photos/v08-7340902.jpg",
+    "title": "Boeing B-17 Flying Fortress",
+    "author": "Senior Master Sgt. Vincent De Groot",
+    "license": "Public domain",
+    "license_url": "https://www.dvidshub.net/about/copyright",
+    "source": "https://www.dvidshub.net/image/7340902/b-17-take-off",
+    "image_url": "https://d1ldvf68ux039x.cloudfront.net/thumbs/photos/2207/7340902/1000w_q95.jpg",
+    "changes": "Resized to JPEG; DoD imagery does not imply endorsement."
+  },
+  "Dassault Mirage 2000": {
+    "file": "photos/v08-9765136.jpg",
+    "title": "Dassault Mirage 2000",
+    "author": "Master Sgt. Sarah McClanahan",
+    "license": "Public domain",
+    "license_url": "https://www.dvidshub.net/about/copyright",
+    "source": "https://www.dvidshub.net/image/9765136/kentucky-airmen-provide-tactical-airlift-rafl26-formation-flight",
+    "image_url": "https://d1ldvf68ux039x.cloudfront.net/thumbs/photos/2606/9765136/1000w_q95.jpg",
+    "changes": "Resized to JPEG; DoD imagery does not imply endorsement."
+  },
+  "Rockwell B-1 Lancer": {
+    "file": "photos/v011-rockwell-b-1-lancer.jpg",
+    "title": "File:B-1B_air_refueling.jpg",
+    "author": "USAF",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:B-1B_air_refueling.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/B-1B_air_refueling.jpg/500px-B-1B_air_refueling.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Aermacchi MB-339": {
+    "file": "photos/v011-aermacchi-mb-339.jpg",
+    "title": "File:MB339_-_RIAT_2008_(2674540983).jpg",
+    "author": "Tim Felce (Airwolfhound)",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:MB339_-_RIAT_2008_(2674540983).jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/MB339_-_RIAT_2008_%282674540983%29.jpg/500px-MB339_-_RIAT_2008_%282674540983%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "TOS-1": {
+    "file": "photos/v011-tos-1.jpg",
+    "title": "File:Army2016-487.jpg",
+    "author": "Vitaly V. Kuzmin",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Army2016-487.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Army2016-487.jpg/500px-Army2016-487.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "2S1 Gvozdika": {
+    "file": "photos/v011-2s1-gvozdika.jpg",
+    "title": "File:6742_-_Moscow_-_Poklonnaya_Hill_-_Tank.JPG",
+    "author": "Andrew Bossi",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:6742_-_Moscow_-_Poklonnaya_Hill_-_Tank.JPG",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/6742_-_Moscow_-_Poklonnaya_Hill_-_Tank.JPG/500px-6742_-_Moscow_-_Poklonnaya_Hill_-_Tank.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "changes": "Wikimedia-generated thumbnail; displayed scaled"
+  },
+  "Type 054A frigate": {
+    "file": "photos/v011-054a.jpg",
+    "title": "File:Fleet in Nan Hai.jpg",
+    "author": "Took-ranch",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Fleet_in_Nan_Hai.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Fleet_in_Nan_Hai.jpg",
+    "changes": "Displayed scaled"
+  },
+  "Oliver Hazard Perry-class frigate": {
+    "file": "photos/v011-perry.jpg",
+    "title": "File:USS Oliver Hazard Perry (FFG-7) underway at sea in late 1977.jpg",
+    "author": "Bath Iron Works / U.S. Navy Naval History and Heritage Command",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:USS_Oliver_Hazard_Perry_%28FFG-7%29_underway_at_sea_in_late_1977.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/USS_Oliver_Hazard_Perry_%28FFG-7%29_underway_at_sea_in_late_1977.jpg/330px-USS_Oliver_Hazard_Perry_%28FFG-7%29_underway_at_sea_in_late_1977.jpg",
+    "changes": "Displayed scaled"
+  }
+}

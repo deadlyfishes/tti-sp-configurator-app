@@ -1,0 +1,7 @@
+v0.11 PHOTO COVERAGE / RESEARCH
+Six additional verified source images bundled: MB-339, B-1B, 2S1 Gvozdika, TOS-1, Type 054A and Oliver Hazard Perry-class. See Photo credits.txt and assets/photo_manifest.json for author, license and source.
+Photos are representative of the named family; exact DCS loadouts, variants and paint schemes may differ.
+83 of 401 catalogue records explicitly select a photo; family fallback may cover additional records. 55 local Wikimedia photographs are included. Remaining units use existing generic icons or custom user-uploaded photographs.
+Wikipedia's API returned HTTP 429 for most of the broad missing-unit audit. These are source leads only, not bundled images:
+Ropucha landing ship (BDK-775) — https://commons.wikimedia.org/wiki/File:An_elevated_starboard_quarter_view_of_a_Soviet_Ropucha_class_tank_landing_ship_-_DPLA_-_4535bfafc88bc1d66b4852ddf03f03c5.jpeg
+The remaining aircraft/vehicle/ship photo gaps were not successfully verified; no unlicensed photographs were redistributed. Use the data pack editor to attach a personal photo.

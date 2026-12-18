@@ -1,0 +1,591 @@
+TTI v2.8.2a input audit
+
+00 - How to enable and setup optional PERSISTENCE(1).txt: 206 bytes SHA256 45ec831edaffb758c04c4f9400b8c986417f129ed20dcc7985e2720a1c6655a1
+00 - In-Game Mission Briefing.txt: 23588 bytes SHA256 fdefa4bfde82d122f16a7046c6659d220b5bf8f38380517611f51635dbee79d3
+00 - Installation and Info.txt: 2917 bytes SHA256 37c1382311237ade696c7a712a722bbdd4c5ec20bdb7933a21fc1802ca7d0a24
+00 - Settings suggerstions for better performance.txt: 2909 bytes SHA256 3210f367111f182a4905d297124f944a8e53ad0cf504ce0ce4dc452cf78eea09
+00 - Spawnable and Database Unit List.txt: 7760 bytes SHA256 ca63aa3b86f6488fd62b23ad17f36aca06c2d5eea6f0122af411d4a934b2520e
+Air Mission Spawns - Cold War(5).lua: 8858 bytes SHA256 6e1a557729cd31cf1346b9890c964787c5392b44cbb8f646a13576fc47419a46
+Air Mission Spawns - Korean War(4).lua: 2463 bytes SHA256 00fe1ed071151b5195f8eb01811adc221f349dcea189b6947eaffbaad7687b0e
+Air Mission Spawns - Modern(5).lua: 8896 bytes SHA256 3d1068c1c59b1c80ff21c3ee8f922be71c75ab2d87ea0084f56bf8ac474e2777
+Air Mission Spawns - WW2(5).lua: 2993 bytes SHA256 b88fac0af576aadd65692880fd6b73f69356d326068c86df2a4a0c626d0549ea
+CTLD and CSAR Settings(2).lua: 4967 bytes SHA256 5482874aa9dfd9d8d3a9b275c5cdfb8685ba00683ee0487a9ceced8290b53095
+Carrier and Airboss Settings(3).lua: 1205 bytes SHA256 5e03a637312c705e8e92494a924130ef850588a41b8b7cb4a788a76043962a9e
+Ground Mission Spawns - Cold War(4).lua: 14802 bytes SHA256 3db5f1f23cf2e5bef4d32d018efa829fa3585582491868dd3966c780f85cfff8
+Ground Mission Spawns - Korean War(4).lua: 13440 bytes SHA256 3a7d4667588a6e723a4baaf0e6a5a7277b94a4ecba76e894bb9c007ee9eb13de
+Ground Mission Spawns - Modern(5).lua: 17030 bytes SHA256 bc1f536f3472c7f9c5b1c0b69dc052650c6ca536d4ec70fd63dbb53e26eb903c
+Ground Mission Spawns - WW2(4).lua: 14279 bytes SHA256 d551d70e10c46db32e4616e686331e65fbeb0d8b65f529505ee08bea1272fdf8
+Mission Era(2).lua: 227 bytes SHA256 de2be5d689a56a2a7f5ea48b1817cc343424b5f20edb263e6e5af824e18b6d74
+Mission Settings(4).lua: 13666 bytes SHA256 0ba423a38eac14d02b516a0f7f4b3de3b1c68c9e42975f7931d44e9abdd59221
+RAT Settings(5).lua: 18682 bytes SHA256 5ce29bbedba43715cacca1468f63ee69c2090dd32f92e8569beabe2bdddc7b75
+Through The Inferno (Georgian Coast) v2.8.2a_test.miz: 11281051 bytes SHA256 d108bd87e87812752ececc3156028aec92e977dd0995a425c6de9532e7e54b2e
+
+Embedded settings vs delivered sources:
+Air Mission Spawns - Cold War.lua: 375 editable entries; matches external file (ignoring final whitespace)
+Air Mission Spawns - Korean War.lua: 73 editable entries; matches external file (ignoring final whitespace)
+Air Mission Spawns - Modern.lua: 380 editable entries; matches external file (ignoring final whitespace)
+Air Mission Spawns - WW2.lua: 104 editable entries; matches external file (ignoring final whitespace)
+CTLD and CSAR Settings.lua: 87 editable entries; differs: imported mission is authoritative
+Carrier and Airboss Settings.lua: 21 editable entries; matches external file (ignoring final whitespace)
+Ground Mission Spawns - Cold War.lua: 568 editable entries; matches external file (ignoring final whitespace)
+Ground Mission Spawns - Korean War.lua: 507 editable entries; matches external file (ignoring final whitespace)
+Ground Mission Spawns - Modern.lua: 679 editable entries; matches external file (ignoring final whitespace)
+Ground Mission Spawns - WW2.lua: 519 editable entries; matches external file (ignoring final whitespace)
+Mission Era.lua: 2 editable entries; matches external file (ignoring final whitespace)
+Mission Settings.lua: 234 editable entries; matches external file (ignoring final whitespace)
+RAT Settings.lua: 659 editable entries; matches external file (ignoring final whitespace)
+
+Archive inventory (all 481 entries):
+mission | 5179010 bytes | CRC 3e78fe10
+l10n/DEFAULT/dictionary | 27275 bytes | CRC 5e6a389e
+l10n/DEFAULT/mapResource | 1845 bytes | CRC 17eca6d1
+warehouses | 900468 bytes | CRC 27ce764e
+options | 31607 bytes | CRC 1a29d28e
+l10n/DEFAULT/JTACAutoLase_TTI_SP_DMS.lua | 28838 bytes | CRC 3873c606
+l10n/DEFAULT/CTLD_TTI_SP.lua | 28414 bytes | CRC 0e08ccc4
+l10n/DEFAULT/SuperCarrier Redkite Static Spawns F10 Menu.lua | 176791 bytes | CRC 042a78c5
+l10n/DEFAULT/TroopsInContact_TTI.lua | 59222 bytes | CRC d2053e81
+l10n/DEFAULT/Splash_Damage_2_0.lua | 22875 bytes | CRC d0b75872
+l10n/DEFAULT/Load from Saved Games.lua | 1969 bytes | CRC 49151b2d
+l10n/DEFAULT/TransportCargoMissions.lua | 40247 bytes | CRC 8b127221
+l10n/DEFAULT/JTAC LIST CUSTOM.lua | 20179 bytes | CRC 4bdc8b42
+l10n/DEFAULT/CSAR_TTI_SP.lua | 14577 bytes | CRC 1c78b94d
+l10n/DEFAULT/EWRS_TTI_SP.lua | 60403 bytes | CRC b69904dc
+l10n/DEFAULT/Ground Missions.lua | 237883 bytes | CRC 24d42e68
+l10n/DEFAULT/Trigger List SP.lua | 184671 bytes | CRC 20192112
+l10n/DEFAULT/funcHeloTransport.lua | 48350 bytes | CRC c48bc1fa
+l10n/DEFAULT/Moose.lua | 10182905 bytes | CRC a094502c
+l10n/DEFAULT/TTI_Menus_Consolidation_SP.lua | 10730 bytes | CRC 48cd47ef
+l10n/DEFAULT/Mission Name Generator SP.lua | 21445 bytes | CRC 1e621152
+l10n/DEFAULT/RAT.lua | 84832 bytes | CRC c0935292
+l10n/DEFAULT/TTI Global Functions SP.lua | 10948 bytes | CRC 28f60a3f
+l10n/DEFAULT/WptMapMarkers.lua | 33187 bytes | CRC 12384ef2
+l10n/DEFAULT/Air Missions.lua | 114510 bytes | CRC 3ac8d1a8
+l10n/DEFAULT/Mission Era Validation.lua | 3124 bytes | CRC d97edb81
+l10n/DEFAULT/Script Load Validation.lua | 10941 bytes | CRC b4da233c
+l10n/DEFAULT/TTI_Skynet_IADS.lua | 130853 bytes | CRC a2a7ddd5
+l10n/DEFAULT/IntelGenerator.lua | 5543 bytes | CRC ee25928d
+l10n/DEFAULT/TTI_DatabaseSpawning_Blue_Ground_SP.lua | 153446 bytes | CRC e00bcf8c
+l10n/DEFAULT/TTI SP Main Menus.lua | 167399 bytes | CRC 97574a85
+l10n/DEFAULT/TTI_DatabaseSpawning_Blue_Air_SP.lua | 144742 bytes | CRC 355d11bc
+l10n/DEFAULT/mist.lua | 355643 bytes | CRC 30075bf6
+l10n/DEFAULT/TTI-GCR-Image-Cover.jpg | 255141 bytes | CRC 14a021d7
+l10n/DEFAULT/TTI_DatabaseSpawning_Red_Ground_SP.lua | 235164 bytes | CRC 90e4b3fe
+l10n/DEFAULT/AIRBOSS_TTI_SP.lua | 10597 bytes | CRC 11ad6305
+l10n/DEFAULT/zeus_markers.lua | 30950 bytes | CRC 2d930bd4
+l10n/DEFAULT/Aircraft_Liveries_TTI_SP.lua | 14613 bytes | CRC f02dabc4
+l10n/DEFAULT/TTI_DatabaseSpawning_Red_Air_SP.lua | 696561 bytes | CRC f19c89d5
+TTI Soundfiles/AC5-LetThemCelebrateForNow.ogg | 13046 bytes | CRC 64a47c10
+TTI Soundfiles/JFA-BoomImpact.ogg | 12537 bytes | CRC f4ccb738
+Airboss Soundfiles/MARSHAL-N5.ogg | 10667 bytes | CRC 9642b57b
+TTI Soundfiles/AC5-OurFateIsSealed.ogg | 11455 bytes | CRC 78e73d7b
+TTI Soundfiles/ShoutFX.com - Air Raid.ogg | 38639 bytes | CRC 63164af2
+ATIS Soundfiles/Normandy/Longues-sur-Mer.ogg | 17905 bytes | CRC bee799df
+ATIS Soundfiles/PersianGulf/Bandar-e-Jask airfield.ogg | 21918 bytes | CRC f42b2c26
+Airboss Soundfiles/MARSHAL-RecoveryOpsStopped.ogg | 26837 bytes | CRC 7fb0d3b7
+ATIS Soundfiles/PersianGulf/Sir Abu Nuayr.ogg | 16437 bytes | CRC 345363d6
+Airboss Soundfiles/LSO-Low.ogg | 8968 bytes | CRC ed497ae8
+TTI Soundfiles/Good hit.ogg | 15934 bytes | CRC 166517ab
+TTI Soundfiles/TIC_CAS_Complete_2.ogg | 9306 bytes | CRC 73626e5e
+ATIS Soundfiles/CloudsOvercast.ogg | 11536 bytes | CRC fc539faa
+ATIS Soundfiles/Nevada/Mellan Airstrip.ogg | 14686 bytes | CRC e839f500
+TTI Soundfiles/radiobeep.ogg | 8063 bytes | CRC 7ef9388b
+TTI Soundfiles/AC-NotADrillUnitsAssumePosition.ogg | 19673 bytes | CRC 12957eef
+ATIS Soundfiles/NATO Alphabet/Yankee.ogg | 10242 bytes | CRC e8d94136
+ATIS Soundfiles/MillimetersOfMercury.ogg | 17750 bytes | CRC e6265d82
+ATIS Soundfiles/Normandy/Chailey.ogg | 15323 bytes | CRC 6dc29634
+TTI Soundfiles/JFA-BoomOhYes.ogg | 12859 bytes | CRC 274571ec
+ATIS Soundfiles/Thousand.ogg | 8953 bytes | CRC f3caa6a7
+ATIS Soundfiles/PersianGulf/Al-Bateen Airport.ogg | 19164 bytes | CRC 88807dd5
+ATIS Soundfiles/Normandy/Lignerolles.ogg | 17297 bytes | CRC 776e3176
+ATIS Soundfiles/NATO Alphabet/Juliett.ogg | 10826 bytes | CRC 30150a36
+TTI Soundfiles/JFA-SplashOneBandit2.ogg | 11931 bytes | CRC 3bb22c96
+ATIS Soundfiles/CloudBase.ogg | 11328 bytes | CRC 6d5ba35e
+ATIS Soundfiles/Caucasus/Krasnodar-Pashkovsky.ogg | 22884 bytes | CRC ce39fcc8
+TTI Soundfiles/air raid siren UI.ogg | 168457 bytes | CRC 12060b60
+KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP.jpg | 123016 bytes | CRC c9253c5b
+ATIS Soundfiles/Normandy/Carpiquet.ogg | 16932 bytes | CRC 2a058385
+Airboss Soundfiles/MARSHAL-FlyYourNeedles.ogg | 20133 bytes | CRC 2879e7ec
+TTI Soundfiles/AC8_FriendlyHit_DamnItWheresTheEjectionHandle.ogg | 18309 bytes | CRC 8c2bde80
+ATIS Soundfiles/Nevada/Echo Bay.ogg | 14740 bytes | CRC 37a83629
+ATIS Soundfiles/QFE.ogg | 9563 bytes | CRC 247a55e3
+ATIS Soundfiles/Caucasus/Novorossiysk.ogg | 16493 bytes | CRC 3febd3f9
+TTI Soundfiles/AC05-WhatAreYouDoingNuggets.ogg | 11236 bytes | CRC 8ceb284f
+Airboss Soundfiles/LSO-N8.ogg | 10194 bytes | CRC dce7b81c
+ATIS Soundfiles/PersianGulf/Al Ain International Airport.ogg | 24500 bytes | CRC 0caf71f9
+Airboss Soundfiles/MARSHAL-RecoveryPausedResumed.ogg | 52169 bytes | CRC 223884ba
+TTI Soundfiles/AC-AllUnitsAdvance.ogg | 14929 bytes | CRC c8659e6f
+ATIS Soundfiles/PersianGulf/Qeshm Island.ogg | 17722 bytes | CRC fd18f596
+ATIS Soundfiles/Normandy/Sainte-Croix-sur-Mer.ogg | 20842 bytes | CRC a6e2b948
+ATIS Soundfiles/Normandy/Brucheville.ogg | 17098 bytes | CRC 9c732e4b
+TTI Soundfiles/AC-CoordinateWithGroundForces.ogg | 22896 bytes | CRC d54a3b23
+ATIS Soundfiles/CloudCeiling.ogg | 9658 bytes | CRC 5effb815
+ATIS Soundfiles/Caucasus/Soganlug.ogg | 16971 bytes | CRC 20287a3c
+TTI Soundfiles/FriendlyLaunch_RogerThat.ogg | 8977 bytes | CRC 3121f6c1
+ATIS Soundfiles/At.ogg | 7448 bytes | CRC 3b956574
+Airboss Soundfiles/LSO-N1.ogg | 6772 bytes | CRC e90cdddf
+ATIS Soundfiles/NATO Alphabet/Hotel.ogg | 9895 bytes | CRC ba66b08c
+Airboss Soundfiles/LSO-RogerBall.ogg | 12533 bytes | CRC e7a2e4b3
+ATIS Soundfiles/Caucasus/Sukhumi-Babushara.ogg | 19215 bytes | CRC 5a519158
+TTI Soundfiles/CODMW2-We are cut off.ogg | 19214 bytes | CRC eda573ef
+ATIS Soundfiles/Nevada/Laughlin Airport.ogg | 14424 bytes | CRC a163cf0b
+TTI Soundfiles/AC0-NiceKill.ogg | 9550 bytes | CRC e2e53549
+TTI Soundfiles/TIC_CAS_Request_1.ogg | 14320 bytes | CRC aac27700
+ATIS Soundfiles/Knots.ogg | 9164 bytes | CRC 077a20a7
+TTI Soundfiles/AC5-ItsOverSayYourPrayers.ogg | 17711 bytes | CRC 540b6b88
+TTI Soundfiles/AC8_FriendlyHit_AhItsNoGood.ogg | 17873 bytes | CRC 88d5af92
+ATIS Soundfiles/WeatherPhenomena.ogg | 13015 bytes | CRC cf4f4c86
+TTI Soundfiles/SEALS_WeNeedCloseAirSupport_01.ogg | 22969 bytes | CRC e1d6c475
+Airboss Soundfiles/MARSHAL-Point.ogg | 7759 bytes | CRC e2261b64
+ATIS Soundfiles/N-6.ogg | 9378 bytes | CRC 1986e107
+ATIS Soundfiles/Caucasus/Beslan.ogg | 13610 bytes | CRC 9b12a0bd
+TTI Soundfiles/LaunchAdditionalFighterAircraft.ogg | 13157 bytes | CRC ac507036
+TTI Soundfiles/JFA-Impact.ogg | 9857 bytes | CRC 495722da
+ATIS Soundfiles/Caucasus/Gudauta.ogg | 14226 bytes | CRC c99f5908
+ATIS Soundfiles/NATO Alphabet/Victor.ogg | 9729 bytes | CRC c48944ac
+TTI Soundfiles/ApacheGunCamReal-ThatWasABlastOnOneGuy.ogg | 14056 bytes | CRC aead0fc7
+ATIS Soundfiles/Caucasus/Mozdok.ogg | 14142 bytes | CRC 48bbf668
+ATIS Soundfiles/Nevada/Groom Lake AFB.ogg | 19214 bytes | CRC 13543c23
+TTI Soundfiles/Hi-Tech Xbox Alert.ogg | 18012 bytes | CRC aee03991
+ATIS Soundfiles/PersianGulf/Al Maktoum Intl.ogg | 27650 bytes | CRC a76a8ae1
+TTI Soundfiles/AC0-Bandit is down.ogg | 11691 bytes | CRC 9f1d762b
+ATIS Soundfiles/CloudsNotAvailable.ogg | 24955 bytes | CRC 91a55821
+Airboss Soundfiles/MARSHAL-Ops.ogg | 11911 bytes | CRC cf0de9d6
+TTI Soundfiles/AC6-AWACS Alert 1.ogg | 9274 bytes | CRC 07604ab1
+ATIS Soundfiles/Normandy/Sainte-Laurent-sur-Mer.ogg | 21215 bytes | CRC ae55db20
+ATIS Soundfiles/Normandy/Le Molay.ogg | 15020 bytes | CRC 34de56d8
+TTI Soundfiles/AC0-RogerCommencingAttack.ogg | 10808 bytes | CRC 4855b7a4
+ATIS Soundfiles/Caucasus/Batumi.ogg | 14671 bytes | CRC 974429d2
+TTI Soundfiles/Ace Combat Mission Accomplished.ogg | 18371 bytes | CRC b7a33e28
+TTI Soundfiles/AC-Burn It To The Ground.ogg | 18487 bytes | CRC 00aa42d3
+Airboss Soundfiles/LSO-Stabilized.ogg | 12697 bytes | CRC 92fe2e88
+ATIS Soundfiles/Normandy/Cretteville.ogg | 16435 bytes | CRC a6340f27
+ATIS Soundfiles/PersianGulf/Tunb Island AFB.ogg | 24734 bytes | CRC bc9f3d9d
+ATIS Soundfiles/Normandy/Picauville.ogg | 15457 bytes | CRC 34bf3f7d
+TTI Soundfiles/AC04 Beep.ogg | 14704 bytes | CRC c89e05ae
+ATIS Soundfiles/NATO Alphabet/Alfa.ogg | 8172 bytes | CRC 7c400f84
+TTI Soundfiles/AC8_EliteSquadLuna11_WhyDoYouInsist_01.ogg | 16221 bytes | CRC 16a51b2c
+ATIS Soundfiles/CloudsFew.ogg | 12472 bytes | CRC 3b650aa3
+TTI Soundfiles/CODMW2-We have engaged the enemy.ogg | 12061 bytes | CRC 2d34d1a7
+ATIS Soundfiles/Normandy/Cardonville.ogg | 17543 bytes | CRC 1844d0df
+Airboss Soundfiles/PILOT-N0.ogg | 12994 bytes | CRC 38415445
+Airboss Soundfiles/PILOT-N3.ogg | 13317 bytes | CRC 48f002ee
+TTI Soundfiles/were moving were moving.ogg | 13532 bytes | CRC 47941807
+TTI Soundfiles/TroopCAS_ThingsAreGettingUgly.ogg | 18982 bytes | CRC 39fc5a0a
+ATIS Soundfiles/Nevada/Tonopah Airport.ogg | 16150 bytes | CRC d3a7b84e
+ATIS Soundfiles/Gusting.ogg | 8753 bytes | CRC 06d62f72
+ATIS Soundfiles/PersianGulf/Shiraz International Airport.ogg | 25514 bytes | CRC 0de2f645
+ATIS Soundfiles/Fahrenheit.ogg | 10669 bytes | CRC 7066d56b
+Airboss Soundfiles/LSO-Fast_Loud.ogg | 12520 bytes | CRC 92bd9916
+Airboss Soundfiles/LSO-N3.ogg | 8803 bytes | CRC 8c8cbbba
+TTI Soundfiles/Kill 3.ogg | 15303 bytes | CRC 4714acb2
+Airboss Soundfiles/MARSHAL-StartingRecovery.ogg | 40436 bytes | CRC a09477b1
+ATIS Soundfiles/ActiveRunway.ogg | 12086 bytes | CRC 65db47c2
+ATIS Soundfiles/Nevada/McCarran International Airport.ogg | 22049 bytes | CRC 03957c90
+Airboss Soundfiles/LSO-RightForLineup_Loud.ogg | 13291 bytes | CRC 67081acd
+Airboss Soundfiles/MARSHAL-RadioCheck.ogg | 18132 bytes | CRC 3c3ca190
+ATIS Soundfiles/Information.ogg | 11637 bytes | CRC a04771dd
+TTI Soundfiles/Ui beep.ogg | 13254 bytes | CRC 8e99f9f1
+ATIS Soundfiles/Temperature.ogg | 9911 bytes | CRC 11b07d26
+Airboss Soundfiles/MARSHAL-Case.ogg | 13559 bytes | CRC 0ff73783
+ATIS Soundfiles/MegaHertz.ogg | 11439 bytes | CRC 92cba3f7
+TTI Soundfiles/TheEnemyHasCalledInReinforcementsToMsnArea.ogg | 21865 bytes | CRC b3f406c4
+ATIS Soundfiles/NATO Alphabet/Zulu.ogg | 9259 bytes | CRC e81c9281
+Airboss Soundfiles/MARSHAL-N6.ogg | 14177 bytes | CRC 76b7fadd
+ATIS Soundfiles/Caucasus/Maykop-Khanskaya.ogg | 19623 bytes | CRC b5c3b1e2
+ATIS Soundfiles/NATO Alphabet/Lima.ogg | 8736 bytes | CRC 4183cf29
+ATIS Soundfiles/TowerFrequency.ogg | 14088 bytes | CRC 44068556
+TTI Soundfiles/AC0-CommencingAttack.ogg | 10722 bytes | CRC d8267380
+ATIS Soundfiles/None.ogg | 7714 bytes | CRC 959b1cdf
+ATIS Soundfiles/PersianGulf/Abu Dhabi International Airport.ogg | 27765 bytes | CRC 0738b436
+ATIS Soundfiles/Decimal.ogg | 8251 bytes | CRC d668a922
+Airboss Soundfiles/LSO-RightForLineup.ogg | 9618 bytes | CRC 55ee92d6
+TTI Soundfiles/TIC_CAS_Complete_1.ogg | 12424 bytes | CRC 9b2c719d
+TTI Soundfiles/AC5-DamnItsNoUseImHit.ogg | 14085 bytes | CRC 89d0f415
+Airboss Soundfiles/LSO-PaddlesContact.ogg | 14860 bytes | CRC 6629a275
+ATIS Soundfiles/NATO Alphabet/Oscar.ogg | 8681 bytes | CRC 6437f84d
+ATIS Soundfiles/HectoPascal.ogg | 13905 bytes | CRC 3e969d56
+Airboss Soundfiles/LSO-Fast.ogg | 10820 bytes | CRC 5b762ee8
+TTI Soundfiles/ApacheRadioUI_02.ogg | 6274 bytes | CRC b33e932d
+ATIS Soundfiles/Nevada/Mesquite.ogg | 16323 bytes | CRC d358e449
+TTI Soundfiles/AC4-Hold your Fire Friendly.ogg | 14206 bytes | CRC d595c19c
+ATIS Soundfiles/N-3.ogg | 7393 bytes | CRC bcfe7b61
+ATIS Soundfiles/Nevada/Tonopah Test Range Airfield.ogg | 21377 bytes | CRC 55ecfd6a
+ATIS Soundfiles/Caucasus/Krasnodar-Center.ogg | 18791 bytes | CRC 6e1fddb6
+ATIS Soundfiles/NATO Alphabet/Quebec.ogg | 9203 bytes | CRC 8ac98ace
+ATIS Soundfiles/Caucasus/Tbilisi-Lochini.ogg | 18740 bytes | CRC ce370b45
+Airboss Soundfiles/MARSHAL-Hours.ogg | 12991 bytes | CRC e7039ac6
+Airboss Soundfiles/PILOT-N6.ogg | 14443 bytes | CRC 42e80492
+Airboss Soundfiles/LSO-N0.ogg | 8463 bytes | CRC 1d320ecf
+ATIS Soundfiles/PersianGulf/Tunb Kochak.ogg | 21187 bytes | CRC a8e48b41
+TTI Soundfiles/AC8_EliteSquad_ShadowSquadGeneric_01.ogg | 24671 bytes | CRC a640e1dc
+ATIS Soundfiles/Nevada/Lincoln County.ogg | 17689 bytes | CRC 9eb72ff4
+ATIS Soundfiles/Normandy/Saint Pierre du Mont.ogg | 19460 bytes | CRC 848e0ba5
+TTI Soundfiles/ApacheGunCamReal-GoodEffectOver.ogg | 13894 bytes | CRC f38a4bf6
+TTI Soundfiles/TroopCAS_WereTakingHits.ogg | 16719 bytes | CRC 760c9f5e
+TTI Soundfiles/AC8_FriendlyHit_ImHitReRoutingSystem.ogg | 16776 bytes | CRC 67207b01
+ATIS Soundfiles/Normandy/Beny-sur-Mer.ogg | 18811 bytes | CRC ec52731d
+Airboss Soundfiles/LSO-FoulDeck.ogg | 9660 bytes | CRC 4e7fa5d8
+TTI Soundfiles/BF3-Good Effect on Target.ogg | 15664 bytes | CRC 2480e4e5
+Airboss Soundfiles/LSO-Power_Loud.ogg | 8692 bytes | CRC f4175ae8
+Airboss Soundfiles/MARSHAL-ClearedForRecovery.ogg | 28026 bytes | CRC ec9f3293
+ATIS Soundfiles/NATO Alphabet/Whiskey.ogg | 9555 bytes | CRC 481f0681
+ATIS Soundfiles/Normandy/Chippelle.ogg | 15641 bytes | CRC b86e8fdc
+ATIS Soundfiles/Normandy/Lessay.ogg | 14693 bytes | CRC ad5e0e5a
+TTI Soundfiles/ewrs_warning_2.ogg | 6707 bytes | CRC 38dc7b32
+Airboss Soundfiles/MARSHAL-Negative.ogg | 15919 bytes | CRC 43ea85bc
+ATIS Soundfiles/Fog.ogg | 8011 bytes | CRC abf9d51d
+Airboss Soundfiles/LSO-High.ogg | 9184 bytes | CRC 73e2e35e
+ATIS Soundfiles/Caucasus/Kutaisi.ogg | 14835 bytes | CRC 353e83c7
+Airboss Soundfiles/MARSHAL-N2.ogg | 10053 bytes | CRC 808a35b1
+Airboss Soundfiles/LSO-N4.ogg | 7385 bytes | CRC 10061212
+TTI Soundfiles/ewrs_warning_1.ogg | 5822 bytes | CRC 438009d2
+ATIS Soundfiles/PersianGulf/Lar Airbase.ogg | 14733 bytes | CRC 6480abff
+ATIS Soundfiles/N-8.ogg | 7547 bytes | CRC e6c7b167
+Airboss Soundfiles/MARSHAL-N3.ogg | 8874 bytes | CRC 13a05d1d
+ATIS Soundfiles/Caucasus/Kobuleti.ogg | 16359 bytes | CRC 43dab6f0
+ATIS Soundfiles/Feet.ogg | 8392 bytes | CRC 867693c4
+Airboss Soundfiles/MARSHAL-Affirmative.ogg | 15813 bytes | CRC 55b67010
+TTI Soundfiles/beacon.ogg | 420104 bytes | CRC 3f188ae5
+TTI Soundfiles/FriendlyLaunch_RogerWilco.ogg | 10698 bytes | CRC ef2bd2da
+Airboss Soundfiles/PILOT-N9.ogg | 12676 bytes | CRC ccaaa9b4
+TTI Soundfiles/AC04-EnemyCraftTotalled.ogg | 11323 bytes | CRC 9b472e0d
+ATIS Soundfiles/Altimeter.ogg | 9469 bytes | CRC 6d5f5509
+Airboss Soundfiles/LSO-N5.ogg | 7650 bytes | CRC 2fb9cab6
+Airboss Soundfiles/PILOT-Viking.ogg | 18991 bytes | CRC 59fabb5c
+TTI Soundfiles/TroopCAS_WereUnderAttackTheyreFiringAtUs.ogg | 15439 bytes | CRC 327859a1
+Airboss Soundfiles/PILOT-Hawkeye.ogg | 16638 bytes | CRC 60b94d79
+Airboss Soundfiles/MARSHAL-CharlieTime.ogg | 18583 bytes | CRC ae94aa13
+ATIS Soundfiles/PersianGulf/Al Minhad AB.ogg | 16642 bytes | CRC 0bc478b7
+ATIS Soundfiles/PersianGulf/Kerman Airport.ogg | 14539 bytes | CRC 80405353
+TTI Soundfiles/BF3-Good Kill Splash One.ogg | 14614 bytes | CRC ef6c46b6
+Airboss Soundfiles/MARSHAL-MarshalRadial.ogg | 18519 bytes | CRC 0df246d5
+ATIS Soundfiles/Caucasus/Krymsk.ogg | 14212 bytes | CRC 2d18216c
+ATIS Soundfiles/DegreesFahrenheit.ogg | 15540 bytes | CRC 19bf2245
+ATIS Soundfiles/Caucasus/Sochi-Adler.ogg | 17161 bytes | CRC e79b2815
+Airboss Soundfiles/MARSHAL-ResumeRecovery.ogg | 27235 bytes | CRC 3633b659
+ATIS Soundfiles/Normandy/Bazenville.ogg | 17242 bytes | CRC d9142307
+TTI Soundfiles/AC0-GotHimInf1.ogg | 9191 bytes | CRC 15cc0dc9
+TTI Soundfiles/Ace Combat 5 Mission Update Sound Effect.ogg | 6122 bytes | CRC a241988a
+TTI Soundfiles/BF3-On Target Nice Shot.ogg | 26296 bytes | CRC 7512601c
+TTI Soundfiles/AC5-WeWillDecideOnceAndForAllWhoIsSuperior.ogg | 17699 bytes | CRC b9e3ebfb
+ATIS Soundfiles/Left.ogg | 9231 bytes | CRC 7ffe7268
+TTI Soundfiles/EnemyReinforcementsAdvancingMissionAreaReqAddSupport.ogg | 27077 bytes | CRC 98439460
+ATIS Soundfiles/Normandy/Evreux.ogg | 14976 bytes | CRC 93b8adf2
+Airboss Soundfiles/PILOT-N8.ogg | 13763 bytes | CRC 3a0304e2
+ATIS Soundfiles/Rain.ogg | 7427 bytes | CRC ee19770d
+TTI Soundfiles/AC8_EliteSquad_Toprak_Apex_01.ogg | 30487 bytes | CRC aa9d2343
+TTI Soundfiles/BF3-Splash One.ogg | 14528 bytes | CRC 5ec719f2
+ATIS Soundfiles/N-7.ogg | 7907 bytes | CRC df3c9d5c
+ATIS Soundfiles/PersianGulf/Dubai Intl.ogg | 24024 bytes | CRC f5a560b8
+TTI Soundfiles/AC5-WellBeBackYouCanCountOnIt.ogg | 16531 bytes | CRC 24accbe5
+ATIS Soundfiles/Normandy/Cricqueville-en-Bessin.ogg | 21104 bytes | CRC 1dde348e
+Airboss Soundfiles/PILOT-Ball.ogg | 11947 bytes | CRC 092ed74d
+Airboss Soundfiles/MARSHAL-Altimeter.ogg | 15049 bytes | CRC 8e74f679
+Airboss Soundfiles/AIRBOSS-Noise.ogg | 76856 bytes | CRC d4cb948f
+ATIS Soundfiles/NATO Alphabet/Tango.ogg | 9416 bytes | CRC 8f8e56e7
+TTI Soundfiles/AC04-DamnThatWasOneOfOurs.ogg | 11670 bytes | CRC 85c4bd44
+Airboss Soundfiles/MARSHAL-BRC.ogg | 15278 bytes | CRC 4b3c96f7
+TTI Soundfiles/JFA-HesBreakingUp.ogg | 11697 bytes | CRC 5af5f242
+TTI Soundfiles/PlayerKilledUI.ogg | 8798 bytes | CRC 658dd5c6
+TTI Soundfiles/AC8_EliteSquad_Toprak_01.ogg | 24664 bytes | CRC 585ea3bf
+ATIS Soundfiles/Nevada/Mina Airport 3Q0.ogg | 13160 bytes | CRC 6fb46767
+ATIS Soundfiles/NATO Alphabet/Delta.ogg | 8920 bytes | CRC ff2f79c0
+ATIS Soundfiles/Right.ogg | 7801 bytes | CRC 39ca016b
+Airboss Soundfiles/AIRBOSS-SpinIt.ogg | 20784 bytes | CRC 42327843
+Airboss Soundfiles/LSO-Low_Loud.ogg | 8374 bytes | CRC af411a6e
+Airboss Soundfiles/LSO-BolterBolter.ogg | 11376 bytes | CRC 042c9a78
+Airboss Soundfiles/LSO-ComeLeft_Loud.ogg | 11438 bytes | CRC 9f899524
+Airboss Soundfiles/LSO-Slow_Loud.ogg | 11641 bytes | CRC 42027103
+TTI Soundfiles/enhancer_DODGE_GoodEffect.ogg | 29354 bytes | CRC bbd26943
+Airboss Soundfiles/LSO-N2.ogg | 8160 bytes | CRC 2a6ab513
+ATIS Soundfiles/CloudsNo.ogg | 12053 bytes | CRC ae5c14f5
+ATIS Soundfiles/N-2.ogg | 7330 bytes | CRC e06437b4
+Airboss Soundfiles/PILOT-N5.ogg | 11545 bytes | CRC 1b3a34b2
+TTI Soundfiles/JFA-GoodKill.ogg | 11805 bytes | CRC e070bb74
+Airboss Soundfiles/LSO-WelcomeAboard.ogg | 11755 bytes | CRC fe4e1bb9
+TTI Soundfiles/AC0-TheresHardlyAnyLeft.ogg | 11342 bytes | CRC 4d68d69e
+TTI Soundfiles/SEALS_WeNeedCloseAirSupportMarked_01.ogg | 24004 bytes | CRC 389dfbcd
+Airboss Soundfiles/AIRBOSS-RadioClick.ogg | 11872 bytes | CRC 261a37ab
+Airboss Soundfiles/MARSHAL-RecoveryPausedNotice.ogg | 46064 bytes | CRC c2ae769e
+ATIS Soundfiles/NATO Alphabet/Foxtrot.ogg | 11396 bytes | CRC 3d5632e4
+TTI Soundfiles/EnemyReinforcementsEnRtToMissionArea.ogg | 19821 bytes | CRC 4d0977fe
+TTI Soundfiles/AC05-Roger.ogg | 8097 bytes | CRC bf72e000
+ATIS Soundfiles/Nevada/Beatty Airport.ogg | 13306 bytes | CRC 4ccc736d
+Airboss Soundfiles/MARSHAL-N9.ogg | 10553 bytes | CRC ca9d6009
+TTI Soundfiles/AC4-Target Destroyed 2.ogg | 15517 bytes | CRC 98f08286
+ATIS Soundfiles/Hundred.ogg | 8202 bytes | CRC 07d1e59d
+TTI Soundfiles/AC0-OneEnemyDown.ogg | 10035 bytes | CRC 48f8452c
+ATIS Soundfiles/Kilometers.ogg | 10677 bytes | CRC fd53e50b
+Airboss Soundfiles/LSO-Check.ogg | 9477 bytes | CRC 6eecd487
+ATIS Soundfiles/Meters.ogg | 9618 bytes | CRC 8367adf1
+Airboss Soundfiles/LSO-N9.ogg | 7780 bytes | CRC a95a98cf
+ATIS Soundfiles/Dust.ogg | 8887 bytes | CRC e4ade3fb
+ATIS Soundfiles/Nevada/Jean Airport.ogg | 13284 bytes | CRC 34e5ef21
+Airboss Soundfiles/MARSHAL-CarrierTurnToHeading.ogg | 34046 bytes | CRC 6deaa485
+Airboss Soundfiles/MARSHAL-DeckClosed.ogg | 21903 bytes | CRC faaa205f
+ATIS Soundfiles/Nevada/NTTR Airports Salli.ogg | 245275 bytes | CRC b1d52359
+TTI Soundfiles/AC0-We've got a kill.ogg | 11504 bytes | CRC 9504285d
+ATIS Soundfiles/PersianGulf/Al Dhafra AB.ogg | 18692 bytes | CRC 3564362b
+ATIS Soundfiles/NATO Alphabet/Bravo.ogg | 8694 bytes | CRC 8a3be94f
+TTI Soundfiles/AC0-Roger.ogg | 9538 bytes | CRC f66b6a4e
+Airboss Soundfiles/PILOT-N7.ogg | 13377 bytes | CRC 592d1fd8
+ATIS Soundfiles/Caucasus/Mineralnye Vody.ogg | 18818 bytes | CRC 3eb32d49
+TTI Soundfiles/AC04-Requesting CAS 1.ogg | 13207 bytes | CRC 1b09729a
+TTI Soundfiles/BF3-Good Kill 1.ogg | 10782 bytes | CRC 13339328
+ATIS Soundfiles/PersianGulf/Bandar Abbas Intl.ogg | 27487 bytes | CRC 69a688d1
+ATIS Soundfiles/NauticalMiles.ogg | 12880 bytes | CRC d4ebbc3d
+ATIS Soundfiles/Airport.ogg | 9787 bytes | CRC 47c5a3fb
+TTI Soundfiles/AC5-ItsTimeForYouToDie.ogg | 16067 bytes | CRC 7c03a87a
+TTI Soundfiles/AC8_EliteSquad_Moon11_01.ogg | 23996 bytes | CRC a6f2a197
+TTI Soundfiles/AC5-TheseGuysAreEvenBetterThanIImagined.ogg | 15244 bytes | CRC 8c8768d0
+TTI Soundfiles/ewrs_warning_4.ogg | 7673 bytes | CRC 1863195a
+ATIS Soundfiles/PersianGulf/Abu Musa Island Airport.ogg | 22071 bytes | CRC ae794f1d
+TTI Soundfiles/JFA-SplashOne.ogg | 9113 bytes | CRC 6ef52eda
+Airboss Soundfiles/PILOT-GasAtDivert.ogg | 42185 bytes | CRC 22660726
+TTI Soundfiles/AC04-OneOfOursWentDown.ogg | 10823 bytes | CRC a61ddead
+TTI Soundfiles/AC04-SweepThemFromOurSkies.ogg | 13311 bytes | CRC dcf633b2
+Airboss Soundfiles/MARSHAL-N7.ogg | 13923 bytes | CRC c95c570b
+ATIS Soundfiles/Nevada/Henderson Executive Airport.ogg | 19998 bytes | CRC 5bec1f32
+TTI Soundfiles/AC0-Hold your Fire were your allies.ogg | 18137 bytes | CRC 892a29b8
+Airboss Soundfiles/MARSHAL-N4.ogg | 9232 bytes | CRC eef127a2
+ATIS Soundfiles/NATO Alphabet/Uniform.ogg | 9890 bytes | CRC 503d0544
+ATIS Soundfiles/InchesOfMercury.ogg | 14895 bytes | CRC 682320ae
+Airboss Soundfiles/PILOT-Harrier.ogg | 14863 bytes | CRC 9feb2546
+ATIS Soundfiles/PersianGulf/Kish International Airport.ogg | 22481 bytes | CRC 35fccb89
+ATIS Soundfiles/NATO Alphabet/Romeo.ogg | 9101 bytes | CRC 1a8a0918
+TTI Soundfiles/ewrs_ui_1.ogg | 4894 bytes | CRC 98e813ef
+Airboss Soundfiles/LSO-ExpectSpot75.ogg | 26506 bytes | CRC c4690e0f
+ATIS Soundfiles/Normandy/Ford.ogg | 13495 bytes | CRC 09f5c437
+ATIS Soundfiles/Caucasus/Nalchik.ogg | 14655 bytes | CRC c52c0c86
+ATIS Soundfiles/Nevada/Creech AFB.ogg | 18131 bytes | CRC 65941af5
+ATIS Soundfiles/Normandy/Deux Jumeaux.ogg | 17500 bytes | CRC 3bb4f292
+ATIS Soundfiles/Nevada/Nellis AFB.ogg | 16993 bytes | CRC 9455b571
+ATIS Soundfiles/Caucasus/Caucasus Airports Tatyana.ogg | 281693 bytes | CRC abf665f7
+TTI Soundfiles/Kill 6.ogg | 11177 bytes | CRC f1cbf528
+ATIS Soundfiles/NATO Alphabet/Sierra.ogg | 9581 bytes | CRC d7c7e336
+TTI Soundfiles/AC6-AWACS Alert 2.ogg | 6590 bytes | CRC 2c60558f
+ATIS Soundfiles/Normandy/Lantheuil.ogg | 15106 bytes | CRC 35a9bfeb
+Airboss Soundfiles/PILOT-Skyhawk.ogg | 23793 bytes | CRC 69966310
+TTI Soundfiles/morse code UI louder.ogg | 55407 bytes | CRC 657baa27
+Airboss Soundfiles/PILOT-N1.ogg | 9540 bytes | CRC 1d1556dd
+Airboss Soundfiles/LSO-ComeLeft.ogg | 8993 bytes | CRC da647233
+Airboss Soundfiles/MARSHAL-N8.ogg | 10917 bytes | CRC 166fdf19
+Airboss Soundfiles/LSO-ClearedToLand.ogg | 12661 bytes | CRC 5124942c
+TTI Soundfiles/BF3-Good Kill 2.ogg | 9598 bytes | CRC 23bef2bf
+TTI Soundfiles/AC0-DamnRequestingSupport.ogg | 12453 bytes | CRC ed09ac12
+TTI Soundfiles/AC8_FriendlyHit_AGGHH.ogg | 17453 bytes | CRC c5fa1f0e
+TTI Soundfiles/AC04-Requesting CAS 2.ogg | 12848 bytes | CRC b83db310
+ATIS Soundfiles/PersianGulf/Jiroft Airport.ogg | 18043 bytes | CRC 52a312bb
+ATIS Soundfiles/N-9.ogg | 8831 bytes | CRC a1b2bca2
+TTI Soundfiles/AC04-Requesting CAS 3.ogg | 13150 bytes | CRC b839d54e
+TTI Soundfiles/BD_00006 back square.ogg | 7392 bytes | CRC 49c959b7
+TTI Soundfiles/AC05-ImHitEject.ogg | 12963 bytes | CRC f4328b3f
+ATIS Soundfiles/Caucasus/Anapa-Vityazevo.ogg | 19790 bytes | CRC a93b48f6
+Airboss Soundfiles/PILOT-Hornet.ogg | 15462 bytes | CRC 58084871
+ATIS Soundfiles/TimeLocal.ogg | 11872 bytes | CRC d9ca4a9b
+TTI Soundfiles/TroopDrop_OnTheDoubleRun.ogg | 10705 bytes | CRC ddccc4fb
+TTI Soundfiles/walkietalkie2.ogg | 16527 bytes | CRC 0dec85ea
+ATIS Soundfiles/PersianGulf/Lavan Island Airport.ogg | 17103 bytes | CRC 35f7f7d5
+TTI Soundfiles/AC8_RequestingSupport_01.ogg | 14991 bytes | CRC b0f1ec03
+ATIS Soundfiles/NATO Alphabet/Xray.ogg | 9595 bytes | CRC 5988191b
+ATIS Soundfiles/QNH.ogg | 10645 bytes | CRC aef9cef2
+ATIS Soundfiles/NATO Alphabet/Golf.ogg | 8072 bytes | CRC fb16a78a
+ATIS Soundfiles/PersianGulf/Sirri Island.ogg | 17597 bytes | CRC 1f46abb3
+Airboss Soundfiles/LSO-CallTheBall.ogg | 9195 bytes | CRC ece3ff0a
+ATIS Soundfiles/Normandy/Funtington.ogg | 17764 bytes | CRC 483ccf2f
+ATIS Soundfiles/PersianGulf/Sas Al Nakheel Airport.ogg | 22821 bytes | CRC 38eb215e
+ATIS Soundfiles/Minus.ogg | 9728 bytes | CRC 2791f25d
+Airboss Soundfiles/LSO-DepartAndReenter.ogg | 15995 bytes | CRC 5289e1f3
+ATIS Soundfiles/N-1.ogg | 7172 bytes | CRC bda584a5
+TTI Soundfiles/Kill 5.ogg | 27428 bytes | CRC 1c5f5fc5
+TTI Soundfiles/walkietalkie.ogg | 14520 bytes | CRC 4f770ca4
+Airboss Soundfiles/MARSHAL-N0.ogg | 9517 bytes | CRC 240263db
+ATIS Soundfiles/N-5.ogg | 7493 bytes | CRC b6c6f204
+TTI Soundfiles/ewrs_warning_0.ogg | 5820 bytes | CRC 40d44273
+TTI Soundfiles/AC04-EngageAsAFormationNoSingleShipAttacks.ogg | 16504 bytes | CRC 37db55f5
+TTI Soundfiles/ApacheRadioUI_01.ogg | 5670 bytes | CRC 0148df06
+TTI Soundfiles/AC-AirbourneTroopsDropped.ogg | 13951 bytes | CRC 0991122a
+ATIS Soundfiles/N-0.ogg | 8304 bytes | CRC 8cba4ef7
+TTI Soundfiles/ApacheRadioUI_03.ogg | 6591 bytes | CRC c77a8f38
+TTI Soundfiles/ScrambleAdditionalFightersToTheAO.ogg | 13369 bytes | CRC d978ec47
+ATIS Soundfiles/PersianGulf/Bandar Lengeh.ogg | 18861 bytes | CRC 6e9691fd
+ATIS Soundfiles/Caucasus/Gelendzhik.ogg | 17162 bytes | CRC 315a314a
+Airboss Soundfiles/LSO-RadioCheck.ogg | 16394 bytes | CRC fb7e0256
+ATIS Soundfiles/NATO Alphabet/Papa.ogg | 8304 bytes | CRC 11fcff3b
+ATIS Soundfiles/NATO Alphabet/Kilo.ogg | 8795 bytes | CRC b9d1a4dc
+TTI Soundfiles/ewrs_warning_3.ogg | 6768 bytes | CRC 46548810
+Airboss Soundfiles/PILOT-Tomcat.ogg | 19466 bytes | CRC ce3c9a70
+Airboss Soundfiles/LSO-Power.ogg | 7750 bytes | CRC ed44b7c6
+Airboss Soundfiles/PILOT-BingoFuel.ogg | 21316 bytes | CRC 8212ed22
+Airboss Soundfiles/PILOT-N4.ogg | 11873 bytes | CRC b788e5d7
+TTI Soundfiles/Kill 4.ogg | 13433 bytes | CRC a6af2bb2
+TTI Soundfiles/CODMW2-Where is the air support.ogg | 14385 bytes | CRC 02a6e02c
+TTI Soundfiles/AC4-Target Destroyed 1.ogg | 11804 bytes | CRC 868e6e97
+ATIS Soundfiles/PersianGulf/Sharjah Intl.ogg | 26529 bytes | CRC 6697955e
+ATIS Soundfiles/PersianGulf/Khasab.ogg | 17224 bytes | CRC 36491c90
+TTI Soundfiles/AC04-ImHitEjecting.ogg | 14979 bytes | CRC d0466257
+ATIS Soundfiles/PersianGulf/Ras Al Khaimah International Airport.ogg | 28488 bytes | CRC ff600b27
+TTI Soundfiles/JFA-EatHotLead.ogg | 11689 bytes | CRC f1b11133
+ATIS Soundfiles/Caucasus/Senaki-Kolkhi.ogg | 19187 bytes | CRC 82ec321f
+TTI Soundfiles/WeNeedToReclaimAirSuperiority.ogg | 13279 bytes | CRC 0db0aca6
+ATIS Soundfiles/TimeZulu.ogg | 12146 bytes | CRC ac0af192
+TTI Soundfiles/ApacheRadioUI_Close_01.ogg | 5499 bytes | CRC d12e2de6
+TTI Soundfiles/AC0-EnemyConfirmedDown.ogg | 12898 bytes | CRC 33957e35
+Airboss Soundfiles/LSO-Idle.ogg | 9125 bytes | CRC f1da1a72
+TTI Soundfiles/AC-TankUnitAdvancing.ogg | 18368 bytes | CRC d600ce6f
+Airboss Soundfiles/LSO-N6.ogg | 10187 bytes | CRC 00d1ad06
+ATIS Soundfiles/Nevada/Pahute Mesa Airstrip.ogg | 18273 bytes | CRC 215405cc
+TTI Soundfiles/Kill 1.ogg | 14115 bytes | CRC 1df2c856
+ATIS Soundfiles/Normandy/Needs Oar Point.ogg | 19512 bytes | CRC 96cc8ebc
+TTI Soundfiles/AC0-Splash One.ogg | 12216 bytes | CRC a9d84105
+TTI Soundfiles/ApacheGunCamReal-HesNoLongerWithUs.ogg | 13168 bytes | CRC 1b523f7e
+Airboss Soundfiles/LSO-ExpectHeavyWaveoff.ogg | 16629 bytes | CRC bf936add
+TTI Soundfiles/AC0-RogerWellDoOurBest.ogg | 15502 bytes | CRC fef8ae06
+TTI Soundfiles/AC5-ProceedAsPlanned.ogg | 12837 bytes | CRC 39b3fe7b
+Airboss Soundfiles/LSO-N7.ogg | 8361 bytes | CRC 93ab08ab
+ATIS Soundfiles/Normandy/Beuzeville.ogg | 17120 bytes | CRC ad9e1d33
+ATIS Soundfiles/NATO Alphabet/November.ogg | 9960 bytes | CRC 7fbb621a
+TTI Soundfiles/AC4-Cease Fire Friendly.ogg | 15683 bytes | CRC 1f6c392f
+TTI Soundfiles/VehDestroyed_TargetDestroyed.ogg | 11226 bytes | CRC d2fec6ed
+ATIS Soundfiles/ThunderStorm.ogg | 11429 bytes | CRC 6a0c2205
+TTI Soundfiles/AC5-ImGoingToFinishThisNowOnceAndForAll.ogg | 19135 bytes | CRC be8d86cd
+TTI Soundfiles/AC04-Eject.ogg | 10615 bytes | CRC a80370bf
+ATIS Soundfiles/Normandy/Sommervieu.ogg | 16876 bytes | CRC cbc73072
+TTI Soundfiles/SFX_MissionStart_Printer_UI_02.ogg | 11069 bytes | CRC 0d12277f
+ATIS Soundfiles/NATO Alphabet/Mike.ogg | 8248 bytes | CRC 4581acdb
+ATIS Soundfiles/Normandy/Maupertus.ogg | 16266 bytes | CRC b3797e59
+ATIS Soundfiles/Normandy/Tangmere.ogg | 17112 bytes | CRC 5bc4007c
+ATIS Soundfiles/CloudsBroken.ogg | 13208 bytes | CRC f80666bd
+TTI Soundfiles/BF3-Good Kill He's Going Down.ogg | 22732 bytes | CRC 54fcebab
+Airboss Soundfiles/MARSHAL-Expected.ogg | 15841 bytes | CRC 387a987a
+Airboss Soundfiles/MARSHAL-N1.ogg | 7788 bytes | CRC 207a0868
+Airboss Soundfiles/MARSHAL-Roger.ogg | 11282 bytes | CRC 7097d5f3
+TTI Soundfiles/intel.ogg | 7655 bytes | CRC 887dbc8c
+TTI Soundfiles/AC8_FriendlyHit_NoICantDieYet.ogg | 17589 bytes | CRC 0008e11f
+Airboss Soundfiles/LSO-High_Loud.ogg | 11455 bytes | CRC 632d8293
+ATIS Soundfiles/CloudsScattered.ogg | 14663 bytes | CRC 678b3610
+Airboss Soundfiles/MARSHAL-Degrees.ogg | 13116 bytes | CRC 535a2f93
+TTI Soundfiles/We're taking fire across.ogg | 11369 bytes | CRC 60f7a468
+TTI Soundfiles/BF3-Direct Hit He's Going Down.ogg | 23081 bytes | CRC c24d9968
+ATIS Soundfiles/PersianGulf/Liwa Airbase.ogg | 13774 bytes | CRC 2af16446
+TTI Soundfiles/One splash one splash.ogg | 14897 bytes | CRC 039c0098
+Airboss Soundfiles/MARSHAL-NewFB.ogg | 20550 bytes | CRC 8186fc81
+ATIS Soundfiles/NATO Alphabet/Echo.ogg | 7998 bytes | CRC 324a5cd8
+TTI Soundfiles/That's a confirmed kill!.ogg | 69665 bytes | CRC c3fd8895
+ATIS Soundfiles/Visibility.ogg | 11089 bytes | CRC 14eee03d
+ATIS Soundfiles/MetersPerSecond.ogg | 14993 bytes | CRC a7cecab3
+ATIS Soundfiles/NATO Alphabet/India.ogg | 9096 bytes | CRC 9f487d26
+TTI Soundfiles/TTI_GenericRadio_Transmit_ClickStatic_01.ogg | 5511 bytes | CRC 0c6ad3ea
+ATIS Soundfiles/Normandy/Normandy Airports Lea.ogg | 403388 bytes | CRC 37b5c52d
+TTI Soundfiles/AC4-Friendly Fire.ogg | 11192 bytes | CRC 309e1faa
+ATIS Soundfiles/Normandy/Meautis.ogg | 14624 bytes | CRC bdcfbee8
+TTI Soundfiles/VehDestroyed_ThatsAConfirmedKill.ogg | 12425 bytes | CRC 9bd7a8a9
+Airboss Soundfiles/PILOT-Point.ogg | 10460 bytes | CRC e0de148f
+ATIS Soundfiles/Normandy/Azeville.ogg | 15010 bytes | CRC 85241752
+TTI Soundfiles/AC0-GotHimInf2.ogg | 7965 bytes | CRC e7312436
+ATIS Soundfiles/NATO Alphabet/Charlie.ogg | 9063 bytes | CRC 3b0a54ed
+Airboss Soundfiles/LSO-WaveOff.ogg | 11221 bytes | CRC ec3fd71c
+TTI Soundfiles/radio click.ogg | 8829 bytes | CRC 8d1f93d7
+TTI Soundfiles/JFA-SplashOneBandit1.ogg | 11801 bytes | CRC 5cd2ace9
+Airboss Soundfiles/PILOT-N2.ogg | 12141 bytes | CRC cf8c6779
+ATIS Soundfiles/N-4.ogg | 6719 bytes | CRC 4b65f896
+ATIS Soundfiles/Normandy/Biniville.ogg | 15745 bytes | CRC 37f2009a
+ATIS Soundfiles/PersianGulf/Havadarya.ogg | 19207 bytes | CRC 1114c1eb
+Airboss Soundfiles/MARSHAL-SayNeedles.ogg | 19126 bytes | CRC 5d585a38
+TTI Soundfiles/CSAR.ogg | 10581 bytes | CRC 238f9c42
+TTI Soundfiles/AC4-Target Destruction Confirmed.ogg | 17254 bytes | CRC 0bb1f418
+ATIS Soundfiles/Nevada/Boulder City Airport.ogg | 16545 bytes | CRC fad1b7f5
+TTI Soundfiles/AC04-EjectWhileYouCanStillTalk.ogg | 15055 bytes | CRC e1180965
+Airboss Soundfiles/MARSHAL-StackFull.ogg | 79190 bytes | CRC 3586390c
+TTI Soundfiles/BD_00007 single beep.ogg | 5880 bytes | CRC fe85bb4d
+TTI Soundfiles/TIC_CAS_FriendlyFire_1.ogg | 9085 bytes | CRC 724d1d7a
+ATIS Soundfiles/PersianGulf/Fujairah Intl.ogg | 27171 bytes | CRC 0ffdc435
+Airboss Soundfiles/LSO-LongInTheGroove.ogg | 13466 bytes | CRC 9ce8ff93
+Airboss Soundfiles/LSO-Slow.ogg | 10414 bytes | CRC 48ac381d
+Airboss Soundfiles/MARSHAL-HoldAtAngels.ogg | 21256 bytes | CRC d0f3de6b
+TTI Soundfiles/ApacheRadioUI_Close_02.ogg | 6759 bytes | CRC 48bc1fe1
+ATIS Soundfiles/Caucasus/Vaziani.ogg | 16163 bytes | CRC ba53020d
+Airboss Soundfiles/MARSHAL-ReportSeeMe.ogg | 20605 bytes | CRC 490dbf81
+ATIS Soundfiles/WindFrom.ogg | 9389 bytes | CRC 7361a3a3
+ATIS Soundfiles/Nevada/North Las Vegas.ogg | 19059 bytes | CRC 8be644e6
+TTI Soundfiles/AC0-Alright Direct Hit.ogg | 14410 bytes | CRC 90e8b49d
+TTI Soundfiles/Kill 7.ogg | 9162 bytes | CRC 06b7f844
+Airboss Soundfiles/MARSHAL-Recovery.ogg | 13361 bytes | CRC e1c6fb74
+Airboss Soundfiles/PILOT-GasAtTanker.ogg | 44227 bytes | CRC 7ef9b4e4
+ATIS Soundfiles/DegreesCelsius.ogg | 16139 bytes | CRC 7dce9e93
+ATIS Soundfiles/Normandy/Rucqueville.ogg | 17150 bytes | CRC 9336c3a7
+TTI Soundfiles/TroopCAS_CantTakeMuchMore.ogg | 16116 bytes | CRC 71064a9a
+theatre | 8 bytes | CRC 24e52783
+
+Slots:
+72: [Helo] Mi-8MTV2 / Mi-8MT / editable
+75: [Helo] SA342MSTRL / SA342Mistral / editable
+100: [Helo] SA342MG / SA342Minigun / editable
+73: [Helo] SA342M / SA342M / editable
+74: [Helo] SA342L / SA342L / editable
+807: [Helo] Mi-24P / Mi-24P / editable
+70: [Helo] Ka-50 / Ka-50 / editable
+71: [Helo] UH-1H / UH-1H / editable
+873: [Helo] AH-64D / AH-64D_BLK_II / editable
+925: [Helo] Ka-50-III / Ka-50_3 / editable
+937: [Helo] OH-58D / OH58D / editable
+939: [Helo] CH-47F / CH-47Fbl1 / editable
+826: [WW2] Spitfire LF Mk. IX CW / SpitfireLFMkIXCW / editable
+825: [WW2] Spitfire LF Mk. IX / SpitfireLFMkIX / editable
+824: [WW2] P-51D-30-NA / P-51D-30-NA / editable
+823: [WW2] P-51D-25-NA / P-51D / editable
+822: [WW2] P-47D-40 / P-47D-40 / editable
+821: [WW2] P-47D-30 / P-47D-30 / editable
+820: [WW2] Mosquito FB Mk. VI / MosquitoFBMkVI / editable
+833: [WW2] I-16 / I-16 / editable
+828: [WW2] Fw 190 D-9 / FW-190D9 / editable
+827: [WW2] Fw 190 A-8 / FW-190A8 / editable
+829: [WW2] Bf 109 K-4 / Bf-109K-4 / editable
+831: [Korean War] MiG-15bis / MiG-15bis / editable
+830: [Korean War] F-86F / F-86F Sabre / editable
+81: [CAS] Su-25T / Su-25T / editable
+80: [CAS] Su-25 / Su-25 / editable
+78: [CAS] AJS-37 / AJS37 / editable
+449: [CAP] C-101CC / C-101CC / Mixed AI/client or repeated name reference
+469: [CAP] F-14A - Carrier / F-14A-135-GR / editable
+468: [CAP] F-14A - Ground / F-14A-135-GR / editable
+260: [CAP] F-14B - Carrier / F-14B / editable
+261: [CAP] F-14B - Ground / F-14B / editable
+25: [CAP] F-15C / F-15C / editable
+31: [CAP] F-5E / F-5E-3 / editable
+110: [CAP] F/A-18C - Ground / FA-18C_hornet / editable
+98: [CAP] J-11A / J-11A / editable
+102: [CAP] L-39C / L-39C / editable
+101: [CAP] L-39ZA / L-39ZA / editable
+259: [CAP] MiG-19P / MiG-19P / editable
+30: [CAP] MiG-21bis / MiG-21Bis / editable
+28: [CAP] MiG-29A / MiG-29A / editable
+448: [CAP] MiG-29G / MiG-29G / Mixed AI/client or repeated name reference
+29: [CAP] MiG-29S / MiG-29S / editable
+27: [CAP] Su-33 / Su-33 / editable
+26: [CAP] Su-27 / Su-27 / editable
+79: [CAS] A-10A / A-10A / editable
+908: [CAP] F/A-18C - Carrier / FA-18C_hornet / editable
+909: [CAS] A-10C / A-10C / editable
+910: [CAP] MiG-29A Fulcrum / MiG-29 Fulcrum / editable
+911: [CAP] F-16C / F-16C_50 / editable
+912: [CAS] AV-8B N/A - Ground / AV8BNA / editable
+913: [CAS] AV-8B N/A - Carrier / AV8BNA / editable
+914: [CAP] M-2000C / M-2000C / editable
+915: [CAS] A-10C II / A-10C_2 / editable
+916: [CAP] Mirage F1CE / Mirage-F1CE / editable
+921: [CAS] MB-339A / MB-339A / editable
+933: [CAP] Mirage F1EE / Mirage-F1EE / editable
+934: [CAS] F-15E / F-15ESE / editable
+936: [CAP] F-4E-45MC / F-4E-45MC / editable
+941: [WW2] F4U-1D - Ground / F4U-1D / Referenced by embedded Lua script
+942: [WW2] F4U-1D - CV / F4U-1D / editable
+943: [WW2] F4U-1D Mk.IV - Ground / F4U-1D_CW / editable
+944: [WW2] F4U-1D Mk.IV - CV / F4U-1D_CW / editable
+945: [CAP] JF-17 / JF-17 / editable
+946: [Transport] C-130J-30 / C-130J-30 / editable
+947: [CAP] F-14B(U) - Ground / F-14BU / editable
+948: [CAP] F-14B(U) - Carrier / F-14BU / editable
+950: [CAP] F-100D / F-100D / editable
+952: [WW2] La-7 / La-7 / editable

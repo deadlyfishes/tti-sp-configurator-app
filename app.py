@@ -1,0 +1,641 @@
+import sys,json,pathlib,traceback
+from PySide6.QtCore import Qt, QSize
+from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtWidgets import *
+from tti.core import Mission,fields,quote,unquote,ROOT,REF
+from tti.presentation import human,choices,display,aircraft
+from tti.rosters import pool_name,pool_side
+from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
+from tti.photos import photo,caption
+from tti.datapack import empty,load,setting,decorate,picture
+from tti.pack_editor import PackEditor
+from tti.categories import category
+from tti.qol import *
+from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
+from tti.classification import CLASSES,classify,icon_path,flag_paths
+from tti.custom_images import cached_photo
+from PySide6.QtGui import QPainter,QColor
+from PySide6.QtCore import QRect
+from tti.custom_images import choose_photo
+from tti.recap import snapshot,report,PAGE_NAMES
+
+STYLE="""
+QWidget {background:#101722;color:#d9e5f1;font-family:Segoe UI,Arial;font-size:14px;}
+QMainWindow,QStackedWidget {background:#101722;}
+QLabel#brand {font-size:24px;font-weight:800;color:#5ed4e5;}
+QLabel#missionHeading {font-size:21px;font-weight:700;color:#f1f7ff;}
+QLabel#heading {font-size:28px;font-weight:700;color:#f1f7ff;}
+QLabel#muted {color:#8ea4ba;}
+QFrame#panel {background:#192638;border:1px solid #2a3e53;border-radius:9px;}
+QPushButton {background:#22364c;border:1px solid #39536e;padding:10px 14px;border-radius:5px;font-weight:600;}
+QPushButton:hover {background:#31516c;} QPushButton#primary {background:#137c91;color:white;border:1px solid #34b1c3;}
+QListWidget,QTableWidget,QPlainTextEdit {background:#162231;border:1px solid #2b4055;border-radius:5px;alternate-background-color:#1b293a;selection-background-color:#24556b;}
+QListWidget::item {padding:11px;} QListWidget#compactRoster::item {padding:3px;} QListWidget::item:selected {background:#244b62;color:#8ee8f3;}
+QHeaderView::section {background:#25374b;color:#a8c5d9;padding:8px;border:none;border-bottom:1px solid #3a536a;}
+QLineEdit,QComboBox {background:#1a2a3c;padding:8px;border:1px solid #385068;border-radius:5px;}
+QCheckBox::indicator {width:18px;height:18px;border:1px solid #7791a8;border-radius:3px;background:#182535;}
+QCheckBox::indicator:checked {background:#39b7c8;border:2px solid #9be7ec;}
+QStatusBar {color:#a5bbc9;}
+QSpinBox::up-button,QDoubleSpinBox::up-button {width:20px;background:#456078;}
+QSpinBox::down-button,QDoubleSpinBox::down-button {width:20px;background:#456078;}
+QSpinBox::up-arrow,QDoubleSpinBox::up-arrow {image:url(assets/up.svg);width:12px;height:12px;}
+QSpinBox::down-arrow,QDoubleSpinBox::down-arrow {image:url(assets/down.svg);width:12px;height:12px;}
+QSpinBox,QDoubleSpinBox {background:#1a2a3c;color:#d9e5f1;border:1px solid #385068;padding:3px;}
+QSlider::groove:horizontal {height:5px;background:#344d64;border-radius:2px;}
+QSlider::handle:horizontal {background:#5ed4e5;width:14px;margin:-5px 0;border-radius:7px;}
+QScrollBar:vertical {background:#162231;width:11px;}
+QScrollBar::handle:vertical {background:#456078;border-radius:5px;min-height:25px;}
+QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0px;}
+QScrollBar:horizontal {background:#162231;height:11px;}
+QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
+QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
+"""
+def label(text,name=''):
+    w=QLabel(text); w.setObjectName(name); w.setWordWrap(True); return w
+class Window(QMainWindow):
+    def __init__(self):
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.12c'); self.resize(1350,820)
+        base=QWidget(); self.setCentralWidget(base); layout=QHBoxLayout(base); layout.setContentsMargins(18,18,18,18); layout.setSpacing(18)
+        side=QVBoxLayout(); layout.addLayout(side); brand=label('✦  TTI / OPS','brand'); side.addWidget(brand); side.addWidget(label('MISSION CONFIGURATOR\nDCS SINGLE PLAYER  •  V0.12C','muted'))
+        self.nav=QListWidget(); self.nav.setFixedWidth(250); self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); side.addWidget(self.nav,1)
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts'])
+        self.nav.currentRowChanged.connect(self.page)
+        b=QPushButton('Open mission (.miz)'); b.clicked.connect(self.open); side.addWidget(b)
+        b=QPushButton('Edit / export data pack'); b.clicked.connect(self.edit_pack); side.addWidget(b)
+        b=QPushButton('Save data pack'); b.clicked.connect(self.save_pack); side.addWidget(b)
+        b=QPushButton('Load data pack'); b.clicked.connect(self.load_pack); side.addWidget(b)
+        b=QPushButton('Reset all edits'); b.clicked.connect(self.reset); side.addWidget(b)
+        main=QVBoxLayout(); layout.addLayout(main,1)
+        header=QFrame(); header.setObjectName('panel'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
+        self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
+        info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
+        era_box=QVBoxLayout(); era_box.addWidget(label('CURRENT MISSION ERA','muted')); self.current_era_combo=QComboBox()
+        for k,v in ERAS.items():self.current_era_combo.addItem(v,k)
+        self.current_era_combo.setEnabled(False); self.current_era_combo.currentIndexChanged.connect(self.change_current_era); era_box.addWidget(self.current_era_combo); hh.addLayout(era_box)
+        main.addWidget(header)
+        top=QHBoxLayout(); self.title=label('Mission overview','heading'); top.addWidget(self.title,1)
+        for name,fn in [('Load preset',self.load),('Save preset',self.save),('Export Saved Games',self.saved),('Export MIZ',self.export)]:
+            b=QPushButton(name); b.clicked.connect(fn); top.addWidget(b)
+            if name=='Export MIZ': b.setObjectName('primary')
+        main.addLayout(top); self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
+        self.search=QLineEdit(); self.search.setPlaceholderText('Search by setting, template, aircraft, or description…'); self.search.textChanged.connect(self.filter); main.addWidget(self.search)
+        self.settings_toolbar=QWidget(); toolbar=QHBoxLayout(self.settings_toolbar); toolbar.setContentsMargins(0,0,0,0); main.addWidget(self.settings_toolbar)
+        self.advanced=QCheckBox('Advanced settings'); self.advanced.toggled.connect(self.refresh_page); toolbar.addWidget(self.advanced)
+        self.modified=QCheckBox('Modified only'); self.modified.toggled.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.modified)
+        for name,fn in [('Global search…',self.global_search),('Reset selected',self.reset_selected),('Reset section',self.reset_section)]:
+            b=QPushButton(name); b.clicked.connect(fn); toolbar.addWidget(b)
+        toolbar.addStretch()
+        self.collapse=QPushButton('Collapse section'); self.collapse.clicked.connect(self.toggle_section)
+        self.filters=QWidget(); fl=QHBoxLayout(self.filters); fl.setContentsMargins(0,0,0,0)
+        self.section=QComboBox(); self.era=QComboBox(); self.era.addItems(['Modern','Cold War','Korean War','WW2']); self.era.setToolTip('Browse a different era without changing the mission era'); self.section.currentTextChanged.connect(self.refresh_page); self.era.currentTextChanged.connect(self.refresh_page)
+        fl.addWidget(self.section); fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
+        self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
+        for title,enabled in [("Select All",True),("Select None",False)]:
+            b=QPushButton(title); b.clicked.connect(lambda _,v=enabled:self.bulk_slots(v)); bl.addWidget(b)
+        self.class_filter=QComboBox(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
+        self.stack=QStackedWidget(); main.addWidget(self.stack,1)
+        self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
+        self.recap_trees=[]; self.recap_details=[]
+        for title in ('Settings Recap','Changes'):
+            panel=QWidget(); lay=QVBoxLayout(panel); tools=QHBoxLayout(); lay.addLayout(tools)
+            for text,fn in [('Expand all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].expandAll()),('Collapse all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].collapseAll()),('Copy summary',self.copy_recap),('Export text report…',self.export_recap)]:
+                b=QPushButton(text);b.clicked.connect(fn);tools.addWidget(b)
+            tree=QTreeWidget(); tree.setHeaderLabels(['Setting / mission type','Configured value','Details']); tree.setAlternatingRowColors(True); tree.setWordWrap(True);tree.itemDoubleClicked.connect(self.recap_jump);lay.addWidget(tree,1);self.recap_trees.append(tree)
+            detail=QPlainTextEdit();detail.setReadOnly(True);detail.setMaximumHeight(110);detail.setPlaceholderText('Select a setting or roster for details. Double-click an entry to edit.')
+            tree.currentItemChanged.connect(lambda item,old,d=detail:d.setPlainText(item.toolTip(2) or item.text(2) if item else ''))
+            lay.addWidget(detail);self.recap_details.append(detail)
+            self.overview_tabs.addTab(panel,title)
+        self.overview_tabs.currentChanged.connect(self.refresh_recap); self.stack.addWidget(self.overview_tabs)
+        self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
+        self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
+        self.doc=QWidget(); dl=QVBoxLayout(self.doc); self.docs=QComboBox(); self.docs.addItems([p.name for p in sorted(REF.glob('*.txt'))]); dl.addWidget(self.docs); self.doc_text=QPlainTextEdit(); self.doc_text.setReadOnly(True); dl.addWidget(self.doc_text); self.docs.currentTextChanged.connect(self.show_doc); self.docs.setCurrentText('00 - Persistence setup (v0.9).txt'); self.stack.addWidget(self.doc); self.show_doc(self.docs.currentText())
+        self.roster_page=QWidget(); rl=QVBoxLayout(self.roster_page); rl.setContentsMargins(0,0,0,0)
+        self.pool=QComboBox(); rl.addWidget(label('MISSION TYPE / SPAWN POOL','muted')); rl.addWidget(self.pool); self.pool.currentIndexChanged.connect(self.refresh_roster)
+        self.roster_info=label('','muted'); rl.addWidget(self.roster_info); self.convoy_controls=QWidget(); self.convoy_layout=QFormLayout(self.convoy_controls); rl.addWidget(self.convoy_controls)
+        lists=QHBoxLayout(); rl.addLayout(lists,1)
+        for attr,title in [('included','CURRENT ROSTER'),('available','AVAILABLE DATABASE UNITS')]:
+            col=QVBoxLayout(); lists.addLayout(col,1); col.addWidget(label(title,'muted')); box=QListWidget(); box.setSelectionMode(QAbstractItemView.ExtendedSelection); box.setObjectName("compactRoster"); box.setIconSize(QSize(76,32)); box.setWordWrap(True); box.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); box.currentItemChanged.connect(lambda item,old:self.roster_detail(item)); setattr(self,attr,box); col.addWidget(box,1)
+            b=QPushButton('− Remove selected' if attr=='included' else '+ Add selected'); b.clicked.connect(lambda _,a=attr:self.change_roster(a=='available')); col.addWidget(b)
+        self.unit_panel=QFrame(); self.unit_panel.setObjectName("panel"); ul=QVBoxLayout(self.unit_panel); self.unit_panel.setFixedWidth(250); self.unit_title=label("Select a unit","heading"); ul.addWidget(self.unit_title); self.unit_image=QLabel(); self.unit_image.setAlignment(Qt.AlignCenter); ul.addWidget(self.unit_image); self.unit_flags=QLabel(); ul.addWidget(self.unit_flags); self.unit_text=label(""); ul.addWidget(self.unit_text); self.unit_credit=label("","muted"); ul.addWidget(self.unit_credit); self.ground_photo=QPushButton('Change photo…'); self.ground_photo.clicked.connect(lambda:self.change_photo(False)); ul.addWidget(self.ground_photo); ul.addStretch(); self.unit_scroll=QScrollArea(); self.unit_scroll.setFixedWidth(260); self.unit_scroll.setWidgetResizable(True); self.unit_scroll.setFrameShape(QFrame.NoFrame); self.unit_scroll.setWidget(self.unit_panel); lists.addWidget(self.unit_scroll)
+        self.stack.addWidget(self.roster_page)
+        from tti.ai_panel import AIPanel
+        self.ai_panel=AIPanel(self);self.stack.addWidget(self.ai_panel)
+        self.nav.setCurrentRow(0); self.refresh_overview()
+        # A sidecar data pack works with both source and PyInstaller builds.
+        sidecar=(pathlib.Path(sys.executable).parent if getattr(sys,"frozen",False) else ROOT)/"TTI-data.json"
+        if sidecar.is_file():
+            try:self.pack=load(sidecar)
+            except Exception as e:self.statusBar().showMessage("Data pack ignored: "+str(e))
+    def mission_key(self):
+        return self.mission_identity[0]+' | '+self.mission_identity[2]
+    def mission_pixmap(self):
+        p=QPixmap()
+        custom=self.pack.get('mission_images',{}).get(self.mission_key())
+        if custom:p.load(str(cached_photo(custom)))
+        if p.isNull() and self.briefing_data:p.loadFromData(self.briefing_data)
+        if p.isNull():p.load(str(fallback(self.mission_identity[2])))
+        return p
+    def image_credit(self):
+        if self.pack.get('mission_images',{}).get(self.mission_key()):return 'User-supplied mission image'
+        return 'Embedded mission briefing artwork: '+self.briefing_source if self.briefing_source else 'Original illustrative terrain artwork (not a map or screenshot)'
+    def sync_header(self):
+        if not self.model:return
+        name,version,terrain=self.mission_identity
+        self.mission_name.setText(name); self.mission_meta.setText(f'Terrain: {terrain}   •   Version: {version}')
+        key=current_era(self.model)
+        self.current_era_combo.blockSignals(True); self.current_era_combo.setEnabled(True); self.current_era_combo.setCurrentIndex(self.current_era_combo.findData(key)); self.current_era_combo.blockSignals(False)
+        if key!=self._synced_era:
+            self.era.blockSignals(True); self.era.setCurrentText(ERAS.get(key,'Modern')); self.era.blockSignals(False); self._synced_era=key
+        self.mission_image.setPixmap(self.mission_pixmap().scaled(138,68,Qt.KeepAspectRatio,Qt.SmoothTransformation))
+    def change_current_era(self,*args):
+        if not self.model:return
+        key=self.current_era_combo.currentData()
+        if not key:return
+        n,f=era_field(self.model); self.store(n,f,quote(key)); self.refresh_page()
+    def change_mission_image(self):
+        def work():
+            value=choose_photo(self)
+            if value is not None:
+                self.pack.setdefault('mission_images',{})[self.mission_key()]=value; self.sync_header(); self.refresh_overview()
+        self.run(work)
+    def reset_mission_image(self):
+        self.pack.get('mission_images',{}).pop(self.mission_key(),None); self.sync_header(); self.refresh_overview()
+    def unit_class(self,typ,role,domain,key=''):
+        return classify(role,domain,key,self.pack['units'].get(typ,{}).get('classification',''))
+    def player_class(self,slot):
+        name,role,country=player_info(slot); _,role,_,_=decorate(self.pack,slot.aircraft,name,role,country,'')
+        return self.unit_class(slot.aircraft,role,'air')
+    def flag_icon(self,country):
+        return self.unit_icon(None,country)
+    def unit_icon(self,cls,country):
+        pix=QPixmap(76,32); pix.fill(Qt.transparent); painter=QPainter(pix)
+        if cls:painter.drawPixmap(QRect(0,0,32,32),QPixmap(str(icon_path(cls))))
+        for i,path in enumerate(flag_paths(country)[:3]):painter.drawPixmap(QRect((34 if cls else 0)+i*(14 if cls else 20),8,13 if cls else 19,13),QPixmap(str(path)))
+        painter.end(); return QIcon(pix)
+    def edit_pack(self):
+        if not self.model:return self.error("Open a mission first.")
+        dialog=PackEditor(self,self.model,self.era_index,self.pack)
+        if dialog.exec():self.pack=dialog.pack; self.page(self.nav.currentRow(),False)
+    def save_pack(self):
+        from tti.datapack import save
+        sidecar=(pathlib.Path(sys.executable).parent if getattr(sys,'frozen',False) else ROOT)/'TTI-data.json'
+        path,_=QFileDialog.getSaveFileName(self,'Save data & photos',str(sidecar),'JSON (*.json)')
+        if path:self.run(lambda:save(path,self.pack))
+    def load_pack(self):
+        path,_=QFileDialog.getOpenFileName(self,"Load presentation data pack","","JSON (*.json)")
+        if path:
+            def work():
+                self.pack=load(path); self.page(self.nav.currentRow(),False)
+            self.run(work)
+    def error(self,e): QMessageBox.critical(self,'TTI Configurator',str(e))
+    def run(self,fn):
+        try: fn()
+        except Exception as e: self.error(e)
+    def open(self):
+        p,_=QFileDialog.getOpenFileName(self,'Import TTI mission','','DCS mission (*.miz)')
+        if p: self.run(lambda:self.import_path(p))
+    def import_path(self,p):
+        m=Mission(p); self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
+        self.nav.setCurrentRow(0); self.page(0)
+    def refresh_overview(self):
+        while self.ov.count():
+            item=self.ov.takeAt(0); w=item.widget()
+            if w:w.hide(); w.deleteLater()
+        m=self.model
+        hero=QFrame(); hero.setObjectName('panel'); h=QVBoxLayout(hero); h.setContentsMargins(12,12,12,12)
+        h.addWidget(label('✈   THROUGH THE INFERNO','heading')); h.addWidget(label('MISSION CONTROL  /  CONFIGURE • VALIDATE • DEPLOY','muted'))
+        h.addWidget(label(m.path.name if m else 'No mission loaded. Open a supported TTI .miz archive to access real settings.'))
+        if m:
+            image=QLabel(); image.setAlignment(Qt.AlignCenter); image.setPixmap(self.mission_pixmap().scaled(620,200,Qt.KeepAspectRatio,Qt.SmoothTransformation)); h.addWidget(image)
+            h.addWidget(label(self.image_credit(),'muted'))
+            controls=QHBoxLayout()
+            for title,fn in [('Change mission image…',self.change_mission_image),('Restore default image',self.reset_mission_image)]:
+                b=QPushButton(title); b.clicked.connect(fn); controls.addWidget(b)
+            h.addLayout(controls)
+        self.ov.addWidget(hero)
+        if m:
+            metrics=QWidget(); ml=QHBoxLayout(metrics)
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+                panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel)
+            self.ov.addWidget(metrics)
+            self.ov.addWidget(label('MISSION PROFILE','muted'))
+            vals={f.key:m.changes.get(n,{}).get(f.line,f.value) for n,s in m.scripts.items() for f in fields(s) if f.kind!='pool'}
+            self.ov.addWidget(label('Era: '+display(unquote(vals.get('mission_era','"modern"')))+'   •   Persistence: '+('On' if vals.get('tti_enableMissionZonePersistence')=='true' else 'Off')+'   •   Added templates: '+str(sum(len(k) for pools in m.additions.values() for k in pools.values()))))
+            self.ov.addWidget(label('Validation: '+('Review issues before export' if m.validate() else 'Structural checks passed'),'muted'))
+            b=QPushButton('Apply performance-friendly preset'); b.clicked.connect(self.performance); self.ov.addWidget(b)
+            b=QPushButton('Validate current configuration'); b.clicked.connect(lambda:self.run(self.validate)); self.ov.addWidget(b)
+            self.ov.addWidget(label('Aircraft availability is controlled by the mission author. At least one player slot must remain for export. Existing coordinates, loadouts and IDs are retained for all remaining groups. DCS runtime verification is still required.','muted'))
+        self.ov.addStretch()
+        self.refresh_recap()
+    def refresh_recap(self,*args):
+        if not self.model or not hasattr(self,'recap_trees'):return
+        entries,bands,warnings=snapshot(self.model,self.pack)
+        for ix,tree in enumerate(self.recap_trees):
+            tree.clear(); tree.setHeaderLabels(['Setting / mission type','Imported default' if ix else 'Configured value','Current value / details' if ix else 'Details'])
+            tree.setColumnWidth(0,390);tree.setColumnWidth(1,200)
+            if not ix:
+                if warnings:
+                    root=QTreeWidgetItem(tree,['Review before export',str(len(warnings))+' notice(s)'])
+                    for w in warnings:QTreeWidgetItem(root,[w]);root.setExpanded(True)
+                root=QTreeWidgetItem(tree,['Mission distance bands','Nautical miles','Configured ranges; random zones ignore their band'])
+                maximum=max([hi for _,lo,hi,ignore in bands]+[1])
+                for name,lo,hi,ignore in bands:
+                    item=QTreeWidgetItem(root,[name,'Any eligible zone' if ignore else f'{lo:g} – {hi:g} NM'])
+                    if not ignore and 0<=lo<=hi:
+                        bar=QWidget(); bar.setMinimumHeight(22); hl=QHBoxLayout(bar);hl.setContentsMargins(0,4,0,4);hl.setSpacing(0)
+                        if lo:hl.addStretch(max(1,int(lo*1000/maximum)))
+                        band=QFrame();band.setStyleSheet('background:#39b7c8;border-radius:3px;');hl.addWidget(band,max(1,int((hi-lo)*1000/maximum)))
+                        if maximum>hi:hl.addStretch(max(1,int((maximum-hi)*1000/maximum)))
+                        tree.setItemWidget(item,2,bar)
+                    else:item.setText(2,'Distance limits ignored' if ignore else 'Invalid range')
+                root.setExpanded(True)
+            groups={}
+            for e in entries:
+                if ix and not e.changed:continue
+                if e.page not in groups:groups[e.page]=QTreeWidgetItem(tree,[PAGE_NAMES[e.page]])
+                key=(e.page,e.section)
+                if key not in groups:groups[key]=QTreeWidgetItem(groups[e.page],[e.section])
+                item=QTreeWidgetItem(groups[key],[e.label,e.original if ix else e.current,e.current if ix else e.note.split('\n')[0]])
+                item.setData(0,Qt.UserRole,e.target);item.setToolTip(2,e.note)
+                if e.note:QTreeWidgetItem(item,['Details','',e.note.replace('\n', ' • ')])
+                if e.changed:item.setForeground(1,QColor('#5ed4e5'))
+            if ix and not any(e.changed for e in entries):QTreeWidgetItem(tree,['No changes from imported defaults'])
+            for i in range(tree.topLevelItemCount()):tree.topLevelItem(i).setExpanded(True)
+    def copy_recap(self):
+        if self.model:QApplication.clipboard().setText(report(self.model,self.pack,self.overview_tabs.currentIndex()==2))
+    def export_recap(self):
+        if not self.model:return
+        path,_=QFileDialog.getSaveFileName(self,'Export mission summary','TTI-mission-summary.txt','Text (*.txt)')
+        if path:self.run(lambda:pathlib.Path(path).write_text(report(self.model,self.pack,self.overview_tabs.currentIndex()==2),encoding='utf-8'))
+    def recap_jump(self,item,col):
+        target=item.data(0,Qt.UserRole)
+        if not target:return
+        if target[0]=='ai':
+            self.nav.setCurrentRow(9);self.ai_panel.side.setCurrentText('Blue' if '_Blue_' in target[1] else 'Red');self.ai_panel.search.setText(target[2]);return
+        self.search.clear();self.advanced.setChecked(True);self.modified.setChecked(False)
+        if target[0]=='slot':
+            self.nav.setCurrentRow(2)
+            for r,(f,_,_) in enumerate(self.rows):
+                if f.group_id==target[1]:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
+        elif target[0]=='setting':
+            _,n,k=target;p,sec=location(n,k);self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec));self.refresh_page()
+            if self.stack.currentWidget()==self.roster_page:
+                dest='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
+                for i in range(self.pool.count()):
+                    if dest in self.pool.itemData(i):self.pool.setCurrentIndex(i);break
+            else:
+                for r,(f,_,source) in enumerate(self.rows):
+                    if f.key==k and source==n:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
+        else:
+            _,n,t=target;p=4 if n.startswith('Air Mission') else 5 if n.startswith('Ground Mission') else 6 if n.startswith('RAT') else 8
+            sec='Aircraft spawn pools' if p==4 else 'Convoy settings & rosters' if p==5 and 'CONVOY' in t.upper() else 'Ground unit spawn pools' if p==5 else 'Traffic spawn pools' if p==6 else 'CSAR hostile spawn pools'
+            self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec))
+            if p in (4,5):self.era.setCurrentText(n.split(' - ')[-1].removesuffix('.lua'))
+            elif p==8:
+                for era in ERAS.values():
+                    if t.endswith(era.replace(' ','').upper()):self.era.setCurrentText(era);break
+            self.refresh_page();self.pool.setCurrentIndex(self.pool.findData(t))
+    def show_doc(self,n):
+        if n:self.doc_text.setPlainText((REF/n).read_text(encoding='utf-8-sig'))
+    def refresh_page(self,*args):
+        self.page(self.nav.currentRow(),False)
+    def page(self,i,reset=True):
+        if i<0:return
+        self.settings_toolbar.setVisible(i!=9)
+        self.stack.show()
+        self.sync_header()
+        self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
+        if reset:
+            self.class_filter.blockSignals(True); self.class_filter.setCurrentIndex(0); self.class_filter.blockSignals(False)
+            self.search.blockSignals(True); self.search.clear(); self.search.blockSignals(False)
+            self.section.blockSignals(True); self.section.clear()
+            self.section.addItems(SECTIONS.get(i,[]))
+            self.section.blockSignals(False)
+        self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
+        self.title.setText(self.nav.item(i).text()); self.filters.setVisible(i in SECTIONS); self.era.setVisible(i in (4,5,8) and self.is_roster()); self.detail_scroll.setVisible(i==2)
+        self.search.setVisible(i>=2); self.bulk.setVisible(i==2 and self.model is not None)
+        if i==0:
+            self.subtitle.setText('Configure your mission and export a new copy. Original files stay untouched.'); self.stack.setCurrentIndex(0); self.refresh_overview(); return
+        if i==1:
+            self.subtitle.setText('Original TTI documentation.'); self.stack.setCurrentIndex(2); return
+        if not self.model:self.stack.setCurrentIndex(0); return
+        if i==9:
+            self.search.hide();self.subtitle.setText("Edit AI templates only. Player aircraft remain unchanged.");self.stack.setCurrentWidget(self.ai_panel);self.ai_panel.refresh();return
+        if i in SECTIONS and self.is_roster():
+            self.open_roster(i); return
+        self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.clear(); self.rows=[]
+        if i==2:
+            self.subtitle.setText('Choose aircraft availability. Enable at least one player aircraft before export.')
+            headers=['Available','Aircraft','Era','Starting location','Origin']
+            for slot in self.model.slots:
+                name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era); start_location='Carrier' if 'Carrier' in slot.name or ' - CV' in slot.name else 'Ground'
+                self.rows.append((slot,[name,era,start_location,country],None))
+        else:
+            sec=self.section.currentText()
+            self.subtitle.setText('Select a setting to reset it. Advanced mode reveals technical controls; modified-only shows changes from the imported mission.')
+            names={3:['Mission Era.lua','Mission Settings.lua'],4:['Mission Settings.lua'],5:['Mission Settings.lua'],6:['RAT Settings.lua'],7:['Carrier and Airboss Settings.lua','Mission Settings.lua'],8:['CTLD and CSAR Settings.lua','Mission Settings.lua']}[i]
+            target={3:'General',4:'Air',5:{'Distance bands':'Distance bands','Objectives':'Objectives'}.get(sec,'Ground'),6:'Traffic',7:'Carrier',8:'Logistics'}[i]
+            headers=['Value','Setting','Category','Description']
+            for n in names:
+                for f in fields(self.model.scripts[n]):
+                    if f.kind=='pool' or location(n,f.key)!=(i,sec):continue
+                    display_name,description=setting(self.pack,n,f.key,human(f.key),f.context)
+                    self.rows.append((f,[f.key if f.kind=='pool' else display_name,human(f.table.replace('TemplateTable_','')) if f.table else n.replace('.lua',''),description],n))
+        self.table.setColumnCount(len(headers)); self.table.setHorizontalHeaderLabels(headers); self.table.setRowCount(len(self.rows)); self.table.verticalHeader().setDefaultSectionSize(36 if i==2 else 39); self.table.setIconSize(QSize(76,32))
+        for r,(obj,cols,n) in enumerate(self.rows):
+            v=QTableWidgetItem()
+            if i==2:
+                v.setFlags(Qt.ItemIsSelectable | (Qt.ItemIsEnabled|Qt.ItemIsUserCheckable if obj.safe else Qt.NoItemFlags)); v.setCheckState(Qt.Unchecked if obj.group_id in self.model.disabled else Qt.Checked)
+                if not obj.safe:v.setToolTip('Mixed AI/client group')
+            else:
+                val=self.model.changes.get(n,{}).get(obj.line,obj.value)
+                if obj.kind in ('bool','pool'):
+                    v.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable|Qt.ItemIsUserCheckable); v.setCheckState(Qt.Checked if val=='true' else Qt.Unchecked)
+                else:
+                    opts=choices(obj.key)
+                    if opts:
+                        combo=QComboBox()
+                        current=unquote(val) if obj.kind=='string' else val
+                        for opt in dict.fromkeys([*opts,current]):combo.addItem(display(opt),opt)
+                        combo.setCurrentIndex(combo.findData(current)); combo.currentIndexChanged.connect(lambda _,c=combo,f=obj,source=n:self.store(source,f,quote(c.currentData()) if f.kind=='string' else c.currentData()))
+                        self.table.setCellWidget(r,0,combo)
+                    elif obj.kind=='number' and ('seconds' in obj.context.lower() or obj.key in {'sam_respawn_time','constantAirSpawnDelayAfterKilled','carrier_ref_point_update_time','carrier_hold_scan_interval','heloTransportDelayTime'} or 'respawn_time_' in obj.key):
+                        holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0)
+                        mins=QSpinBox(); mins.setRange(0,10000000); mins.setSuffix(' min'); mins.setValue(int(float(val))//60)
+                        secs=QSpinBox(); secs.setRange(0,59); secs.setSuffix(' sec'); secs.setValue(int(float(val))%60)
+                        for sp in (mins,secs):
+                            sp.valueChanged.connect(lambda _,m=mins,s=secs,f=obj,source=n:self.store(source,f,str(m.value()*60+s.value()))); h.addWidget(sp)
+                        self.table.setCellWidget(r,0,holder)
+                    elif obj.kind=='number':
+                        spin=QDoubleSpinBox() if '.' in obj.value else QSpinBox()
+                        spin.setRange(-1000000000,1000000000); spin.setValue(float(val) if '.' in obj.value else int(float(val)))
+                        spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,str(value)))
+                        if 'MissionDist_' in obj.key:
+                            holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0); slider=QSlider(Qt.Horizontal); slider.setRange(0,max(400,int(float(val)))); slider.setValue(int(float(val))); slider.valueChanged.connect(spin.setValue); spin.valueChanged.connect(lambda v,sl=slider:(sl.setMaximum(max(sl.maximum(),int(v))),sl.setValue(int(v)))); h.addWidget(slider,1); h.addWidget(spin); self.table.setCellWidget(r,0,holder)
+                        else:self.table.setCellWidget(r,0,spin)
+                    else:v.setText(unquote(val))
+            self.table.setItem(r,0,v)
+            for c,x in enumerate(cols,1):
+                item=QTableWidgetItem(x); item.setToolTip(x+('\nLua key: '+obj.key if n else '')); item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable)
+                if c==1 and i==2:
+                    _,role,origin=player_info(obj); _,role,origin,_=decorate(self.pack,obj.aircraft,'',role,origin,'')
+                    item.setIcon(self.unit_icon(self.unit_class(obj.aircraft,role,'air'),''))
+                if c==4 and i==2:
+                    item.setIcon(self.flag_icon(x))
+                self.table.setItem(r,c,item)
+        header=self.table.horizontalHeader(); header.setSectionResizeMode(QHeaderView.Interactive); header.setStretchLastSection(True); self.table.setColumnWidth(0,220 if i!=2 else 100); self.table.setColumnWidth(1,245); self.table.setColumnWidth(2,120); self.table.setWordWrap(True); self.table.resizeRowsToContents()
+        self.table.blockSignals(False); self.apply_dependencies(); self.filter(self.search.text()); self.update_collapse()
+        if i==2 and self.rows:self.air_photo.setEnabled(False); self.table.clearSelection(); self.table.setCurrentCell(-1,-1); self.detail_image.clear(); self.detail_flags.clear(); self.detail_name.setText("Select an aircraft"); self.detail_info.clear(); self.detail_credit.clear(); self.update_slot_count()
+    def open_roster(self,i):
+        self.stack.setCurrentIndex(3); self.rows=[]
+        self.roster_source='CTLD and CSAR Settings.lua' if i==8 else 'RAT Settings.lua' if i==6 else f'{"Air" if i==4 else "Ground"} Mission Spawns - {self.era.currentText()}.lua'
+        previous=self.pool.currentData(); self.pool.blockSignals(True); self.pool.clear()
+        for t in dict.fromkeys(f.table for f in fields(self.model.scripts[self.roster_source]) if f.kind=='pool'):
+            if i==5 and ('CONVOY' in t.upper()) != (self.section.currentText()=='Convoy settings & rosters'):continue
+            if i==8 and not t.endswith(self.era.currentText().replace(' ','').upper()):continue
+            self.pool.addItem(pool_name(t) if i!=6 else t.removeprefix('TemplateTable_').replace('_',' ').title(),t)
+        self.pool.setCurrentIndex(max(0,self.pool.findData(previous))); self.pool.blockSignals(False)
+        self.subtitle.setText('Select a mission type, then add or remove units in its roster.'); self.refresh_roster(); self.update_collapse()
+    def refresh_roster(self,*args):
+        if not self.model or not self.pool.currentData() or not hasattr(self,'roster_source'):return
+        n,t=self.roster_source,self.pool.currentData()
+        current=self.model.roster(n,t); candidates=self.model.roster_candidates(n,t); baseline=original_roster(self.model,n,t); self.build_convoy_controls()
+        side=pool_side(t,[f.key for f in fields(self.model.scripts[n]) if f.table==t])
+        self.roster_info.setText(f'{(side or "Unknown").upper()} coalition  •  {len(current)} current templates  •  {len(candidates-current)} eligible database additions' + (f'  •  {len(current-self.model.database.keys())} unavailable' if current-self.model.database.keys() else ''))
+        search=self.search.text().casefold()
+        for widget,keys in [(self.included,current),(self.available,candidates-current)]:
+            widget.clear()
+            for k in sorted((keys & (current ^ baseline)) if self.modified.isChecked() else keys,key=lambda x:self.model.database.get(x,('','',x))[2].casefold()):
+                name,role,country,era,domain=unit(self.model,k,self.era_index)
+                name,role,country,era=decorate(self.pack,unit_type(self.model,k),name,role,country,era)
+                if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
+                cls=self.unit_class(unit_type(self.model,k),role,domain,k)
+                text=f'{name} — {cls}\n{country}'
+                if self.class_filter.currentText() not in ('All classifications',cls):continue
+                if search and search not in (text+" "+role+" "+era+" "+k).casefold():continue
+                item=QListWidgetItem(self.unit_icon(cls,country),text)
+                item.setToolTip(text+'\n'+role+' • '+era+'\nActual DCS type: '+unit_type(self.model,k))
+                item.setData(Qt.UserRole,k); widget.addItem(item)
+        self.selected_unit=None; self.ground_photo.setEnabled(False); self.unit_title.setText('Select a unit'); self.unit_image.clear(); self.unit_flags.clear(); self.unit_text.clear(); self.unit_credit.clear()
+    def roster_detail(self,item):
+        if not item or not self.model:return
+        k=item.data(Qt.UserRole)
+        if not k:return
+        self.selected_unit=k; self.ground_photo.setEnabled(True)
+        name,role,country,era,domain=unit(self.model,k,self.era_index)
+        name,role,country,era=decorate(self.pack,unit_type(self.model,k),name,role,country,era)
+        if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
+        path,entry=picture(self.pack,unit_type(self.model,k),domain)
+        self.unit_title.setText(name); self.unit_image.setPixmap(QPixmap(str(path)).scaled(224,160,Qt.KeepAspectRatio,Qt.SmoothTransformation)); self.unit_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.unit_text.setText(f'{role}\n\nOrigin: {country}\n\nRecommended era: {era}'); self.unit_credit.setText(caption(entry))
+    def change_photo(self,player):
+        if not self.model:return
+        row=self.table.currentRow()
+        key=None if player else getattr(self,'selected_unit',None)
+        if player and not 0<=row<len(self.rows):return
+        if not player and not key:return
+        typ=self.rows[row][0].aircraft if player else unit_type(self.model,key)
+        def work():
+            value=choose_photo(self)
+            if value is None:return
+            self.pack['units'].setdefault(typ,{})['photo']=value
+            self.page(self.nav.currentRow(),False)
+            if player:self.table.selectRow(row)
+            else:
+                for widget in (self.included,self.available):
+                    for i in range(widget.count()):
+                        if widget.item(i).data(Qt.UserRole)==key:widget.setCurrentRow(i);break
+            self.statusBar().showMessage('Photo updated. Export your data pack to retain or share it.')
+        self.run(work)
+    def change_roster(self,add):
+        widget=self.available if add else self.included
+        def work():
+            for item in widget.selectedItems():self.model.set_roster_unit(self.roster_source,self.pool.currentData(),item.data(Qt.UserRole),add)
+            self.refresh_roster()
+        self.run(work)
+    def detail_update(self):
+        r=self.table.currentRow()
+        if self.nav.currentRow()!=2 or not 0<=r<len(self.rows):return
+        self.air_photo.setEnabled(True); slot=self.rows[r][0]; name,role,country=player_info(slot)
+        name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,player_era(self.model,slot,self.era_index))
+        path,entry=picture(self.pack,slot.aircraft,"air"); self.detail_image.setPixmap(QPixmap(str(path)).scaled(215,160,Qt.KeepAspectRatio,Qt.SmoothTransformation)); self.detail_credit.setText(caption(entry))
+        self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{country}\n\n'+('This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'))
+    def update_slot_count(self):
+        if self.model:
+            count=sum(s.count for s in self.model.slots if s.group_id not in self.model.disabled)
+            self.slot_count.setText(f"{count} aircraft slots available" if count else "⚠ No player aircraft available — enable at least one before export.")
+            self.slot_count.setStyleSheet("color: #ff9f85; font-weight: bold;" if not count else "")
+    def bulk_slots(self,enabled):
+        if not self.model:return
+        self.model.disabled={s.group_id for s in self.model.slots if s.safe and not enabled}
+        self.page(2,False)
+    def filter(self,s):
+        if hasattr(self,'roster_page') and self.stack.currentWidget()==self.roster_page:self.refresh_roster(); return
+        for r,(obj,cols,n) in enumerate(self.rows):
+            self.table.setRowHidden(r,(not n and self.class_filter.currentText() not in ('All classifications',self.player_class(obj))) or s.casefold() not in (' '.join(cols)+' '+getattr(obj,'key','')).casefold() or (n and not self.advanced.isChecked() and advanced(obj.key)) or (self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled)))
+    def store(self,n,obj,val):
+        self.model.changes.setdefault(n,{})[obj.line]=val
+        if not different(self.model,n,obj):reset_field(self.model,n,obj)
+        self.apply_dependencies()
+        if obj.key=="mission_era":self.sync_header()
+        if self.modified.isChecked() and self.stack.currentWidget()==self.table_page:self.filter(self.search.text())
+        self.statusBar().showMessage('Unsaved configuration edits • export a new mission when ready')
+    def change(self,item):
+        if item.column()!=0 or not self.model or item.row()>=len(self.rows):return
+        obj,_,n=self.rows[item.row()]
+        if self.nav.currentRow()==2:
+            if obj.safe:
+                if item.checkState()==Qt.Checked:self.model.disabled.discard(obj.group_id)
+                else:self.model.disabled.add(obj.group_id)
+                self.update_slot_count()
+                if self.modified.isChecked():self.filter(self.search.text())
+        elif n:
+            if obj.kind in ('bool','pool'):self.store(n,obj,'true' if item.checkState()==Qt.Checked else 'false')
+            elif obj.kind=='string' and not choices(obj.key):self.store(n,obj,quote(item.text()))
+    def is_roster(self):
+        return 'spawn pools' in self.section.currentText() or self.section.currentText()=='Convoy settings & rosters'
+    def section_key(self):return (self.nav.currentRow(),self.section.currentText())
+    def update_collapse(self):
+        collapsed=self.section_key() in self.collapsed
+        self.collapse.setText('Expand section' if collapsed else 'Collapse section')
+        self.stack.setVisible(not collapsed)
+    def toggle_section(self):
+        k=self.section_key()
+        if k in self.collapsed:self.collapsed.remove(k)
+        else:self.collapsed.add(k)
+        self.update_collapse()
+    def apply_dependencies(self):
+        if not self.model or self.nav.currentRow()<3:return
+        vals={f.key:self.model.changes.get(n,{}).get(f.line,f.value) for n,script in self.model.scripts.items() for f in fields(script) if f.kind!='pool'}
+        self.table.blockSignals(True)
+        for r,(f,_,n) in enumerate(self.rows):
+            if not n:continue
+            deps=dependencies(f.key); blocked=[k for k,v in deps if k in vals and vals[k]!=v]
+            widget=self.table.cellWidget(r,0)
+            if widget:widget.setEnabled(not blocked); widget.setToolTip('Requires '+', '.join(blocked) if blocked else '')
+            item=self.table.item(r,0)
+            if item and f.kind=='bool':
+                item.setFlags(Qt.ItemIsSelectable | (Qt.ItemIsEnabled|Qt.ItemIsUserCheckable if not blocked else Qt.NoItemFlags))
+        self.table.blockSignals(False)
+    def convoy_field_keys(self,pool):
+        if 'RED_GROUNDCONVOY' in pool:return {'convoy_missions_autostart','convoy_map_markers','redGroundConvoyMaxUnits'}
+        if 'RED_SEACONVOY' in pool:return {'ship_convoy_missions_autostart','ship_convoy_map_markers','redSeaConvoyMaxUnits'}
+        return set()
+    def build_convoy_controls(self):
+        while self.convoy_layout.rowCount():self.convoy_layout.removeRow(0)
+        visible=self.section.currentText()=='Convoy settings & rosters'; self.convoy_controls.setVisible(visible)
+        if not visible:return
+        n='Mission Settings.lua'
+        self.convoy_layout.addRow(label('Shared mission settings • apply to all eras','muted'))
+        pool=self.pool.currentData() or ''
+        for f in fields(self.model.scripts[n]):
+            if f.kind=='pool' or (location(n,f.key)!=(5,'Convoy settings & rosters') and f.key not in ('convoy_missions_autostart','ship_convoy_missions_autostart')):continue
+            if f.key not in self.convoy_field_keys(pool):continue
+            if self.modified.isChecked() and not different(self.model,n,f):continue
+            if not self.advanced.isChecked() and advanced(f.key):continue
+            name,desc=setting(self.pack,n,f.key,human(f.key),f.context)
+            val=self.model.changes.get(n,{}).get(f.line,f.value)
+            if f.kind=='bool':
+                w=QCheckBox(); w.setChecked(val=='true'); w.toggled.connect(lambda v,f=f:self.store(n,f,'true' if v else 'false'))
+            elif f.kind=='number':
+                w=QSpinBox(); w.setRange(0,1000000); w.setValue(int(float(val))); w.valueChanged.connect(lambda v,f=f:self.store(n,f,str(v)))
+            else:continue
+            w.setToolTip(desc); row=QWidget(); layout=QHBoxLayout(row); layout.setContentsMargins(0,0,0,0); layout.addWidget(w); b=QPushButton('Reset'); b.clicked.connect(lambda _,f=f:(reset_field(self.model,n,f),self.refresh_roster())); layout.addWidget(b); layout.addStretch(); self.convoy_layout.addRow(name,row)
+        self.convoy_layout.addRow(label('Friendly convoy quantity and reinforcement roster are not exposed in the supplied settings. Reinforcement quantities are editable.','muted'))
+    def reset_selected(self):
+        if not self.model:return
+        if self.stack.currentWidget()==self.roster_page:
+            n,t=self.roster_source,self.pool.currentData()
+            if not t:return
+            selected={x.data(Qt.UserRole) for w in (self.included,self.available) for x in w.selectedItems()}
+            for f in fields(self.model.scripts[n]):
+                if f.table==t and f.key in selected:reset_field(self.model,n,f)
+            self.model.additions.get(n,{}).get(t,set()).difference_update(selected)
+            self.refresh_roster();return
+        r=self.table.currentRow()
+        if self.stack.currentWidget()==self.table_page and 0<=r<len(self.rows):
+            f,_,n=self.rows[r]
+            if n:reset_field(self.model,n,f)
+            else:self.model.disabled.discard(f.group_id)
+            self.refresh_page()
+    def reset_section(self):
+        if not self.model or self.nav.currentRow()<2:return
+        if QMessageBox.question(self,'Reset section','Restore this section to the imported mission values?')!=QMessageBox.Yes:return
+        if self.stack.currentWidget()==self.roster_page:
+            n,t=self.roster_source,self.pool.currentData()
+            for f in fields(self.model.scripts[n]):
+                if f.table==t:reset_field(self.model,n,f)
+            self.model.additions.get(n,{}).pop(t,None)
+            if self.section.currentText()=='Convoy settings & rosters':
+                for f in fields(self.model.scripts['Mission Settings.lua']):
+                    if f.key in self.convoy_field_keys(t):reset_field(self.model,'Mission Settings.lua',f)
+        else:
+            for f,_,n in self.rows:
+                if n:reset_field(self.model,n,f)
+                else:self.model.disabled.discard(f.group_id)
+        self.refresh_page()
+    def global_search(self):
+        if not self.model:return self.error('Open a mission first.')
+        dialog=QDialog(self); dialog.setWindowTitle('Global setting search'); dialog.resize(720,540); layout=QVBoxLayout(dialog)
+        query=QLineEdit(); query.setPlaceholderText('Search all settings, including advanced settings and Lua identifiers…'); layout.addWidget(query)
+        results=QListWidget(); layout.addWidget(results)
+        def populate():
+            results.clear(); q=query.text().casefold()
+            for n,script in self.model.scripts.items():
+                for f in fields(script):
+                    if f.kind=='pool':continue
+                    p,sec=location(n,f.key); name,desc=setting(self.pack,n,f.key,human(f.key),f.context)
+                    if q not in (name+' '+desc+' '+f.key).casefold():continue
+                    item=QListWidgetItem(name+'  •  '+self.nav.item(p).text()+' / '+sec); item.setData(Qt.UserRole,(p,sec,f.key)); results.addItem(item)
+        def jump(item):
+            p,sec,k=item.data(Qt.UserRole); dialog.accept(); self.advanced.setChecked(True); self.modified.setChecked(False)
+            self.nav.setCurrentRow(p); self.section.setCurrentText(sec); self.collapsed.discard((p,sec)); self.refresh_page()
+            if self.stack.currentWidget()==self.roster_page and sec=='Convoy settings & rosters':
+                target='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
+                for i in range(self.pool.count()):
+                    if target in self.pool.itemData(i):self.pool.setCurrentIndex(i);break
+            if self.stack.currentWidget()==self.table_page:
+                for r,(f,_,n) in enumerate(self.rows):
+                    if f.key==k:self.table.selectRow(r); self.table.scrollToItem(self.table.item(r,1));break
+        query.textChanged.connect(populate); results.itemDoubleClicked.connect(jump); populate(); dialog.exec()
+    def validate(self):
+        if not self.model:raise ValueError('Import a mission first.')
+        errs=self.model.validate()
+        if errs:raise ValueError('\n'.join(errs))
+        QMessageBox.information(self,'Validation','Structural checks passed. DCS runtime behavior is not verified.')
+    def reset(self):
+        if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
+            self.model.changes.clear();self.model.disabled.clear();self.model.additions.clear();self.page(self.nav.currentRow())
+    def performance(self):
+        if not self.model:return
+        for n,s in self.model.scripts.items():
+            for f in fields(s):
+                if f.kind=='bool' and f.key in {'convoy_missions_autostart','ship_convoy_missions_autostart','random_blue_large_civ_air_traffic','random_blue_large_mil_air_traffic','random_blue_fighter_air_traffic','random_red_air_large_civ_traffic','random_red_air_large_mil_traffic','random_red_air_fighter_traffic','airboss_enable','atis_enable','enable_sc_cvn_deck_template_on_start'}:
+                    self.model.changes.setdefault(n,{})[f.line]='false'
+        self.refresh_overview()
+        self.statusBar().showMessage('Performance preset applied to traffic, convoys and support features. Review before export.')
+    def save(self):
+        if not self.model:return
+        p,_=QFileDialog.getSaveFileName(self,'Save preset','','TTI preset (*.json)')
+        if p:self.run(lambda:pathlib.Path(p).write_text(json.dumps(self.model.preset(),indent=2),encoding='utf-8'))
+    def load(self):
+        if not self.model:return
+        p,_=QFileDialog.getOpenFileName(self,'Load preset','','TTI preset (*.json)')
+        if p:self.run(lambda:(self.model.load_preset(json.loads(pathlib.Path(p).read_text())),self.page(self.nav.currentRow())))
+    def export(self):
+        if not self.model:return
+        p,_=QFileDialog.getSaveFileName(self,'Export new mission',str(self.model.path.with_name(self.model.path.stem+'_custom.miz')),'DCS mission (*.miz)')
+        if p:self.run(lambda:(self.model.export(p),QMessageBox.information(self,'Export complete',p)))
+    def saved(self):
+        if not self.model:return
+        p=QFileDialog.getExistingDirectory(self,'Select DCS Saved Games root or staging directory')
+        if p:
+            def work():
+                out=self.model.save_games(p)
+                QMessageBox.information(self,'Settings exported',str(out)+'\n\nUse a mission configured for savedgamesfolder. DCS must already permit lfs; this app never changes MissionScripting.lua.')
+                target,_=QFileDialog.getSaveFileName(self,'Export companion mission configured for Saved Games',str(self.model.path.with_name(self.model.path.stem+'_savedgames.miz')),'DCS mission (*.miz)')
+                if target:self.model.export(target,saved=True)
+            self.run(work)
+if __name__=='__main__':
+    app=QApplication(sys.argv); app.setStyleSheet(STYLE.replace("url(assets/", "url("+str(ROOT / "assets").replace(chr(92),"/")+"/")); w=Window(); w.show()
+    if len(sys.argv)>1:w.run(lambda:w.import_path(sys.argv[1]))
+    sys.exit(app.exec())

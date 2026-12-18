@@ -1,2 +1,106 @@
-# tti-sp-configurator-app
-A Windows-Based GUI Configurator for the TTI SP Missions
+# TTI Mission Configurator v0.12c preview
+Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
+
+## Windows quick start
+1. Install Python 3.12 (64-bit) with the Python launcher.
+2. Extract this project ZIP. Double-click run.bat to install dependencies and launch.
+3. Open a .miz (the original test fixture is included in tests/fixtures).
+4. Browse settings by category, search by exact variable or pool, edit values and toggle checkboxes.
+5. Save JSON presets if desired. Validate. Export MIZ to a **new filename**.
+6. Open the exported mission in DCS Mission Editor and test it before distributing.
+
+## Build a standalone Windows executable
+Double-click build.bat on Windows. It creates dist/TTI-Mission-Configurator/TTI-Mission-Configurator.exe. Distribute the entire generated folder (not only the executable); users do not need Python. GitHub Actions workflow builds the same package automatically on a Windows runner, including the tests. No Windows executable was built in the Linux authoring environment. This is an unsigned development build.
+
+## Saved Games
+Select Export Saved Games and choose the DCS Saved Games root or an empty staging directory. The app creates the exact TTI SP Mission Settings folder and all 13 canonical .lua filenames, refusing to overwrite an existing folder. Optionally export a companion .miz with both mission_settings_load_from copies set to savedgamesfolder. Existing DCS security configuration is not altered; see supplied Installation and Info documentation for prerequisites. Enabling lfs reduces mission sandbox isolation, so only use trusted missions. Aircraft slot changes require the companion MIZ, not just Lua files.
+
+## Scope
+- Reads the 13 actual embedded scripts, validates matching Mission Editor/runtime copies and preserves unchanged source. Includes all supplied settings and docs as references. Imported mission is authoritative: the CTLD/CSAR max enemy group value differs (15 embedded vs 5 external).
+- Discovers supported simple Lua booleans, numbers, strings, and individual literal-string table rows, including commented entries. Complex records such as CTLD BuildablesCtldList and arbitrary expressions are preserved but not editable.
+- Search is per category. Check values for enabled/disabled units; free-text values are editable by double-clicking. Documented enumerations have dropdowns; numeric values have editable spin boxes; mission distance bounds also have sliders. Passenger-facing names are editable in reference/setting_labels.csv. The application keeps the original Lua identifiers internally.
+- Supports removing existing complete client groups with conservative direct-name and ID reference checks; no new slots, move/clone, loadout editing, or automatic era-based aircraft filtering. Removing groups may still affect scripts that reference names dynamically; test in DCS. Remaining original group/unit IDs, coordinates and loadouts are retained and group's numeric array indices compacted.
+- Validation covers scalar syntax, common Min/Max pairs, selected enums, newly emptied pools and locked slots. It is not a full DCS database/module/dependency validator. No dynamic runtime or asset-pack validation.
+- Presets are schema/line/identifier-bound; later mission releases can require preset recreation. The app rejects incompatible or inconsistent trigger layouts instead of guessing.
+- Only mission archive entry is rewritten; other entries are copied without changing their uncompressed bytes. Original MIZ is never overwritten. Existing external settings folder is not overwritten.
+- Original generic vector icons only; no third-party photos were bundled. No network requests or photo cache are needed.
+- Does not edit DCS installation files, mission persistence saves, or external game configuration.
+- Linux offscreen Qt smoke test and round-trip tests passed; Windows packaging and actual DCS gameplay have not been tested.
+
+## Tests
+Install optional Lua syntax validator: python -m pip install lupa
+Run: python -m unittest discover -s tests -v
+The included test mission is used automatically. TTI_TEST_MIZ can override it.
+The syntax test compiles Lua 5.1 chunks without executing them.
+
+See reference/AUDIT.txt, test-results.txt and screenshots for verification.
+
+## v0.3 roster editor
+Choose ground/air, era and individual pool. The left list shows active templates, the right list shows eligible additions parsed from the four embedded database scripts. Multi-select and use Add/Remove. Existing commented lines are toggled; genuinely new entries are inserted into the selected table and saved in presets. Candidates are restricted to the appropriate coalition, domain and template families already represented in that pool. Database types are shown with exact template IDs to distinguish loadouts. The era selector chooses a settings file; candidate lists are not a historical-era or paid asset-pack compatibility guarantee. Existing units not recognized by the conservative database parser remain visible and removable, but cannot be re-added until recognized. No database script is rewritten.
+
+Duration settings identified as seconds are shown as minute and second inputs, retaining seconds in Lua. Spin buttons use high-contrast plus/minus artwork.
+
+### v0.4
+Bulk aircraft selection affects all editable slots (including filtered-out rows); required slots remain enabled. Roster labels use database aircraft/unit types, role and origin metadata where available, and recommended eras from the bundled original TTI spawn lists, not historical restrictions. Aircraft without a database match use an explicitly labeled general estimate. Generic original icons are used offline; no third-party photos are bundled. Origin metadata is partial. Windows and GUI testing remain pending for this revision.
+
+### v0.5
+Reads actual group-level names and constituent DCS unit types, including literal multi-unit groups and ground-unit aliases. Missing/commented-out template references are labeled unavailable; original settings are preserved and these references cannot be added as new roster entries. Offline family reference photographs with author/license/source information are shown in player slots and roster thumbnails and selection panels. Unphotographed types retain a clearly labeled generic icon. See Documentation > Photo credits and Catalogue coverage, plus CSV reports in reference. Country and role metadata remain partial; DCS in-game runtime verification and Windows executable build remain untested.
+
+### v0.6 — editable presentation data
+Open a mission and choose **Edit / export data pack**. Settings names and descriptions and unit names, roles, countries, optional era overrides and existing photo associations can be edited. Stable IDs are read-only. Export JSON to share with the maintainer; Apply to app changes the current session only. Use **Load data pack** to reload an exported file. To load it automatically on startup, name it TTI-data.json and place it beside app.py (source) or the executable (Windows build). TTI-data.example.json is an editable example generated from the supplied mission. The data pack never changes mission values, group IDs, eligibility, triggers or Lua; those are still read from the MIZ. Empty era uses default recommendations. New IDs not present in the pack fall back to discovery. Photos are the existing 39 verified Wikimedia Commons assets, not new downloads. Adding new photo files or updating the image manifest still requires an asset update. The data pack is presentation-only; changes to the mission schema may still require an application update.
+
+### v0.7 — player aircraft availability
+
+All 70 client aircraft in the supplied Georgian Coast mission are individually selectable, including three previously reference-locked aircraft. Select None clears every slot; the editor displays a warning and validation prevents export until at least one is enabled. Export removes deselected complete player groups, preserving all other archive members. Mixed AI/client groups in other missions remain protected from whole-group deletion. References in scripts or triggers are not rewritten; the mission author is responsible for any dependencies. Expanded metadata for additional aircraft, armor, radar, infantry and ships; ambiguous generic units remain uncatalogued and editable via the data pack.
+
+### v0.8 — mission-specific navigation and image customization
+General Mission Settings includes era and shared controls. Air-to-Air Missions contains A2A settings, AI skill, EWR and aircraft spawn pools. Air-to-Ground Missions contains ground settings, distance bands, objectives and ground spawn pools. Random Air Traffic retains settings and pools; Carrier Settings includes moving-carrier reference controls. CTLD & CSAR includes logistics controls and era-specific hostile rosters. No settings values or template names are altered by navigation.
+
+Select a player aircraft or any roster unit, then click **Change photo…** and choose a local JPEG, PNG, WebP or BMP. The image is resized and stored as JPEG inside the data pack. Save data pack (default TTI-data.json beside the executable or source) to persist and share your photos; Load data pack imports them. In the data pack editor, select a row on Units and click Import photo for selected unit, or choose Automatic / default to return to the built-in photo. Only choose images you have rights to redistribute. Imported photos are marked as user-supplied. JSON has no executable or mission content. Existing schema-1 packs are accepted. No internet is required at runtime.
+Additional individually licensed Wikimedia and public-domain DVIDS imagery is bundled. See Photo credits and Catalogue coverage in Documentation.
+
+### v0.9 — mission workflow and QoL
+- The bundled TTI-data.json comes from the user's uploaded schema-1 pack: all 401 unit records and 353 setting names are unchanged; all 353 descriptions were revised. The separate data pack is identical to the bundled file. Back up your existing data pack before replacing it. No photos or era overrides were replaced.
+- Automatic starts appear first in Air-to-Air and Air-to-Ground; ground distance bands are next. Air missions do not have a separate distance-band setting in the fixture. General settings separate support/notifications.
+- Convoy settings & rosters combines the two enemy convoy quantity controls, map markers, autostart and the matching era roster. The quantity applies across eras, not per template. Friendly ground convoy has a roster but no exposed configurable quantity. Reinforcement quantity and related settings are in Reinforcement settings; the actual reinforcement roster is hardcoded in Ground Missions.lua, outside the 13 settings files. It is not rewritten.
+- Basic mode hides selected technical controls; Advanced reveals every discovered scalar. Search locally or use Global search to find scalar settings across all pages (including advanced settings). Double-click a result to navigate. Modified only shows differences from imported values (including removed/added roster entries and disabled slots). Collapse/expand remembers the subsection while the app is open. Reset selected restores a scalar, slot or selected templates. Section reset restores the current scalar section or current pool, including its associated convoy settings. It does not reset other eras or the data pack.
+- Dependent controls are disabled when a verified parent setting makes them inapplicable. Their values are preserved; no automatic changes are made. Dependencies are partial, not a complete runtime rules engine.
+- Overview shows era, configured persistence flag, active slots, modified entries, new templates and structural validation. These are configuration indicators, not runtime guarantees. The original mission has a later persistence assignment to true, so the checkbox may be overridden in DCS. See Documentation > Persistence setup (v0.9) for steps and security implications. The linked original Google document was inaccessible; instructions were derived from the actual supplied mission script.
+- Original MIZ export core, scripts, template identifiers and source reference files remain unchanged. The Windows build script and workflow copy the data pack alongside the executable. App source and tests are bundled; no compiled Windows executable is included because the authoring environment is Linux.
+
+### v0.10 — mission identity and compact units
+
+- The persistent header reads the actual theatre from the imported mission and the version from the filename (e.g. v2.8.2a, excluding _test). The mission name comes from the filename before that version. Missing or unrecognized metadata is labeled Unknown.
+- The cover is resolved from DCS's briefing image resource keys and mapResource, without extracting archive paths or executing mission Lua. The supplied Georgian Coast mission resolves to Caucasus and l10n/DEFAULT/TTI-GCR-Image-Cover.jpg. A user-assigned image takes precedence; otherwise original illustrative terrain artwork is used when no readable briefing image exists. The overview displays a larger version. Use Change mission image / Restore default image and Save data pack to retain a custom image. The override is keyed by mission name and terrain, not by version, so later releases with the same name and terrain can reuse it. It never modifies the MIZ.
+- The header era selector edits the actual mission_era Lua field, updates the settings page and switches the default era in the roster browsers. The separate roster era selector remains available for browsing another era without changing the mission. No aircraft or roster edits are performed by changing era. Preset load and resets resynchronize the header.
+- Lists use compact original SVG silhouettes rather than photographic thumbnails. Selected units retain full detail photos and existing photo credits and customization. Classifications include CAP, Attacker, Transport, Helicopter, Infantry, Unarmed, Armored, SAM, AAA, Ship and Other. They are display-only; some mixed-role and uncommon units require manual review. Use the classification filter or edit the optional classification field in the data pack editor. Unknown origins have no flag; multiple identified origins can display up to three flags. The locally drawn small flag icons are simplified origin markers, not exact historical flag specifications or coalition indicators.
+- The data pack preserves all 353 v0.9 settings records and all 401 original unit metadata records. Optional classification and mission_images fields are supported; v0.9 data packs can still be imported. Older app versions may reject the added fields, so retain a v0.9 backup.
+- The original archive fixture, core export engine, source settings, all photo assets and attribution are unchanged. Tests cover identity, image resource resolution, classifications, era changes, filtering, photo overrides, Lua compilation and round-trip MIZ exports. Windows executable packaging and DCS gameplay remain untested on this Linux authoring environment.
+
+### v0.11 — mission settings recap
+- Mission Overview now has Overview, Settings Recap and Changes tabs. Recap is regenerated from the imported mission and pending edits when opened, and includes all discovered settings, five distance bands, aircraft slots and all era-specific pools (including inactive-era pools). Expand sections and select an entry to read its details; double-click a row to navigate to its editor. Copy or export a UTF-8 report.
+- Changes compares imported settings/slots/pool membership with pending changes, not the most recent saved file or a stock TTI preset. A roster replacement with the same count still registers as a change.
+- The recap displays configured values and known UI dependencies, not runtime state. TTI scripts may override settings; DCS and mission execution were not tested. Performance notices come from the supplied mission settings comments and performance guide.
+- MB-339 is Attacker (advanced trainer/light attack), plus targeted classification corrections. Generic fortifications remain Other and reconnaissance aircraft can be Other. All 401 records and 353 setting metadata records are retained. User-customized images/eras were preserved; the separate data pack is presentation-only.
+- Six additional individually verified Wikimedia photographs were bundled (see reference/Photo research v0.11.txt). The broad search was rate-limited; not all gaps are filled. Existing custom photo editor remains supported.
+- Core export implementation and fixture unchanged; Linux offscreen Qt tests and supplied MIZ round-trip checked. Windows executable not built or tested here; use the existing Windows build script or workflow.
+
+
+### v0.12 preview — AI aircraft payload editor
+The new AI Aircraft Loadouts page reads literal shared payload tables from the two embedded Blue/Red AI database scripts. Search, coalition filtering, quantities, reset, same-type copy and standalone database export are available. MIZ exports replace only changed AI script entries, retaining the original archive and player aircraft.
+This is a preview: options are limited to store IDs already observed for the exact aircraft/station in the imported templates, not a complete Quaggles compatibility catalogue. The catalogue, friendly weapon names, preset persistence, new station insertion and runtime testing are pending. Empty removes the entry; restore imported defaults before re-adding it. Complex or nonliteral payload definitions are not supported. No Windows binary is included.
+
+### v0.12 layout update
+Pylon table receives remaining vertical space; auxiliary aircraft settings are collapsed by default and arranged in a compact grid. Aircraft list width is adjustable and action buttons share one row. No export or data logic changes.
+
+### v0.12b partial preview
+Searchable station-specific store selection, insertion/removal of observed stations, and exact CLSID export. The bundled store-catalog.json is derived from the fixture (not a complete DCS catalogue). Unknown GUIDs are explicitly identified; no guessed names are assigned. Quaggles reference: https://github.com/Quaggles/dcs-lua-datamine . Repository download was blocked by DNS in the build environment. GUI tests require PySide6, unavailable in that environment. See test-results.txt.
+
+### Empty station display update
+Missing entries display **Empty**. The literal simulator identifier `<CLEAN>` displays **Empty (explicit CLEAN)** and remains distinct in exports. No new compatibility mappings have been added.
+
+### F-104G metadata update
+Adds Lockheed F-104G Starfighter display information and searchable friendly names in the AI template panel. The supplied Blue/Red Lua templates were checked for exact type registration; no mission payload or compatibility data was changed. Generic aircraft illustration remains until a photo is supplied.
+
+### v0.12c — manual simulator identifier entry
+In AI Loadouts, select Manual CLSID Entry… directly below Empty on any discovered station. Paste a simulator identifier and confirm. Unknown identifiers appear as Unverified and are not added to the built-in compatibility catalogue. Cancel keeps the existing selection. Empty removes the station entry; explicit CLEAN stays distinct. Player aircraft are untouched. Ground labels, F-104 Starfighter naming, and hidden A2A initialization templates are retained.
