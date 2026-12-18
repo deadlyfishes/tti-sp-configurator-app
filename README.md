@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.12c preview
+# TTI Mission Configurator v0.13 preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 
 ## Windows quick start
@@ -104,3 +104,15 @@ Adds Lockheed F-104G Starfighter display information and searchable friendly nam
 
 ### v0.12c — manual simulator identifier entry
 In AI Loadouts, select Manual CLSID Entry… directly below Empty on any discovered station. Paste a simulator identifier and confirm. Unknown identifiers appear as Unverified and are not added to the built-in compatibility catalogue. Cancel keeps the existing selection. Empty removes the station entry; explicit CLEAN stays distinct. Player aircraft are untouched. Ground labels, F-104 Starfighter naming, and hidden A2A initialization templates are retained.
+
+## v0.13 aircraft backgrounds
+The desktop rotates four bundled U.S. Navy and Air Force photographs every 45 seconds. Use Previous and Next to browse, Pause to keep a favorite, or Hide photos for a solid background. The preference is saved locally, separate from MIZ files and presets. Editor pages use extra dimming. Mission image still controls your mission artwork independently.
+
+The public-domain photographs are distributed as resized JPEGs. See [Photo credits](reference/Photo%20credits.txt) for the original Wikimedia Commons links and licensing details.
+
+* F/A-18 Hornet, USN, PH3 Jayme Pastoric
+* F-14A Tomcat, USN, Cdr. David Baranek
+* F-16 Fighting Falcon, USAF, MSgt Benjamin Bloker
+* F-15 Eagle, USAF, SSgt Jeffrey Allen
+
+The appearance of U.S. Department of Defense visual information does not imply or constitute DoD endorsement.

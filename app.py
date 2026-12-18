@@ -50,34 +50,65 @@ QScrollBar:horizontal {background:#162231;height:11px;}
 QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
+from tti.flightdeck import FlightDeck, THEME
+STYLE += THEME
+
 def label(text,name=''):
     w=QLabel(text); w.setObjectName(name); w.setWordWrap(True); return w
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.12c'); self.resize(1350,820)
-        base=QWidget(); self.setCentralWidget(base); layout=QHBoxLayout(base); layout.setContentsMargins(18,18,18,18); layout.setSpacing(18)
-        side=QVBoxLayout(); layout.addLayout(side); brand=label('✦  TTI / OPS','brand'); side.addWidget(brand); side.addWidget(label('MISSION CONFIGURATOR\nDCS SINGLE PLAYER  •  V0.12C','muted'))
-        self.nav=QListWidget(); self.nav.setFixedWidth(250); self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); side.addWidget(self.nav,1)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13'); self.resize(1350,820)
+        self.deck=FlightDeck()
+        self.setCentralWidget(self.deck)
+        layout=QHBoxLayout(self.deck)
+        layout.setContentsMargins(0,0,0,0)
+        layout.setSpacing(0)
+        rail=QFrame()
+        rail.setObjectName('rail')
+        rail.setFixedWidth(246)
+        layout.addWidget(rail)
+        side=QVBoxLayout(rail)
+        side.setContentsMargins(14,22,14,18)
+        side.setSpacing(10)
+        side.addWidget(label('TTI  /  SP','brand'))
+        side.addWidget(label('MISSION CONFIGURATOR     v0.13','muted'))
+        launch=QPushButton('Open mission…')
+        launch.setObjectName('primary')
+        launch.clicked.connect(self.open)
+        side.addWidget(launch)
+        side.addSpacing(10)
+        side.addWidget(label('WORKSPACE','kicker'))
+        self.nav=QListWidget()
+        self.nav.setObjectName('navigation')
+        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        side.addWidget(self.nav,1)
         self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts'])
         self.nav.currentRowChanged.connect(self.page)
-        b=QPushButton('Open mission (.miz)'); b.clicked.connect(self.open); side.addWidget(b)
-        b=QPushButton('Edit / export data pack'); b.clicked.connect(self.edit_pack); side.addWidget(b)
-        b=QPushButton('Save data pack'); b.clicked.connect(self.save_pack); side.addWidget(b)
-        b=QPushButton('Load data pack'); b.clicked.connect(self.load_pack); side.addWidget(b)
-        b=QPushButton('Reset all edits'); b.clicked.connect(self.reset); side.addWidget(b)
-        main=QVBoxLayout(); layout.addLayout(main,1)
+        data=QPushButton('Data pack')
+        menu=QMenu(data)
+        for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load data pack',self.load_pack)]:
+            menu.addAction(title,fn)
+        data.setMenu(menu)
+        side.addWidget(data)
+        reset=QPushButton('Reset all edits')
+        reset.clicked.connect(self.reset)
+        side.addWidget(reset)
+        main=QVBoxLayout()
+        layout.addLayout(main,1)
+        main.setContentsMargins(24,18,24,14)
+        main.setSpacing(10)
         header=QFrame(); header.setObjectName('panel'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
         info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
         era_box=QVBoxLayout(); era_box.addWidget(label('CURRENT MISSION ERA','muted')); self.current_era_combo=QComboBox()
         for k,v in ERAS.items():self.current_era_combo.addItem(v,k)
         self.current_era_combo.setEnabled(False); self.current_era_combo.currentIndexChanged.connect(self.change_current_era); era_box.addWidget(self.current_era_combo); hh.addLayout(era_box)
-        main.addWidget(header)
+        self.header=header; main.addWidget(header)
         top=QHBoxLayout(); self.title=label('Mission overview','heading'); top.addWidget(self.title,1)
         for name,fn in [('Load preset',self.load),('Save preset',self.save),('Export Saved Games',self.saved),('Export MIZ',self.export)]:
             b=QPushButton(name); b.clicked.connect(fn); top.addWidget(b)
             if name=='Export MIZ': b.setObjectName('primary')
-        main.addLayout(top); self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
+        self.actions_bar=QWidget(); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar); self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
         self.search=QLineEdit(); self.search.setPlaceholderText('Search by setting, template, aircraft, or description…'); self.search.textChanged.connect(self.filter); main.addWidget(self.search)
         self.settings_toolbar=QWidget(); toolbar=QHBoxLayout(self.settings_toolbar); toolbar.setContentsMargins(0,0,0,0); main.addWidget(self.settings_toolbar)
         self.advanced=QCheckBox('Advanced settings'); self.advanced.toggled.connect(self.refresh_page); toolbar.addWidget(self.advanced)
@@ -93,7 +124,7 @@ class Window(QMainWindow):
         for title,enabled in [("Select All",True),("Select None",False)]:
             b=QPushButton(title); b.clicked.connect(lambda _,v=enabled:self.bulk_slots(v)); bl.addWidget(b)
         self.class_filter=QComboBox(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
-        self.stack=QStackedWidget(); main.addWidget(self.stack,1)
+        self.stack=QStackedWidget(); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
         self.recap_trees=[]; self.recap_details=[]
         for title in ('Settings Recap','Changes'):
@@ -105,7 +136,7 @@ class Window(QMainWindow):
             tree.currentItemChanged.connect(lambda item,old,d=detail:d.setPlainText(item.toolTip(2) or item.text(2) if item else ''))
             lay.addWidget(detail);self.recap_details.append(detail)
             self.overview_tabs.addTab(panel,title)
-        self.overview_tabs.currentChanged.connect(self.refresh_recap); self.stack.addWidget(self.overview_tabs)
+        self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
         self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
         self.doc=QWidget(); dl=QVBoxLayout(self.doc); self.docs=QComboBox(); self.docs.addItems([p.name for p in sorted(REF.glob('*.txt'))]); dl.addWidget(self.docs); self.doc_text=QPlainTextEdit(); self.doc_text.setReadOnly(True); dl.addWidget(self.doc_text); self.docs.currentTextChanged.connect(self.show_doc); self.docs.setCurrentText('00 - Persistence setup (v0.9).txt'); self.stack.addWidget(self.doc); self.show_doc(self.docs.currentText())
@@ -120,7 +151,7 @@ class Window(QMainWindow):
         self.stack.addWidget(self.roster_page)
         from tti.ai_panel import AIPanel
         self.ai_panel=AIPanel(self);self.stack.addWidget(self.ai_panel)
-        self.nav.setCurrentRow(0); self.refresh_overview()
+        self.nav.setCurrentRow(0)
         # A sidecar data pack works with both source and PyInstaller builds.
         sidecar=(pathlib.Path(sys.executable).parent if getattr(sys,"frozen",False) else ROOT)/"TTI-data.json"
         if sidecar.is_file():
@@ -202,31 +233,74 @@ class Window(QMainWindow):
             item=self.ov.takeAt(0); w=item.widget()
             if w:w.hide(); w.deleteLater()
         m=self.model
-        hero=QFrame(); hero.setObjectName('panel'); h=QVBoxLayout(hero); h.setContentsMargins(12,12,12,12)
-        h.addWidget(label('✈   THROUGH THE INFERNO','heading')); h.addWidget(label('MISSION CONTROL  /  CONFIGURE • VALIDATE • DEPLOY','muted'))
-        h.addWidget(label(m.path.name if m else 'No mission loaded. Open a supported TTI .miz archive to access real settings.'))
-        if m:
-            image=QLabel(); image.setAlignment(Qt.AlignCenter); image.setPixmap(self.mission_pixmap().scaled(620,200,Qt.KeepAspectRatio,Qt.SmoothTransformation)); h.addWidget(image)
-            h.addWidget(label(self.image_credit(),'muted'))
-            controls=QHBoxLayout()
-            for title,fn in [('Change mission image…',self.change_mission_image),('Restore default image',self.reset_mission_image)]:
-                b=QPushButton(title); b.clicked.connect(fn); controls.addWidget(b)
-            h.addLayout(controls)
+        self.overview_tabs.tabBar().setVisible(bool(m))
+        self.ov.setContentsMargins(0,12,0,8)
+        self.ov.setSpacing(12)
+        self.ov.addStretch(2)
+        if not m:
+            self.ov.addWidget(label('DCS WORLD    /    SINGLE PLAYER','kicker'))
+            self.ov.addWidget(label('Through The Inferno','heroTitle'))
+            self.ov.addWidget(label('Choose a TTI mission to configure aircraft, spawn pools and mission settings.'))
+            actions=QWidget(); row=QHBoxLayout(actions); row.setContentsMargins(0,0,0,0)
+            for title,fn in [('Open mission (.miz)',self.open),('Documentation',lambda:self.nav.setCurrentRow(1))]:
+                b=QPushButton(title)
+                b.clicked.connect(fn)
+                row.addWidget(b)
+            row.addStretch()
+            self.ov.addWidget(actions)
+            self.ov.addStretch(1)
+            return
+        hero=QFrame()
+        hero.setObjectName('panel')
+        line=QHBoxLayout(hero)
+        line.setContentsMargins(16,14,16,14)
+        image=QLabel()
+        image.setPixmap(self.mission_pixmap().scaled(196,108,Qt.KeepAspectRatio,Qt.SmoothTransformation))
+        image.setToolTip(self.image_credit())
+        line.addWidget(image)
+        info=QVBoxLayout()
+        info.addWidget(label('MISSION BRIEFING','kicker'))
+        info.addWidget(label(m.path.name))
+        info.addWidget(label(self.image_credit(),'muted'))
+        line.addLayout(info,1)
+        photo=QPushButton('Mission image')
+        menu=QMenu(photo)
+        menu.addAction('Change mission image…',self.change_mission_image)
+        menu.addAction('Restore default image',self.reset_mission_image)
+        photo.setMenu(menu)
+        line.addWidget(photo)
         self.ov.addWidget(hero)
         if m:
-            metrics=QWidget(); ml=QHBoxLayout(metrics)
-            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
-                panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel)
+            metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',len(m.ai.changes)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+                panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
-            self.ov.addWidget(label('MISSION PROFILE','muted'))
-            vals={f.key:m.changes.get(n,{}).get(f.line,f.value) for n,s in m.scripts.items() for f in fields(s) if f.kind!='pool'}
-            self.ov.addWidget(label('Era: '+display(unquote(vals.get('mission_era','"modern"')))+'   •   Persistence: '+('On' if vals.get('tti_enableMissionZonePersistence')=='true' else 'Off')+'   •   Added templates: '+str(sum(len(k) for pools in m.additions.values() for k in pools.values()))))
-            self.ov.addWidget(label('Validation: '+('Review issues before export' if m.validate() else 'Structural checks passed'),'muted'))
-            b=QPushButton('Apply performance-friendly preset'); b.clicked.connect(self.performance); self.ov.addWidget(b)
-            b=QPushButton('Validate current configuration'); b.clicked.connect(lambda:self.run(self.validate)); self.ov.addWidget(b)
-            self.ov.addWidget(label('Aircraft availability is controlled by the mission author. At least one player slot must remain for export. Existing coordinates, loadouts and IDs are retained for all remaining groups. DCS runtime verification is still required.','muted'))
-        self.ov.addStretch()
+            self.ov.addWidget(self.profile_card(m))
         self.refresh_recap()
+
+    def overview_changed(self,index):
+        self.deck.editing = index != 0 or self.nav.currentRow()!=0
+        self.deck.update()
+        self.refresh_recap()
+
+    def profile_card(self,m):
+        panel=QFrame()
+        panel.setObjectName('panel')
+        row=QHBoxLayout(panel)
+        row.setContentsMargins(16,14,16,14)
+        info=QVBoxLayout()
+        vals={f.key:m.changes.get(n,{}).get(f.line,f.value) for n,s in m.scripts.items() for f in fields(s) if f.kind!='pool'}
+        state='On' if vals.get('tti_enableMissionZonePersistence')=='true' else 'Off'
+        added=sum(len(k) for pools in m.additions.values() for k in pools.values())
+        info.addWidget(label('Review validation issues' if m.validate() else 'Structural checks passed'))
+        info.addWidget(label(f'Persistence  {state}     •     Added templates  {added}','muted'))
+        row.addLayout(info,1)
+        for title,fn in [('Performance preset',self.performance),('Validate mission',lambda:self.run(self.validate))]:
+            b=QPushButton(title)
+            b.clicked.connect(fn)
+            row.addWidget(b)
+        panel.setToolTip('At least one player slot must remain for export. Verify mission behavior in DCS.')
+        return panel
     def refresh_recap(self,*args):
         if not self.model or not hasattr(self,'recap_trees'):return
         entries,bands,warnings=snapshot(self.model,self.pack)
@@ -301,7 +375,12 @@ class Window(QMainWindow):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
         if i<0:return
-        self.settings_toolbar.setVisible(i!=9)
+        self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
+        self.deck.update()
+        self.header.setVisible(bool(self.model))
+        self.actions_bar.setVisible(bool(self.model) or i!=0)
+        self.subtitle.setVisible(i!=0)
+        self.settings_toolbar.setVisible(i not in (0,1,9))
         self.stack.show()
         self.sync_header()
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
