@@ -55,9 +55,26 @@ STYLE += THEME
 
 def label(text,name=''):
     w=QLabel(text); w.setObjectName(name); w.setWordWrap(True); return w
+BRAND = ROOT / 'assets' / 'brand'
+
+def logo(filename, width, fallback):
+    widget = QLabel(fallback)
+    widget.setAccessibleName(fallback)
+    if filename == 'banner.webp':
+        widget.setStyleSheet('background: qradialgradient(cx:0.53,cy:0.54,radius:0.46,fx:0.53,fy:0.54,stop:0 rgba(239,246,255,165),stop:0.62 rgba(225,235,245,105),stop:1 transparent);')
+    pixmap = QPixmap(str(BRAND / filename))
+    if not pixmap.isNull():
+        # Keep a high-resolution copy for displays running at 150–200% scaling.
+        scaled = pixmap.scaledToWidth(width * 2, Qt.SmoothTransformation)
+        scaled.setDevicePixelRatio(2)
+        widget.setPixmap(scaled)
+        widget.setFixedSize(scaled.deviceIndependentSize().toSize())
+    return widget
+
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13a'); self.resize(1350,820)
+        self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
         layout=QHBoxLayout(self.deck)
@@ -70,8 +87,11 @@ class Window(QMainWindow):
         side=QVBoxLayout(rail)
         side.setContentsMargins(14,22,14,18)
         side.setSpacing(10)
-        side.addWidget(label('TTI  /  SP','brand'))
-        side.addWidget(label('MISSION CONFIGURATOR     v0.13','muted'))
+        self.badge = logo('jet.webp', 158, 'Through The Inferno')
+        side.addWidget(self.badge, 0, Qt.AlignHCenter)
+        version = label('Mission Configurator    v0.13a', 'muted')
+        version.setAlignment(Qt.AlignCenter)
+        side.addWidget(version)
         launch=QPushButton('Open mission…')
         launch.setObjectName('primary')
         launch.clicked.connect(self.open)
@@ -239,7 +259,7 @@ class Window(QMainWindow):
         self.ov.addStretch(2)
         if not m:
             self.ov.addWidget(label('DCS WORLD    /    SINGLE PLAYER','kicker'))
-            self.ov.addWidget(label('Through The Inferno','heroTitle'))
+            self.ov.addWidget(logo('banner.webp', 510, 'Through The Inferno • 107th Joint Aviation Squadron'), 0, Qt.AlignLeft)
             self.ov.addWidget(label('Choose a TTI mission to configure aircraft, spawn pools and mission settings.'))
             actions=QWidget(); row=QHBoxLayout(actions); row.setContentsMargins(0,0,0,0)
             for title,fn in [('Open mission (.miz)',self.open),('Documentation',lambda:self.nav.setCurrentRow(1))]:

@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.13 preview
+# TTI Mission Configurator v0.13a preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 
 ## Windows quick start
