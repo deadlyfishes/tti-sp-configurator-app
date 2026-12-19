@@ -5,6 +5,8 @@ from PySide6.QtWidgets import *
 from tti.core import Mission,fields,quote,unquote,ROOT,REF
 from tti.presentation import human,choices,display,aircraft
 from tti.rosters import pool_name,pool_side
+from tti.operations import rat_group, rat_side, WIND, Liveries
+from tti.operation_ui import WindDialog, LiveryDialog
 from tti.player_eras import ERA_NOTE
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
 from tti.photos import photo,caption
@@ -78,7 +80,7 @@ class RosterItem(QListWidgetItem):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13f'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.14'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -94,7 +96,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.13f', 'muted')
+        version = label('Mission Configurator    v0.14', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -113,6 +115,9 @@ class Window(QMainWindow):
         menu=QMenu(data)
         for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load data pack',self.load_pack)]:
             menu.addAction(title,fn)
+        menu.addSeparator()
+        menu.addAction('Edit supplied AI liveries…',lambda: self.standalone_liveries(False))
+        menu.addAction('Open AI livery Lua…',lambda: self.standalone_liveries(True))
         data.setMenu(menu)
         side.addWidget(data)
         reset=QPushButton('Reset all edits')
@@ -144,10 +149,31 @@ class Window(QMainWindow):
         self.collapse=QPushButton('Collapse section'); self.collapse.clicked.connect(self.toggle_section)
         self.filters=QWidget(); fl=QHBoxLayout(self.filters); fl.setContentsMargins(0,0,0,0)
         self.section=QComboBox(); self.era=QComboBox(); self.era.addItems(['Modern','Cold War','Korean War','WW2']); self.era.setToolTip('Browse a different era without changing the mission era'); self.section.currentTextChanged.connect(self.refresh_page); self.era.currentTextChanged.connect(self.refresh_page)
-        fl.addWidget(self.section); fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
+        self.rat_side=QComboBox()
+        self.rat_side.addItems(['Blue','Red'])
+        self.rat_side.setAccessibleName('RAT coalition')
+        self.rat_era=QComboBox()
+        self.rat_era.addItems(['Modern','Cold War','Korean War','WW2','Carrier'])
+        self.rat_era.setAccessibleName('RAT pool era')
+        self.rat_era.setToolTip('Browse pools without changing the mission era. Carrier pools are shared across eras.')
+        self.rat_side.currentIndexChanged.connect(self.refresh_page)
+        self.rat_era.currentIndexChanged.connect(self.refresh_page)
+        self.wind_button=QPushButton('Wind over deck…')
+        self.wind_button.setObjectName('primary')
+        self.wind_button.clicked.connect(self.edit_wind)
+        fl.addWidget(self.section)
+        fl.addWidget(self.rat_side)
+        fl.addWidget(self.rat_era)
+        fl.addWidget(self.wind_button)
+        fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
         self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
         for title,enabled in [("Select All",True),("Select None",False)]:
             b=QPushButton(title); b.clicked.connect(lambda _,v=enabled:self.bulk_slots(v)); bl.addWidget(b)
+        for mode in ('Cold','Hot','Original'):
+            b=QPushButton(mode+' • visible')
+            b.setToolTip('Apply to visible player starts only. Locations stay unchanged.')
+            b.clicked.connect(lambda _,value=mode:self.bulk_temperature(value))
+            bl.addWidget(b)
         self.class_filter=QComboBox(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
         self.stack=QStackedWidget(); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
@@ -312,7 +338,7 @@ class Window(QMainWindow):
         self.ov.addWidget(hero)
         if m:
             metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
-            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',len(m.ai.changes)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
@@ -384,6 +410,17 @@ class Window(QMainWindow):
     def recap_jump(self,item,col):
         target=item.data(0,Qt.UserRole)
         if not target:return
+        if target[0]=='livery':
+            self.nav.setCurrentRow(9)
+            dialog=LiveryDialog(self)
+            dialog.side.setCurrentText(target[1].split('_')[0].title())
+            dialog.search.setText(target[1])
+            dialog.exec()
+            return
+        if target[0]=='wind':
+            self.nav.setCurrentRow(7)
+            self.edit_wind()
+            return
         if target[0]=='ai':
             self.nav.setCurrentRow(9);self.ai_panel.side.setCurrentText('Blue' if '_Blue_' in target[1] else 'Red');self.ai_panel.search.setText(target[2]);return
         self.search.clear();self.advanced.setChecked(True);self.modified.setChecked(False)
@@ -392,7 +429,9 @@ class Window(QMainWindow):
             for r,(f,_,_) in enumerate(self.rows):
                 if f.group_id==target[1]:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
         elif target[0]=='setting':
-            _,n,k=target;p,sec=location(n,k);self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec));self.refresh_page()
+            _,n,k=target;p,sec=location(n,k)
+            if p==6:self.rat_side.setCurrentText(rat_side(k))
+            self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec));self.refresh_page()
             if self.stack.currentWidget()==self.roster_page:
                 dest='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
                 for i in range(self.pool.count()):
@@ -404,6 +443,10 @@ class Window(QMainWindow):
             _,n,t=target;p=4 if n.startswith('Air Mission') else 5 if n.startswith('Ground Mission') else 6 if n.startswith('RAT') else 8
             sec='Aircraft spawn pools' if p==4 else 'Convoy settings & rosters' if p==5 and 'CONVOY' in t.upper() else 'Ground unit spawn pools' if p==5 else 'Traffic spawn pools' if p==6 else 'CSAR hostile spawn pools'
             self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec))
+            if p==6:
+                side,era=rat_group(t)
+                self.rat_side.setCurrentText(side)
+                self.rat_era.setCurrentText(era)
             if p in (4,5):self.era.setCurrentText(n.split(' - ')[-1].removesuffix('.lua'))
             elif p==8:
                 for era in ERAS.values():
@@ -457,6 +500,51 @@ class Window(QMainWindow):
             self.table.horizontalHeaderItem(idx).setToolTip(note +
                 f'Click to sort ({hint}), click again to reverse, then click to restore original order.')
 
+    def standalone_liveries(self, choose):
+        path=None
+        if choose:
+            name,_=QFileDialog.getOpenFileName(self,'Open AI livery file','','TTI livery script (*.lua)')
+            if not name:
+                return
+            path=pathlib.Path(name)
+        def open_editor():
+            skins=Liveries(source_path=path)
+            if not skins.entries:
+                raise ValueError('No Blue or Red TTI livery variables found.')
+            if self.model:
+                skins.types.update(self.model.liveries.types)
+            LiveryDialog(self,skins).exec()
+        self.run(open_editor)
+
+    def edit_liveries(self):
+        if self.model:
+            LiveryDialog(self).exec()
+
+    def edit_wind(self):
+        if self.model and WindDialog(self).exec():
+            self.refresh_page()
+
+    def temperature(self, gid, mode):
+        if mode in ('Original',self.model.starts[gid].mode):
+            self.model.start_changes.pop(gid,None)
+        else:
+            self.model.start_changes[gid]=mode
+
+    def bulk_temperature(self, mode):
+        if not self.model or self.nav.currentRow()!=2:
+            return
+        for r,(slot,_,_) in enumerate(self.rows):
+            if not self.table.isRowHidden(r) and slot.group_id in self.model.starts:
+                self.temperature(slot.group_id,mode)
+        self.refresh_page()
+
+    def change_temperature(self, row, gid, mode):
+        self.temperature(gid,mode)
+        text=self.model.starts[gid].location+' · '+mode
+        self.rows[row][1][2]=text
+        self.table.item(row,3).setText(text)
+        self.filter(self.search.text())
+
     def refresh_page(self,*args):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
@@ -477,6 +565,17 @@ class Window(QMainWindow):
             self.section.addItems(SECTIONS.get(i,[]))
             self.section.blockSignals(False)
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
+        self.rat_side.setVisible(i==6)
+        self.rat_era.setVisible(i==6 and self.is_roster())
+        self.wind_button.setVisible(i==7)
+        self.wind_button.setEnabled(bool(self.model))
+        self.wind_button.setText('Wind over deck • edited' if self.model and self.model.wind else 'Wind over deck…')
+        if i==6:
+            self.rat_era.model().item(4).setEnabled(self.rat_side.currentIndex()==0)
+            if self.rat_side.currentIndex() and self.rat_era.currentIndex()==4:
+                self.rat_era.blockSignals(True)
+                self.rat_era.setCurrentIndex(0)
+                self.rat_era.blockSignals(False)
         self.title.setText(self.nav.item(i).text()); self.filters.setVisible(i in SECTIONS); self.era.setVisible(i in (4,5,8) and self.is_roster()); self.detail_scroll.setVisible(i==2)
         self.search.setVisible(i>=2); self.bulk.setVisible(i==2 and self.model is not None)
         if i==0:
@@ -491,20 +590,30 @@ class Window(QMainWindow):
         self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
             self.subtitle.setText(ERA_NOTE)
-            headers=['Available','Aircraft','Era','Starting location','Origin']
+            headers=['Available','Aircraft','Era','Start location / state','Origin']
             for slot in self.model.slots:
-                name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era); start_location='Carrier' if 'Carrier' in slot.name or ' - CV' in slot.name else 'Ground'
+                name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era)
+                start=self.model.starts.get(slot.group_id)
+                start_location=(start.location+' · '+self.model.start_changes.get(slot.group_id,start.mode)) if start else 'As authored'
                 self.rows.append((slot,[name,era,start_location,country],None))
         else:
             sec=self.section.currentText()
             self.subtitle.setText('Select a setting to reset it. Advanced mode reveals technical controls; modified-only shows changes from the imported mission.')
+            if i==6:
+                self.subtitle.setText('Shared traffic rules appear for both coalitions. Choose Traffic spawn pools to browse by era.')
             names={3:['Mission Era.lua','Mission Settings.lua'],4:['Mission Settings.lua'],5:['Mission Settings.lua'],6:['RAT Settings.lua'],7:['Carrier and Airboss Settings.lua','Mission Settings.lua'],8:['CTLD and CSAR Settings.lua','Mission Settings.lua']}[i]
             target={3:'General',4:'Air',5:{'Distance bands':'Distance bands','Objectives':'Objectives'}.get(sec,'Ground'),6:'Traffic',7:'Carrier',8:'Logistics'}[i]
             headers=['Value','Setting','Category','Description']
             for n in names:
                 for f in fields(self.model.scripts[n]):
                     if f.kind=='pool' or location(n,f.key)!=(i,sec):continue
+                    if i==6 and rat_side(f.key) not in ('Shared',self.rat_side.currentText()):
+                        continue
                     display_name,description=setting(self.pack,n,f.key,human(f.key),f.context)
+                    if i==6 and rat_side(f.key)=='Shared':
+                        display_name='Shared • '+display_name
+                    if f.key in WIND:
+                        display_name=WIND[f.key]
                     self.rows.append((f,[f.key if f.kind=='pool' else display_name,human(f.table.replace('TemplateTable_','')) if f.table else n.replace('.lua',''),description],n))
         self.table.setColumnCount(len(headers)); self.table.setHorizontalHeaderLabels(headers); self.table.setRowCount(len(self.rows)); self.table.verticalHeader().setDefaultSectionSize(36 if i==2 else 39); self.table.setIconSize(QSize(76,32))
         self.order_rows(i)
@@ -549,9 +658,19 @@ class Window(QMainWindow):
                 if c==4 and i==2:
                     item.setIcon(self.flag_icon(x))
                 self.table.setItem(r,c,item)
+                if i==2 and c==3 and obj.group_id in self.model.starts:
+                    start=self.model.starts[obj.group_id]
+                    combo=QComboBox()
+                    combo.setStyleSheet('QComboBox {padding: 4px;}')
+                    for mode in ('Cold','Hot'):
+                        combo.addItem(start.location+' · '+mode,mode)
+                    combo.setCurrentIndex(combo.findData(self.model.start_changes.get(obj.group_id,start.mode)))
+                    combo.currentIndexChanged.connect(lambda _,w=combo,g=obj.group_id,row=r:self.change_temperature(row,g,w.currentData()))
+                    combo.setToolTip('Change engine state only. Original start is '+start.mode+'.')
+                    self.table.setCellWidget(r,c,combo)
         header=self.table.horizontalHeader(); header.setSectionResizeMode(QHeaderView.Interactive); header.setStretchLastSection(True); self.table.setColumnWidth(0,220 if i!=2 else 100); self.table.setColumnWidth(1,245); self.table.setColumnWidth(2,120); self.table.setWordWrap(True); self.table.resizeRowsToContents()
         if i==2:
-            self.table.setColumnWidth(3, 158)
+            self.table.setColumnWidth(3, 180)
         self.table.blockSignals(False); self.apply_dependencies(); self.filter(self.search.text()); self.update_collapse()
         if i==2 and self.rows:self.air_photo.setEnabled(False); self.table.clearSelection(); self.table.setCurrentCell(-1,-1); self.detail_image.clear(); self.detail_flags.clear(); self.detail_name.setText("Select an aircraft"); self.detail_info.clear(); self.detail_credit.clear(); self.update_slot_count()
     def open_roster(self,i):
@@ -559,13 +678,20 @@ class Window(QMainWindow):
         self.roster_source='CTLD and CSAR Settings.lua' if i==8 else 'RAT Settings.lua' if i==6 else f'{"Air" if i==4 else "Ground"} Mission Spawns - {self.era.currentText()}.lua'
         previous=self.pool.currentData(); self.pool.blockSignals(True); self.pool.clear()
         for t in dict.fromkeys(f.table for f in fields(self.model.scripts[self.roster_source]) if f.kind=='pool'):
+            if i==6 and rat_group(t)!=(self.rat_side.currentText(),self.rat_era.currentText()):
+                continue
             if i==5 and ('CONVOY' in t.upper()) != (self.section.currentText()=='Convoy settings & rosters'):continue
             if i==8 and not t.endswith(self.era.currentText().replace(' ','').upper()):continue
-            self.pool.addItem(pool_name(t) if i!=6 else t.removeprefix('TemplateTable_').replace('_',' ').title(),t)
+            self.pool.addItem(pool_name(t) if i!=6 else pool_name(t).replace('Rat Red ','').replace('Rat ','').replace('Large Civ','Large civilian').replace('Large Mil','Large military'),t)
         self.pool.setCurrentIndex(max(0,self.pool.findData(previous))); self.pool.blockSignals(False)
-        self.subtitle.setText('Select a mission type, then add or remove units in its roster.'); self.refresh_roster(); self.update_collapse()
+        self.subtitle.setText('Browse by coalition and era. Carrier pools are shared across eras and appear under Blue.' if i==6 else 'Select a mission type, then add or remove units in its roster.'); self.refresh_roster(); self.update_collapse()
     def refresh_roster(self,*args):
-        if not self.model or not self.pool.currentData() or not hasattr(self,'roster_source'):return
+        if not self.model or not hasattr(self,'roster_source'):return
+        if not self.pool.currentData():
+            self.included.clear()
+            self.available.clear()
+            self.roster_info.setText('No matching pools in this mission.')
+            return
         n,t=self.roster_source,self.pool.currentData()
         current=self.model.roster(n,t); candidates=self.model.roster_candidates(n,t); baseline=original_roster(self.model,n,t); self.build_convoy_controls()
         side=pool_side(t,[f.key for f in fields(self.model.scripts[n]) if f.table==t])
@@ -617,6 +743,7 @@ class Window(QMainWindow):
             self.statusBar().showMessage('Photo updated. Export your data pack to retain or share it.')
         self.run(work)
     def change_roster(self,add):
+        if not self.pool.currentData():return
         widget=self.available if add else self.included
         def work():
             for item in widget.selectedItems():self.model.set_roster_unit(self.roster_source,self.pool.currentData(),item.data(Qt.UserRole),add)
@@ -641,7 +768,7 @@ class Window(QMainWindow):
     def filter(self,s):
         if hasattr(self,'roster_page') and self.stack.currentWidget()==self.roster_page:self.refresh_roster(); return
         for r,(obj,cols,n) in enumerate(self.rows):
-            self.table.setRowHidden(r,(not n and self.class_filter.currentText() not in ('All classifications',self.player_class(obj))) or s.casefold() not in (' '.join(cols)+' '+getattr(obj,'key','')).casefold() or (n and not self.advanced.isChecked() and advanced(obj.key)) or (self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled)))
+            self.table.setRowHidden(r,(not n and self.class_filter.currentText() not in ('All classifications',self.player_class(obj))) or s.casefold() not in (' '.join(cols)+' '+getattr(obj,'key','')).casefold() or (n and not self.advanced.isChecked() and advanced(obj.key)) or (self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes)))
     def store(self,n,obj,val):
         self.model.changes.setdefault(n,{})[obj.line]=val
         if not different(self.model,n,obj):reset_field(self.model,n,obj)
@@ -725,11 +852,12 @@ class Window(QMainWindow):
         if self.stack.currentWidget()==self.table_page and 0<=r<len(self.rows):
             f,_,n=self.rows[r]
             if n:reset_field(self.model,n,f)
-            else:self.model.disabled.discard(f.group_id)
+            else:self.model.disabled.discard(f.group_id);self.model.start_changes.pop(f.group_id,None)
             self.refresh_page()
     def reset_section(self):
         if not self.model or self.nav.currentRow()<2:return
         if QMessageBox.question(self,'Reset section','Restore this section to the imported mission values?')!=QMessageBox.Yes:return
+        if self.nav.currentRow()==7:self.model.wind.clear()
         if self.stack.currentWidget()==self.roster_page:
             n,t=self.roster_source,self.pool.currentData()
             for f in fields(self.model.scripts[n]):
@@ -741,7 +869,7 @@ class Window(QMainWindow):
         else:
             for f,_,n in self.rows:
                 if n:reset_field(self.model,n,f)
-                else:self.model.disabled.discard(f.group_id)
+                else:self.model.disabled.discard(f.group_id);self.model.start_changes.pop(f.group_id,None)
         self.refresh_page()
     def global_search(self):
         if not self.model:return self.error('Open a mission first.')
@@ -757,7 +885,9 @@ class Window(QMainWindow):
                     if q not in (name+' '+desc+' '+f.key).casefold():continue
                     item=QListWidgetItem(name+'  •  '+self.nav.item(p).text()+' / '+sec); item.setData(Qt.UserRole,(p,sec,f.key)); results.addItem(item)
         def jump(item):
-            p,sec,k=item.data(Qt.UserRole); dialog.accept(); self.advanced.setChecked(True); self.modified.setChecked(False)
+            p,sec,k=item.data(Qt.UserRole)
+            if p==6:self.rat_side.setCurrentText(rat_side(k))
+            dialog.accept(); self.advanced.setChecked(True); self.modified.setChecked(False)
             self.nav.setCurrentRow(p); self.section.setCurrentText(sec); self.collapsed.discard((p,sec)); self.refresh_page()
             if self.stack.currentWidget()==self.roster_page and sec=='Convoy settings & rosters':
                 target='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
@@ -774,6 +904,10 @@ class Window(QMainWindow):
         QMessageBox.information(self,'Validation','Structural checks passed. DCS runtime behavior is not verified.')
     def reset(self):
         if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
+            self.model.start_changes.clear()
+            self.model.wind.clear()
+            self.model.liveries.changes.clear()
+            self.model.ai.changes.clear()
             self.model.changes.clear();self.model.disabled.clear();self.model.additions.clear();self.page(self.nav.currentRow())
     def performance(self):
         if not self.model:return

@@ -112,6 +112,14 @@ class Mission:
             self.m=z.read('mission').decode('utf-8'); self.entries=len(z.namelist()); self.database=databases(z)
             from tti.ai_loadouts import AIModel
             self.ai=AIModel(z)
+            from tti.operations import Liveries, controller, start_of
+            self.liveries=Liveries(z)
+            for source in self.ai.sources.values():
+                for key,typ in re.findall(r'livery_id\s*=\s*((?:blue|red)_\w+_livery_id)[^\n{}]*?\btype\s*=\s*"([^"]+)"',source):
+                    self.liveries.types[key]=typ
+            self.boss_path,self.controller=controller(z)
+            self.wind={}
+            self.start_changes={}
         self.anchors={anchor(s):name for name,s in self.reference.items()}
         self.tokens=script_tokens(self.m,[*self.anchors,'mission_settings_load_from'])
         self.scripts={}
@@ -120,6 +128,7 @@ class Mission:
             if len(hits)!=2 or hits[0][2]!=hits[1][2]: raise ValueError(f'Unsupported or inconsistent trigger copies: {name} ({len(hits)})')
             self.scripts[name]=hits[0][2]
         self.slots=groups(self.m)
+        self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}
     def roster_candidates(self,name,table):
         fs=[f for f in fields(self.scripts[name]) if f.table==table and f.kind=='pool']
@@ -150,11 +159,16 @@ class Mission:
                 if not match:raise ValueError('Missing pool '+table)
                 # Insert at start so existing final entry need not have a trailing comma.
                 edited=edited[:match.end()]+''.join(quote(k)+',\n' for k in sorted(keys))+edited[match.end():]
+            from tti.operations import CARRIER,add_wind
+            if name==CARRIER and self.wind:
+                edited=add_wind(edited,self.wind)
             result[name]=edited
         return result
     def validate(self):
         errors=[]; vals={}
-        for name,s in self.edited().items():
+        try: edited=self.edited()
+        except ValueError as exc: return [str(exc)]
+        for name,s in edited.items():
             pools=Counter(); active=Counter()
             for f in fields(s):
                 if f.kind=='pool': pools[f.table]+=1; active[f.table]+=f.value=='true'
@@ -176,11 +190,24 @@ class Mission:
         if self.slots and not any(s.group_id not in self.disabled for s in self.slots): errors.append('At least one player aircraft slot must be enabled before exporting a flyable mission.')
         for s in self.slots:
             if s.group_id in self.disabled and not s.safe: errors.append(f'Cannot remove {s.name}: {s.reason}')
+        from tti.operations import CARRIER,wind_values,validate_wind,start_edits,WIND
+        try:
+            list(start_edits(self))
+            if self.liveries.changes:
+                self.liveries.render()
+            wind=wind_values(edited[CARRIER])
+            if wind.keys()==WIND.keys():
+                validate_wind(wind)
+            if wind.get('carrier_wod_enable')=='true' and self.controller!='native' and not (self.controller=='legacy' and self.wind) and (self.wind or wind != wind_values(self.scripts[CARRIER])):
+                errors.append('No recognized wind controller. Update AIRBOSS in the source mission first.')
+        except ValueError as exc:
+            errors.append(str(exc))
         return errors
     def render(self,saved=False):
         errors=self.validate()
         if errors: raise ValueError('\n'.join(errors))
-        edits=[]; edited=self.edited()
+        from tti.operations import start_edits
+        edits=list(start_edits(self)); edited=self.edited()
         for a,name in self.anchors.items():
             new=edited[name]
             for start,end,old,wrapped,semi in self.tokens[a]:
@@ -210,6 +237,13 @@ class Mission:
         target=pathlib.Path(target)
         if target.resolve()==self.path.resolve() or target.exists(): raise ValueError('Choose a new output filename; originals are never overwritten.')
         data=self.render(saved).encode(); ai_data=self.ai.rendered()
+        from tti.operations import FILES,BOSS
+        if self.liveries.changes:
+            if not self.liveries.path:
+                raise ValueError('Mission has no embedded livery file. Export the standalone Lua instead.')
+            ai_data[self.liveries.path]=self.liveries.render()
+        if self.controller=='legacy' and self.wind:
+            ai_data[self.boss_path]=(FILES/BOSS).read_bytes()
         fd,tmp=tempfile.mkstemp(dir=target.parent,suffix='.miz'); os.close(fd)
         try:
             with zipfile.ZipFile(self.path) as src,zipfile.ZipFile(tmp,'w') as dest:
@@ -227,7 +261,7 @@ class Mission:
         for name,s in self.edited().items(): (out/name).write_text(s,encoding='utf-8',newline='\n')
         return out
     def preset(self):
-        return {'version':1,'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+        return {'version':1,'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):
         changes={}
         for n, items in p['settings'].items():
@@ -239,8 +273,17 @@ class Mission:
                 changes.setdefault(n,{})[i['line']]=i['value']
         disabled=set(p['disabled'])
         if not disabled <= {s.group_id for s in self.slots}: raise ValueError('Unknown slot IDs')
+        starts={int(k):v for k,v in p.get('starts',{}).items()}
+        skins=dict(p.get('liveries',{}))
+        wind=dict(p.get('wind',{}))
+        if wind:
+            from tti.operations import validate_wind
+            validate_wind(wind)
+        old_ops=self.start_changes,self.liveries.changes,self.wind
+        self.start_changes,self.liveries.changes,self.wind=starts,skins,wind
         old=self.changes,self.disabled,self.additions; self.changes,self.disabled,self.additions=changes,disabled,{n:{t:set(v) for t,v in ts.items()} for n,ts in p.get("additions",{}).items()}
         try:
             if self.validate(): raise ValueError('\n'.join(self.validate()))
         except Exception:
+            self.start_changes,self.liveries.changes,self.wind=old_ops
             self.changes,self.disabled,self.additions=old; raise

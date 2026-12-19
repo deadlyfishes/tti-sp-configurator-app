@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.13f preview
+# TTI Mission Configurator v0.14 preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 
 ## Windows quick start
@@ -133,3 +133,6 @@ The aircraft detail panels now include supplied La-7 and XF-104 images. The XF-1
 
 ## v0.13f
 Player Aircraft uses TTI recommendations for 64 DCS aircraft types. See Aircraft Eras in Documentation. A custom data pack can override these labels. Unlisted types retain the previous fallback. The recommendations do not restrict slots or modify AI spawn pools.
+
+## v0.14
+See [Operations guide](reference/Operations-v0.14.txt) for RAT filters, wind over deck, Blue and Red AI liveries, and hot or cold player starts.

@@ -1,0 +1,17 @@
+TTI Mission Configurator v0.14
+
+Random Air Traffic
+Choose Blue or Red to narrow Traffic settings. Shared rules apply to both sides. Traffic spawn pools have their own era selector, independent of the mission era. Choose Blue and Carrier to see the two cross-era CVN and LHA pools.
+
+Carrier Settings
+Open Wind over deck to set dynamic movement, target wind (25 kt), minimum and maximum ship speed (4 and 30 kt), and leg length (5 NM). The controller targets CVN-7X. The existing proximity hold pauses movement when enabled and no Blue player is nearby. Wind and available sea room can prevent reaching the target.
+
+The original Georgian Coast test mission has no wind controller. Enable the checkbox and apply the dialog to upgrade the recognized legacy AIRBOSS script on MIZ export. Restore imported settings cancels the pending upgrade. Existing wind-capable missions retain their controller. Unrecognized controllers are never automatically replaced. If using Saved Games, export the companion MIZ as well. A settings-only folder cannot install the controller.
+
+AI Aircraft Loadouts
+Open AI liveries, choose a side and search for an aircraft or variable. Choose a suggestion or type the exact installed livery ID, then click Apply livery. Export MIZ to save embedded liveries or Export Lua to save a separate script. Changes affect every template referencing that variable. Fixed livery strings, unrelated RAT lists and player liveries are unchanged. Four variables explicitly marked to remain blank are locked.
+
+Data pack > Edit supplied AI liveries opens the newer 194-variable script separately, including the two F-104G variables missing from the older fixture. Open AI livery Lua loads your own copy. Save standalone changes via Export Lua before closing. Suggestions come from same-aircraft TTI entries and RAT livery lists and cannot check your installed skins or country restrictions.
+
+Player Aircraft
+Use the Start location / state column to change an individual group's engine state. Cold, Hot and Original above the list apply to visible groups, including those matching a search. Only supported first-waypoint action and type pairs change. Positions, parking assignments and carrier links remain intact. Mixed groups, runway starts and airborne starts are left as authored. Use Export MIZ to save player starts.

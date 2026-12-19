@@ -36,6 +36,14 @@ def snapshot(model,pack):
             name,desc=setting(pack,n,f.key,human(f.key),f.context)
             vals[f.key]=v; names[f.key]=name; scalars.append((n,f,v,name,desc))
     entries=[]
+    for key,value in model.liveries.changes.items():
+        entries.append(Entry(9,'AI liveries',key,unquote(model.liveries.entries[key].value),value,
+                             'Shared AI variable',('livery',key),True))
+    if model.wind:
+        from tti.operations import WIND
+        for key,value in model.wind.items():
+            entries.append(Entry(7,'Wind over deck',WIND[key],'Imported script',value,
+                                 'Wind settings',('wind',key),True))
     from tti.ai_loadouts import stations,values
     for k,t in model.ai.templates.items():
         current=model.ai.current(k)
@@ -46,6 +54,10 @@ def snapshot(model,pack):
         note=('Inactive under current configuration: '+', '.join(inactive)+'. ' if inactive else '')+desc
         entries.append(Entry(p,sec,name,pretty(f,f.value),pretty(f,v),note,('setting',n,f.key),different(model,n,f)))
     for s in model.slots:
+        if s.group_id in model.start_changes:
+            start=model.starts[s.group_id]
+            entries.append(Entry(2,'Player starts',s.name,start.mode,model.start_changes[s.group_id],
+                                 start.location,('slot',s.group_id),True))
         typ=s.aircraft; name=pack['units'].get(typ,{}).get('name',typ)
         entries.append(Entry(2,'Aircraft availability',name+' — '+str(s.count)+' slot(s)','Available','Disabled' if s.group_id in model.disabled else 'Available',f'{s.count} player slot(s)',('slot',s.group_id),s.group_id in model.disabled))
     before=defaultdict(set); after=defaultdict(set)
