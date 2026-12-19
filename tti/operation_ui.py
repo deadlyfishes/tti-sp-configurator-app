@@ -1,3 +1,4 @@
+from tti.dropdowns import MenuCombo
 from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout,
@@ -97,7 +98,7 @@ class LiveryDialog(QDialog):
             layout.addWidget(note('Standalone editor • Use Export Lua to save. Edits here do not change the mission.'))
         row = QHBoxLayout()
         layout.addLayout(row)
-        self.side = QComboBox()
+        self.side = MenuCombo()
         self.side.addItems(['Blue','Red'])
         self.side.setCurrentText(window.ai_panel.side.currentText())
         row.addWidget(self.side)
@@ -111,7 +112,7 @@ class LiveryDialog(QDialog):
         layout.addWidget(self.list,1)
         self.variable = QLabel()
         layout.addWidget(self.variable)
-        self.choice = QComboBox()
+        self.choice = MenuCombo()
         self.choice.setEditable(True)
         self.choice.setInsertPolicy(QComboBox.NoInsert)
         layout.addWidget(self.choice)

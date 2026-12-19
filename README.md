@@ -1,5 +1,7 @@
-# TTI Mission Configurator v0.14 preview
+# TTI Mission Configurator v0.14a preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
+
+Long dropdown choices wrap across lines. Section, documentation and spawn pool selectors also expand the selected label. Player Aircraft draws each start label once while keeping its text available for sorting and search.
 
 ## Windows quick start
 1. Install Python 3.12 (64-bit) with the Python launcher.

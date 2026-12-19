@@ -1,3 +1,4 @@
+from tti.dropdowns import MenuCombo, SectionCombo, StartCellDelegate
 import sys,json,pathlib,traceback
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap
@@ -35,6 +36,7 @@ QPushButton:hover {background:#31516c;} QPushButton#primary {background:#137c91;
 QListWidget,QTableWidget,QPlainTextEdit {background:#162231;border:1px solid #2b4055;border-radius:5px;alternate-background-color:#1b293a;selection-background-color:#24556b;}
 QListWidget::item {padding:11px;} QListWidget#compactRoster::item {padding:3px;} QListWidget::item:selected {background:#244b62;color:#8ee8f3;}
 QHeaderView::section {background:#25374b;color:#a8c5d9;padding:8px;border:none;border-bottom:1px solid #3a536a;}
+QComboBox {combobox-popup: 0;}
 QLineEdit,QComboBox {background:#1a2a3c;padding:8px;border:1px solid #385068;border-radius:5px;}
 QCheckBox::indicator {width:18px;height:18px;border:1px solid #7791a8;border-radius:3px;background:#182535;}
 QCheckBox::indicator:checked {background:#39b7c8;border:2px solid #9be7ec;}
@@ -80,7 +82,7 @@ class RosterItem(QListWidgetItem):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.14'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.14a'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -96,7 +98,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.14', 'muted')
+        version = label('Mission Configurator    v0.14a', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -130,7 +132,7 @@ class Window(QMainWindow):
         header=QFrame(); header.setObjectName('panel'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
         info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
-        era_box=QVBoxLayout(); era_box.addWidget(label('CURRENT MISSION ERA','muted')); self.current_era_combo=QComboBox()
+        era_box=QVBoxLayout(); era_box.addWidget(label('CURRENT MISSION ERA','muted')); self.current_era_combo=MenuCombo()
         for k,v in ERAS.items():self.current_era_combo.addItem(v,k)
         self.current_era_combo.setEnabled(False); self.current_era_combo.currentIndexChanged.connect(self.change_current_era); era_box.addWidget(self.current_era_combo); hh.addLayout(era_box)
         self.header=header; main.addWidget(header)
@@ -148,11 +150,11 @@ class Window(QMainWindow):
         toolbar.addStretch()
         self.collapse=QPushButton('Collapse section'); self.collapse.clicked.connect(self.toggle_section)
         self.filters=QWidget(); fl=QHBoxLayout(self.filters); fl.setContentsMargins(0,0,0,0)
-        self.section=QComboBox(); self.era=QComboBox(); self.era.addItems(['Modern','Cold War','Korean War','WW2']); self.era.setToolTip('Browse a different era without changing the mission era'); self.section.currentTextChanged.connect(self.refresh_page); self.era.currentTextChanged.connect(self.refresh_page)
-        self.rat_side=QComboBox()
+        self.section=SectionCombo(); self.section.setFixedWidth(165); self.era=MenuCombo(); self.era.addItems(['Modern','Cold War','Korean War','WW2']); self.era.setToolTip('Browse a different era without changing the mission era'); self.section.currentTextChanged.connect(self.refresh_page); self.era.currentTextChanged.connect(self.refresh_page)
+        self.rat_side=MenuCombo()
         self.rat_side.addItems(['Blue','Red'])
         self.rat_side.setAccessibleName('RAT coalition')
-        self.rat_era=QComboBox()
+        self.rat_era=MenuCombo()
         self.rat_era.addItems(['Modern','Cold War','Korean War','WW2','Carrier'])
         self.rat_era.setAccessibleName('RAT pool era')
         self.rat_era.setToolTip('Browse pools without changing the mission era. Carrier pools are shared across eras.')
@@ -174,7 +176,7 @@ class Window(QMainWindow):
             b.setToolTip('Apply to visible player starts only. Locations stay unchanged.')
             b.clicked.connect(lambda _,value=mode:self.bulk_temperature(value))
             bl.addWidget(b)
-        self.class_filter=QComboBox(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
+        self.class_filter=MenuCombo(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
         self.stack=QStackedWidget(); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
         self.recap_trees=[]; self.recap_details=[]
@@ -189,16 +191,17 @@ class Window(QMainWindow):
             self.overview_tabs.addTab(panel,title)
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
+        self.table.setItemDelegateForColumn(3, StartCellDelegate(self.table))
         self.sorts = {}
         self.table.horizontalHeader().setSectionsClickable(True)
         self.table.horizontalHeader().sectionClicked.connect(self.sort_column)
         self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
-        self.doc=QWidget(); dl=QVBoxLayout(self.doc); self.docs=QComboBox(); self.docs.addItems([p.name for p in sorted(REF.glob('*.txt'))]); dl.addWidget(self.docs); self.doc_text=QPlainTextEdit(); self.doc_text.setReadOnly(True); dl.addWidget(self.doc_text); self.docs.currentTextChanged.connect(self.show_doc); self.docs.setCurrentText('00 - Persistence setup (v0.9).txt'); self.stack.addWidget(self.doc); self.show_doc(self.docs.currentText())
+        self.doc=QWidget(); dl=QVBoxLayout(self.doc); self.docs=SectionCombo(); self.docs.addItems([p.name for p in sorted(REF.glob('*.txt'))]); dl.addWidget(self.docs); self.doc_text=QPlainTextEdit(); self.doc_text.setReadOnly(True); dl.addWidget(self.doc_text); self.docs.currentTextChanged.connect(self.show_doc); self.docs.setCurrentText('00 - Persistence setup (v0.9).txt'); self.stack.addWidget(self.doc); self.show_doc(self.docs.currentText())
         self.roster_page=QWidget(); rl=QVBoxLayout(self.roster_page); rl.setContentsMargins(0,0,0,0)
-        self.pool=QComboBox()
+        self.pool=SectionCombo()
         pool_bar=QHBoxLayout()
         pool_bar.addWidget(label('MISSION TYPE / SPAWN POOL','muted'),1)
-        self.roster_order=QComboBox()
+        self.roster_order=MenuCombo()
         self.roster_order.addItems(['Default order','Unit A–Z','Unit Z–A'])
         self.roster_order.setAccessibleName('Sort both roster lists')
         self.roster_order.currentIndexChanged.connect(self.sort_rosters)
@@ -563,7 +566,8 @@ class Window(QMainWindow):
             self.search.blockSignals(True); self.search.clear(); self.search.blockSignals(False)
             self.section.blockSignals(True); self.section.clear()
             self.section.addItems(SECTIONS.get(i,[]))
-            self.section.blockSignals(False)
+            self.section.blockSignals(False); self.section.update_height()
+            self.section.update_height()
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
         self.rat_side.setVisible(i==6)
         self.rat_era.setVisible(i==6 and self.is_roster())
@@ -629,7 +633,7 @@ class Window(QMainWindow):
                 else:
                     opts=choices(obj.key)
                     if opts:
-                        combo=QComboBox()
+                        combo=MenuCombo()
                         current=unquote(val) if obj.kind=='string' else val
                         for opt in dict.fromkeys([*opts,current]):combo.addItem(display(opt),opt)
                         combo.setCurrentIndex(combo.findData(current)); combo.currentIndexChanged.connect(lambda _,c=combo,f=obj,source=n:self.store(source,f,quote(c.currentData()) if f.kind=='string' else c.currentData()))
@@ -660,8 +664,8 @@ class Window(QMainWindow):
                 self.table.setItem(r,c,item)
                 if i==2 and c==3 and obj.group_id in self.model.starts:
                     start=self.model.starts[obj.group_id]
-                    combo=QComboBox()
-                    combo.setStyleSheet('QComboBox {padding: 4px;}')
+                    combo=MenuCombo()
+                    combo.setStyleSheet('QComboBox {padding: 4px; background: #1a2a3c;}')
                     for mode in ('Cold','Hot'):
                         combo.addItem(start.location+' · '+mode,mode)
                     combo.setCurrentIndex(combo.findData(self.model.start_changes.get(obj.group_id,start.mode)))
@@ -683,7 +687,8 @@ class Window(QMainWindow):
             if i==5 and ('CONVOY' in t.upper()) != (self.section.currentText()=='Convoy settings & rosters'):continue
             if i==8 and not t.endswith(self.era.currentText().replace(' ','').upper()):continue
             self.pool.addItem(pool_name(t) if i!=6 else pool_name(t).replace('Rat Red ','').replace('Rat ','').replace('Large Civ','Large civilian').replace('Large Mil','Large military'),t)
-        self.pool.setCurrentIndex(max(0,self.pool.findData(previous))); self.pool.blockSignals(False)
+        self.pool.setCurrentIndex(max(0,self.pool.findData(previous))); self.pool.blockSignals(False); self.pool.update_height()
+        self.pool.update_height()
         self.subtitle.setText('Browse by coalition and era. Carrier pools are shared across eras and appear under Blue.' if i==6 else 'Select a mission type, then add or remove units in its roster.'); self.refresh_roster(); self.update_collapse()
     def refresh_roster(self,*args):
         if not self.model or not hasattr(self,'roster_source'):return

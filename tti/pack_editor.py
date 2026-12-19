@@ -1,3 +1,4 @@
+from tti.dropdowns import MenuCombo
 from PySide6.QtWidgets import *
 from PySide6.QtCore import Qt
 from tti.datapack import COLS,defaults,merge,load,save,validate
@@ -26,9 +27,9 @@ class PackEditor(QDialog):
                 item=QTableWidgetItem(key);item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable);t.setItem(i,0,item)
                 for j,c in enumerate(cols,1):
                     if c=='classification':
-                        combo=QComboBox(); combo.addItem('Automatic / inferred',''); [combo.addItem(x,x) for x in CLASSES]; combo.setCurrentIndex(max(0,combo.findData(r.get(c,'')))); t.setCellWidget(i,j,combo)
+                        combo=MenuCombo(); combo.addItem('Automatic / inferred',''); [combo.addItem(x,x) for x in CLASSES]; combo.setCurrentIndex(max(0,combo.findData(r.get(c,'')))); t.setCellWidget(i,j,combo)
                     elif c=='photo':
-                        combo=QComboBox();combo.addItem('Automatic / default','');v=r.get(c,'')
+                        combo=MenuCombo();combo.addItem('Automatic / default','');v=r.get(c,'')
                         for name in sorted(MANIFEST):combo.addItem(name,name)
                         if v and combo.findData(v)<0:combo.addItem('Custom uploaded photo' if v.startswith(PREFIX) else v,v)
                         combo.setCurrentIndex(max(0,combo.findData(v)));t.setCellWidget(i,j,combo)

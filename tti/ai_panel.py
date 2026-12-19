@@ -1,3 +1,4 @@
+from tti.dropdowns import MenuCombo
 from PySide6.QtWidgets import *
 from PySide6.QtCore import Qt
 from tti.ai_loadouts import values,stations
@@ -11,9 +12,9 @@ class AIPanel(QWidget):
         super().__init__();self.window=window;self.key=None
         l=QVBoxLayout(self);l.addWidget(QLabel('AI templates only — player aircraft are untouched.'))
         top=QHBoxLayout();l.addLayout(top)
-        self.side=QComboBox();self.side.addItems(['Blue','Red']);top.addWidget(self.side)
+        self.side=MenuCombo();self.side.addItems(['Blue','Red']);top.addWidget(self.side)
         self.search=QLineEdit();self.search.setPlaceholderText('Search aircraft or template');top.addWidget(self.search)
-        self.order = QComboBox()
+        self.order = MenuCombo()
         self.order.addItems(['Default order', 'Aircraft A–Z', 'Aircraft Z–A'])
         self.order.setAccessibleName('Sort AI aircraft')
         self.order.currentIndexChanged.connect(self.refresh)
@@ -84,7 +85,7 @@ class AIPanel(QWidget):
         k=self.key;t=self.model.templates[k];p=self.model.current(k);self.title.setText(self.aircraft_name(t.aircraft)+' • '+t.name)
         for i in self.model.station_ids(k):
             v=stations(p).get(i)
-            row=self.table.rowCount();self.table.insertRow(row);self.table.setItem(row,0,QTableWidgetItem(str(i)));c=QComboBox();c.setStyleSheet("QComboBox {padding: 2px 6px;}")
+            row=self.table.rowCount();self.table.insertRow(row);self.table.setItem(row,0,QTableWidgetItem(str(i)));c=MenuCombo();c.setStyleSheet("QComboBox {padding: 2px 6px;}")
             known=set(self.model.options(k,i));opts=set(known)
             if v is not None:opts.add(v)
             c.addItem(self.model.store_label(None),None);c.setItemData(0,'No store entry in the exported payload',Qt.ToolTipRole)
