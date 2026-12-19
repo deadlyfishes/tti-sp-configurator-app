@@ -1,5 +1,7 @@
-# TTI Mission Configurator v0.15b preview
-New in v0.15b — file-based MIZ settings and a Saved Games source checkbox.
+# TTI Mission Configurator v0.16 preview
+
+**Zeus Commands** is a separate clipboard workspace. Open your TTI SP MIZ, search for a unit such as `F-16` or `red Su-27 CAP`, then click the desired row. Paste into a new F10 map marker in DCS and remove the marker to run the command. See [Zeus Commands](reference/Zeus-Commands.txt) for filters and availability.
+
 
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 

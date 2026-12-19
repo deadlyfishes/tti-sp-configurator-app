@@ -1,0 +1,14 @@
+Zeus Commands • TTI Single Player
+
+1. Open the MIZ you intend to fly. Select Zeus Commands.
+2. Pick a unit category or All units. Search by aircraft, nickname, template, side or role. For example, try “Viper”, “red Su-27 CAP” or “blue_cas_f16”.
+3. Click anywhere on the desired row to copy its marker text. You can also press Enter in search for the first match, or select a row with the arrow keys and press Ctrl+C. Recent remembers up to 20 distinct commands for this mission.
+4. In DCS, place a new marker on the F10 map, paste one command and remove the marker to execute it. Check the side and location before removal.
+
+Map commands includes mission starts, support, JTAC, signals, airbase reference points, area effects and help. The four-digit code applies to the JTAC code change command. Orange area effects can affect both sides. Mission starts use the mission's own spawn logic regardless of marker location. The empty debug handler is omitted.
+
+Availability
+
+Era pool shows entries enabled in the edited air and ground rosters for the current era. Database entries outside those pools require registration by the running mission. Mission group entries include eligible custom groups. Check the running mission's settings if a template is unavailable, particularly when using Saved Games overrides. Disabled rows explain their requirements when selected.
+
+The catalogue targets the zeus_markers.lua structure in Georgian Coast v2.8.2a. It reads the archive without executing Lua. Other script versions and dynamically generated groups may have different commands. Copying never changes the MIZ or sends commands to DCS.

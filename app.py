@@ -82,7 +82,7 @@ class RosterItem(QListWidgetItem):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.15b'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.16'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -98,7 +98,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.15b', 'muted')
+        version = label('Mission Configurator    v0.16', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -111,7 +111,7 @@ class Window(QMainWindow):
         self.nav.setObjectName('navigation')
         self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(self.nav,1)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands'])
         self.nav.currentRowChanged.connect(self.page)
         data=QPushButton('Data pack')
         menu=QMenu(data)
@@ -239,6 +239,9 @@ class Window(QMainWindow):
         self.stack.addWidget(self.weather_panel)
         self.livery_panel = None
         self.ai_panel=AIPanel(self);self.stack.addWidget(self.ai_panel)
+        from tti.zeus_ui import ZeusPanel
+        self.zeus_panel = ZeusPanel()
+        self.stack.addWidget(self.zeus_panel)
         self.nav.setCurrentRow(0)
         # A sidecar data pack works with both source and PyInstaller builds.
         sidecar=(pathlib.Path(sys.executable).parent if getattr(sys,"frozen",False) else ROOT)/"TTI-data.json"
@@ -591,7 +594,7 @@ class Window(QMainWindow):
         self.sync_source(i)
         self.actions_bar.setVisible(bool(self.model) or i!=0)
         self.subtitle.setVisible(i!=0)
-        self.settings_toolbar.setVisible(i not in (0,1,9,10,11))
+        self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12))
         self.stack.show()
         self.sync_header()
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
@@ -621,6 +624,11 @@ class Window(QMainWindow):
         if i==1:
             self.subtitle.setText('Original TTI documentation.'); self.stack.setCurrentIndex(2); return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==12:
+            self.subtitle.setText('Click a row to copy. In DCS, place an F10 map marker, paste the command, then remove the marker to run it.')
+            self.stack.setCurrentWidget(self.zeus_panel)
+            self.zeus_panel.bind(self.model,self.pack)
+            return
         if i==11:
             self.subtitle.setText('Export MIZ saves these edits. Weather reports never change mission date or time.')
             self.stack.setCurrentWidget(self.weather_panel)
