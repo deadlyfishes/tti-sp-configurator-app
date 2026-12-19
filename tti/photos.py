@@ -1,4 +1,4 @@
-"""Offline, individually attributed Wikimedia thumbnails. Never load remote images."""
+"""Offline reference images and supplied aircraft artwork. Never load remote images."""
 import json,pathlib,re
 ROOT=pathlib.Path(__file__).resolve().parent.parent/'assets'
 MANIFEST=json.loads((ROOT/'photo_manifest.json').read_text(encoding='utf-8'))
@@ -10,7 +10,17 @@ FAMILIES += [('^F-100', 'North American F-100 Super Sabre'), ('^I-16', 'Polikarp
 
 FAMILIES += [('^M-2000|^Mirage 2000', 'Dassault Mirage 2000')]
 
+SUPPLIED_AIRCRAFT = {
+    'La-7': ('la-7.webp', 'Lavochkin La-7'),
+    'F-104G': ('xf-104.webp', 'XF-104 • Starfighter family reference'),
+}
+
 def photo(typ,domain):
+    if domain == 'air' and typ in SUPPLIED_AIRCRAFT:
+        filename, description = SUPPLIED_AIRCRAFT[typ]
+        path = ROOT / 'photos' / filename
+        if path.is_file():
+            return path, {'supplied': description}
     for pattern,key in FAMILIES:
         if re.search(pattern,typ) and key in MANIFEST:
             entry=MANIFEST[key]
@@ -18,5 +28,7 @@ def photo(typ,domain):
     return ROOT/('aircraft.svg' if domain=='air' else 'ground.svg'),None
 
 def caption(entry):
+    if entry and entry.get('supplied'):
+        return entry['supplied'] + '\nUser-supplied image'
     if entry and entry.get('custom'):return 'User-supplied photo • verify rights before sharing'
     return ('Family reference photo (variant may differ)\n'+entry['author']+' • '+entry['license']+'\nSee Photo credits in Documentation.') if entry else 'Generic illustration • no verified photo available'

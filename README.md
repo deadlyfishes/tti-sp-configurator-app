@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.13d preview
+# TTI Mission Configurator v0.13e preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 
 ## Windows quick start
@@ -127,3 +127,6 @@ Click Player Aircraft headers to sort, reverse, then restore mission order. Avai
 
 ## v0.13d
 Five original DCS World screenshots by **deadlyfishes** join the four public-domain photos. These screenshots are credited separately and are bundled with permission. Click Previous from the first photo to see the Kabul screenshot.
+
+## v0.13e
+The aircraft detail panels now include supplied La-7 and XF-104 images. The XF-104 illustrates the Starfighter family for F-104G. Custom photos still take priority. Image authorship and redistribution terms were not supplied.
