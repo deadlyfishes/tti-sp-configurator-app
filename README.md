@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.13b preview
+# TTI Mission Configurator v0.13c preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 
 ## Windows quick start
@@ -121,3 +121,6 @@ The appearance of U.S. Department of Defense visual information does not imply o
 In AI Aircraft Loadouts, open CLSID reference to search across aircraft. Select a row and press Ctrl+C, double-click, or use Copy CLSID. Paste into Manual CLSID Entry. Copying leaves the mission unchanged. Reopen to refresh manual IDs. Mission marks imported AI payload IDs, Catalogue marks other bundled entries, and Manual marks additional current edits. The reference combines TTI data with a pydcs snapshot (assets/reference/NOTICE.txt). It cannot guarantee coverage of every DCS release or mod. Manual entries bypass compatibility checks.
 
 Join Discord and TTI Website open your default browser from the permanent bottom bar.
+
+## v0.13c
+Click Player Aircraft headers to sort, reverse, then restore mission order. Available groups enabled slots first. Settings tables support the same cycle for Setting, Category and Description. Sort choices are kept per section during the session. AI Aircraft Loadouts and spawn rosters have alphabetical order menus. Sorting only changes the display. Station numbers and the mission's internal order stay unchanged.

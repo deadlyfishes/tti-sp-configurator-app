@@ -71,9 +71,13 @@ def logo(filename, width, fallback):
         widget.setFixedSize(scaled.deviceIndependentSize().toSize())
     return widget
 
+class RosterItem(QListWidgetItem):
+    def __lt__(self, other):
+        return self.text().casefold() < other.text().casefold()
+
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13b'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13c'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -89,7 +93,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.13b', 'muted')
+        version = label('Mission Configurator    v0.13c', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -158,10 +162,22 @@ class Window(QMainWindow):
             self.overview_tabs.addTab(panel,title)
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
+        self.sorts = {}
+        self.table.horizontalHeader().setSectionsClickable(True)
+        self.table.horizontalHeader().sectionClicked.connect(self.sort_column)
         self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
         self.doc=QWidget(); dl=QVBoxLayout(self.doc); self.docs=QComboBox(); self.docs.addItems([p.name for p in sorted(REF.glob('*.txt'))]); dl.addWidget(self.docs); self.doc_text=QPlainTextEdit(); self.doc_text.setReadOnly(True); dl.addWidget(self.doc_text); self.docs.currentTextChanged.connect(self.show_doc); self.docs.setCurrentText('00 - Persistence setup (v0.9).txt'); self.stack.addWidget(self.doc); self.show_doc(self.docs.currentText())
         self.roster_page=QWidget(); rl=QVBoxLayout(self.roster_page); rl.setContentsMargins(0,0,0,0)
-        self.pool=QComboBox(); rl.addWidget(label('MISSION TYPE / SPAWN POOL','muted')); rl.addWidget(self.pool); self.pool.currentIndexChanged.connect(self.refresh_roster)
+        self.pool=QComboBox()
+        pool_bar=QHBoxLayout()
+        pool_bar.addWidget(label('MISSION TYPE / SPAWN POOL','muted'),1)
+        self.roster_order=QComboBox()
+        self.roster_order.addItems(['Default order','Unit A–Z','Unit Z–A'])
+        self.roster_order.setAccessibleName('Sort both roster lists')
+        self.roster_order.currentIndexChanged.connect(self.sort_rosters)
+        pool_bar.addWidget(self.roster_order)
+        rl.addLayout(pool_bar)
+        rl.addWidget(self.pool); self.pool.currentIndexChanged.connect(self.refresh_roster)
         self.roster_info=label('','muted'); rl.addWidget(self.roster_info); self.convoy_controls=QWidget(); self.convoy_layout=QFormLayout(self.convoy_controls); rl.addWidget(self.convoy_controls)
         lists=QHBoxLayout(); rl.addLayout(lists,1)
         for attr,title in [('included','CURRENT ROSTER'),('available','AVAILABLE DATABASE UNITS')]:
@@ -394,6 +410,51 @@ class Window(QMainWindow):
             self.refresh_page();self.pool.setCurrentIndex(self.pool.findData(t))
     def show_doc(self,n):
         if n:self.doc_text.setPlainText((REF/n).read_text(encoding='utf-8-sig'))
+    def sort_rosters(self, order):
+        if order == 0:
+            self.refresh_roster()
+            return
+        for box in (self.included, self.available):
+            box.sortItems(Qt.AscendingOrder if order == 1 else Qt.DescendingOrder)
+
+    def sort_column(self, column):
+        page = self.nav.currentRow()
+        if self.stack.currentWidget() != self.table_page or (column == 0 and page != 2):
+            return
+        key = self.section_key()
+        previous, descending = self.sorts.get(key, (None, False))
+        if previous == column and descending:
+            self.sorts.pop(key)
+        else:
+            self.sorts[key] = (column, previous == column)
+        row = self.table.currentRow()
+        selected = self.rows[row][0] if 0 <= row < len(self.rows) else None
+        self.refresh_page()
+        for index, (obj, _, _) in enumerate(self.rows):
+            if obj == selected and not self.table.isRowHidden(index):
+                self.table.selectRow(index)
+                break
+        else:
+            self.table.scrollToTop()
+
+    def order_rows(self, page):
+        # The table, editor callbacks and self.rows must share the same order.
+        column, descending = self.sorts.get(self.section_key(), (None, False))
+        header = self.table.horizontalHeader()
+        header.setSortIndicatorShown(column is not None)
+        if column is not None:
+            header.setSortIndicator(column, Qt.DescendingOrder if descending else Qt.AscendingOrder)
+            if column == 0:
+                self.rows.sort(key=lambda row: row[0].group_id in self.model.disabled, reverse=descending)
+            else:
+                self.rows.sort(key=lambda row: row[1][column-1].casefold(), reverse=descending)
+        for idx in range(self.table.columnCount()):
+            if idx == 0 and page != 2:
+                continue
+            hint = 'Available first' if idx == 0 else 'A–Z'
+            self.table.horizontalHeaderItem(idx).setToolTip(
+                f'Click to sort ({hint}), click again to reverse, then click to restore original order.')
+
     def refresh_page(self,*args):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
@@ -425,9 +486,9 @@ class Window(QMainWindow):
             self.search.hide();self.subtitle.setText("Edit AI templates only. Player aircraft remain unchanged.");self.stack.setCurrentWidget(self.ai_panel);self.ai_panel.refresh();return
         if i in SECTIONS and self.is_roster():
             self.open_roster(i); return
-        self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.clear(); self.rows=[]
+        self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
-            self.subtitle.setText('Choose aircraft availability. Enable at least one player aircraft before export.')
+            self.subtitle.setText('Click a column to sort, reverse, or restore mission order. Keep at least one aircraft enabled.')
             headers=['Available','Aircraft','Era','Starting location','Origin']
             for slot in self.model.slots:
                 name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era); start_location='Carrier' if 'Carrier' in slot.name or ' - CV' in slot.name else 'Ground'
@@ -444,6 +505,7 @@ class Window(QMainWindow):
                     display_name,description=setting(self.pack,n,f.key,human(f.key),f.context)
                     self.rows.append((f,[f.key if f.kind=='pool' else display_name,human(f.table.replace('TemplateTable_','')) if f.table else n.replace('.lua',''),description],n))
         self.table.setColumnCount(len(headers)); self.table.setHorizontalHeaderLabels(headers); self.table.setRowCount(len(self.rows)); self.table.verticalHeader().setDefaultSectionSize(36 if i==2 else 39); self.table.setIconSize(QSize(76,32))
+        self.order_rows(i)
         for r,(obj,cols,n) in enumerate(self.rows):
             v=QTableWidgetItem()
             if i==2:
@@ -486,6 +548,8 @@ class Window(QMainWindow):
                     item.setIcon(self.flag_icon(x))
                 self.table.setItem(r,c,item)
         header=self.table.horizontalHeader(); header.setSectionResizeMode(QHeaderView.Interactive); header.setStretchLastSection(True); self.table.setColumnWidth(0,220 if i!=2 else 100); self.table.setColumnWidth(1,245); self.table.setColumnWidth(2,120); self.table.setWordWrap(True); self.table.resizeRowsToContents()
+        if i==2:
+            self.table.setColumnWidth(3, 158)
         self.table.blockSignals(False); self.apply_dependencies(); self.filter(self.search.text()); self.update_collapse()
         if i==2 and self.rows:self.air_photo.setEnabled(False); self.table.clearSelection(); self.table.setCurrentCell(-1,-1); self.detail_image.clear(); self.detail_flags.clear(); self.detail_name.setText("Select an aircraft"); self.detail_info.clear(); self.detail_credit.clear(); self.update_slot_count()
     def open_roster(self,i):
@@ -515,9 +579,11 @@ class Window(QMainWindow):
                 text=f'{name} — {cls}\n{country}'
                 if self.class_filter.currentText() not in ('All classifications',cls):continue
                 if search and search not in (text+" "+role+" "+era+" "+k).casefold():continue
-                item=QListWidgetItem(self.unit_icon(cls,country),text)
+                item=RosterItem(self.unit_icon(cls,country),text)
                 item.setToolTip(text+'\n'+role+' • '+era+'\nActual DCS type: '+unit_type(self.model,k))
                 item.setData(Qt.UserRole,k); widget.addItem(item)
+        if self.roster_order.currentIndex():
+            self.sort_rosters(self.roster_order.currentIndex())
         self.selected_unit=None; self.ground_photo.setEnabled(False); self.unit_title.setText('Select a unit'); self.unit_image.clear(); self.unit_flags.clear(); self.unit_text.clear(); self.unit_credit.clear()
     def roster_detail(self,item):
         if not item or not self.model:return

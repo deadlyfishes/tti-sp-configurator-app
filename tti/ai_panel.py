@@ -13,6 +13,12 @@ class AIPanel(QWidget):
         top=QHBoxLayout();l.addLayout(top)
         self.side=QComboBox();self.side.addItems(['Blue','Red']);top.addWidget(self.side)
         self.search=QLineEdit();self.search.setPlaceholderText('Search aircraft or template');top.addWidget(self.search)
+        self.order = QComboBox()
+        self.order.addItems(['Default order', 'Aircraft A–Z', 'Aircraft Z–A'])
+        self.order.setAccessibleName('Sort AI aircraft')
+        self.order.currentIndexChanged.connect(self.refresh)
+        self.order.currentIndexChanged.connect(lambda _: self.list.scrollToTop())
+        top.addWidget(self.order)
         self.modified=QCheckBox('Modified only');top.addWidget(self.modified)
         self.reference = None
         self.reference_button = QPushButton('CLSID reference…')
@@ -52,7 +58,12 @@ class AIPanel(QWidget):
     def refresh(self,*args):
         old=self.key;self.list.clear()
         if not self.model:return
-        for k,t in sorted(self.model.templates.items()):
+        templates = sorted(self.model.templates.items())
+        if self.order.currentIndex():
+            templates.sort(key=lambda pair: (self.aircraft_name(pair[1].aircraft).casefold(),
+                                              pair[1].name.casefold()),
+                           reverse=self.order.currentIndex() == 2)
+        for k,t in templates:
             if not visible_template(t.name):continue
             if '_'+self.side.currentText()+'_Air_' not in k[0] or self.search.text().lower() not in (t.name+' '+t.aircraft+' '+self.aircraft_name(t.aircraft)).lower() or self.modified.isChecked() and k not in self.model.changes:continue
             i=QListWidgetItem(('● ' if k in self.model.changes else '')+self.aircraft_name(t.aircraft)+' — '+t.name);i.setData(Qt.UserRole,k);self.list.addItem(i)
