@@ -122,8 +122,13 @@ class LiveryDialog(QDialog):
         self.skin_note = note('')
         layout.addWidget(self.skin_note)
         self.choice.editTextChanged.connect(self.show_id)
-        layout.addWidget(note('Search by name or ID, or type an exact custom ID. CJTF choices include every country. '
-                              'Custom skins must be installed locally.'))
+        help_row = QHBoxLayout()
+        help_row.addWidget(note('Search by name or ID, or enter a custom ID. CJTF includes every country.'), 1)
+        self.custom_help = QPushButton('Where to find custom downloaded livery names')
+        self.custom_help.setAutoDefault(False)
+        self.custom_help.clicked.connect(self.show_custom_help)
+        help_row.addWidget(self.custom_help)
+        layout.addLayout(help_row)
         actions = QHBoxLayout()
         layout.addLayout(actions)
         self.apply_button = QPushButton('Apply livery')
@@ -142,6 +147,37 @@ class LiveryDialog(QDialog):
         self.list.currentItemChanged.connect(self.select)
         self.choice.lineEdit().returnPressed.connect(self.apply)
         self.refresh()
+
+    def show_custom_help(self):
+        guide = QDialog(self)
+        guide.setWindowTitle('Custom livery names')
+        guide.setMinimumWidth(490)
+        layout = QVBoxLayout(guide)
+        layout.setSpacing(14)
+        layout.addWidget(QLabel('Which name do I enter?', objectName='missionHeading'))
+        text = note(
+            '<b>1. Find the installed skin</b><br>'
+            'Open your DCS folder in Saved Games, then open Liveries and the aircraft folder. '
+            'Look for the folder that directly contains <b>description.lua</b>.<br><br>'
+            '<b>Example</b><br>'
+            r'Saved Games\DCS\Liveries\FA-18C_hornet\<b>TTI_Blue</b>\description.lua'
+            '<br><br><b>2. Check the display name</b><br>'
+            'Open <b>description.lua</b> in a text editor. A line like '
+            '<code>name = "TTI Blue Squadron"</code> sets the name shown in DCS. '
+            'If there’s no name, DCS usually displays the folder name.<br><br>'
+            '<b>3. Enter the livery ID</b><br>'
+            'For a custom skin, paste the folder name into the livery field. '
+            'In this example, enter <b>TTI_Blue</b> without quotes or the path. '
+            'Keep the spelling and spaces, then click <b>Apply livery</b>.<br><br>'
+            'If you’re unsure, select the skin in the DCS Mission Editor and save a test '
+            'mission. The aircraft’s <code>livery_id</code> in the mission file gives the exact ID.')
+        text.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+        layout.addWidget(text)
+        buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        buttons.rejected.connect(guide.reject)
+        layout.addWidget(buttons)
+        guide.exec()
+        guide.deleteLater()
 
     def refresh(self):
         old = getattr(self,'key',None)

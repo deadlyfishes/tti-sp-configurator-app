@@ -128,6 +128,21 @@ class WeatherTests(unittest.TestCase):
         w.nav.setCurrentRow(10)
         panel=w.livery_panel
         panel.search.setText('hornet')
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QLabel
+        panel.choice.setEditText('TTI_Blue')
+        guide_text = []
+        def inspect_guide():
+            guide = app.activeModalWidget()
+            if guide:
+                guide_text.extend(label.text() for label in guide.findChildren(QLabel))
+                guide.reject()
+        QTimer.singleShot(0, inspect_guide)
+        panel.custom_help.click()
+        for term in ('description.lua', 'TTI_Blue', 'livery_id'):
+            self.assertIn(term, ' '.join(guide_text))
+        self.assertEqual(panel.choice.currentText(), 'TTI_Blue')
+        self.assertFalse(w.model.liveries.changes)
         index=panel.choice.findData('fictional russia air force')
         self.assertGreaterEqual(index,0)
         panel.choice.setCurrentIndex(index)
