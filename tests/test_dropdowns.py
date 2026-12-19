@@ -78,3 +78,10 @@ class DropdownTests(unittest.TestCase):
         self.assertEqual(combo.currentData(), '{A-b_C}')
         self.assertEqual(combo.completer().filterMode(), Qt.MatchContains)
         combo.close()
+
+    def test_era_heading_fits_one_line(self):
+        self.app.processEvents()
+        heading = self.w.era_heading
+        self.assertFalse(heading.wordWrap())
+        self.assertGreaterEqual(heading.contentsRect().width(),
+                                heading.fontMetrics().horizontalAdvance(heading.text()))
