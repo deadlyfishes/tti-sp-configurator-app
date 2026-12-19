@@ -1,4 +1,6 @@
-# TTI Mission Configurator v0.15a preview
+# TTI Mission Configurator v0.15b preview
+New in v0.15b — file-based MIZ settings and a Saved Games source checkbox.
+
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 
 ## Player aircraft photos in v0.15a
@@ -23,7 +25,10 @@ Long dropdown choices wrap across lines. Section, documentation and spawn pool s
 Double-click build.bat on Windows. It creates dist/TTI-Mission-Configurator/TTI-Mission-Configurator.exe. Distribute the entire generated folder (not only the executable); users do not need Python. GitHub Actions workflow builds the same package automatically on a Windows runner, including the tests. No Windows executable was built in the Linux authoring environment. This is an unsigned development build.
 
 ## Saved Games
-Select Export Saved Games and choose the DCS Saved Games root or an empty staging directory. The app creates the exact TTI SP Mission Settings folder and all 13 canonical .lua filenames, refusing to overwrite an existing folder. Optionally export a companion .miz with both mission_settings_load_from copies set to savedgamesfolder. Existing DCS security configuration is not altered; see supplied Installation and Info documentation for prerequisites. Enabling lfs reduces mission sandbox isolation, so only use trusted missions. Aircraft slot changes require the companion MIZ, not just Lua files.
+
+Choose **Load mission settings from Saved Games** on Mission Overview or General Mission Settings. The checkbox controls the exported MIZ. Both the v2.8.2a_v2 Lua resources and older paired DO SCRIPT triggers are supported.
+
+With the checkbox on, use **Export Saved Games**. The 13 scripts must be directly inside `%USERPROFILE%\Saved Games\DCS\TTI SP Mission Settings\` or the equivalent folder in your active DCS profile. The default loader requires persistence-style file access for `lfs.writedir()` and `dofile()`. Saving completed mission zones remains optional. Only load trusted Lua files. See [Saved Games setup](reference/01%20-%20Saved%20Games%20setup.txt).
 
 ## Scope
 - Reads the 13 actual embedded scripts, validates matching Mission Editor/runtime copies and preserves unchanged source. Includes all supplied settings and docs as references. Imported mission is authoritative: the CTLD/CSAR max enemy group value differs (15 embedded vs 5 external).

@@ -82,7 +82,7 @@ class RosterItem(QListWidgetItem):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.15a'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.15b'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -98,7 +98,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.15a', 'muted')
+        version = label('Mission Configurator    v0.15b', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -145,6 +145,20 @@ class Window(QMainWindow):
             b=QPushButton(name); b.clicked.connect(fn); top.addWidget(b)
             if name=='Export MIZ': b.setObjectName('primary')
         self.actions_bar=QWidget(); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar); self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
+        self.source_panel = QFrame(objectName='panel')
+        source_layout = QHBoxLayout(self.source_panel)
+        source_layout.setContentsMargins(12, 6, 12, 6)
+        self.source_check = QCheckBox('Load mission settings from Saved Games')
+        self.source_check.clicked.connect(self.toggle_source)
+        source_layout.addWidget(self.source_check)
+        self.source_hint = label('', 'muted')
+        self.source_hint.setTextFormat(Qt.PlainText)
+        self.source_hint.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        source_layout.addWidget(self.source_hint, 1)
+        setup = QPushButton('Setup instructions')
+        setup.clicked.connect(self.source_help)
+        source_layout.addWidget(setup)
+        main.addWidget(self.source_panel)
         self.search=QLineEdit(); self.search.setPlaceholderText('Search by setting, template, aircraft, or description…'); self.search.textChanged.connect(self.filter); main.addWidget(self.search)
         self.settings_toolbar=QWidget(); toolbar=QHBoxLayout(self.settings_toolbar); toolbar.setContentsMargins(0,0,0,0); main.addWidget(self.settings_toolbar)
         self.advanced=QCheckBox('Advanced settings'); self.advanced.toggled.connect(self.refresh_page); toolbar.addWidget(self.advanced)
@@ -354,7 +368,7 @@ class Window(QMainWindow):
         self.ov.addWidget(hero)
         if m:
             metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
-            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',int(m.use_saved!=m.source.original)+len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
@@ -426,6 +440,10 @@ class Window(QMainWindow):
     def recap_jump(self,item,col):
         target=item.data(0,Qt.UserRole)
         if not target:return
+        if target[0]=='source':
+            self.nav.setCurrentRow(3)
+            self.source_check.setFocus()
+            return
         if target[0]=='weather':
             self.nav.setCurrentRow(11)
             return
@@ -570,6 +588,7 @@ class Window(QMainWindow):
         self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
         self.deck.update()
         self.header.setVisible(bool(self.model))
+        self.sync_source(i)
         self.actions_bar.setVisible(bool(self.model) or i!=0)
         self.subtitle.setVisible(i!=0)
         self.settings_toolbar.setVisible(i not in (0,1,9,10,11))
@@ -944,6 +963,7 @@ class Window(QMainWindow):
         QMessageBox.information(self,'Validation','Structural checks passed. DCS runtime behavior is not verified.')
     def reset(self):
         if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
+            self.model.use_saved = self.model.source.original
             self.model.start_changes.clear()
             self.model.weather.changes.clear()
             self.model.wind.clear()
@@ -966,19 +986,86 @@ class Window(QMainWindow):
         if not self.model:return
         p,_=QFileDialog.getOpenFileName(self,'Load preset','','TTI preset (*.json)')
         if p:self.run(lambda:(self.model.load_preset(json.loads(pathlib.Path(p).read_text())),self.page(self.nav.currentRow())))
+    def sync_source(self, page):
+        m = self.model
+        self.source_panel.setVisible(bool(m) and page in (0,3))
+        if not m:
+            return
+        self.source_check.setChecked(m.use_saved)
+        self.source_check.setEnabled(not m.source.issue or m.use_saved)
+        if m.source.issue:
+            hint = m.source.issue
+        elif m.use_saved:
+            hint = f'{len(m.scripts)} Lua files required • DCS file access required\n{m.source.directory}'
+        else:
+            hint = 'Using Lua settings inside the MIZ.' if m.source.paths else 'Using the original DO SCRIPT settings inside the MIZ.'
+        self.source_hint.setText(hint)
+
+    def toggle_source(self, checked):
+        self.model.use_saved = checked
+        self.sync_source(self.nav.currentRow())
+        if self.nav.currentRow()==0:
+            self.refresh_overview()
+        if checked:
+            self.source_help()
+
+    def source_help(self):
+        m = self.model
+        if not m:
+            return
+        if m.source.issue:
+            self.error(m.source.issue)
+            return
+        location = ('This mission uses a manual folder override.' if m.source.manual else
+                    'Use your active DCS profile. For DCS.openbeta, replace DCS with DCS.openbeta.')
+        box = QMessageBox(self)
+        box.setWindowTitle('Saved Games setup')
+        box.setIcon(QMessageBox.Warning)
+        box.setTextFormat(Qt.PlainText)
+        box.setText(f'All {len(m.scripts)} Lua files must be directly inside this folder\n\n'
+                    +m.source.directory+'\\\n\n'+location)
+        box.setInformativeText(
+            '1. Before loading external settings, enable the file access used for TTI persistence '
+            'in DCS Scripts\\MissionScripting.lua (desanitization). The default loader needs '
+            'lfs.writedir() and dofile. See Documentation → 01 - Saved Games setup. '
+            'Only run trusted scripts. This app never changes DCS security settings. '
+            'Saving mission progress is optional.\n\n'
+            '2. Click Export Saved Games and select the parent profile folder. '
+            'If you export elsewhere, copy the entire settings folder to the path above.\n\n'
+            '3. Fly the exported MIZ with this option enabled. External files override the '
+            'embedded settings. Missing files can stop mission initialization. '
+            'Uncheck the option to use the MIZ alone.')
+        box.setDetailedText('\n'.join(sorted(m.scripts)))
+        box.exec()
+
     def export(self):
         if not self.model:return
         p,_=QFileDialog.getSaveFileName(self,'Export new mission',str(self.model.path.with_name(self.model.path.stem+'_custom.miz')),'DCS mission (*.miz)')
-        if p:self.run(lambda:(self.model.export(p),QMessageBox.information(self,'Export complete',p)))
-    def saved(self):
+        if p:
+            def work():
+                self.model.export(p)
+                if self.model.use_saved:
+                    prompt = ('The MIZ is configured for Saved Games. Export the matching Lua files now?\n\n'
+                              +self.model.source.directory+'\\\n\nDCS persistence file access is required.')
+                    if QMessageBox.question(self,'MIZ exported',prompt)==QMessageBox.Yes:
+                        self.saved(companion=False)
+                else:
+                    QMessageBox.information(self,'Export complete',p)
+            self.run(work)
+
+    def saved(self, _clicked=False, *, companion=True):
         if not self.model:return
-        p=QFileDialog.getExistingDirectory(self,'Select DCS Saved Games root or staging directory')
+        p=QFileDialog.getExistingDirectory(self,'Select the DCS profile folder or a staging directory')
         if p:
             def work():
                 out=self.model.save_games(p)
-                QMessageBox.information(self,'Settings exported',str(out)+'\n\nUse a mission configured for savedgamesfolder. DCS must already permit lfs; this app never changes MissionScripting.lua.')
-                target,_=QFileDialog.getSaveFileName(self,'Export companion mission configured for Saved Games',str(self.model.path.with_name(self.model.path.stem+'_savedgames.miz')),'DCS mission (*.miz)')
-                if target:self.model.export(target,saved=True)
+                QMessageBox.information(self,'Settings exported',
+                    f'Exported {len(self.model.scripts)} Lua files to\n{out}\n\nRequired location for this mission\n'
+                    +self.model.source.directory+'\\\n\nUse your active profile. DCS must allow the file access used by persistence. '
+                    'Only load trusted Lua files.')
+                if companion:
+                    target,_=QFileDialog.getSaveFileName(self,'Export companion mission configured for Saved Games',str(self.model.path.with_name(self.model.path.stem+'_savedgames.miz')),'DCS mission (*.miz)')
+                    if target:self.model.export(target,saved=True)
             self.run(work)
 if __name__=='__main__':
     app=QApplication(sys.argv); app.setStyleSheet(STYLE.replace("url(assets/", "url("+str(ROOT / "assets").replace(chr(92),"/")+"/")); w=Window(); w.show()

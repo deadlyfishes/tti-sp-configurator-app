@@ -36,6 +36,11 @@ def snapshot(model,pack):
             name,desc=setting(pack,n,f.key,human(f.key),f.context)
             vals[f.key]=v; names[f.key]=name; scalars.append((n,f,v,name,desc))
     entries=[]
+    modes=('Inside MIZ','Saved Games')
+    entries.append(Entry(3,'Mission settings','Load mission settings from',
+                         modes[model.source.original],modes[model.use_saved],
+                         model.source.directory if model.use_saved else 'Embedded settings',
+                         ('source',),model.use_saved!=model.source.original))
     for key,value in model.liveries.changes.items():
         entries.append(Entry(10,'AI liveries',key,unquote(model.liveries.entries[key].value),value,
                              'Shared AI variable',('livery',key),True))

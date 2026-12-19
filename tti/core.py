@@ -122,13 +122,12 @@ class Mission:
             self.weather = Weather(self.m)
             self.wind={}
             self.start_changes={}
-        self.anchors={anchor(s):name for name,s in self.reference.items()}
-        self.tokens=script_tokens(self.m,[*self.anchors,'mission_settings_load_from'])
-        self.scripts={}
-        for a,name in self.anchors.items():
-            hits=self.tokens.get(a,[])
-            if len(hits)!=2 or hits[0][2]!=hits[1][2]: raise ValueError(f'Unsupported or inconsistent trigger copies: {name} ({len(hits)})')
-            self.scripts[name]=hits[0][2]
+            from tti.settings_source import SettingsSource
+            self.anchors={anchor(s):name for name,s in self.reference.items()}
+            self.tokens=script_tokens(self.m,[*self.anchors,'mission_settings_load_from'])
+            self.source = SettingsSource(z,self.m,self.anchors,self.tokens)
+            self.use_saved = self.source.original
+            self.scripts = self.source.scripts
         self.slots=groups(self.m)
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}
@@ -160,7 +159,8 @@ class Mission:
                 match=re.search(r'^\s*'+re.escape(table)+r'\s*=\s*\{[^\n]*\n',edited,re.M)
                 if not match:raise ValueError('Missing pool '+table)
                 # Insert at start so existing final entry need not have a trailing comma.
-                edited=edited[:match.end()]+''.join(quote(k)+',\n' for k in sorted(keys))+edited[match.end():]
+                eol='\r\n' if '\r\n' in edited else '\n'
+                edited=edited[:match.end()]+''.join(quote(k)+','+eol for k in sorted(keys))+edited[match.end():]
             from tti.operations import CARRIER,add_wind
             if name==CARRIER and self.wind:
                 edited=add_wind(edited,self.wind)
@@ -206,17 +206,22 @@ class Mission:
         except ValueError as exc:
             errors.append(str(exc))
         return errors
-    def render(self,saved=False):
+    def render(self,saved=None):
+        from tti.settings_source import switch
+        if saved is None:
+            saved = self.use_saved
+        if saved and self.source.issue:
+            raise ValueError(self.source.issue)
         errors=self.validate()
         if errors: raise ValueError('\n'.join(errors))
         from tti.operations import start_edits
         edits=list(start_edits(self))+list(self.weather.edits()); edited=self.edited()
         for a,name in self.anchors.items():
             new=edited[name]
-            for start,end,old,wrapped,semi in self.tokens[a]:
+            for start,end,old,wrapped,semi in self.tokens.get(a,[]):
                 if old!=new: edits.append((start,end,quote('a_do_script('+quote(new)+')'+(';' if semi else '')) if wrapped else quote(new)))
-        for start,end,old,wrapped,semi in self.tokens['mission_settings_load_from']:
-            new=re.sub(r'(mission_settings_load_from\s*=\s*)"[^"]+"',lambda x:x[1]+quote('savedgamesfolder' if saved else 'missioneditor'),old)
+        for start,end,old,wrapped,semi in self.tokens.get('mission_settings_load_from',[]):
+            new=switch(old,saved)
             if old!=new: edits.append((start,end,quote('a_do_script('+quote(new)+')'+(';' if semi else '')) if wrapped else quote(new)))
         # Remove complete client groups and compact all subsequent numeric keys in their parent group array.
         removed=[s for s in self.slots if s.group_id in self.disabled]
@@ -236,10 +241,12 @@ class Mission:
                     depth-=1
                     if depth==0: break
         return patches(self.m,edits)
-    def export(self,target,saved=False):
+    def export(self,target,saved=None):
+        if saved is None: saved=self.use_saved
         target=pathlib.Path(target)
         if target.resolve()==self.path.resolve() or target.exists(): raise ValueError('Choose a new output filename; originals are never overwritten.')
         data=self.render(saved).encode(); ai_data=self.ai.rendered()
+        ai_data.update(self.source.replacements(self.edited(),saved))
         from tti.operations import FILES,BOSS
         if self.liveries.changes:
             if not self.liveries.path:
@@ -259,12 +266,17 @@ class Mission:
             if os.path.exists(tmp): os.unlink(tmp)
     def save_games(self,parent):
         if self.validate(): raise ValueError('\n'.join(self.validate()))
-        out=pathlib.Path(parent)/'TTI SP Mission Settings'
+        if self.source.issue: raise ValueError(self.source.issue)
+        parent = pathlib.Path(parent)
+        if parent.name.casefold()==self.source.folder.casefold():
+            raise ValueError('Select the parent DCS profile folder to avoid nesting '+self.source.folder)
+        out=parent/self.source.folder
+        if out.exists(): raise FileExistsError(f'{out} already exists. Back it up or choose an empty staging folder.')
         out.mkdir(exist_ok=False)
         for name,s in self.edited().items(): (out/name).write_text(s,encoding='utf-8',newline='\n')
         return out
     def preset(self):
-        return {'version':1,'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+        return {'version':1,'use_saved':self.use_saved,'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):
         changes={}
         for n, items in p['settings'].items():
@@ -282,6 +294,9 @@ class Mission:
         if wind:
             from tti.operations import validate_wind
             validate_wind(wind)
+        use_saved = p.get('use_saved',self.source.original)
+        if type(use_saved) is not bool: raise ValueError('Invalid settings source')
+        if use_saved and self.source.issue: raise ValueError(self.source.issue)
         weather=dict(p.get('weather',{}))
         self.weather.validate(weather)
         old_ops=self.start_changes,self.liveries.changes,self.wind
@@ -293,3 +308,4 @@ class Mission:
             self.start_changes,self.liveries.changes,self.wind=old_ops
             self.changes,self.disabled,self.additions=old; raise
         self.weather.changes=weather
+        self.use_saved=use_saved

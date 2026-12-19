@@ -1,0 +1,31 @@
+LOADING TTI SETTINGS FROM SAVED GAMES
+
+Leave “Load mission settings from Saved Games” unchecked to fly with the settings inside the MIZ. This is the simplest choice for a standalone mission.
+
+To use an external settings folder, enable the checkbox on Mission Overview or General Mission Settings. The app reads your MIZ's current selection and keeps it when you export. If you load a preset, verify the selection again.
+
+1. Prepare DCS file access before flying.
+The default loader uses lfs.writedir() to find your active profile and dofile() to run the settings scripts. DCS must allow these functions. See the file-access steps in “00 - Persistence setup” for the TTI persistence configuration in DCS installation > Scripts > MissionScripting.lua. Back up the file first. A DCS update or repair can reset permissions. The configurator never edits MissionScripting.lua or changes permissions.
+
+File access reduces mission sandbox isolation. Only use trusted missions and trusted Lua files. The Saved Games loader executes those files. Saving completed mission zones is a separate option and can remain off.
+
+2. Place all 13 settings files in the correct folder.
+Click Export Saved Games and select your active DCS profile folder. For the default profile the parent folder is
+%USERPROFILE%\Saved Games\DCS
+
+The configurator creates
+%USERPROFILE%\Saved Games\DCS\TTI SP Mission Settings\
+
+For a DCS.openbeta profile use
+%USERPROFILE%\Saved Games\DCS.openbeta\TTI SP Mission Settings\
+
+If Saved Games was moved, use the actual location. If the loader has a manual path override, follow the path shown by Setup instructions. Click Show Details in that dialog for the exact filenames.
+
+Mission Settings.lua, Mission Era.lua and the other 11 files go directly inside TTI SP Mission Settings. Do not nest the folder or put it in Missions or Scripts. Back up an existing folder before replacing it. If you use a staging folder, copy the complete settings folder into your active profile.
+
+3. Export and fly the matching MIZ.
+Export Saved Games offers to create a companion MIZ with external loading enabled. You can also enable the checkbox and use Export MIZ. When external loading is enabled, the mission loads the external files after its internal defaults. Missing files may interrupt startup. The same folder affects every mission configured to read it.
+
+Reopening a MIZ in the configurator reads its embedded settings. It does not import later edits from your DCS profile. Export matching Lua files again after editing settings. Aircraft slots, AI payloads, liveries, weather and time require a new MIZ.
+
+To return to embedded settings, clear the checkbox, export a new MIZ and fly that copy. This leaves your Saved Games folder intact.
