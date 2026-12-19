@@ -80,6 +80,15 @@ class RosterItem(QListWidgetItem):
     def __lt__(self, other):
         return self.text().casefold() < other.text().casefold()
 
+def data_pack_path():
+    # Older installations may have a customized pack next to the executable.
+    if getattr(sys, 'frozen', False):
+        legacy = pathlib.Path(sys.executable).with_name('TTI-data.json')
+        if legacy.is_file():
+            return legacy
+    return ROOT / 'TTI-data.json'
+
+
 class Window(QMainWindow):
     def __init__(self):
         super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.16'); self.resize(1350,820)
@@ -244,7 +253,7 @@ class Window(QMainWindow):
         self.stack.addWidget(self.zeus_panel)
         self.nav.setCurrentRow(0)
         # A sidecar data pack works with both source and PyInstaller builds.
-        sidecar=(pathlib.Path(sys.executable).parent if getattr(sys,"frozen",False) else ROOT)/"TTI-data.json"
+        sidecar=data_pack_path()
         if sidecar.is_file():
             try:self.pack=load(sidecar)
             except Exception as e:self.statusBar().showMessage("Data pack ignored: "+str(e))
@@ -300,7 +309,7 @@ class Window(QMainWindow):
         if dialog.exec():self.pack=dialog.pack; self.page(self.nav.currentRow(),False)
     def save_pack(self):
         from tti.datapack import save
-        sidecar=(pathlib.Path(sys.executable).parent if getattr(sys,'frozen',False) else ROOT)/'TTI-data.json'
+        sidecar=data_pack_path()
         path,_=QFileDialog.getSaveFileName(self,'Save data & photos',str(sidecar),'JSON (*.json)')
         if path:self.run(lambda:save(path,self.pack))
     def load_pack(self):

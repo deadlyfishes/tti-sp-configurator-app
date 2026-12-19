@@ -10,8 +10,8 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt lupa
       - run: python -m unittest discover -s tests -v
-      - run: python -m PyInstaller --noconfirm --clean --windowed --icon assets/brand/tti.ico --name TTI-Mission-Configurator --add-data "store-catalog.json;." --add-data "reference;reference" --add-data "assets;assets" app.py
-      - run: Copy-Item TTI-data.json dist/TTI-Mission-Configurator/TTI-data.json
+      - run: python -m PyInstaller --noconfirm --clean --windowed --contents-directory _internal --add-data "TTI-data.json;." --icon assets/brand/tti.ico --name TTI-Mission-Configurator --add-data "store-catalog.json;." --add-data "reference;reference" --add-data "assets;assets" app.py
+      - run: Copy-Item README.pdf dist/TTI-Mission-Configurator/README.pdf
       - uses: actions/upload-artifact@v4
         with:
           name: TTI-Mission-Configurator-Windows
