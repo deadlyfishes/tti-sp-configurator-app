@@ -7,7 +7,7 @@ from tti.presentation import human,display
 from tti.datapack import setting
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
-PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts'}
+PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time'}
 @dataclass
 class Entry:
     page:int
@@ -37,8 +37,13 @@ def snapshot(model,pack):
             vals[f.key]=v; names[f.key]=name; scalars.append((n,f,v,name,desc))
     entries=[]
     for key,value in model.liveries.changes.items():
-        entries.append(Entry(9,'AI liveries',key,unquote(model.liveries.entries[key].value),value,
+        entries.append(Entry(10,'AI liveries',key,unquote(model.liveries.entries[key].value),value,
                              'Shared AI variable',('livery',key),True))
+    from tti.weather import LIMITS, describe
+    for key,value in model.weather.changes.items():
+        entries.append(Entry(11,'Weather & Time',LIMITS.get(key,('Cloud preset',))[0],
+                             describe(key,model.weather.original[key]),describe(key,value),
+                             'MIZ only',('weather',key),True))
     if model.wind:
         from tti.operations import WIND
         for key,value in model.wind.items():

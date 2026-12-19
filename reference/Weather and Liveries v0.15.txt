@@ -1,0 +1,33 @@
+TTI Mission Configurator v0.15
+
+WEATHER & TIME
+
+Choose a thumbnail and adjust its base in metres above mean sea level. The suggested ranges are advisory. No preset uses the mission's legacy density and precipitation. Edit mission time separately in HH:mm:ss. Applying a report preserves mission date and time. Manual winds point toward the direction of travel.
+
+Live weather / METAR
+Select a detected airfield, choose a nearby station or enter an ICAO code. The app matches enabled ground and ramp starts by field ID or within 5 km. Carrier starts are excluded. Some locations including Gudauta have no mapped code. Distances are approximate from the first detected field. Station availability varies.
+
+Fetch METAR sends the station code to Aviation Weather Center. The mission stays local. Alternatively paste one METAR or SPECI and press Preview. Check the station, UTC timestamp, and elevation (defaults to zero if missing). Apply preview changes the listed fields across the map once. Restore weather & time discards these edits.
+
+The decoder handles common wind, visibility, QNH, temperature, cloud and rain groups. It reverses wind-from to DCS wind-toward, adds elevation to the lowest cloud base and approximates cover with one preset. Gusts, variable direction, fog, snow, storms, multiple layers and trends are not fully reproduced. Upper winds remain unchanged. For simulation only.
+
+AIRCRAFT LIVERIES
+
+Choose Blue or Red, search the aircraft list and select a skin by name or ID. You can also type a custom ID. Check case and local installation. Click Apply livery. Restore original reverts the shared AI variable. CJTF choices include all countries. Coalition edits are separate. Player slots, fixed strings and locked variables remain unchanged.
+
+187 of the 192 sample mission variables have catalogue matches. P-51D-30-NA and S-3B retain TTI suggestions and manual entry. OH-58D variables are locked by TTI. The Data pack editor also supports standalone livery scripts via Export Lua.
+
+Use Export MIZ for embedded edits. The Saved Games folder alone cannot apply weather, time or embedded liveries. JSON presets include these edits.
+
+SOURCES
+
+The supplied DCS editor recording provides thumbnails and tooltip text. Light rain IDs and suggested cloud base ranges use Briefing Room and DCS Real Weather. Check against your DCS release.
+https://github.com/DCS-BR-Tools/briefing-room-for-dcs/blob/d8c074692028a41486c15ab0397b020921695bb1/Database/WeatherPresets/LightRain.ini
+https://github.com/evogelsa/dcs-real-weather/blob/9046e6f17041c735fae54a9e48bf976de0e1d062/weather/weather.go
+
+Offline livery data comes from Briefing Room core UnitPlanes and UnitHelicopters paintSchemes, merging country lists by aircraft and exact ID. 2,157 entries across 158 types. No installation scan or automatic refresh.
+https://github.com/DCS-BR-Tools/briefing-room-for-dcs/tree/d8c074692028a41486c15ab0397b020921695bb1/DatabaseJSON/Units/Core
+
+Map IDs and coordinates use pydcs terrain data. 547 locations across 11 datasets, 64 suggested station codes. Verify the selected station.
+https://github.com/pydcs/dcs/tree/master/dcs/terrain
+https://aviationweather.gov/data/api/

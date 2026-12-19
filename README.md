@@ -1,5 +1,9 @@
-# TTI Mission Configurator v0.14a preview
+# TTI Mission Configurator v0.15 preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
+
+## New in v0.15
+
+Open **Weather & Time** for cloud thumbnails, manual weather, editable mission time and live or pasted METAR previews. Open **Aircraft Liveries** to choose a Blue or Red AI skin from the combined CJTF catalogue or type a custom ID. Use **Export MIZ** to save embedded changes. See the [workspace guide](reference/Weather%20and%20Liveries%20v0.15.txt) for coverage, limitations and data credits.
 
 Long dropdown choices wrap across lines. Section, documentation and spawn pool selectors also expand the selected label. Player Aircraft draws each start label once while keeping its text available for sorting and search.
 

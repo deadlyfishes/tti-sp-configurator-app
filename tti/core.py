@@ -118,6 +118,8 @@ class Mission:
                 for key,typ in re.findall(r'livery_id\s*=\s*((?:blue|red)_\w+_livery_id)[^\n{}]*?\btype\s*=\s*"([^"]+)"',source):
                     self.liveries.types[key]=typ
             self.boss_path,self.controller=controller(z)
+            from tti.weather import Weather
+            self.weather = Weather(self.m)
             self.wind={}
             self.start_changes={}
         self.anchors={anchor(s):name for name,s in self.reference.items()}
@@ -192,6 +194,7 @@ class Mission:
             if s.group_id in self.disabled and not s.safe: errors.append(f'Cannot remove {s.name}: {s.reason}')
         from tti.operations import CARRIER,wind_values,validate_wind,start_edits,WIND
         try:
+            self.weather.validate(self.weather.changes)
             list(start_edits(self))
             if self.liveries.changes:
                 self.liveries.render()
@@ -207,7 +210,7 @@ class Mission:
         errors=self.validate()
         if errors: raise ValueError('\n'.join(errors))
         from tti.operations import start_edits
-        edits=list(start_edits(self)); edited=self.edited()
+        edits=list(start_edits(self))+list(self.weather.edits()); edited=self.edited()
         for a,name in self.anchors.items():
             new=edited[name]
             for start,end,old,wrapped,semi in self.tokens[a]:
@@ -261,7 +264,7 @@ class Mission:
         for name,s in self.edited().items(): (out/name).write_text(s,encoding='utf-8',newline='\n')
         return out
     def preset(self):
-        return {'version':1,'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+        return {'version':1,'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):
         changes={}
         for n, items in p['settings'].items():
@@ -279,6 +282,8 @@ class Mission:
         if wind:
             from tti.operations import validate_wind
             validate_wind(wind)
+        weather=dict(p.get('weather',{}))
+        self.weather.validate(weather)
         old_ops=self.start_changes,self.liveries.changes,self.wind
         self.start_changes,self.liveries.changes,self.wind=starts,skins,wind
         old=self.changes,self.disabled,self.additions; self.changes,self.disabled,self.additions=changes,disabled,{n:{t:set(v) for t,v in ts.items()} for n,ts in p.get("additions",{}).items()}
@@ -287,3 +292,4 @@ class Mission:
         except Exception:
             self.start_changes,self.liveries.changes,self.wind=old_ops
             self.changes,self.disabled,self.additions=old; raise
+        self.weather.changes=weather

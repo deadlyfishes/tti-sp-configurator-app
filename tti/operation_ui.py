@@ -91,7 +91,8 @@ class LiveryDialog(QDialog):
         self.skins = standalone or window.model.liveries
         self.window = window
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel('AI liveries', objectName='missionHeading'))
+        self.heading = QLabel('AI liveries', objectName='missionHeading')
+        layout.addWidget(self.heading)
         layout.addWidget(note('Changes apply to every AI template using the selected Lua variable. '
                               'Templates with fixed liveries and player slots are unchanged.'))
         if not self.skins.path:
@@ -114,17 +115,22 @@ class LiveryDialog(QDialog):
         layout.addWidget(self.variable)
         self.choice = MenuCombo()
         self.choice.setEditable(True)
+        self.choice.completer().setFilterMode(Qt.MatchContains)
+        self.choice.completer().setCaseSensitivity(Qt.CaseInsensitive)
         self.choice.setInsertPolicy(QComboBox.NoInsert)
         layout.addWidget(self.choice)
-        layout.addWidget(note('Choose a TTI suggestion or type an exact installed livery name. '
-                              'DCS installation and country availability are unchecked.'))
+        self.skin_note = note('')
+        layout.addWidget(self.skin_note)
+        self.choice.editTextChanged.connect(self.show_id)
+        layout.addWidget(note('Search by name or ID, or type an exact custom ID. CJTF choices include every country. '
+                              'Custom skins must be installed locally.'))
         actions = QHBoxLayout()
         layout.addLayout(actions)
         self.apply_button = QPushButton('Apply livery')
         self.apply_button.setObjectName('primary')
         self.reset = QPushButton('Restore original')
         export = QPushButton('Export Lua…')
-        close = QPushButton('Close')
+        self.close_button = close = QPushButton('Close')
         for button,fn in [(self.apply_button,self.apply),(self.reset,self.restore),
                           (export,self.export),(close,self.accept)]:
             actions.addWidget(button)
@@ -147,9 +153,9 @@ class LiveryDialog(QDialog):
             if self.modified.isChecked() and key not in self.skins.changes:
                 continue
             name = key.split('_',1)[1].removesuffix('_livery_id').replace('_','-')
-            name = self.window.pack['units'].get(self.skins.types.get(key,''),{}).get('name') or name
+            name = self.window.pack['units'].get(self.skins.aircraft(key),{}).get('name') or name
             text = ('●  ' if key in self.skins.changes else '')+name+'    /    '+self.skins.value(key)
-            if self.search.text().casefold() not in (text+' '+key).casefold():
+            if self.search.text().casefold() not in (text+' '+key+' '+self.skins.aircraft(key)).casefold():
                 continue
             item = QListWidgetItem(text)
             item.setData(Qt.UserRole,key)
@@ -169,11 +175,29 @@ class LiveryDialog(QDialog):
             self.variable.setText(self.key+'   •   TTI requires this to stay blank')
             self.choice.setEnabled(False)
             self.apply_button.setEnabled(False)
+        self.labels = {}
         self.choice.clear()
+        self.skin_note.clear()
         if item:
             values = self.skins.options[skin_type(self.key)] | {self.skins.value(self.key)}
-            self.choice.addItems(sorted(values,key=str.casefold))
-            self.choice.setEditText(self.skins.value(self.key))
+            catalogue = self.skins.catalogue(self.key)
+            for ident in sorted(values | set(catalogue),key=lambda k: catalogue.get(k,k).casefold()):
+                title = catalogue.get(ident,ident)
+                display = title+'  ·  '+ident if title!=ident else ident
+                self.labels[display] = ident
+                self.choice.addItem(display,ident)
+            self.choice.setCurrentIndex(self.choice.findData(self.skins.value(self.key)))
+            self.show_id(self.choice.currentText())
+
+    def reject(self):
+        if self.isWindow():
+            super().reject()
+
+    def show_id(self,text):
+        if self.key:
+            typ = self.skins.aircraft(self.key) or 'TTI'
+            value = self.labels.get(text,text)
+            self.skin_note.setText(f'{typ}   •   {len(self.labels)} choices   •   ID   {value or "Empty"}')
 
     def restore(self):
         self.skins.changes.pop(self.key,None)
@@ -183,7 +207,8 @@ class LiveryDialog(QDialog):
         if not self.key:
             return
         try:
-            self.skins.set(self.key,self.choice.currentText())
+            text = self.choice.currentText()
+            self.skins.set(self.key,self.labels.get(text,text))
         except ValueError as exc:
             QMessageBox.warning(self,'Livery name',str(exc))
             return

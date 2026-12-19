@@ -82,7 +82,7 @@ class RosterItem(QListWidgetItem):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.14a'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.15'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -98,7 +98,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.14a', 'muted')
+        version = label('Mission Configurator    v0.15', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -111,7 +111,7 @@ class Window(QMainWindow):
         self.nav.setObjectName('navigation')
         self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(self.nav,1)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time'])
         self.nav.currentRowChanged.connect(self.page)
         data=QPushButton('Data pack')
         menu=QMenu(data)
@@ -220,6 +220,10 @@ class Window(QMainWindow):
         self.unit_panel=QFrame(); self.unit_panel.setObjectName("panel"); ul=QVBoxLayout(self.unit_panel); self.unit_panel.setFixedWidth(250); self.unit_title=label("Select a unit","heading"); ul.addWidget(self.unit_title); self.unit_image=QLabel(); self.unit_image.setAlignment(Qt.AlignCenter); ul.addWidget(self.unit_image); self.unit_flags=QLabel(); ul.addWidget(self.unit_flags); self.unit_text=label(""); ul.addWidget(self.unit_text); self.unit_credit=label("","muted"); ul.addWidget(self.unit_credit); self.ground_photo=QPushButton('Change photo…'); self.ground_photo.clicked.connect(lambda:self.change_photo(False)); ul.addWidget(self.ground_photo); ul.addStretch(); self.unit_scroll=QScrollArea(); self.unit_scroll.setFixedWidth(260); self.unit_scroll.setWidgetResizable(True); self.unit_scroll.setFrameShape(QFrame.NoFrame); self.unit_scroll.setWidget(self.unit_panel); lists.addWidget(self.unit_scroll)
         self.stack.addWidget(self.roster_page)
         from tti.ai_panel import AIPanel
+        from tti.weather_ui import WeatherPanel
+        self.weather_panel = WeatherPanel()
+        self.stack.addWidget(self.weather_panel)
+        self.livery_panel = None
         self.ai_panel=AIPanel(self);self.stack.addWidget(self.ai_panel)
         self.nav.setCurrentRow(0)
         # A sidecar data pack works with both source and PyInstaller builds.
@@ -299,6 +303,11 @@ class Window(QMainWindow):
         m=Mission(p)
         if self.ai_panel.reference:
             self.ai_panel.reference.close()
+        self.weather_panel.cancel()
+        if self.livery_panel is not None:
+            self.stack.removeWidget(self.livery_panel)
+            self.livery_panel.deleteLater()
+            self.livery_panel = None
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.nav.setCurrentRow(0); self.page(0)
     def refresh_overview(self):
@@ -345,7 +354,7 @@ class Window(QMainWindow):
         self.ov.addWidget(hero)
         if m:
             metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
-            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
@@ -417,12 +426,14 @@ class Window(QMainWindow):
     def recap_jump(self,item,col):
         target=item.data(0,Qt.UserRole)
         if not target:return
+        if target[0]=='weather':
+            self.nav.setCurrentRow(11)
+            return
         if target[0]=='livery':
-            self.nav.setCurrentRow(9)
-            dialog=LiveryDialog(self)
-            dialog.side.setCurrentText(target[1].split('_')[0].title())
-            dialog.search.setText(target[1])
-            dialog.exec()
+            self.nav.setCurrentRow(10)
+            self.livery_panel.modified.setChecked(False)
+            self.livery_panel.side.setCurrentText(target[1].split('_')[0].title())
+            self.livery_panel.search.setText(target[1])
             return
         if target[0]=='wind':
             self.nav.setCurrentRow(7)
@@ -561,7 +572,7 @@ class Window(QMainWindow):
         self.header.setVisible(bool(self.model))
         self.actions_bar.setVisible(bool(self.model) or i!=0)
         self.subtitle.setVisible(i!=0)
-        self.settings_toolbar.setVisible(i not in (0,1,9))
+        self.settings_toolbar.setVisible(i not in (0,1,9,10,11))
         self.stack.show()
         self.sync_header()
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
@@ -585,12 +596,28 @@ class Window(QMainWindow):
                 self.rat_era.setCurrentIndex(0)
                 self.rat_era.blockSignals(False)
         self.title.setText(self.nav.item(i).text()); self.filters.setVisible(i in SECTIONS); self.era.setVisible(i in (4,5,8) and self.is_roster()); self.detail_scroll.setVisible(i==2)
-        self.search.setVisible(i>=2); self.bulk.setVisible(i==2 and self.model is not None)
+        self.search.setVisible(2<=i<9); self.bulk.setVisible(i==2 and self.model is not None)
         if i==0:
             self.subtitle.setText('Configure your mission and export a new copy. Original files stay untouched.'); self.stack.setCurrentIndex(0); self.refresh_overview(); return
         if i==1:
             self.subtitle.setText('Original TTI documentation.'); self.stack.setCurrentIndex(2); return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==11:
+            self.subtitle.setText('Export MIZ saves these edits. Weather reports never change mission date or time.')
+            self.stack.setCurrentWidget(self.weather_panel)
+            self.weather_panel.bind(self.model)
+            return
+        if i==10:
+            self.subtitle.setText('Blue and Red AI aircraft   /   All countries available')
+            if self.livery_panel is None:
+                self.livery_panel = LiveryDialog(self)
+                self.livery_panel.setWindowFlags(Qt.Widget)
+                self.livery_panel.close_button.hide()
+                self.livery_panel.heading.hide()
+                self.stack.addWidget(self.livery_panel)
+            self.stack.setCurrentWidget(self.livery_panel)
+            self.livery_panel.refresh()
+            return
         if i==9:
             self.search.hide();self.subtitle.setText("Edit AI templates only. Player aircraft remain unchanged.");self.stack.setCurrentWidget(self.ai_panel);self.ai_panel.refresh();return
         if i in SECTIONS and self.is_roster():
@@ -914,6 +941,7 @@ class Window(QMainWindow):
     def reset(self):
         if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
             self.model.start_changes.clear()
+            self.model.weather.changes.clear()
             self.model.wind.clear()
             self.model.liveries.changes.clear()
             self.model.ai.changes.clear()

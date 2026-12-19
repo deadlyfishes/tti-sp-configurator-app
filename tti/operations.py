@@ -1,5 +1,6 @@
 """Archive-backed operations. Read Lua as text only."""
 import hashlib
+import json
 import re
 from collections import defaultdict
 from dataclasses import dataclass
@@ -144,6 +145,10 @@ def skin_type(key):
     return key.split('_',1)[1].removesuffix('_livery_id').casefold()
 
 
+CATALOG = json.loads((ROOT/'assets/liveries.json').read_text(encoding='utf8'))
+SKIN_TYPES = json.loads((ROOT/'assets/livery-types.json').read_text(encoding='utf8'))
+
+
 class Liveries:
     def __init__(self,z=None,source_path=None):
         self.types = {}
@@ -165,6 +170,14 @@ class Liveries:
                     typ=RAT_TYPES.get(f.table.split('_')[0])
                     if typ:
                         self.options[typ].add(f.key)
+
+    def aircraft(self,key):
+        if key == 'blue_MF1_livery_id' and key not in self.types:
+            return 'Mirage-F1CE'
+        return self.types.get(key) or SKIN_TYPES.get(skin_type(key),'')
+
+    def catalogue(self,key):
+        return CATALOG.get(self.aircraft(key),{})
 
     def value(self,key):
         return self.changes.get(key,unquote(self.entries[key].value))
