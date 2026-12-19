@@ -5,6 +5,7 @@ from PySide6.QtWidgets import *
 from tti.core import Mission,fields,quote,unquote,ROOT,REF
 from tti.presentation import human,choices,display,aircraft
 from tti.rosters import pool_name,pool_side
+from tti.player_eras import ERA_NOTE
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
 from tti.photos import photo,caption
 from tti.datapack import empty,load,setting,decorate,picture
@@ -77,7 +78,7 @@ class RosterItem(QListWidgetItem):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13e'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.13f'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -93,7 +94,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.13e', 'muted')
+        version = label('Mission Configurator    v0.13f', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -452,7 +453,8 @@ class Window(QMainWindow):
             if idx == 0 and page != 2:
                 continue
             hint = 'Available first' if idx == 0 else 'A–Z'
-            self.table.horizontalHeaderItem(idx).setToolTip(
+            note = ERA_NOTE + '\n\n' if page == 2 and idx == 2 else ''
+            self.table.horizontalHeaderItem(idx).setToolTip(note +
                 f'Click to sort ({hint}), click again to reverse, then click to restore original order.')
 
     def refresh_page(self,*args):
@@ -488,7 +490,7 @@ class Window(QMainWindow):
             self.open_roster(i); return
         self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
-            self.subtitle.setText('Click a column to sort, reverse, or restore mission order. Keep at least one aircraft enabled.')
+            self.subtitle.setText(ERA_NOTE)
             headers=['Available','Aircraft','Era','Starting location','Origin']
             for slot in self.model.slots:
                 name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era); start_location='Carrier' if 'Carrier' in slot.name or ' - CV' in slot.name else 'Ground'

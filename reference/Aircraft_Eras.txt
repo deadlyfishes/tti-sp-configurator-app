@@ -1,0 +1,9 @@
+About Aircraft Eras
+
+TTI's aircraft eras are approximate and reflect the aircraft and variants available in DCS World. They help players choose an aircraft that fits the mission.
+
+The Cold War extended into the early 1990s. TTI's Cold War setting focuses primarily on the early-to-mid Cold War period. Some aircraft that entered service later in the Cold War therefore appear under Modern.
+
+The F-5E Tiger II and F-14A Tomcat fit both Cold War and Modern missions. Ground and carrier slots share the same recommendation.
+
+These labels are recommendations only. They do not restrict player slots or change the mission era or AI spawn pools.

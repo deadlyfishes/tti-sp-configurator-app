@@ -1,5 +1,6 @@
 """Presentation metadata; never changes template identifiers or eligibility."""
 import re
+from tti.player_eras import PLAYER_ERAS
 from collections import defaultdict
 from tti.core import fields
 from tti.presentation import AIRCRAFT, aircraft
@@ -50,6 +51,8 @@ def unit(model,key,index):
     return name,role,country,recommended(index.get(key,set())),domain
 
 def player_era(model,slot,index):
+    if slot.aircraft in PLAYER_ERAS:
+        return PLAYER_ERAS[slot.aircraft]
     eras=set().union(*(index.get(k,set()) for k,v in model.database.items() if v[1]=='air' and v[2]==slot.aircraft))
     return recommended(eras) if eras else aircraft(slot)[1]+' (general estimate)'
 
