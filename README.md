@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.13c preview
+# TTI Mission Configurator v0.13d preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
 
 ## Windows quick start
@@ -106,7 +106,7 @@ Adds Lockheed F-104G Starfighter display information and searchable friendly nam
 In AI Loadouts, select Manual CLSID Entry… directly below Empty on any discovered station. Paste a simulator identifier and confirm. Unknown identifiers appear as Unverified and are not added to the built-in compatibility catalogue. Cancel keeps the existing selection. Empty removes the station entry; explicit CLEAN stays distinct. Player aircraft are untouched. Ground labels, F-104 Starfighter naming, and hidden A2A initialization templates are retained.
 
 ## v0.13 aircraft backgrounds
-The desktop rotates four bundled U.S. Navy and Air Force photographs every 45 seconds. Use Previous and Next to browse, Pause to keep a favorite, or Hide photos for a solid background. The preference is saved locally, separate from MIZ files and presets. Editor pages use extra dimming. Mission image still controls your mission artwork independently.
+The desktop rotates four U.S. Navy and Air Force photographs and five DCS World screenshots by deadlyfishes every 45 seconds. Use Previous and Next to browse, Pause to keep a favorite, or Hide photos for a solid background. The preference is saved locally, separate from MIZ files and presets. Editor pages use extra dimming. Mission image still controls your mission artwork independently.
 
 The public-domain photographs are distributed as resized JPEGs. See [Photo credits](reference/Photo%20credits.txt) for the original Wikimedia Commons links and licensing details.
 
@@ -124,3 +124,6 @@ Join Discord and TTI Website open your default browser from the permanent bottom
 
 ## v0.13c
 Click Player Aircraft headers to sort, reverse, then restore mission order. Available groups enabled slots first. Settings tables support the same cycle for Setting, Category and Description. Sort choices are kept per section during the session. AI Aircraft Loadouts and spawn rosters have alphabetical order menus. Sorting only changes the display. Station numbers and the mission's internal order stay unchanged.
+
+## v0.13d
+Five original DCS World screenshots by **deadlyfishes** join the four public-domain photos. These screenshots are credited separately and are bundled with permission. Click Previous from the first photo to see the Kabul screenshot.

@@ -5,10 +5,15 @@ from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QPushButton, QL
 from tti.core import ROOT
 
 PHOTOS = (
-    ('FA-18', 'USN', 'F/A-18 Hornet', 'PH3 Jayme Pastoric'),
-    ('F-16', 'USAF', 'F-16 Fighting Falcon', 'MSgt Benjamin Bloker'),
-    ('F-14', 'USN', 'F-14A Tomcat', 'Cdr. David Baranek'),
-    ('F-15', 'USAF', 'F-15 Eagle', 'SSgt Jeffrey Allen'),
+    ('FA-18.jpg', 'USN', 'F/A-18 Hornet', 'PH3 Jayme Pastoric'),
+    ('F-16.jpg', 'USAF', 'F-16 Fighting Falcon', 'MSgt Benjamin Bloker'),
+    ('F-14.jpg', 'USN', 'F-14A Tomcat', 'Cdr. David Baranek'),
+    ('F-15.jpg', 'USAF', 'F-15 Eagle', 'SSgt Jeffrey Allen'),
+    ('dcs-apache.webp', 'DCS World', 'AH-64D Apache', 'deadlyfishes'),
+    ('dcs-hornet.webp', 'DCS World', 'F/A-18 Hornet', 'deadlyfishes'),
+    ('dcs-warthog.webp', 'DCS World', 'A-10 Thunderbolt II', 'deadlyfishes'),
+    ('dcs-overlook.webp', 'DCS World', 'City overlook', 'deadlyfishes'),
+    ('dcs-kabul.webp', 'DCS World', 'A-10 over Kabul', 'deadlyfishes'),
 )
 
 
@@ -20,7 +25,7 @@ class FlightDeck(QWidget):
         self.mode = self.settings.value('background', 'Rotate')
         self.images = []
         for key, *_ in PHOTOS:
-            self.images.append(QPixmap(str(ROOT / 'assets' / 'wallpapers' / (key + '.jpg'))))
+            self.images.append(QPixmap(str(ROOT / 'assets' / 'wallpapers' / key)))
         self.timer = QTimer(self, interval=45000)
         self.timer.timeout.connect(self.advance)
         self.fade = QVariantAnimation(self)
@@ -66,8 +71,8 @@ class FlightDeck(QWidget):
             self.timer.start()
         else:
             self.timer.stop()
-        _, service, plane, author = PHOTOS[self.index]
-        self.caption.setText(f'{service}    /    {plane}     •     {author}' if active else '')
+        _, source, subject, author = PHOTOS[self.index]
+        self.caption.setText(f'{source}    /    {subject}     •     {author}' if active else '')
         for b in self.buttons[:3]:
             b.setVisible(active)
         self.buttons[2].setText('Pause' if self.mode == 'Rotate' else 'Resume')
@@ -108,11 +113,17 @@ class FlightDeck(QWidget):
             if image.isNull():
                 return
             area = self.rect().adjusted(220, 0, 0, 0)
-            size = image.size().scaled(area.size(), Qt.KeepAspectRatioByExpanding)
+            # Frame the simulator captures above the telemetry strip and below HUD text.
+            source = image.rect()
+            if PHOTOS[i][0] == 'dcs-apache.webp':
+                source.adjust(0, 0, 0, -26)
+            elif PHOTOS[i][0] == 'dcs-warthog.webp':
+                source.adjust(0, 34, 0, 0)
+            size = source.size().scaled(area.size(), Qt.KeepAspectRatioByExpanding)
             rect = image.rect()
             rect.setSize(size)
             rect.moveCenter(area.center())
-            p.drawPixmap(rect, image)
+            p.drawPixmap(rect, image, source)
         if self.fade.state() == QVariantAnimation.Running:
             draw(self.previous)
             p.setOpacity(self.fade.currentValue())

@@ -68,3 +68,18 @@ class FlightDeckTests(unittest.TestCase):
             self.assertGreater(logo.height(), 60)
         self.assertFalse(w.windowIcon().pixmap(32, 32).isNull())
         w.close()
+
+    def test_dcs_rotation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            deck = FlightDeck(QSettings(str(Path(folder)/'test.ini'), QSettings.IniFormat))
+            seen = set()
+            for _ in PHOTOS:
+                filename, source, subject, author = PHOTOS[deck.index]
+                if source == 'DCS World':
+                    self.assertFalse(deck.images[deck.index].isNull())
+                    self.assertIn(subject, deck.caption.text())
+                    self.assertTrue(deck.caption.text().endswith('deadlyfishes'))
+                    seen.add(filename)
+                deck.timer.timeout.emit()
+            self.assertEqual(len(seen), 5)
+            self.assertEqual(deck.index, 0)
