@@ -10,7 +10,7 @@ from tti.operations import rat_group, rat_side, WIND, Liveries
 from tti.operation_ui import WindDialog, LiveryDialog
 from tti.player_eras import ERA_NOTE
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
-from tti.photos import photo,caption
+from tti.photos import photo,caption,player_picture
 from tti.datapack import empty,load,setting,decorate,picture
 from tti.pack_editor import PackEditor
 from tti.categories import category
@@ -82,7 +82,7 @@ class RosterItem(QListWidgetItem):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.15'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.15a'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -98,7 +98,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.15', 'muted')
+        version = label('Mission Configurator    v0.15a', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -790,7 +790,11 @@ class Window(QMainWindow):
         if self.nav.currentRow()!=2 or not 0<=r<len(self.rows):return
         self.air_photo.setEnabled(True); slot=self.rows[r][0]; name,role,country=player_info(slot)
         name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,player_era(self.model,slot,self.era_index))
-        path,entry=picture(self.pack,slot.aircraft,"air"); self.detail_image.setPixmap(QPixmap(str(path)).scaled(215,160,Qt.KeepAspectRatio,Qt.SmoothTransformation)); self.detail_credit.setText(caption(entry))
+        image, credit = player_picture(self.pack, slot.aircraft)
+        image.setDevicePixelRatio(self.devicePixelRatioF())
+        size = QSize(215, 160) * self.devicePixelRatioF()
+        self.detail_image.setPixmap(image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        self.detail_credit.setText(credit)
         self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{country}\n\n'+('This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'))
     def update_slot_count(self):
         if self.model:

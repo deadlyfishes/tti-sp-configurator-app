@@ -1,5 +1,9 @@
-# TTI Mission Configurator v0.15 preview
+# TTI Mission Configurator v0.15a preview
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.
+
+## Player aircraft photos in v0.15a
+
+The Player Aircraft detail panel uses 52 offline images for 64 simulator IDs. Custom photo imports and other data pack selections take priority. The Huey keeps its original image. See [photo sources](reference/Player-aircraft-photos.txt) for links and licensing notes.
 
 ## New in v0.15
 

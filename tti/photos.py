@@ -32,3 +32,28 @@ def caption(entry):
         return entry['supplied'] + '\nUser-supplied image'
     if entry and entry.get('custom'):return 'User-supplied photo • verify rights before sharing'
     return ('Family reference photo (variant may differ)\n'+entry['author']+' • '+entry['license']+'\nSee Photo credits in Documentation.') if entry else 'Generic illustration • no verified photo available'
+
+
+PLAYER_PHOTOS = json.loads((ROOT/'player-photos.json').read_text(encoding='utf-8'))
+
+
+def player_picture(pack, aircraft):
+    """Return a player thumbnail without changing AI roster or data pack photos."""
+    from zipfile import ZipFile, BadZipFile
+    from PySide6.QtGui import QPixmap
+    from tti.datapack import picture
+
+    key = pack['units'].get(aircraft, {}).get('photo')
+    if aircraft in PLAYER_PHOTOS:
+        filename, source, original_key = PLAYER_PHOTOS[aircraft]
+        # Older TTI sidecars explicitly select the old family photo.
+        if not key or key == original_key:
+            try:
+                with ZipFile(ROOT/'player-photos.zip') as archive:
+                    pixmap = QPixmap()
+                    if pixmap.loadFromData(archive.read(filename)):
+                        return pixmap, 'Family reference photo • '+source+'\nSee Player-aircraft-photos in Documentation.'
+            except (OSError, KeyError, BadZipFile):
+                pass
+    path, entry = picture(pack, aircraft, 'air')
+    return QPixmap(str(path)), caption(entry)
