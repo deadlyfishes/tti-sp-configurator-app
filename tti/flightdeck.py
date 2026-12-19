@@ -10,7 +10,7 @@ PHOTOS = (
     ('F-14.jpg', 'USN', 'F-14A Tomcat', 'Cdr. David Baranek'),
     ('F-15.jpg', 'USAF', 'F-15 Eagle', 'SSgt Jeffrey Allen'),
     ('dcs-apache.webp', 'DCS World', 'AH-64D Apache', 'deadlyfishes'),
-    ('dcs-hornet.webp', 'DCS World', 'F/A-18 Hornet', 'deadlyfishes'),
+    ('dcs-viper.webp', 'DCS World', 'F-16C Viper', 'deadlyfishes'),
     ('dcs-warthog.webp', 'DCS World', 'A-10 Thunderbolt II', 'deadlyfishes'),
     ('dcs-overlook.webp', 'DCS World', 'City overlook', 'deadlyfishes'),
     ('dcs-kabul.webp', 'DCS World', 'A-10 over Kabul', 'deadlyfishes'),
