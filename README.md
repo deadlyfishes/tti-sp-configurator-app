@@ -24,7 +24,7 @@ Long dropdown choices wrap across lines. Section, documentation and spawn pool s
 6. Open the exported mission in DCS Mission Editor and test it before distributing.
 
 ## Build a standalone Windows executable
-Double-click build.bat on Windows. It creates dist/TTI-Mission-Configurator/TTI-Mission-Configurator.exe. Distribute the entire generated folder (not only the executable); users do not need Python. GitHub Actions workflow builds the same package automatically on a Windows runner, including the tests. No Windows executable was built in the Linux authoring environment. This is an unsigned development build.
+Double-click `build.bat` on Windows. Each successful build creates and verifies **`build/TTI-Mission-Configurator-Windows.zip`**, replacing the previous ZIP. Share that file with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. The unpacked app stays in `dist/TTI-Mission-Configurator/`. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
 
 ## Saved Games
 
