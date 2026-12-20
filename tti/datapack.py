@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from tti.core import fields
+from tti import tic
 from tti.catalog import unit,unit_type,player_info,player_era
 from tti.presentation import human
 from tti.photos import MANIFEST,photo
@@ -29,7 +30,9 @@ def defaults(model,index):
     d=empty()
     for n,script in model.scripts.items():
         for f in fields(script):
-            if f.kind!='pool':d['settings'][n+'::'+f.key]={'name':human(f.key),'description':f.context}
+            if f.kind!='pool':
+                name,desc=setting(empty(),n,f.key,human(f.key),f.context)
+                d['settings'][n+'::'+f.key]={'name':name,'description':desc}
     keys=set(model.database)|{f.key for script in model.scripts.values() for f in fields(script) if f.kind=="pool"}
     for key in sorted(keys):
         name,role,origin,era,domain=unit(model,key,index);typ=unit_type(model,key)
@@ -45,6 +48,8 @@ def merge(base,overrides):
     if overrides.get("mission_images"):base.setdefault("mission_images",{}).update(overrides["mission_images"])
     return base
 def setting(pack,source,key,name,description):
+    if key in tic.CONTROLS:
+        name,description=tic.CONTROLS[key][1:3]
     r=pack['settings'].get(source+'::'+key,{})
     return r.get('name',name),r.get('description',description)
 def decorate(pack,typ,name,role,origin,era):

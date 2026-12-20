@@ -1,4 +1,12 @@
-# TTI Mission Configurator v0.18c preview
+# TTI Mission Configurator v0.18d preview
+
+## Troops in Contact
+
+Open **Air-to-Ground Missions → Troops in Contact** in TEST v3. Automatic events and the F10 force-start menu work independently. Set the time between attempts, simultaneous event limit, aircraft distances, infantry counts, squad separation and smoke markers. Equal minimum and maximum values give a fixed interval, distance or count.
+
+Select at least one spawn reference. Each event picks a reference. **PLAYER** uses an active Blue player’s current position. **POINT** uses the first Blue player’s spawn. **ZONE** ignores distance limits and requires a trigger zone such as `TroopsInContactZone-1`. Ordinary `MissionZone-#` triggers do not count. The supplied Georgian Coast TEST v3 mission defaults to PLAYER and has no TIC zones.
+
+The editor changes only settings present in the mission. Older missions need the corresponding TTI scripts and settings to support these features.
 
 ## Mission compatibility
 

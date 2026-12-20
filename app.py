@@ -1,5 +1,5 @@
 from tti.dropdowns import MenuCombo, SectionCombo, StartCellDelegate
-import sys,json,pathlib,traceback
+import re,sys,json,pathlib,traceback
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import *
@@ -16,6 +16,7 @@ from tti.pack_editor import PackEditor
 from tti.categories import category
 from tti.qol import *
 from tti.compatibility import VERSION
+from tti import tic
 from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
 from tti.classification import CLASSES,classify,icon_path,flag_paths
 from tti.custom_images import cached_photo
@@ -76,6 +77,11 @@ def logo(filename, width, fallback):
         widget.setPixmap(scaled)
         widget.setFixedSize(scaled.deviceIndependentSize().toSize())
     return widget
+
+class TicNumber(QDoubleSpinBox):
+    def textFromValue(self,value):
+        return self.locale().toString(value,'f',self.decimals()).rstrip('0').rstrip(self.locale().decimalPoint()) if self.decimals() else super().textFromValue(value)
+
 
 class RosterItem(QListWidgetItem):
     def __lt__(self, other):
@@ -773,7 +779,16 @@ class Window(QMainWindow):
                         display_name='Shared • '+display_name
                     if f.key in WIND:
                         display_name=WIND[f.key]
-                    self.rows.append((f,[f.key if f.kind=='pool' else display_name,human(f.table.replace('TemplateTable_','')) if f.table else n.replace('.lua',''),description],n))
+                    group=tic.CONTROLS[f.key][0] if f.key in tic.CONTROLS else n.replace('.lua','')
+                    self.rows.append((f,[display_name,group,description],n))
+            if sec==tic.SECTION:
+                from tti.zones import current
+                try:
+                    count=sum(bool(re.fullmatch(r'TroopsInContactZone-(?:[1-9]\d?|100)',z.name)) for z in current(self.model).all)
+                    note=f'{count} TIC zones found.' if count else 'No TIC zones found. Add TroopsInContactZone-1 in DCS before using ZONE.'
+                except (ValueError,KeyError,IndexError):
+                    note='TIC zones could not be checked.'
+                self.subtitle.setText('Select one or more spawn references. '+note if self.rows else 'This mission has no Troops in Contact settings. Open a mission with TIC settings in Mission Settings.lua.')
         self.table.setColumnCount(len(headers)); self.table.setHorizontalHeaderLabels(headers); self.table.setRowCount(len(self.rows)); self.table.verticalHeader().setDefaultSectionSize(36 if i==2 else 39); self.table.setIconSize(QSize(76,32))
         self.order_rows(i)
         for r,(obj,cols,n) in enumerate(self.rows):
@@ -793,6 +808,16 @@ class Window(QMainWindow):
                         for opt in dict.fromkeys([*opts,current]):combo.addItem(display(opt),opt)
                         combo.setCurrentIndex(combo.findData(current)); combo.currentIndexChanged.connect(lambda _,c=combo,f=obj,source=n:self.store(source,f,quote(c.currentData()) if f.kind=='string' else c.currentData()))
                         self.table.setCellWidget(r,0,combo)
+                    elif obj.kind=='number' and obj.key in tic.CONTROLS:
+                        unit,minimum=tic.CONTROLS[obj.key][3:]
+                        decimal=unit in (' min',' NM',' sec')
+                        spin=TicNumber() if decimal else QSpinBox()
+                        if decimal:spin.setDecimals(3)
+                        spin.setRange(minimum,1000000000)
+                        spin.setSuffix(unit)
+                        spin.setValue(float(val) if decimal else int(float(val)))
+                        spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,str(value)))
+                        self.table.setCellWidget(r,0,spin)
                     elif obj.kind=='number' and ('seconds' in obj.context.lower() or obj.key in {'sam_respawn_time','constantAirSpawnDelayAfterKilled','carrier_ref_point_update_time','carrier_hold_scan_interval','heloTransportDelayTime'} or 'respawn_time_' in obj.key):
                         holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0)
                         mins=QSpinBox(); mins.setRange(0,10000000); mins.setSuffix(' min'); mins.setValue(int(float(val))//60)

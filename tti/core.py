@@ -2,6 +2,7 @@
 import re, json, zipfile, pathlib, tempfile, os
 from dataclasses import dataclass, replace
 from collections import Counter
+from tti import tic
 from tti.compatibility import KEYS, SETTINGS, inspect as compatibility_info
 from tti.rosters import databases,pool_side,role
 
@@ -35,6 +36,9 @@ def fields(s):
         if re.match(r'^\s*}',line): table=''; comments=[]; continue
         if table:
             p=POOL.match(line)
+            if p and table==tic.REFERENCES:
+                yield Field(i,table+'.'+unquote(p[3]),'false' if p[2] else 'true','','bool',table)
+                continue
             if p: yield Field(i,unquote(p[3]),'false' if p[2] else 'true',' '.join(comments[-3:]),'pool',table); continue
         else:
             a=ASSIGN.match(line)
@@ -48,7 +52,7 @@ def edit_script(s, changes):
         v=changes[f.line]
         if v==f.value: continue
         line=lines[f.line]; eol=line[len(line.rstrip('\r\n')):]; line=line.rstrip('\r\n')
-        if f.kind=='pool':
+        if f.kind=='pool' or f.table==tic.REFERENCES:
             if v not in ('true','false'): raise ValueError(f.key)
             p=POOL.match(line); line=p[1]+('' if v=='true' else '--')+p[3]+p[4]
         else:
@@ -187,6 +191,7 @@ class Mission:
             # Only newly emptied pools are blocked; preserve preexisting empty pools.
             old=Counter(f.table for f in fields(self.scripts[name]) if f.kind=='pool' and f.value=='true')
             errors += [f'{name}: {p} would become empty' for p in pools if old[p] and not active[p]]
+        errors.extend(tic.errors(vals))
         for k,v in vals.items():
             if k.endswith('Min') and k[:-3]+'Max' in vals:
                 try:
