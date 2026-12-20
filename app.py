@@ -15,6 +15,7 @@ from tti.datapack import empty,load,setting,decorate,picture
 from tti.pack_editor import PackEditor
 from tti.categories import category
 from tti.qol import *
+from tti.compatibility import VERSION
 from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
 from tti.classification import CLASSES,classify,icon_path,flag_paths
 from tti.custom_images import cached_photo
@@ -91,7 +92,7 @@ def data_pack_path():
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.18'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -107,7 +108,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.18', 'muted')
+        version = label(f'Mission Configurator    v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -141,6 +142,8 @@ class Window(QMainWindow):
         header=QFrame(); header.setObjectName('panel'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
         info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
+        self.compatibility_status=label('','muted')
+        info.addWidget(self.compatibility_status)
         era_box = QVBoxLayout()
         self.era_heading = label('CURRENT MISSION ERA', 'muted')
         self.era_heading.setWordWrap(False)
@@ -278,6 +281,12 @@ class Window(QMainWindow):
     def sync_header(self):
         if not self.model:return
         name,version,terrain=self.mission_identity
+        c=self.model.compatibility
+        version=c.build or version
+        color={'Compatible':'#74e1bc','Compatible test build':'#ffcd79'}.get(c.state,'#ffb578')
+        self.compatibility_status.setStyleSheet('color:'+color)
+        self.compatibility_status.setText(c.state+('   •   '+c.detail if c.version else '   •   No version declaration'))
+        self.compatibility_status.setToolTip(c.detail)
         self.mission_name.setText(name); self.mission_meta.setText(f'Terrain: {terrain}   •   Version: {version}')
         key=current_era(self.model)
         self.current_era_combo.blockSignals(True); self.current_era_combo.setEnabled(True); self.current_era_combo.setCurrentIndex(self.current_era_combo.findData(key)); self.current_era_combo.blockSignals(False)
@@ -342,6 +351,12 @@ class Window(QMainWindow):
             self.livery_panel = None
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.nav.setCurrentRow(0); self.page(0)
+    def updates(self):
+        from tti.update_ui import UpdateDialog
+        dialog=UpdateDialog(self)
+        dialog.exec()
+        dialog.deleteLater()
+
     def refresh_overview(self):
         while self.ov.count():
             item=self.ov.takeAt(0); w=item.widget()
@@ -356,7 +371,7 @@ class Window(QMainWindow):
             self.ov.addWidget(logo('banner.webp', 510, 'Through The Inferno • 107th Joint Aviation Squadron'), 0, Qt.AlignLeft)
             self.ov.addWidget(label('Choose a TTI mission to configure aircraft, spawn pools and mission settings.'))
             actions=QWidget(); row=QHBoxLayout(actions); row.setContentsMargins(0,0,0,0)
-            for title,fn in [('Open mission (.miz)',self.open),('Documentation',lambda:self.nav.setCurrentRow(1))]:
+            for title,fn in [('Open mission (.miz)',self.open),('Documentation',lambda:self.nav.setCurrentRow(1)),('Check for updates',self.updates)]:
                 b=QPushButton(title)
                 b.clicked.connect(fn)
                 row.addWidget(b)
@@ -377,6 +392,9 @@ class Window(QMainWindow):
         info.addWidget(label(m.path.name))
         info.addWidget(label(self.image_credit(),'muted'))
         line.addLayout(info,1)
+        update=QPushButton('Check for updates')
+        update.clicked.connect(self.updates)
+        line.addWidget(update)
         photo=QPushButton('Mission image')
         menu=QMenu(photo)
         menu.addAction('Change mission image…',self.change_mission_image)

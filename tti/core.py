@@ -2,6 +2,7 @@
 import re, json, zipfile, pathlib, tempfile, os
 from dataclasses import dataclass, replace
 from collections import Counter
+from tti.compatibility import KEYS, SETTINGS, inspect as compatibility_info
 from tti.rosters import databases,pool_side,role
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -37,7 +38,7 @@ def fields(s):
             if p: yield Field(i,unquote(p[3]),'false' if p[2] else 'true',' '.join(comments[-3:]),'pool',table); continue
         else:
             a=ASSIGN.match(line)
-            if a: yield Field(i,a[2],a[4],' '.join(comments[-3:]),'bool' if a[4] in ('true','false') else 'string' if a[4].startswith('"') else 'number'); continue
+            if a and a[2] not in KEYS: yield Field(i,a[2],a[4],' '.join(comments[-3:]),'bool' if a[4] in ('true','false') else 'string' if a[4].startswith('"') else 'number'); continue
         if line.strip().startswith('--'): comments.append(line.strip().lstrip('-').strip())
         elif not line.strip(): comments=[]
 def edit_script(s, changes):
@@ -132,6 +133,10 @@ class Mission:
             self.source = SettingsSource(z,self.m,self.anchors,self.tokens)
             self.use_saved = self.source.original
             self.scripts = self.source.scripts
+            self.compatibility=compatibility_info(self.scripts.get(SETTINGS,''))
+            if self.compatibility.blocked:
+                raise ValueError(self.compatibility.state+' • '+self.compatibility.detail+
+                                 '\nUse Check for updates on the welcome screen.')
         self.slots=groups(self.m)
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}

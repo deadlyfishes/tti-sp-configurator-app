@@ -1,4 +1,25 @@
-# TTI Mission Configurator v0.18 preview
+# TTI Mission Configurator v0.18a preview
+
+## Mission compatibility
+
+The header compares the loaded MIZ with this configurator offline. Older missions without a declaration show **Unverified** and still undergo normal checks. Invalid declarations, an unsupported settings format or a higher minimum configurator version stop import. The first configurator that performs this check is v0.18a. Older builds cannot enforce a requirement added later.
+
+Keep the following block at the end of the embedded `l10n/DEFAULT/Mission Settings.lua`. Appending it preserves existing line numbers for presets. Leave it out of the editable settings list. The app reads it from the mission even when Saved Games loading is enabled.
+
+```lua
+-- TTI Mission Configurator compatibility (maintainer only)
+tti_mission_version = "2.8.2a"
+tti_mission_status = "TEST"
+tti_mission_revision = 2
+tti_configurator_min_version = "0.18"
+tti_configurator_format = 1
+```
+
+1. For TEST v3, change only the revision to 3. Use RELEASE and revision 0 for the final build. Keep the version at 2.8.2a for this cycle.
+2. Raise the minimum only when a mission needs a newer configurator. Bump the format only for incompatible changes to how settings are read or written. Add support for a new format in the app before shipping it.
+3. Update `versions.json` on main when publishing builds. Set `mission_test` to the latest test version and revision, or null. Set `mission_release` to the public version string once confirmed. Set `configurator` to the latest source version.
+4. **Check for updates** requests the public GitHub latest release tag and the version manifest only when clicked. It sends no MIZ data. Test revisions are compared only for test missions. No downloads or installations happen automatically. Local compatibility remains available offline.
+
 
 ## Ground Mission Zones
 
