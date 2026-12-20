@@ -102,9 +102,6 @@ class WeatherPanel(QWidget):
                 form.addRow(name,spin)
         manual.addWidget(message('Manual edits are included in Export MIZ. Wind direction is where the air moves. METAR reports where it comes from.'))
         manual.addStretch()
-        from tti.mission_ui import OptionsPanel
-        self.options=OptionsPanel()
-        self.tabs.addTab(self.options,'Mission options')
         self.tabs.currentChanged.connect(lambda i:scroll.setVisible(i!=2))
 
     def build_reports(self):
@@ -168,7 +165,6 @@ class WeatherPanel(QWidget):
                             if not self.code.text() else '')
 
     def bind(self,model):
-        self.options.bind(model.options)
         if self.model is not model:
             self.cancel()
             self.model = model

@@ -58,13 +58,27 @@ class TestOptions(unittest.TestCase):
         w.show()
         w.import_path(SAMPLE)
         w.nav.setCurrentRow(11)
-        panel=w.weather_panel
-        panel.tabs.setCurrentWidget(panel.options)
-        check,_,spin=panel.options.rows['birds']
+        self.assertEqual(w.weather_panel.tabs.count(),2)
+        nav=w.nav.view
+        nav.setCurrentRow(nav.currentRow()+1)
+        self.assertEqual(w.title.text(),'Standard Mission Options')
+        self.assertIs(w.stack.currentWidget(),w.options_panel)
+        check,_,spin=w.options_panel.rows['birds']
         check.setChecked(True)
         spin.setValue(28)
         self.assertEqual(w.model.options.changes['birds'],28)
-        panel.options.restore()
+        nav.setCurrentRow(nav.currentRow()+1)
+        self.assertEqual(w.title.text(),'Zeus Commands Workshop')
+        self.assertIs(w.stack.currentWidget(),w.zeus_panel)
+        from PySide6.QtWidgets import QTreeWidgetItem
+        from PySide6.QtCore import Qt
+        item=QTreeWidgetItem()
+        item.setData(0,Qt.UserRole,('options','birds'))
+        w.recap_jump(item,0)
+        self.assertIs(w.stack.currentWidget(),w.options_panel)
+        self.assertEqual(w.options_panel.search.text(),'birds')
+        self.assertEqual(spin.value(),28)
+        w.options_panel.restore()
         self.assertFalse(w.model.options.changes)
         w.nav.setCurrentRow(5)
         w.section.setCurrentText('Distance bands')

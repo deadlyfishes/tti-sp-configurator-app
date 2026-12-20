@@ -92,7 +92,7 @@ def data_pack_path():
 
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
-    order=(0,1,2,3,4,5,13,6,7,8,9,10,11,12)
+    order=(0,1,2,3,4,5,13,6,7,8,9,10,11,14,12)
     def __init__(self,view):
         self.view=view
 
@@ -145,7 +145,8 @@ class Window(QMainWindow):
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands','Ground Mission Zones'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options'])
+        rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
         data=QPushButton('Data pack')
         menu=QMenu(data)
@@ -275,6 +276,9 @@ class Window(QMainWindow):
         self.stack.addWidget(self.roster_page)
         from tti.ai_panel import AIPanel
         from tti.weather_ui import WeatherPanel
+        from tti.mission_ui import OptionsPanel
+        self.options_panel=OptionsPanel()
+        self.stack.addWidget(self.options_panel)
         self.weather_panel = WeatherPanel()
         self.stack.addWidget(self.weather_panel)
         self.livery_panel = None
@@ -520,11 +524,13 @@ class Window(QMainWindow):
             self.nav.setCurrentRow(3)
             self.source_check.setFocus()
             return
-        if target[0] in ('weather','options'):
+        if target[0]=='options':
+            self.nav.setCurrentRow(14)
+            self.options_panel.search.setText(target[1])
+            return
+        if target[0]=='weather':
             self.nav.setCurrentRow(11)
-            self.weather_panel.tabs.setCurrentIndex(2 if target[0]=='options' else 0)
-            if target[0]=='options':
-                self.weather_panel.options.search.setText(target[1])
+            self.weather_panel.tabs.setCurrentIndex(0)
             return
         if target[0]=='livery':
             self.nav.setCurrentRow(10)
@@ -674,7 +680,7 @@ class Window(QMainWindow):
         self.sync_source(i)
         self.actions_bar.setVisible(bool(self.model) or i!=0)
         self.subtitle.setVisible(i!=0)
-        self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,13))
+        self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,13,14))
         self.stack.show()
         self.sync_header()
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
@@ -705,6 +711,11 @@ class Window(QMainWindow):
         if i==1:
             self.subtitle.setText('Original TTI documentation.'); self.stack.setCurrentIndex(2); return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==14:
+            self.subtitle.setText('Choose which DCS settings to enforce when you export the MIZ.')
+            self.stack.setCurrentWidget(self.options_panel)
+            self.options_panel.bind(self.model.options)
+            return
         if i==13:
             self.subtitle.setText('Manage numbered trigger zones. Move and reshape zones in the DCS Mission Editor.')
             self.stack.setCurrentWidget(self.zone_panel)

@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.18b preview
+# TTI Mission Configurator v0.18c preview
 
 ## Mission compatibility
 
@@ -31,7 +31,7 @@ Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for 
 - Keep your persistence files separate. Check old saved progress and any custom trigger references before using a different layout. No scripts or persistence files are automatically rewritten to match zone changes.
 
 
-**Weather & Time → Mission options** lets you enforce 25 DCS settings in the exported MIZ. Check Enforce before changing a value. An enforced Off or zero overrides the pilot setting. Clearing Enforce removes the override. DCS players who select “No force from mission, use mine” can ignore these overrides. Presets, recap and reset include mission options. Saved Games Lua export does not carry DCS mission options.
+**Standard Mission Options** lets you enforce 25 DCS settings in the exported MIZ. Check Enforce before changing a value. An enforced Off or zero overrides the pilot setting. Clearing Enforce removes the override. DCS players who select “No force from mission, use mine” can ignore these overrides. Presets, recap and reset include mission options. Saved Games Lua export does not carry DCS mission options.
 
 Existing unrecognized values are preserved. The extended F10 editor and Supercarrier IMC switch are not implemented. Non-auto spotting dot values are shown by DCS number because their individual labels could not be verified.
 
@@ -43,7 +43,7 @@ Map data comes from Natural Earth 1:110m public domain outlines distributed with
 
 The photo controls are on the left of the footer. **Support this project** offers [Ko-fi](https://ko-fi.com/throughtheinferno) and [Patreon](https://www.patreon.com/throughtheinferno).
 
-**Zeus Commands** is a separate clipboard workspace. Open your TTI SP MIZ, search for a unit such as `F-16` or `red Su-27 CAP`, then click the desired row. Paste into a new F10 map marker in DCS and remove the marker to run the command. See [Zeus Commands](reference/Zeus-Commands.txt) for filters and availability.
+**Zeus Commands Workshop** is a separate clipboard workspace. Open your TTI SP MIZ, search for a unit such as `F-16` or `red Su-27 CAP`, then click the desired row. Paste into a new F10 map marker in DCS and remove the marker to run the command. See [Zeus Commands](reference/Zeus-Commands.txt) for filters and availability.
 
 
 Native desktop editor for Through The Inferno Single Player. Tested against the supplied Georgian Coast v2.8.2a test mission. No Lua execution is performed by the application.

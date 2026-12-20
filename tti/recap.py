@@ -7,7 +7,7 @@ from tti.presentation import human,display
 from tti.datapack import setting
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
-PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground mission zones'}
+PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground mission zones',14:'Standard Mission Options'}
 @dataclass
 class Entry:
     page:int
@@ -53,7 +53,7 @@ def snapshot(model,pack):
                              'Shared AI variable',('livery',key),True))
     from tti.mission_options import NAMES,describe as option_text
     for key,value in model.options.changes.items():
-        entries.append(Entry(11,'Mission options',NAMES[key],option_text(key,model.options.original.get(key)),
+        entries.append(Entry(14,'Standard Mission Options',NAMES[key],option_text(key,model.options.original.get(key)),
                              option_text(key,value),'MIZ only',('options',key),True))
     from tti.weather import LIMITS, describe
     for key,value in model.weather.changes.items():
