@@ -6,7 +6,7 @@ Existing unrecognized values are preserved. The extended F10 editor and Supercar
 
 **Air-to-Ground Missions → Distance bands** uses numeric NM fields. Visualize distance bands compares each active width against the sum of widths. Overlap counts separately. Random zones and zero or invalid ranges contribute no slice.
 
-The photo controls are on the left of the footer. Support this project opens the TTI Patreon choice. Ko-fi is reserved for a future link.
+The photo controls are on the left of the footer. **Support this project** offers [Ko-fi](https://ko-fi.com/throughtheinferno) and [Patreon](https://www.patreon.com/throughtheinferno).
 
 **Zeus Commands** is a separate clipboard workspace. Open your TTI SP MIZ, search for a unit such as `F-16` or `red Su-27 CAP`, then click the desired row. Paste into a new F10 map marker in DCS and remove the marker to run the command. See [Zeus Commands](reference/Zeus-Commands.txt) for filters and availability.
 

@@ -69,15 +69,20 @@ class FlightDeck(QWidget):
         box.setWindowTitle('Support this project')
         box.setText('<h3>Support Through The Inferno</h3>')
         url='https://www.patreon.com/throughtheinferno'
-        box.setInformativeText('Thank you for supporting TTI development.\n'+url)
+        kofi_url='https://ko-fi.com/throughtheinferno'
+        box.setInformativeText('Thank you for supporting TTI development.')
         for label in box.findChildren(QLabel):
             label.setMinimumWidth(370)
         patreon=box.addButton('Open Patreon',QMessageBox.ActionRole)
-        box.addButton('Ko-fi • TBD',QMessageBox.ActionRole).setEnabled(False)
+        kofi=box.addButton('Open Ko-fi',QMessageBox.ActionRole)
+        kofi.setToolTip(kofi_url)
+        patreon.setToolTip(url)
         box.addButton(QMessageBox.Close)
         box.exec()
         if box.clickedButton()==patreon:
             self.open_link(url)
+        elif box.clickedButton()==kofi:
+            self.open_link(kofi_url)
 
     def open_link(self, target):
         if not QDesktopServices.openUrl(QUrl(target)):
