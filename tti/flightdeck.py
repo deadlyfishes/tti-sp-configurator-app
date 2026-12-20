@@ -167,7 +167,7 @@ QMainWindow,QDialog,QMessageBox,QMenu,QToolTip,QComboBox QAbstractItemView,QStat
 QFrame#rail {background:#0a1523;border-right:1px solid #344558;}
 QFrame#panel,QWidget#settings {background:rgba(14,30,48,225);border:1px solid #354b60;border-radius:8px;}
 QListWidget#navigation {background:transparent;border:none;outline:none;}
-QListWidget#navigation::item {padding:10px 9px;border-left:3px solid transparent;}
+QListWidget#navigation::item {padding:8px 9px;border-left:3px solid transparent;}
 QListWidget#navigation::item:hover {background:#172c40;}
 QListWidget#navigation::item:selected {background:#193851;color:#95daff;border-left:3px solid #4ebafa;}
 QLabel#brand {font-size:30px;font-weight:800;color:#65caff;letter-spacing:2px;}

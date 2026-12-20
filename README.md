@@ -1,4 +1,14 @@
-# TTI Mission Configurator v0.17 preview
+# TTI Mission Configurator v0.18 preview
+
+## Ground Mission Zones
+
+Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for a continuous sequence starting at MissionZone-1, regardless of the order of trigger entries. Search the list or select a row to locate its center in the north-up preview. See **How to edit ground mission zones** for DCS editing instructions.
+
+- **Add missing zones** fills gaps up to the highest existing number. Each new zone gets a unique ID and copies the nearest numbered original, preferring the lower number on ties. Review each new position in DCS for terrain, roads, other triggers and mission logic. The preview shows relative centers only.
+- **Delete zones** removes the requested count from the highest numbers down. **Delete all except MissionZone-1** keeps one template for a rebuild. Filters never change which numbers are removed. Check the confirmation list before proceeding.
+- **Map edits cannot be undone individually.** Each confirmed operation first exports a timestamped backup MIZ of the current state, including pending edits, to TTI Zone Backups beside the source or a folder you choose. If backup fails, nothing changes. Open that file to recover. Use Export MIZ to save the edited layout to a new file. Presets and Saved Games Lua exports exclude zone changes.
+- Keep your persistence files separate. Check old saved progress and any custom trigger references before using a different layout. No scripts or persistence files are automatically rewritten to match zone changes.
+
 
 **Weather & Time → Mission options** lets you enforce 25 DCS settings in the exported MIZ. Check Enforce before changing a value. An enforced Off or zero overrides the pilot setting. Clearing Enforce removes the override. DCS players who select “No force from mission, use mine” can ignore these overrides. Presets, recap and reset include mission options. Saved Games Lua export does not carry DCS mission options.
 

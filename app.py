@@ -91,7 +91,7 @@ def data_pack_path():
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.17'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.18'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -107,7 +107,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.17', 'muted')
+        version = label('Mission Configurator    v0.18', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -120,7 +120,7 @@ class Window(QMainWindow):
         self.nav.setObjectName('navigation')
         self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(self.nav,1)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands','Ground Mission Zones'])
         self.nav.currentRowChanged.connect(self.page)
         data=QPushButton('Data pack')
         menu=QMenu(data)
@@ -254,6 +254,9 @@ class Window(QMainWindow):
         from tti.zeus_ui import ZeusPanel
         self.zeus_panel = ZeusPanel()
         self.stack.addWidget(self.zeus_panel)
+        from tti.zone_ui import ZonePanel
+        self.zone_panel=ZonePanel()
+        self.stack.addWidget(self.zone_panel)
         self.nav.setCurrentRow(0)
         # A sidecar data pack works with both source and PyInstaller builds.
         sidecar=data_pack_path()
@@ -383,7 +386,7 @@ class Window(QMainWindow):
         self.ov.addWidget(hero)
         if m:
             metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
-            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',int(m.use_saved!=m.source.original)+len(m.options.changes)+len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',int(m.use_saved!=m.source.original)+bool(m.zone_edit)+len(m.options.changes)+len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
@@ -455,6 +458,9 @@ class Window(QMainWindow):
     def recap_jump(self,item,col):
         target=item.data(0,Qt.UserRole)
         if not target:return
+        if target[0]=='zones':
+            self.nav.setCurrentRow(13)
+            return
         if target[0]=='source':
             self.nav.setCurrentRow(3)
             self.source_check.setFocus()
@@ -613,7 +619,7 @@ class Window(QMainWindow):
         self.sync_source(i)
         self.actions_bar.setVisible(bool(self.model) or i!=0)
         self.subtitle.setVisible(i!=0)
-        self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12))
+        self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,13))
         self.stack.show()
         self.sync_header()
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
@@ -644,6 +650,11 @@ class Window(QMainWindow):
         if i==1:
             self.subtitle.setText('Original TTI documentation.'); self.stack.setCurrentIndex(2); return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==13:
+            self.subtitle.setText('Manage numbered trigger zones. Move and reshape zones in the DCS Mission Editor.')
+            self.stack.setCurrentWidget(self.zone_panel)
+            self.zone_panel.bind(self.model)
+            return
         if i==12:
             self.subtitle.setText('Click a row to copy. In DCS, place an F10 map marker, paste the command, then remove the marker to run it.')
             self.stack.setCurrentWidget(self.zeus_panel)
@@ -994,6 +1005,7 @@ class Window(QMainWindow):
             self.model.use_saved = self.model.source.original
             self.model.start_changes.clear()
             self.model.options.changes.clear()
+            self.model.zone_edit=None
             self.model.weather.changes.clear()
             self.model.wind.clear()
             self.model.liveries.changes.clear()

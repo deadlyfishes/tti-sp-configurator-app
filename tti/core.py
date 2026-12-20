@@ -106,6 +106,8 @@ def groups(m):
 
 class Mission:
     def __init__(self,path):
+        self.zone_edit=None
+        self.zone_backup=None
         self.path=pathlib.Path(path); self.reference={canonical(p):p.read_text(encoding='utf-8-sig') for p in REF.glob('*.lua')}
         with zipfile.ZipFile(path) as z:
             if len(set(z.namelist()))!=len(z.namelist()): raise ValueError('Duplicate archive entries')
@@ -243,6 +245,8 @@ class Mission:
                 elif t[0]=='}':
                     depth-=1
                     if depth==0: break
+        if self.zone_edit:
+            edits.append(self.zone_edit)
         return patches(self.m,edits)
     def export(self,target,saved=None):
         if saved is None: saved=self.use_saved
