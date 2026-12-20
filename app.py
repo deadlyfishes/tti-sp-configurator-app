@@ -18,7 +18,8 @@ from tti.qol import *
 from tti.compatibility import VERSION
 from tti import tic
 from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
-from tti.classification import CLASSES,classify,icon_path,flag_paths
+from tti.classification import CLASSES,classify,flag_paths
+from tti.unit_icons import unit_pixmap
 from tti.custom_images import cached_photo
 from PySide6.QtGui import QPainter,QColor
 from PySide6.QtCore import QRect
@@ -355,7 +356,10 @@ class Window(QMainWindow):
         return self.unit_icon(None,country)
     def unit_icon(self,cls,country):
         pix=QPixmap(76,32); pix.fill(Qt.transparent); painter=QPainter(pix)
-        if cls:painter.drawPixmap(QRect(0,0,32,32),QPixmap(str(icon_path(cls))))
+        if cls:
+            icon=unit_pixmap(cls)
+            if not icon.isNull():
+                painter.drawPixmap((32-icon.width())//2,(32-icon.height())//2,icon)
         for i,path in enumerate(flag_paths(country)[:3]):painter.drawPixmap(QRect((34 if cls else 0)+i*(14 if cls else 20),8,13 if cls else 19,13),QPixmap(str(path)))
         painter.end(); return QIcon(pix)
     def edit_pack(self):

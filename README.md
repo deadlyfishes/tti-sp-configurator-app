@@ -1,4 +1,12 @@
-# TTI Mission Configurator v0.18e preview
+# TTI Mission Configurator v0.18f preview
+
+## Local unit icons
+
+In v0.18f, place local artwork in `assets/unit-icons/` in the source folder or `tti_configurator_data/assets/unit-icons/` in the extracted Windows app. Restart after replacing files. The player list, spawn pools and Zeus workshop use the same artwork. Keep the original aspect ratio. Transparent PNGs with light artwork work well against the dark UI.
+
+Use the lowercase class names `cap`, `attacker`, `bomber`, `wwii`, `transport`, `helicopter`, `unarmed`, `armored`, `mbt`, `aaa`, `sam`, `infantry`, `ship` or `other`. The app looks for PNG, SVG, WebP, JPG and JPEG in that order. If no readable override exists, an empty file such as `bomber.hide` hides that icon. Otherwise the bundled silhouette is used.
+
+The local override folder is ignored by Git. Windows builds include it, so remove any private preview images before distributing a build.
 
 ## Unit silhouettes
 

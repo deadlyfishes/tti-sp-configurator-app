@@ -5,7 +5,8 @@ from PySide6.QtGui import QColor, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QAbstractItemView, QCheckBox, QFrame,
     QHeaderView, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget,
     QTableWidgetItem, QTabBar, QVBoxLayout, QWidget)
-from tti.classification import classify, icon_path
+from tti.classification import classify
+from tti.unit_icons import unit_pixmap
 from tti.dropdowns import MenuCombo
 from tti.identity import ERAS,current_era
 from tti.zeus import inspect_mission, catalogue, actions, matches
@@ -162,7 +163,7 @@ class ZeusPanel(QWidget):
                 if c==0 and e.role:
                     meta=self.pack.get('units',{}).get(e.keywords,{})
                     cls=classify(meta.get('role',e.role),'air' if e.category in ('Aircraft','Helicopters') else 'ground',e.text,meta.get('classification',''),e.keywords)
-                    cell.setIcon(QIcon(str(icon_path(cls))))
+                    cell.setIcon(QIcon(unit_pixmap(cls,26)))
                 if e.blocked:
                     cell.setForeground(QColor('#95a4b8'))
                 elif e.category=='Area effects':
