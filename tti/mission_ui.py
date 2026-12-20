@@ -1,5 +1,5 @@
-from PySide6.QtCore import Qt, QRectF
-from PySide6.QtGui import QPainter, QColor, QPen
+from PySide6.QtCore import Qt
+from tti.zone_map import BandDialog
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QLabel,
     QScrollArea,QCheckBox,QSpinBox,QPushButton,QDialog,QLineEdit)
 from tti.dropdowns import MenuCombo
@@ -119,56 +119,3 @@ class OptionsPanel(QWidget):
         self.bind(self.options)
 
 
-COLORS=['#49cbea','#ee9562','#ac92ff','#66d59b','#ebc55a']
-
-
-class Pie(QWidget):
-    def __init__(self,widths):
-        super().__init__()
-        self.widths=widths
-        self.setFixedSize(260,260)
-
-    def paintEvent(self,event):
-        p=QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        total=sum(self.widths)
-        angle=90*16
-        for color,width in zip(COLORS,self.widths):
-            if width:
-                span=round(5760*width/total)
-                p.setPen(QPen(QColor(color),54,Qt.SolidLine,Qt.FlatCap))
-                p.drawArc(QRectF(35,35,190,190),angle,-span)
-                angle-=span
-        p.setPen(QColor('#e7f4ff'))
-        p.drawText(self.rect(),Qt.AlignCenter,f'{total:g} NM\ncombined width' if total else 'No active ranges')
-        p.end()
-
-
-class BandDialog(QDialog):
-    def __init__(self,parent,bands):
-        super().__init__(parent)
-        self.setWindowTitle('Mission distance bands')
-        self.setMinimumWidth(720)
-        layout=QVBoxLayout(self)
-        layout.addWidget(QLabel('Distance band widths',objectName='heading'))
-        layout.addWidget(QLabel('Each slice compares maximum minus minimum distance. Overlapping bands count separately.'))
-        widths=[hi-lo if not ignore and 0<=lo<hi else 0 for _,lo,hi,ignore in bands]
-        row=QHBoxLayout()
-        layout.addLayout(row)
-        row.addWidget(Pie(widths))
-        grid=QGridLayout()
-        row.addLayout(grid,1)
-        for col,name in enumerate(['Mission','Range (NM)','Width','Share']):
-            grid.addWidget(QLabel(name,objectName='muted'),0,col)
-        for i,((name,lo,hi,ignore),width,color) in enumerate(zip(bands,widths,COLORS),1):
-            status='Any zone' if ignore else 'Invalid range' if lo<0 or hi<lo else f'{lo:g} – {hi:g}'
-            for col,text in enumerate([name,status,f'{width:g} NM' if width else '—',
-                                       f'{width/sum(widths):.1%}' if width else '—']):
-                label=QLabel(text)
-                if col==0:
-                    label.setStyleSheet('color:'+ (color if width else '#a0afbe'))
-                grid.addWidget(label,i,col)
-        layout.addWidget(QLabel('Random zones and zero or invalid widths are excluded. Slice sizes do not predict spawn chance.'))
-        close=QPushButton('Close')
-        close.clicked.connect(self.accept)
-        layout.addWidget(close,0,Qt.AlignRight)

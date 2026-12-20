@@ -90,6 +90,29 @@ def data_pack_path():
     return ROOT / 'TTI-data.json'
 
 
+class WorkspaceNavigation:
+    # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
+    order=(0,1,2,3,4,5,13,6,7,8,9,10,11,12)
+    def __init__(self,view):
+        self.view=view
+
+    def addItems(self,titles):
+        self.view.addItems([titles[i] for i in self.order])
+
+    def currentRow(self):
+        row=self.view.currentRow()
+        return self.order[row] if row>=0 else -1
+
+    def setCurrentRow(self,page):
+        self.view.setCurrentRow(self.order.index(page) if page>=0 else -1)
+
+    def item(self,page):
+        return self.view.item(self.order.index(page))
+
+    def count(self):
+        return self.view.count()
+
+
 class Window(QMainWindow):
     def __init__(self):
         super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}'); self.resize(1350,820)
@@ -117,12 +140,13 @@ class Window(QMainWindow):
         side.addWidget(launch)
         side.addSpacing(10)
         side.addWidget(label('WORKSPACE','kicker'))
-        self.nav=QListWidget()
-        self.nav.setObjectName('navigation')
-        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        side.addWidget(self.nav,1)
+        navigation=QListWidget()
+        navigation.setObjectName('navigation')
+        navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        side.addWidget(navigation,1)
+        self.nav=WorkspaceNavigation(navigation)
         self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands','Ground Mission Zones'])
-        self.nav.currentRowChanged.connect(self.page)
+        self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
         data=QPushButton('Data pack')
         menu=QMenu(data)
         for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load data pack',self.load_pack)]:
@@ -143,6 +167,7 @@ class Window(QMainWindow):
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
         info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
         self.compatibility_status=label('','muted')
+        self.compatibility_status.setTextFormat(Qt.PlainText)
         info.addWidget(self.compatibility_status)
         era_box = QVBoxLayout()
         self.era_heading = label('CURRENT MISSION ERA', 'muted')
@@ -286,7 +311,12 @@ class Window(QMainWindow):
         color={'Compatible':'#74e1bc','Compatible test build':'#ffcd79'}.get(c.state,'#ffb578')
         self.compatibility_status.setStyleSheet('color:'+color)
         self.compatibility_status.setText(c.state+('   •   '+c.detail if c.version else '   •   No version declaration'))
-        self.compatibility_status.setToolTip(c.detail)
+        source=self.model.source.paths.get('Mission Settings.lua','Embedded DO SCRIPT')
+        details=f'{self.model.path}\nSettings source: {source}\n{c.detail}'
+        self.compatibility_status.setToolTip(details)
+        self.mission_name.setToolTip(str(self.model.path))
+        if not c.version:
+            self.compatibility_status.setText('Unverified   •   No declaration in this copy. Hover for the file path.')
         self.mission_name.setText(name); self.mission_meta.setText(f'Terrain: {terrain}   •   Version: {version}')
         key=current_era(self.model)
         self.current_era_combo.blockSignals(True); self.current_era_combo.setEnabled(True); self.current_era_combo.setCurrentIndex(self.current_era_combo.findData(key)); self.current_era_combo.blockSignals(False)
@@ -389,7 +419,14 @@ class Window(QMainWindow):
         line.addWidget(image)
         info=QVBoxLayout()
         info.addWidget(label('MISSION BRIEFING','kicker'))
-        info.addWidget(label(m.path.name))
+        loaded=label(m.path.name)
+        loaded.setToolTip(str(m.path))
+        info.addWidget(loaded)
+        if not m.compatibility.version:
+            path=label('Loaded from '+str(m.path.parent),'muted')
+            path.setTextFormat(Qt.PlainText)
+            path.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            info.addWidget(path)
         info.addWidget(label(self.image_credit(),'muted'))
         line.addLayout(info,1)
         update=QPushButton('Check for updates')

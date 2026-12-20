@@ -73,8 +73,8 @@ class FlightDeck(QWidget):
         box.setInformativeText('Thank you for supporting TTI development.')
         for label in box.findChildren(QLabel):
             label.setMinimumWidth(370)
-        patreon=box.addButton('Open Patreon',QMessageBox.ActionRole)
-        kofi=box.addButton('Open Ko-fi',QMessageBox.ActionRole)
+        patreon=box.addButton('Patreon (monthly donation support)',QMessageBox.ActionRole)
+        kofi=box.addButton('Ko-fi (one-time support donation)',QMessageBox.ActionRole)
         kofi.setToolTip(kofi_url)
         patreon.setToolTip(url)
         box.addButton(QMessageBox.Close)

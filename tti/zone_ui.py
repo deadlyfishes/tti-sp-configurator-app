@@ -1,5 +1,7 @@
 from PySide6.QtCore import Qt,QUrl,QPointF,QTimer
-from PySide6.QtGui import QColor,QDesktopServices,QPainter,QPen
+from PySide6.QtGui import QColor,QDesktopServices
+from tti.zone_map import ZoneMap,NM
+import math
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,
     QSpinBox,QTableWidget,QTableWidgetItem,QHeaderView,QAbstractItemView,
     QMessageBox,QFileDialog,QLineEdit)
@@ -14,45 +16,6 @@ For a complete overhaul, keep MissionZone-1 and remove the rest. Move that zone 
 Repair fills internal gaps through the highest existing number. It copies the nearest numbered zone, preferring the lower number on ties. Check every new position in DCS. The preview cannot check roads, water, slopes or custom trigger references.
 
 Map edits cannot be undone individually. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
-
-
-class LayoutPreview(QWidget):
-    def __init__(self):
-        super().__init__()
-        self.setMinimumSize(235,145)
-        self.points={}
-        self.selected=None
-
-    def paintEvent(self,event):
-        p=QPainter(self)
-        p.fillRect(self.rect(),QColor('#0d1b2a'))
-        p.setPen(QColor('#1c3144'))
-        for x in range(0,self.width(),32):
-            p.drawLine(x,0,x,self.height())
-        for y in range(0,self.height(),32):
-            p.drawLine(0,y,self.width(),y)
-        if not self.points:
-            p.end()
-            return
-        p.setRenderHint(QPainter.Antialiasing)
-        north,east=zip(*self.points.values())
-        scale=min((self.width()-48)/max(1,max(east)-min(east)),
-                  (self.height()-52)/max(1,max(north)-min(north)))
-        locations={}
-        p.setPen(Qt.NoPen)
-        p.setBrush(QColor('#62cadf'))
-        for i,(x,y) in self.points.items():
-            pt=QPointF(self.width()/2+(y-(max(east)+min(east))/2)*scale,
-                       self.height()/2-(x-(max(north)+min(north))/2)*scale)
-            locations[i]=pt
-            p.drawEllipse(pt,3.5,3.5)
-        if self.selected in locations:
-            pt=locations[self.selected]
-            p.setBrush(QColor('#ffbd64'))
-            p.setPen(QPen(QColor('#ffdf9d'),2))
-            p.drawEllipse(pt,6,6)
-            p.drawText(pt+QPointF(-9,-11),str(self.selected))
-        p.end()
 
 
 class ZonePanel(QWidget):
@@ -96,8 +59,10 @@ class ZonePanel(QWidget):
         left.addWidget(self.table)
         right=QVBoxLayout()
         content.addLayout(right,2)
-        right.addWidget(QLabel('Zone centers   •   North up',objectName='muted'))
-        self.preview=LayoutPreview()
+        self.map_title=QLabel('Zone centers',objectName='muted')
+        right.addWidget(self.map_title)
+        self.preview=ZoneMap()
+        self.preview.picked.connect(self.locate)
         right.addWidget(self.preview,1)
         self.detail=QLabel()
         self.detail.setWordWrap(True)
@@ -162,6 +127,10 @@ class ZonePanel(QWidget):
         self.search.clear()
         self.table.setRowCount(0)
         self.preview.points={}
+        self.preview.origin=None
+        self.preview.fields=[]
+        self.preview.terrain=''
+        self.map_title.setText('Zone centers')
         self.preview.update()
         self.detail.clear()
         for b in (self.delete,self.keep,self.count,self.repair):
@@ -172,6 +141,8 @@ class ZonePanel(QWidget):
             self.summary.setText('Zone check unavailable')
             self.status.setText(str(exc))
             return
+        self.preview.bind(self.model,z)
+        self.map_title.setText(self.preview.base+'   •   Approximate map')
         n=len(z.by_number)
         self.summary.setText(f'{n} numbered zones   •   {len(z.missing)} missing'+
                              ('   •   Pending export' if self.model.zone_edit else ''))
@@ -191,8 +162,6 @@ class ZonePanel(QWidget):
         self.table.setRowCount(len(rows))
         for row,i in enumerate(rows):
             zone=z.by_number.get(i)
-            if zone and not z.issues:
-                self.preview.points[i]=zone.xy()
             shape=('Polygon' if zone.points else 'Circle') if zone else '—'
             state='Missing' if not zone else 'Keep' if i==1 else 'Present'
             for col,text in enumerate([PREFIX+str(i),shape,str(zone.uid) if zone else '—',state]):
@@ -220,18 +189,27 @@ class ZonePanel(QWidget):
                 first=r
         self.table.setCurrentCell(first if first is not None else -1,0)
 
+    def locate(self,number):
+        self.search.clear()
+        for row in range(self.table.rowCount()):
+            if self.table.item(row,0).data(Qt.UserRole)==number:
+                self.table.setCurrentCell(row,0)
+                self.reveal()
+                break
+
     def select(self,row,*_):
         item=self.table.item(row,0)
         self.detail.clear()
         self.preview.selected=None
         if item:
             i=item.data(Qt.UserRole)
-            if i in self.preview.points:
+            if i in self.preview.points and not self.zones.issues:
                 self.preview.selected=i
                 x,y=self.preview.points[i]
                 zone=self.zones.by_number[i]
                 size=f'{len(zone.points)} vertices' if zone.points else f'Radius {zone.extent():,.0f} m'
-                self.detail.setText(f'{zone.name}   •   {size}\nX {x:,.0f} m    Y {y:,.0f} m')
+                distance=f'   •   {math.dist(self.preview.origin,(x,y))/NM:.1f} NM' if self.preview.origin else ''
+                self.detail.setText(f'{zone.name}   •   {size}{distance}\nX {x:,.0f} m    Y {y:,.0f} m')
             elif i in self.zones.missing and not self.zones.issues:
                 nearest=min(self.zones.by_number,key=lambda k:(abs(i-k),k))
                 self.preview.selected=nearest

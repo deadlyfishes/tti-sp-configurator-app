@@ -1,8 +1,8 @@
-# TTI Mission Configurator v0.18a preview
+# TTI Mission Configurator v0.18b preview
 
 ## Mission compatibility
 
-The header compares the loaded MIZ with this configurator offline. Older missions without a declaration show **Unverified** and still undergo normal checks. Invalid declarations, an unsupported settings format or a higher minimum configurator version stop import. The first configurator that performs this check is v0.18a. Older builds cannot enforce a requirement added later.
+Hover over the compatibility line to see which MIZ is open and where the declaration was checked. A version in the filename alone cannot verify compatibility. The header compares the loaded MIZ with this configurator offline. Older missions without a declaration show **Unverified** and still undergo normal checks. Invalid declarations, an unsupported settings format or a higher minimum configurator version stop import. The first configurator that performs this check is v0.18a. Older builds cannot enforce a requirement added later.
 
 Keep the following block at the end of the embedded `l10n/DEFAULT/Mission Settings.lua`. Appending it preserves existing line numbers for presets. Leave it out of the editable settings list. The app reads it from the mission even when Saved Games loading is enabled.
 
@@ -25,7 +25,7 @@ tti_configurator_format = 1
 
 Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for a continuous sequence starting at MissionZone-1, regardless of the order of trigger entries. Search the list or select a row to locate its center in the north-up preview. See **How to edit ground mission zones** for DCS editing instructions.
 
-- **Add missing zones** fills gaps up to the highest existing number. Each new zone gets a unique ID and copies the nearest numbered original, preferring the lower number on ties. Review each new position in DCS for terrain, roads, other triggers and mission logic. The preview shows relative centers only.
+- **Add missing zones** fills gaps up to the highest existing number. Each new zone gets a unique ID and copies the nearest numbered original, preferring the lower number on ties. Review each new position in DCS for terrain, roads, other triggers and mission logic. The map shows zone centers. Click a point to select its numbered zone. Find Ground Mission Zones immediately below Air-to-Ground Missions.
 - **Delete zones** removes the requested count from the highest numbers down. **Delete all except MissionZone-1** keeps one template for a rebuild. Filters never change which numbers are removed. Check the confirmation list before proceeding.
 - **Map edits cannot be undone individually.** Each confirmed operation first exports a timestamped backup MIZ of the current state, including pending edits, to TTI Zone Backups beside the source or a folder you choose. If backup fails, nothing changes. Open that file to recover. Use Export MIZ to save the edited layout to a new file. Presets and Saved Games Lua exports exclude zone changes.
 - Keep your persistence files separate. Check old saved progress and any custom trigger references before using a different layout. No scripts or persistence files are automatically rewritten to match zone changes.
@@ -35,7 +35,11 @@ Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for 
 
 Existing unrecognized values are preserved. The extended F10 editor and Supercarrier IMC switch are not implemented. Non-auto spotting dot values are shown by DCS number because their individual labels could not be verified.
 
-**Air-to-Ground Missions → Distance bands** uses numeric NM fields. Visualize distance bands compares each active width against the sum of widths. Overlap counts separately. Random zones and zero or invalid ranges contribute no slice.
+**Air-to-Ground Missions → Distance bands** uses numeric NM fields. Choose **Visualize distance bands** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
+
+Easy, Hard and SEAD use `mainBlueAirbase`. Helicopter and Infantry use `mainBlueAirbase_helo` when available, otherwise the main reference. A nearby airfield supplies the label. If the main reference is absent, the map can use a marked player airfield estimate. Distances use DCS grid coordinates. The offline coastline is approximate and may omit small islands or inland water. Confirm terrain and placement in the DCS Mission Editor.
+
+Map data comes from Natural Earth 1:110m public domain outlines distributed with GeoPandas 0.14.4, projected using terrain parameters from pydcs 1.0.0. Only the resulting JSON is needed at runtime.
 
 The photo controls are on the left of the footer. **Support this project** offers [Ko-fi](https://ko-fi.com/throughtheinferno) and [Patreon](https://www.patreon.com/throughtheinferno).
 
