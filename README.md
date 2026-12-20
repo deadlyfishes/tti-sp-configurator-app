@@ -1,4 +1,6 @@
-# TTI Mission Configurator v0.18f preview
+# TTI Mission Configurator v0.18g preview
+
+Tooltips now use black text on white. The desktop theme adds workspace icons, clearer focus and selection indicators, and subtle shadows on the mission header and primary actions. Inter Regular and Bold ship with the app under the [SIL Open Font License](assets/fonts/OFL.txt). No font installation is needed.
 
 ## Local unit icons
 

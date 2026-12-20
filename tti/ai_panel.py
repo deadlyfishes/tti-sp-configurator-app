@@ -10,7 +10,7 @@ def visible_template(name):
 class AIPanel(QWidget):
     def __init__(self,window):
         super().__init__();self.window=window;self.key=None
-        l=QVBoxLayout(self);l.addWidget(QLabel('AI templates only — player aircraft are untouched.'))
+        l=QVBoxLayout(self)
         top=QHBoxLayout();l.addLayout(top)
         self.side=MenuCombo();self.side.addItems(['Blue','Red']);top.addWidget(self.side)
         self.search=QLineEdit();self.search.setPlaceholderText('Search aircraft or template');top.addWidget(self.search)

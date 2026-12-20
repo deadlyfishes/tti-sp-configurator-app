@@ -1,0 +1,59 @@
+import os
+import unittest
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QColor, QFontInfo, QPalette, QFontDatabase
+from PySide6.QtWidgets import QApplication, QToolTip, QTableWidget
+
+from app import ROOT, Window, install_theme
+
+
+class AppearanceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        install_theme(cls.app)
+
+    def test_font_assets(self):
+        for weight in ('Regular', 'Bold'):
+            path = ROOT / 'assets' / 'fonts' / f'Inter-{weight}.ttf'
+            font_id = QFontDatabase.addApplicationFont(str(path))
+            self.assertIn('Inter', QFontDatabase.applicationFontFamilies(font_id))
+            QFontDatabase.removeApplicationFont(font_id)
+        self.assertTrue((ROOT / 'assets' / 'fonts' / 'OFL.txt').is_file())
+        self.assertEqual(QFontInfo(self.app.font()).family(), 'Inter')
+
+    def test_actual_tooltip_contrast(self):
+        p = QToolTip.palette()
+        for group in (QPalette.Active, QPalette.Inactive, QPalette.Disabled):
+            self.assertEqual(p.color(group, QPalette.ToolTipBase), QColor('white'))
+            self.assertEqual(p.color(group, QPalette.ToolTipText), QColor('black'))
+        table = QTableWidget()
+        self.addCleanup(table.close)
+        table.show()
+        self.app.processEvents()
+        QToolTip.showText(table.mapToGlobal(QPoint(40, 40)), 'Mission setting\nLua key', table.viewport())
+        self.addCleanup(QToolTip.hideText)
+        self.app.processEvents()
+        tip = next(w for w in self.app.topLevelWidgets()
+                   if w.isVisible() and w.windowType() == Qt.ToolTip)
+        image = tip.grab().toImage()
+        pixels = [image.pixelColor(x,y).lightness() for x in range(2,image.width()-2)
+                  for y in range(2,image.height()-2)]
+        self.assertGreater(pixels.count(255), len(pixels) // 2)
+        self.assertLess(min(pixels), 30)
+
+    def test_workspace_icons_and_compact_editor(self):
+        w = Window()
+        self.addCleanup(w.close)
+        w.import_path(next((ROOT / 'tests' / 'fixtures').glob('*.miz')))
+        w.resize(1280,720)
+        w.show()
+        for page in w.nav.order:
+            self.assertFalse(w.nav.item(page).icon().isNull())
+        for page in (2, 5, 0):
+            w.nav.setCurrentRow(page)
+            self.app.processEvents()
+            self.assertLessEqual(w.height(), 720)
+            self.assertLessEqual(w.nav.view.sizeHintForColumn(0), w.nav.view.viewport().width())

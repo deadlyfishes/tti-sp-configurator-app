@@ -27,7 +27,7 @@ from tti.custom_images import choose_photo
 from tti.recap import snapshot,report,PAGE_NAMES
 
 STYLE="""
-QWidget {background:#101722;color:#d9e5f1;font-family:Segoe UI,Arial;font-size:14px;}
+QWidget {background:#101722;color:#d9e5f1;font-size:14px;}
 QMainWindow,QStackedWidget {background:#101722;}
 QLabel#brand {font-size:24px;font-weight:800;color:#5ed4e5;}
 QLabel#missionHeading {font-size:21px;font-weight:700;color:#f1f7ff;}
@@ -58,8 +58,14 @@ QScrollBar:horizontal {background:#162231;height:11px;}
 QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
+from tti.appearance import configure_fonts, decorate_navigation, shadow
 from tti.flightdeck import FlightDeck, THEME
 STYLE += THEME
+
+
+def install_theme(app):
+    configure_fonts(app)
+    app.setStyleSheet(STYLE.replace("url(assets/", "url(" + (ROOT / "assets").as_posix() + "/"))
 
 def label(text,name=''):
     w=QLabel(text); w.setObjectName(name); w.setWordWrap(True); return w
@@ -97,6 +103,13 @@ def data_pack_path():
     return ROOT / 'TTI-data.json'
 
 
+class WorkspaceStack(QStackedWidget):
+    """Hidden pages (especially Weather) should not force a taller window."""
+    def minimumSizeHint(self):
+        page = self.currentWidget()
+        return page.minimumSizeHint().expandedTo(page.minimumSize()) if page else QSize()
+
+
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
     order=(0,1,2,3,4,5,13,6,7,8,9,10,11,14,12)
@@ -105,6 +118,7 @@ class WorkspaceNavigation:
 
     def addItems(self,titles):
         self.view.addItems([titles[i] for i in self.order])
+        decorate_navigation(self.view, self.order)
 
     def currentRow(self):
         row=self.view.currentRow()
@@ -134,15 +148,16 @@ class Window(QMainWindow):
         rail.setFixedWidth(246)
         layout.addWidget(rail)
         side=QVBoxLayout(rail)
-        side.setContentsMargins(14,22,14,18)
-        side.setSpacing(10)
-        self.badge = logo('jet.webp', 158, 'Through The Inferno')
+        side.setContentsMargins(14,16,14,14)
+        side.setSpacing(8)
+        self.badge = logo('jet.webp', 146, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
         version = label(f'Mission Configurator    v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
         launch.setObjectName('primary')
+        shadow(launch, 12)
         launch.clicked.connect(self.open)
         side.addWidget(launch)
         side.addSpacing(10)
@@ -171,24 +186,27 @@ class Window(QMainWindow):
         layout.addLayout(main,1)
         main.setContentsMargins(24,18,24,14)
         main.setSpacing(10)
-        header=QFrame(); header.setObjectName('panel'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
+        header=QFrame(); header.setObjectName('missionHeader'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
         info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
         self.compatibility_status=label('','muted')
         self.compatibility_status.setTextFormat(Qt.PlainText)
         info.addWidget(self.compatibility_status)
         era_box = QVBoxLayout()
-        self.era_heading = label('CURRENT MISSION ERA', 'muted')
+        self.era_heading = label('CURRENT MISSION ERA', 'metricLabel')
         self.era_heading.setWordWrap(False)
         era_box.addWidget(self.era_heading)
         self.current_era_combo = MenuCombo()
         for k,v in ERAS.items():self.current_era_combo.addItem(v,k)
         self.current_era_combo.setEnabled(False); self.current_era_combo.currentIndexChanged.connect(self.change_current_era); era_box.addWidget(self.current_era_combo); hh.addLayout(era_box)
         self.header=header; main.addWidget(header)
+        shadow(header)
         top=QHBoxLayout(); self.title=label('Mission overview','heading'); top.addWidget(self.title,1)
         for name,fn in [('Load preset',self.load),('Save preset',self.save),('Export Saved Games',self.saved),('Export MIZ',self.export)]:
             b=QPushButton(name); b.clicked.connect(fn); top.addWidget(b)
-            if name=='Export MIZ': b.setObjectName('primary')
+            if name=='Export MIZ':
+                b.setObjectName('primary')
+                shadow(b, 10, 2)
         self.actions_bar=QWidget(); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar); self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
         self.source_panel = QFrame(objectName='panel')
         source_layout = QHBoxLayout(self.source_panel)
@@ -243,7 +261,7 @@ class Window(QMainWindow):
             b.clicked.connect(lambda _,value=mode:self.bulk_temperature(value))
             bl.addWidget(b)
         self.class_filter=MenuCombo(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
-        self.stack=QStackedWidget(); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
+        self.stack=WorkspaceStack(); self.stack.currentChanged.connect(lambda _: self.stack.updateGeometry()); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
         self.recap_trees=[]; self.recap_details=[]
         for title in ('Settings Recap','Changes'):
@@ -355,12 +373,14 @@ class Window(QMainWindow):
     def flag_icon(self,country):
         return self.unit_icon(None,country)
     def unit_icon(self,cls,country):
-        pix=QPixmap(76,32); pix.fill(Qt.transparent); painter=QPainter(pix)
+        flags = flag_paths(country)[:3]
+        width = (76 if flags else 32) if cls else max(20, 20*len(flags))
+        pix=QPixmap(width,32); pix.fill(Qt.transparent); painter=QPainter(pix)
         if cls:
             icon=unit_pixmap(cls)
             if not icon.isNull():
                 painter.drawPixmap((32-icon.width())//2,(32-icon.height())//2,icon)
-        for i,path in enumerate(flag_paths(country)[:3]):painter.drawPixmap(QRect((34 if cls else 0)+i*(14 if cls else 20),8,13 if cls else 19,13),QPixmap(str(path)))
+        for i,path in enumerate(flags):painter.drawPixmap(QRect((34 if cls else 0)+i*(14 if cls else 20),8,13 if cls else 19,13),QPixmap(str(path)))
         painter.end(); return QIcon(pix)
     def edit_pack(self):
         if not self.model:return self.error("Open a mission first.")
@@ -414,9 +434,12 @@ class Window(QMainWindow):
             self.ov.addWidget(label('DCS WORLD    /    SINGLE PLAYER','kicker'))
             self.ov.addWidget(logo('banner.webp', 510, 'Through The Inferno • 107th Joint Aviation Squadron'), 0, Qt.AlignLeft)
             self.ov.addWidget(label('Choose a TTI mission to configure aircraft, spawn pools and mission settings.'))
-            actions=QWidget(); row=QHBoxLayout(actions); row.setContentsMargins(0,0,0,0)
+            actions=QWidget(); row=QHBoxLayout(actions); row.setContentsMargins(0,5,0,8)
             for title,fn in [('Open mission (.miz)',self.open),('Documentation',lambda:self.nav.setCurrentRow(1)),('Check for updates',self.updates)]:
                 b=QPushButton(title)
+                if fn == self.open:
+                    b.setObjectName("primary")
+                    shadow(b, 12)
                 b.clicked.connect(fn)
                 row.addWidget(b)
             row.addStretch()
@@ -456,7 +479,7 @@ class Window(QMainWindow):
         if m:
             metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
             for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',int(m.use_saved!=m.source.original)+bool(m.zone_edit)+len(m.options.changes)+len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
-                panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel,1)
+                panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'metricLabel')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
         self.refresh_recap()
@@ -856,9 +879,14 @@ class Window(QMainWindow):
                     combo.currentIndexChanged.connect(lambda _,w=combo,g=obj.group_id,row=r:self.change_temperature(row,g,w.currentData()))
                     combo.setToolTip('Change engine state only. Original start is '+start.mode+'.')
                     self.table.setCellWidget(r,c,combo)
-        header=self.table.horizontalHeader(); header.setSectionResizeMode(QHeaderView.Interactive); header.setStretchLastSection(True); self.table.setColumnWidth(0,220 if i!=2 else 100); self.table.setColumnWidth(1,245); self.table.setColumnWidth(2,120); self.table.setWordWrap(True); self.table.resizeRowsToContents()
-        if i==2:
-            self.table.setColumnWidth(3, 180)
+        header=self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.Interactive)
+        header.setStretchLastSection(True)
+        widths = (92, 211, 106, 154, 130) if i == 2 else (220, 245, 120)
+        for column, width in enumerate(widths):
+            self.table.setColumnWidth(column, width)
+        self.table.setWordWrap(True)
+        self.table.resizeRowsToContents()
         self.table.blockSignals(False); self.apply_dependencies(); self.filter(self.search.text()); self.update_collapse()
         if i==2 and self.rows:self.air_photo.setEnabled(False); self.table.clearSelection(); self.table.setCurrentCell(-1,-1); self.detail_image.clear(); self.detail_flags.clear(); self.detail_name.setText("Select an aircraft"); self.detail_info.clear(); self.detail_credit.clear(); self.update_slot_count()
     def open_roster(self,i):
@@ -1204,6 +1232,6 @@ class Window(QMainWindow):
                     if target:self.model.export(target,saved=True)
             self.run(work)
 if __name__=='__main__':
-    app=QApplication(sys.argv); app.setStyleSheet(STYLE.replace("url(assets/", "url("+str(ROOT / "assets").replace(chr(92),"/")+"/")); w=Window(); w.show()
+    app=QApplication(sys.argv); install_theme(app); w=Window(); w.show()
     if len(sys.argv)>1:w.run(lambda:w.import_path(sys.argv[1]))
     sys.exit(app.exec())
