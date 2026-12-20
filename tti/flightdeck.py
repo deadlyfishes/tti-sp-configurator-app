@@ -41,7 +41,6 @@ class FlightDeck(QWidget):
         self.caption = QLabel()
         self.caption.setMinimumWidth(0)
         self.caption.setObjectName('credit')
-        bar.addWidget(self.caption, 1)
         for title, callback in [('Previous', lambda: self.advance(-1)), ('Next', self.advance),
                                 ('Pause', self.toggle), ('Hide photos', self.hide_photos)]:
             button = QPushButton(title)
@@ -49,6 +48,7 @@ class FlightDeck(QWidget):
             button.clicked.connect(lambda _, fn=callback: fn())
             bar.addWidget(button)
         self.buttons = self.controls.findChildren(QPushButton)
+        bar.addWidget(self.caption, 1)
         bar.addSpacing(10)
         self.links = []
         for text, url in [('Join Discord', 'https://discord.gg/throughtheinferno'),
@@ -59,7 +59,25 @@ class FlightDeck(QWidget):
             link.clicked.connect(lambda _, target=url: self.open_link(target))
             bar.addWidget(link)
             self.links.append(link)
+        self.support=QPushButton('Support this project',objectName='photoControl')
+        self.support.clicked.connect(self.show_support)
+        bar.addWidget(self.support)
         self.sync()
+
+    def show_support(self):
+        box=QMessageBox(self)
+        box.setWindowTitle('Support this project')
+        box.setText('<h3>Support Through The Inferno</h3>')
+        url='https://www.patreon.com/throughtheinferno'
+        box.setInformativeText('Thank you for supporting TTI development.\n'+url)
+        for label in box.findChildren(QLabel):
+            label.setMinimumWidth(370)
+        patreon=box.addButton('Open Patreon',QMessageBox.ActionRole)
+        box.addButton('Ko-fi • TBD',QMessageBox.ActionRole).setEnabled(False)
+        box.addButton(QMessageBox.Close)
+        box.exec()
+        if box.clickedButton()==patreon:
+            self.open_link(url)
 
     def open_link(self, target):
         if not QDesktopServices.openUrl(QUrl(target)):

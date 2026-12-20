@@ -44,6 +44,10 @@ def snapshot(model,pack):
     for key,value in model.liveries.changes.items():
         entries.append(Entry(10,'AI liveries',key,unquote(model.liveries.entries[key].value),value,
                              'Shared AI variable',('livery',key),True))
+    from tti.mission_options import NAMES,describe as option_text
+    for key,value in model.options.changes.items():
+        entries.append(Entry(11,'Mission options',NAMES[key],option_text(key,model.options.original.get(key)),
+                             option_text(key,value),'MIZ only',('options',key),True))
     from tti.weather import LIMITS, describe
     for key,value in model.weather.changes.items():
         entries.append(Entry(11,'Weather & Time',LIMITS.get(key,('Cloud preset',))[0],

@@ -1,4 +1,12 @@
-# TTI Mission Configurator v0.16 preview
+# TTI Mission Configurator v0.17 preview
+
+**Weather & Time → Mission options** lets you enforce 25 DCS settings in the exported MIZ. Check Enforce before changing a value. An enforced Off or zero overrides the pilot setting. Clearing Enforce removes the override. DCS players who select “No force from mission, use mine” can ignore these overrides. Presets, recap and reset include mission options. Saved Games Lua export does not carry DCS mission options.
+
+Existing unrecognized values are preserved. The extended F10 editor and Supercarrier IMC switch are not implemented. Non-auto spotting dot values are shown by DCS number because their individual labels could not be verified.
+
+**Air-to-Ground Missions → Distance bands** uses numeric NM fields. Visualize distance bands compares each active width against the sum of widths. Overlap counts separately. Random zones and zero or invalid ranges contribute no slice.
+
+The photo controls are on the left of the footer. Support this project opens the TTI Patreon choice. Ko-fi is reserved for a future link.
 
 **Zeus Commands** is a separate clipboard workspace. Open your TTI SP MIZ, search for a unit such as `F-16` or `red Su-27 CAP`, then click the desired row. Paste into a new F10 map marker in DCS and remove the marker to run the command. See [Zeus Commands](reference/Zeus-Commands.txt) for filters and availability.
 
@@ -35,7 +43,7 @@ With the checkbox on, use **Export Saved Games**. The 13 scripts must be directl
 ## Scope
 - Reads the 13 actual embedded scripts, validates matching Mission Editor/runtime copies and preserves unchanged source. Includes all supplied settings and docs as references. Imported mission is authoritative: the CTLD/CSAR max enemy group value differs (15 embedded vs 5 external).
 - Discovers supported simple Lua booleans, numbers, strings, and individual literal-string table rows, including commented entries. Complex records such as CTLD BuildablesCtldList and arbitrary expressions are preserved but not editable.
-- Search is per category. Check values for enabled/disabled units; free-text values are editable by double-clicking. Documented enumerations have dropdowns; numeric values have editable spin boxes; mission distance bounds also have sliders. Passenger-facing names are editable in reference/setting_labels.csv. The application keeps the original Lua identifiers internally.
+- Search is per category. Check values for enabled/disabled units; free-text values are editable by double-clicking. Documented enumerations have dropdowns; numeric values have editable spin boxes; mission distance bounds use nautical miles. Passenger-facing names are editable in reference/setting_labels.csv. The application keeps the original Lua identifiers internally.
 - Supports removing existing complete client groups with conservative direct-name and ID reference checks; no new slots, move/clone, loadout editing, or automatic era-based aircraft filtering. Removing groups may still affect scripts that reference names dynamically; test in DCS. Remaining original group/unit IDs, coordinates and loadouts are retained and group's numeric array indices compacted.
 - Validation covers scalar syntax, common Min/Max pairs, selected enums, newly emptied pools and locked slots. It is not a full DCS database/module/dependency validator. No dynamic runtime or asset-pack validation.
 - Presets are schema/line/identifier-bound; later mission releases can require preset recreation. The app rejects incompatible or inconsistent trigger layouts instead of guessing.

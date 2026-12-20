@@ -91,7 +91,7 @@ def data_pack_path():
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.16'); self.resize(1350,820)
+        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle('TTI Mission Configurator  •  v0.17'); self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
@@ -107,7 +107,7 @@ class Window(QMainWindow):
         side.setSpacing(10)
         self.badge = logo('jet.webp', 158, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label('Mission Configurator    v0.16', 'muted')
+        version = label('Mission Configurator    v0.17', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         launch=QPushButton('Open mission…')
@@ -194,6 +194,9 @@ class Window(QMainWindow):
         fl.addWidget(self.rat_side)
         fl.addWidget(self.rat_era)
         fl.addWidget(self.wind_button)
+        self.band_button=QPushButton('Visualize distance bands…',objectName='primary')
+        self.band_button.clicked.connect(self.show_bands)
+        fl.addWidget(self.band_button)
         fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
         self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
         for title,enabled in [("Select All",True),("Select None",False)]:
@@ -380,7 +383,7 @@ class Window(QMainWindow):
         self.ov.addWidget(hero)
         if m:
             metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
-            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',int(m.use_saved!=m.source.original)+len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',int(m.use_saved!=m.source.original)+len(m.options.changes)+len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'muted')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
@@ -456,8 +459,11 @@ class Window(QMainWindow):
             self.nav.setCurrentRow(3)
             self.source_check.setFocus()
             return
-        if target[0]=='weather':
+        if target[0] in ('weather','options'):
             self.nav.setCurrentRow(11)
+            self.weather_panel.tabs.setCurrentIndex(2 if target[0]=='options' else 0)
+            if target[0]=='options':
+                self.weather_panel.options.search.setText(target[1])
             return
         if target[0]=='livery':
             self.nav.setCurrentRow(10)
@@ -593,6 +599,10 @@ class Window(QMainWindow):
         self.table.item(row,3).setText(text)
         self.filter(self.search.text())
 
+    def show_bands(self):
+        from tti.mission_ui import BandDialog
+        BandDialog(self,snapshot(self.model,self.pack)[1]).exec()
+
     def refresh_page(self,*args):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
@@ -617,6 +627,7 @@ class Window(QMainWindow):
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
         self.rat_side.setVisible(i==6)
         self.rat_era.setVisible(i==6 and self.is_roster())
+        self.band_button.setVisible(i==5 and self.section.currentText()=='Distance bands' and self.model is not None)
         self.wind_button.setVisible(i==7)
         self.wind_button.setEnabled(bool(self.model))
         self.wind_button.setText('Wind over deck • edited' if self.model and self.model.wind else 'Wind over deck…')
@@ -717,7 +728,7 @@ class Window(QMainWindow):
                         spin.setRange(-1000000000,1000000000); spin.setValue(float(val) if '.' in obj.value else int(float(val)))
                         spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,str(value)))
                         if 'MissionDist_' in obj.key:
-                            holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0); slider=QSlider(Qt.Horizontal); slider.setRange(0,max(400,int(float(val)))); slider.setValue(int(float(val))); slider.valueChanged.connect(spin.setValue); spin.valueChanged.connect(lambda v,sl=slider:(sl.setMaximum(max(sl.maximum(),int(v))),sl.setValue(int(v)))); h.addWidget(slider,1); h.addWidget(spin); self.table.setCellWidget(r,0,holder)
+                            holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0); spin.setSuffix(' NM'); h.addWidget(spin); self.table.setCellWidget(r,0,holder)
                         else:self.table.setCellWidget(r,0,spin)
                     else:v.setText(unquote(val))
             self.table.setItem(r,0,v)
@@ -982,6 +993,7 @@ class Window(QMainWindow):
         if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
             self.model.use_saved = self.model.source.original
             self.model.start_changes.clear()
+            self.model.options.changes.clear()
             self.model.weather.changes.clear()
             self.model.wind.clear()
             self.model.liveries.changes.clear()
