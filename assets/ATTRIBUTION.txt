@@ -1,2 +1,3 @@
 Generic aircraft.svg and ground.svg: original generic vector drawings for this project.
 Photographs: individually selected Wikimedia Commons and DVIDS files, with author, license, source URL and thumbnail information in photo_manifest.json and reference/Photo credits.txt. Displayed as family references (not exact variant guarantees). No network fetch is performed at runtime.
+Unit classification icons (assets/classes/*.svg): original vector illustrations for the TTI configurator. Stock image links were design references; their image files were not included.

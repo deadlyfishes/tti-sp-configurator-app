@@ -100,6 +100,7 @@ class ZeusPanel(QWidget):
             self.pool.setChecked(False)
             self.kind.setCurrentIndex(0)
             self.tabs.setCurrentIndex(0)
+        self.pack=pack
         self.units = sorted(catalogue(model,pack,self.metadata),key=lambda e:(e.name.casefold(),e.side,e.role))
         self.commands = list(actions(model,self.metadata[0],self.code.text()))
         self.filter()
@@ -159,7 +160,8 @@ class ZeusPanel(QWidget):
                 cell=QTableWidgetItem(value)
                 cell.setToolTip('\n'.join(filter(None,(e.name,e.keywords,e.text,e.blocked or e.note))))
                 if c==0 and e.role:
-                    cls=classify(e.role,'air' if e.category in ('Aircraft','Helicopters') else 'ground',e.text)
+                    meta=self.pack.get('units',{}).get(e.keywords,{})
+                    cls=classify(meta.get('role',e.role),'air' if e.category in ('Aircraft','Helicopters') else 'ground',e.text,meta.get('classification',''),e.keywords)
                     cell.setIcon(QIcon(str(icon_path(cls))))
                 if e.blocked:
                     cell.setForeground(QColor('#95a4b8'))

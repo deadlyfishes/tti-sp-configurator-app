@@ -347,7 +347,7 @@ class Window(QMainWindow):
     def reset_mission_image(self):
         self.pack.get('mission_images',{}).pop(self.mission_key(),None); self.sync_header(); self.refresh_overview()
     def unit_class(self,typ,role,domain,key=''):
-        return classify(role,domain,key,self.pack['units'].get(typ,{}).get('classification',''))
+        return classify(role,domain,key,self.pack['units'].get(typ,{}).get('classification',''),typ)
     def player_class(self,slot):
         name,role,country=player_info(slot); _,role,_,_=decorate(self.pack,slot.aircraft,name,role,country,'')
         return self.unit_class(slot.aircraft,role,'air')

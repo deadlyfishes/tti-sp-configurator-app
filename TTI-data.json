@@ -1917,7 +1917,7 @@
       "origin": "United States",
       "era": "",
       "photo": "Boeing B-52 Stratofortress",
-      "classification": "Attacker"
+      "classification": "Bomber"
     },
     "Tu-22M3": {
       "name": "Tu-22M3",
@@ -1925,7 +1925,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "",
-      "classification": "Attacker"
+      "classification": "Bomber"
     },
     "Tu-142": {
       "name": "Tu-142",
@@ -2197,11 +2197,11 @@
       "origin": "United States",
       "era": "",
       "photo": "M1 Abrams",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "Centaur_IV": {
       "name": "Centaur IV",
-      "role": "Main battle tank",
+      "role": "Cruiser tank",
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
@@ -2209,7 +2209,7 @@
     },
     "CHAP_FV101": {
       "name": "CHAP FV101",
-      "role": "Main battle tank",
+      "role": "Light reconnaissance tank",
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
@@ -2221,7 +2221,7 @@
       "origin": "Soviet Union",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "CHAP_T84OplotM": {
       "name": "T-84 Oplot-M",
@@ -2229,7 +2229,7 @@
       "origin": "Ukraine",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "CHAP_T90M": {
       "name": "T-90M",
@@ -2237,7 +2237,7 @@
       "origin": "Russia",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "Challenger2": {
       "name": "Challenger 2",
@@ -2245,11 +2245,11 @@
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "Churchill_VII": {
       "name": "Churchill VII",
-      "role": "Main battle tank",
+      "role": "Infantry tank",
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
@@ -2257,7 +2257,7 @@
     },
     "Cromwell_IV": {
       "name": "Cromwell IV",
-      "role": "Main battle tank",
+      "role": "Cruiser tank",
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
@@ -2265,7 +2265,7 @@
     },
     "Elefant_SdKfz_184": {
       "name": "Elefant SdKfz 184",
-      "role": "Main battle tank",
+      "role": "Tank destroyer",
       "origin": "Germany",
       "era": "",
       "photo": "",
@@ -2273,7 +2273,7 @@
     },
     "CHAP_FV107": {
       "name": "CHAP FV107",
-      "role": "Main battle tank",
+      "role": "Reconnaissance vehicle",
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
@@ -2281,7 +2281,7 @@
     },
     "Jagdpanther_G1": {
       "name": "Jagdpanther G1",
-      "role": "Main battle tank",
+      "role": "Tank destroyer",
       "origin": "Germany",
       "era": "",
       "photo": "",
@@ -2289,7 +2289,7 @@
     },
     "JagdPz_IV": {
       "name": "JagdPz IV",
-      "role": "Main battle tank",
+      "role": "Tank destroyer",
       "origin": "Germany",
       "era": "",
       "photo": "",
@@ -2301,7 +2301,7 @@
       "origin": "France",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "Leopard1A3": {
       "name": "Leopard 1A3",
@@ -2309,7 +2309,7 @@
       "origin": "Germany",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "Leopard-2": {
       "name": "Leopard 2",
@@ -2317,11 +2317,11 @@
       "origin": "Germany",
       "era": "",
       "photo": "Leopard 2 main battle tank",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "M10_GMC": {
       "name": "M10 GMC",
-      "role": "Main battle tank",
+      "role": "Tank destroyer",
       "origin": "United States",
       "era": "",
       "photo": "",
@@ -2333,7 +2333,7 @@
       "origin": "Israel",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "M-60": {
       "name": "M60 Patton",
@@ -2341,7 +2341,7 @@
       "origin": "United States",
       "era": "",
       "photo": "M60 tank",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "Pz_IV_H": {
       "name": "Panzer IV Ausf. H",
@@ -2365,7 +2365,7 @@
       "origin": "United States",
       "era": "",
       "photo": "M1 Abrams",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "M4_Sherman": {
       "name": "M4 Sherman",
@@ -2377,7 +2377,7 @@
     },
     "M4A4_Sherman_FF": {
       "name": "M4A4 Sherman FF",
-      "role": "Main battle tank",
+      "role": "Medium tank",
       "origin": "United States",
       "era": "",
       "photo": "",
@@ -2385,7 +2385,7 @@
     },
     "Stug_IV": {
       "name": "Stug IV",
-      "role": "Main battle tank",
+      "role": "Assault gun",
       "origin": "Germany",
       "era": "",
       "photo": "",
@@ -2393,7 +2393,7 @@
     },
     "SturmPzIV": {
       "name": "SturmPzIV",
-      "role": "Main battle tank",
+      "role": "Assault gun",
       "origin": "Germany",
       "era": "",
       "photo": "",
@@ -2413,7 +2413,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "T62M": {
       "name": "T-62M",
@@ -2421,7 +2421,7 @@
       "origin": "Soviet Union",
       "era": "",
       "photo": "T-62",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "T-72B": {
       "name": "T-72B",
@@ -2429,7 +2429,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "T-72 tank",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "T-72B3": {
       "name": "T-72B3",
@@ -2437,7 +2437,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "T-72 tank",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "T-80B": {
       "name": "T-80B",
@@ -2445,7 +2445,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "T-80UD": {
       "name": "T-80UD",
@@ -2453,7 +2453,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "T-90": {
       "name": "T-90",
@@ -2461,7 +2461,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "Tiger_I": {
       "name": "Tiger I",
@@ -2481,7 +2481,7 @@
     },
     "Type_89_I_Go": {
       "name": "Type 89 I Go",
-      "role": "Main battle tank",
+      "role": "Medium tank",
       "origin": "Japan",
       "era": "",
       "photo": "",
@@ -2489,7 +2489,7 @@
     },
     "Type_98_Ke_Ni": {
       "name": "Type 98 Ke Ni",
-      "role": "Main battle tank",
+      "role": "Light tank",
       "origin": "Japan",
       "era": "",
       "photo": "",
@@ -2509,7 +2509,7 @@
       "origin": "China",
       "era": "",
       "photo": "",
-      "classification": "Armored"
+      "classification": "MBT"
     },
     "MCV-80": {
       "name": "MCV-80",
@@ -2805,7 +2805,7 @@
       "origin": "United States",
       "era": "",
       "photo": "",
-      "classification": "Attacker"
+      "classification": "WWII"
     },
     "B-17G": {
       "name": "B-17G",
@@ -2813,7 +2813,7 @@
       "origin": "United States",
       "era": "",
       "photo": "Boeing B-17 Flying Fortress",
-      "classification": "Attacker"
+      "classification": "Bomber"
     },
     "B-1B": {
       "name": "B-1B",
@@ -2821,7 +2821,7 @@
       "origin": "United States",
       "era": "",
       "photo": "Rockwell B-1 Lancer",
-      "classification": "Attacker"
+      "classification": "Bomber"
     },
     "H-6J": {
       "name": "H-6J",
@@ -2829,7 +2829,7 @@
       "origin": "China",
       "era": "",
       "photo": "",
-      "classification": "Attacker"
+      "classification": "Bomber"
     },
     "Ju-88A4": {
       "name": "Junkers Ju 88 A-4",
@@ -2837,7 +2837,7 @@
       "origin": "Germany",
       "era": "",
       "photo": "",
-      "classification": "Attacker"
+      "classification": "WWII"
     },
     "MosquitoFBMkVI": {
       "name": "Mosquito FB Mk VI",
@@ -2845,7 +2845,7 @@
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
-      "classification": "Attacker"
+      "classification": "WWII"
     },
     "Su-34": {
       "name": "Su-34",
@@ -2877,7 +2877,7 @@
       "origin": "Germany",
       "era": "",
       "photo": "Messerschmitt Bf 109",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "C-101CC": {
       "name": "C-101 Aviojet",
@@ -2957,7 +2957,7 @@
       "origin": "United States",
       "era": "",
       "photo": "F4U Corsair aircraft",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "F4U-1D_CW": {
       "name": "F4U-1D CW",
@@ -2965,7 +2965,7 @@
       "origin": "United States",
       "era": "",
       "photo": "F4U Corsair aircraft",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "F-5E-3": {
       "name": "F-5E Tiger II",
@@ -2989,7 +2989,7 @@
       "origin": "Germany",
       "era": "",
       "photo": "Focke Wulf Fw 190",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "I-16": {
       "name": "Polikarpov I-16",
@@ -2997,7 +2997,7 @@
       "origin": "Soviet Union",
       "era": "",
       "photo": "Polikarpov I-16",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "J-11A": {
       "name": "J-11A",
@@ -3029,7 +3029,7 @@
       "origin": "Soviet Union",
       "era": "",
       "photo": "",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "M-2000C": {
       "name": "Mirage 2000C",
@@ -3149,7 +3149,7 @@
       "origin": "United States",
       "era": "",
       "photo": "Republic P-47 Thunderbolt",
-      "classification": "Attacker"
+      "classification": "WWII"
     },
     "P-51D-30-NA": {
       "name": "P-51D Mustang",
@@ -3157,7 +3157,7 @@
       "origin": "United States",
       "era": "",
       "photo": "P-51 Mustang",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "SpitfireLFMkIX": {
       "name": "Spitfire LF Mk IX",
@@ -3165,7 +3165,7 @@
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "Su-17M4": {
       "name": "Su-17M4",
@@ -4005,7 +4005,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "",
-      "classification": "Attacker"
+      "classification": "Bomber"
     },
     "Yak-40": {
       "name": "Yak-40",
@@ -4533,7 +4533,7 @@
       "origin": "United Kingdom",
       "era": "",
       "photo": "",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "P-51D": {
       "name": "P-51D Mustang",
@@ -4541,7 +4541,7 @@
       "origin": "United States",
       "era": "",
       "photo": "P-51 Mustang",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "P-47D-40": {
       "name": "P-47D-40",
@@ -4549,7 +4549,7 @@
       "origin": "United States",
       "era": "",
       "photo": "Republic P-47 Thunderbolt",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "FW-190A8": {
       "name": "Fw 190 A-8",
@@ -4557,7 +4557,7 @@
       "origin": "Germany",
       "era": "",
       "photo": "Focke Wulf Fw 190",
-      "classification": "CAP"
+      "classification": "WWII"
     },
     "L-39C": {
       "name": "L-39C Albatros",

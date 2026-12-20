@@ -12,7 +12,7 @@ class IdentityTest(unittest.TestCase):
   self.assertEqual(current_era(self.m),'modern'); self.assertTrue(fallback('Caucasus').exists());self.assertTrue(fallback('unknown').exists())
  def test_icons(self):
   for c in CLASSES:self.assertTrue(icon_path(c).exists())
-  for role,domain,c in [('Fighter','air','CAP'),('Strike aircraft','air','Attacker'),('Transport aircraft','air','Transport'),('Attack helicopter','air','Helicopter'),('Infantry','ground','Infantry'),('Support vehicle','ground','Unarmed'),('Main battle tank','ground','Armored'),('Surface-to-air missile system','ground','SAM'),('Self-propelled anti-aircraft gun','ground','AAA'),('Naval vessel','ground','Ship')]:
+  for role,domain,c in [('Fighter','air','CAP'),('Strike aircraft','air','Attacker'),('Transport aircraft','air','Transport'),('Attack helicopter','air','Helicopter'),('Infantry','ground','Infantry'),('Support vehicle','ground','Unarmed'),('Main battle tank','ground','MBT'),('Surface-to-air missile system','ground','SAM'),('Self-propelled anti-aircraft gun','ground','AAA'),('Naval vessel','ground','Ship')]:
    self.assertEqual(classify(role,domain),c)
   self.assertEqual(len(flag_paths('Soviet Union / Russia')),2)
   self.assertTrue(all(p.exists() for p in flag_paths('United States / United Kingdom')))
