@@ -1,5 +1,12 @@
 Generic aircraft.svg and ground.svg: original generic vector drawings for this project.
 Photographs: individually selected Wikimedia Commons and DVIDS files, with author, license, source URL and thumbnail information in photo_manifest.json and reference/Photo credits.txt. Displayed as family references (not exact variant guarantees). No network fetch is performed at runtime.
-Unit classification icons (assets/classes/*.svg): original vector illustrations for the TTI configurator. Stock image links were design references; their image files were not included.
+Unit classification icons (assets/classes/*.svg): original vector illustrations for the TTI configurator.
 
 Inter Regular and Bold, Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License 1.1, see fonts/OFL.txt.
+
+Preview icons from user-selected sources. Redistribution rights have not been verified.
+classes/cap.png  https://static.thenounproject.com/png/153344-200.png
+classes/attacker.png  https://thumbs.dreamstime.com/b/print-221135585.jpg
+classes/wwii.png  https://thumbs.dreamstime.com/b/world-war-ii-curtiss-p-warhawk-silhouette-available-format-92392788.jpg
+unit-icons/sam.png  https://static.vecteezy.com/system/resources/previews/052/827/100/non_2x/radar-ballistic-missile-detection-icon-on-white-vector.jpg
+unit-icons/ship.png  https://thumbs.dreamstime.com/b/frigate-warship-icon-navy-military-ship-symbol-isolated-vector-image-frigate-warship-icon-navy-military-ship-symbol-243657317.jpg

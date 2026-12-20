@@ -1,10 +1,12 @@
-# TTI Mission Configurator v0.18g preview
+# TTI Mission Configurator v0.18h preview
+
+Fighter, WWII and attacker icons now use the selected PNG artwork in `assets/classes/`. The OH-58D Kiowa Warrior lists the United States. Multi-country origins display one country per line. Keep using slashes in the data pack editor, for example `China / Pakistan`.
 
 Tooltips now use black text on white. The desktop theme adds workspace icons, clearer focus and selection indicators, and subtle shadows on the mission header and primary actions. Inter Regular and Bold ship with the app under the [SIL Open Font License](assets/fonts/OFL.txt). No font installation is needed.
 
 ## Local unit icons
 
-In v0.18f, place local artwork in `assets/unit-icons/` in the source folder or `tti_configurator_data/assets/unit-icons/` in the extracted Windows app. Restart after replacing files. The player list, spawn pools and Zeus workshop use the same artwork. Keep the original aspect ratio. Transparent PNGs with light artwork work well against the dark UI.
+Place local artwork in `assets/unit-icons/` in the source folder or `tti_configurator_data/assets/unit-icons/` in the extracted Windows app. Restart after replacing files. The player list, spawn pools and Zeus workshop use the same artwork. Keep the original aspect ratio. Transparent PNGs with light artwork work well against the dark UI.
 
 Use the lowercase class names `cap`, `attacker`, `bomber`, `wwii`, `transport`, `helicopter`, `unarmed`, `armored`, `mbt`, `aaa`, `sam`, `infantry`, `ship` or `other`. The app looks for PNG, SVG, WebP, JPG and JPEG in that order. If no readable override exists, an empty file such as `bomber.hide` hides that icon. Otherwise the bundled silhouette is used.
 
@@ -12,7 +14,7 @@ The local override folder is ignored by Git. Windows builds include it, so remov
 
 ## Unit silhouettes
 
-v0.18e introduces new unit icons and separates large bombers, WWII combat aircraft and main battle tanks. The supplied data pack carries the updated classifications. Existing custom packs remain readable. For older custom packs, use Edit / export data pack to choose the new classes where desired. Aircraft and vehicle role and era filters do not change mission eligibility. The original SVG illustrations are bundled in `assets/classes`; no stock preview images are included.
+v0.18e introduces new unit icons and separates large bombers, WWII combat aircraft and main battle tanks. The supplied data pack carries the updated classifications. Existing custom packs remain readable. For older custom packs, use Edit / export data pack to choose the new classes where desired. Aircraft and vehicle role and era filters do not change mission eligibility. Check `assets/ATTRIBUTION.txt` for sources. Confirm rights to the preview artwork before distributing a build.
 
 ## Troops in Contact
 

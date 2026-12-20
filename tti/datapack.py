@@ -24,7 +24,13 @@ def validate(data):
     for key,value in data.get('mission_images',{}).items():
         if not isinstance(key,str) or not isinstance(value,str) or embedded_bytes(value) is None:raise ValueError('Invalid mission image')
     return data
-def load(path):return validate(json.loads(Path(path).read_text(encoding='utf-8-sig')))
+def load(path):
+    data = validate(json.loads(Path(path).read_text(encoding='utf-8-sig')))
+    # Earlier packs had a placeholder for the unhyphenated player ID.
+    kiowa = data['units'].get('OH58D', {})
+    if kiowa.get('origin') == 'Not catalogued':
+        kiowa['origin'] = 'United States'
+    return data
 def save(path,data):Path(path).write_text(json.dumps(validate(data),indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
 def defaults(model,index):
     d=empty()

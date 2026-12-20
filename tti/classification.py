@@ -26,7 +26,17 @@ def classify(role,domain,key='',override='',typ=''):
         if 'infantry' in r or '_inf_' in k:return 'Infantry'
         if any(x in r for x in ('support','transport','communications','fire control','truck')) or '_ua_' in k:return 'Unarmed'
     return 'Other'
-def icon_path(cls):return ROOT/'assets'/'classes'/(cls.lower()+'.svg')
+def icon_path(cls):
+    base = ROOT / 'assets' / 'classes' / cls.lower()
+    png = base.with_suffix('.png')
+    return png if png.is_file() else base.with_suffix('.svg')
+
+
+def origin_text(country):
+    # Only transform presentation. Data packs and search keep slash-separated values.
+    return '\n'.join(part.strip() for part in country.split('/') if part.strip())
+
+
 COUNTRIES={'United States':'us','United Kingdom':'gb','Soviet Union':'su','Russia':'ru','Germany':'de','China':'cn','France':'fr','Japan':'jp','Czechoslovakia':'czs','Sweden':'se','Türkiye':'tr','Ukraine':'ua','Italy':'it','Norway':'no','Israel':'il','Spain':'es','Pakistan':'pk','Poland':'pl','Hungary':'hu'}
 def flag_paths(country):
     return [ROOT/'assets'/'flags'/(COUNTRIES[x.strip()]+'.svg') for x in country.split('/') if x.strip() in COUNTRIES]

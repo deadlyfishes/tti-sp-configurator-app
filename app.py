@@ -18,7 +18,7 @@ from tti.qol import *
 from tti.compatibility import VERSION
 from tti import tic
 from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
-from tti.classification import CLASSES,classify,flag_paths
+from tti.classification import CLASSES,classify,flag_paths,origin_text
 from tti.unit_icons import unit_pixmap
 from tti.custom_images import cached_photo
 from PySide6.QtGui import QPainter,QColor
@@ -88,6 +88,32 @@ def logo(filename, width, fallback):
 class TicNumber(QDoubleSpinBox):
     def textFromValue(self,value):
         return self.locale().toString(value,'f',self.decimals()).rstrip('0').rstrip(self.locale().decimalPoint()) if self.decimals() else super().textFromValue(value)
+
+
+class OriginDelegate(QStyledItemDelegate):
+    """Keep the flag column in step with the country names, including three-way origins."""
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        # Keep the original height of the stacked flags even when the table
+        # uses a smaller default icon size for the aircraft column.
+        sizes = option.icon.availableSizes()
+        if sizes:
+            option.decorationSize = sizes[0]
+
+
+def origin_icon(text, line_height):
+    flags = [flag_paths(name) for name in text.split('\n')]
+    if not any(flags):
+        return QIcon()
+    pix = QPixmap(19, line_height * len(flags))
+    pix.fill(Qt.transparent)
+    painter = QPainter(pix)
+    for i, paths in enumerate(flags):
+        if paths:
+            y = i * line_height + (line_height - 13) // 2
+            painter.drawPixmap(QRect(0, y, 19, 13), QPixmap(str(paths[0])))
+    painter.end()
+    return QIcon(pix)
 
 
 class RosterItem(QListWidgetItem):
@@ -276,6 +302,7 @@ class Window(QMainWindow):
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
         self.table.setItemDelegateForColumn(3, StartCellDelegate(self.table))
+        self.table.setItemDelegateForColumn(4, OriginDelegate(self.table))
         self.sorts = {}
         self.table.horizontalHeader().setSectionsClickable(True)
         self.table.horizontalHeader().sectionClicked.connect(self.sort_column)
@@ -867,7 +894,10 @@ class Window(QMainWindow):
                     _,role,origin=player_info(obj); _,role,origin,_=decorate(self.pack,obj.aircraft,'',role,origin,'')
                     item.setIcon(self.unit_icon(self.unit_class(obj.aircraft,role,'air'),''))
                 if c==4 and i==2:
-                    item.setIcon(self.flag_icon(x))
+                    text = origin_text(x)
+                    item.setText(text)
+                    item.setToolTip(text)
+                    item.setIcon(origin_icon(text, self.table.fontMetrics().lineSpacing()))
                 self.table.setItem(r,c,item)
                 if i==2 and c==3 and obj.group_id in self.model.starts:
                     start=self.model.starts[obj.group_id]
@@ -882,7 +912,7 @@ class Window(QMainWindow):
         header=self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Interactive)
         header.setStretchLastSection(True)
-        widths = (92, 211, 106, 154, 130) if i == 2 else (220, 245, 120)
+        widths = (88, 204, 100, 154, 152) if i == 2 else (220, 245, 120)
         for column, width in enumerate(widths):
             self.table.setColumnWidth(column, width)
         self.table.setWordWrap(True)
@@ -921,9 +951,9 @@ class Window(QMainWindow):
                 name,role,country,era=decorate(self.pack,unit_type(self.model,k),name,role,country,era)
                 if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
                 cls=self.unit_class(unit_type(self.model,k),role,domain,k)
-                text=f'{name} — {cls}\n{country}'
+                text=f'{name} — {cls}\n{origin_text(country)}'
                 if self.class_filter.currentText() not in ('All classifications',cls):continue
-                if search and search not in (text+" "+role+" "+era+" "+k).casefold():continue
+                if search and search not in (text+" "+country+" "+role+" "+era+" "+k).casefold():continue
                 item=RosterItem(self.unit_icon(cls,country),text)
                 item.setToolTip(text+'\n'+role+' • '+era+'\nActual DCS type: '+unit_type(self.model,k))
                 item.setData(Qt.UserRole,k); widget.addItem(item)
@@ -939,7 +969,7 @@ class Window(QMainWindow):
         name,role,country,era=decorate(self.pack,unit_type(self.model,k),name,role,country,era)
         if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
         path,entry=picture(self.pack,unit_type(self.model,k),domain)
-        self.unit_title.setText(name); self.unit_image.setPixmap(QPixmap(str(path)).scaled(224,160,Qt.KeepAspectRatio,Qt.SmoothTransformation)); self.unit_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.unit_text.setText(f'{role}\n\nOrigin: {country}\n\nRecommended era: {era}'); self.unit_credit.setText(caption(entry))
+        self.unit_title.setText(name); self.unit_image.setPixmap(QPixmap(str(path)).scaled(224,160,Qt.KeepAspectRatio,Qt.SmoothTransformation)); self.unit_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.unit_text.setText(f'{role}\n\nOrigin\n{origin_text(country)}\n\nRecommended era: {era}'); self.unit_credit.setText(caption(entry))
     def change_photo(self,player):
         if not self.model:return
         row=self.table.currentRow()
@@ -976,7 +1006,7 @@ class Window(QMainWindow):
         size = QSize(215, 160) * self.devicePixelRatioF()
         self.detail_image.setPixmap(image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         self.detail_credit.setText(credit)
-        self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{country}\n\n'+('This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'))
+        self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{origin_text(country)}\n\n'+('This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'))
     def update_slot_count(self):
         if self.model:
             count=sum(s.count for s in self.model.slots if s.group_id not in self.model.disabled)

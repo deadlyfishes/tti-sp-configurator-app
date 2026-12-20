@@ -17,7 +17,7 @@ def era_index(model):
 def recommended(eras):return ' / '.join('WWII' if e=='WW2' else e for e in ERAS if e in eras) or 'Not listed by default'
 def origin(typ):
     if re.match(r'^(MiG|Su-|Mi-|Ka-|Yak-|Tu-|Il-|An-|BMD|BMP|BTR|T-\d)',typ):return 'Soviet Union / Russia'
-    if re.match(r'^(F[-A/]|A-10|AH-|UH-|CH-|OH-|P-51|P-47|B-52|M1A)',typ):return 'United States'
+    if re.match(r'^(F[-A/]|A-10|AH-|UH-|CH-|OH-|OH58D|P-51|P-47|B-52|M1A)',typ):return 'United States'
     if typ.startswith(('Mirage','M-2000','SA342','Roland','Leclerc','TPZ')):return 'France' if not typ.startswith('TPZ') else 'Germany'
     if re.match(r'^(GAZ|Ural|ZIL|ZiL|UAZ|VAZ|KAMAZ|MAZ|KrAZ|ATMZ|ATZ|TZ-22|SAU |Grad|Smerch|Uragan|ZSU|ZU-23|MTLB|BRDM|PT_76|2B11|2S6|Strela|Tor |Osa |S-300|SA-11|SA-18|SNR_|snr s-|Kub |1L13|55G6|IL-)',typ):return 'Soviet Union / Russia'
     if re.match(r'^(M[ -]?\d|HEMTT|AAV7|LAV-25|Hummer|CCKW|Willys|Vulcan|Patriot|Hawk|E-2C|C-130|C-17|B-1B|A6E|A-20G|B-17G|S-3B|F4U|MQ-9|SH-60|USS_|TICONDEROG|PERRY)',typ):return 'United States'
