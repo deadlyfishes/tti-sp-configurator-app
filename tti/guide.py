@@ -1,0 +1,228 @@
+"""Searchable, offline Documentation workspace."""
+from PySide6.QtCore import Qt, QSignalBlocker
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPixmap
+from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel,
+                               QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit,
+                               QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+from tti.core import ROOT, REF
+from tti.guide_content import chapters
+
+SHOTS = ROOT / 'assets' / 'guide'
+
+
+def text(value, style=''):
+    widget = QLabel(objectName=style)
+    widget.setTextFormat(Qt.PlainText)
+    widget.setText(value)
+    widget.setWordWrap(True)
+    widget.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+    widget.setMinimumWidth(0)
+    return widget
+
+
+class Cover(QWidget):
+    def __init__(self, pixmap):
+        super().__init__()
+        self.photo = pixmap
+        self.setFixedHeight(164)
+        self.setAccessibleName('F-16C Viper in DCS World by deadlyfishes')
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(22, 16, 18, 12)
+        layout.addStretch()
+        layout.addWidget(text('DCS WORLD    /    SINCE 2016', 'kicker'))
+        layout.addWidget(text('Through The Inferno', 'heading'))
+        layout.addStretch()
+        layout.addWidget(QLabel('F-16C Viper   •   deadlyfishes', objectName='muted'), 0, Qt.AlignRight)
+
+    def paintEvent(self, event):
+        if self.photo.isNull():
+            return
+        painter = QPainter(self)
+        pix = self.photo.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        painter.drawPixmap((self.width()-pix.width())//2, (self.height()-pix.height())*2//5, pix)
+        shade = QLinearGradient(0, 0, self.width(), 0)
+        shade.setColorAt(0, QColor(4, 16, 30, 242))
+        shade.setColorAt(0.7, QColor(4, 16, 30, 50))
+        painter.fillRect(self.rect(), shade)
+        shade = QLinearGradient(0, self.height()-45, 0, self.height())
+        shade.setColorAt(0, Qt.transparent)
+        shade.setColorAt(1, QColor(4, 16, 30, 230))
+        painter.fillRect(self.rect(), shade)
+        painter.end()
+
+
+class Screenshot(QPushButton):
+    def __init__(self, title, image):
+        super().__init__()
+        self.title, self.image = title, image
+        self.setToolTip('Enlarge screenshot')
+        self.setAccessibleName('Enlarge screenshot of ' + title)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        self.setFixedHeight(200)
+        self.clicked.connect(self.enlarge)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.setFixedHeight(round(self.width() * self.image.height() / self.image.width()))
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        painter.drawPixmap(self.rect(), self.image)
+        painter.setPen(QColor('#6dd4ff' if self.hasFocus() or self.underMouse() else '#38516c'))
+        painter.drawRect(self.rect().adjusted(0, 0, -1, -1))
+        painter.end()
+
+    def enlarge(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle(self.title)
+        layout = QVBoxLayout(dialog)
+        scroll = QScrollArea()
+        photo = QLabel()
+        photo.setPixmap(self.image)
+        scroll.setWidget(photo)
+        scroll.setAlignment(Qt.AlignCenter)
+        layout.addWidget(scroll)
+        close = QPushButton('Close')
+        close.clicked.connect(dialog.accept)
+        layout.addWidget(close, 0, Qt.AlignRight)
+        bounds = self.screen().availableGeometry()
+        dialog.resize(min(bounds.width()-60, self.image.width()+44),
+                      min(bounds.height()-90, self.image.height()+95))
+        dialog.exec()
+        dialog.deleteLater()
+
+
+class Guide(QWidget):
+    def __init__(self, owner):
+        super().__init__()
+        self.owner = owner
+        self.entries = []
+        self.active = None
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        top = QHBoxLayout()
+        layout.addLayout(top)
+        top.addWidget(QLabel('Documentation', objectName='heading'))
+        top.addStretch()
+        self.search = QLineEdit()
+        self.search.setClearButtonEnabled(True)
+        self.search.setPlaceholderText('Search guides, settings and files…')
+        self.search.setAccessibleName('Search documentation')
+        self.search.setMinimumWidth(260)
+        top.addWidget(self.search, 1)
+        self.dev = QCheckBox('Developer mode')
+        self.dev.setToolTip('Include the bundled audit and catalogue snapshots in this guide.')
+        top.addWidget(self.dev)
+        row = QHBoxLayout()
+        layout.addLayout(row, 1)
+        self.index = QListWidget()
+        self.index.setAccessibleName('Documentation topics')
+        self.index.setFixedWidth(234)
+        self.index.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.index.setVerticalScrollMode(QListWidget.ScrollPerPixel)
+        self.index.setStyleSheet("""
+          QListWidget {background:rgba(10,24,41,224); border:1px solid #344860; border-radius:7px;}
+          QListWidget::item {padding:7px 8px; border-left:3px solid transparent;}
+          QListWidget::item:disabled {color:#80cee9; font-size:11px; font-weight:bold;}
+          QListWidget::item:hover:enabled {background:#1b3047;}
+          QListWidget::item:selected {background:#194360; color:white; border-left:3px solid #65d2ff;}
+        """)
+        row.addWidget(self.index)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        row.addWidget(self.scroll, 1)
+        self.search.textChanged.connect(self.filter)
+        self.dev.toggled.connect(self.filter)
+        self.index.currentRowChanged.connect(self.render)
+
+    def sync(self):
+        self.entries = list(chapters(self.owner.model))
+        self.filter()
+
+    def filter(self):
+        words = self.search.text().casefold().split()
+        first = selected = -1
+        group = None
+        with QSignalBlocker(self.index):
+            self.index.clear()
+            for section, topic in self.entries:
+                if topic.developer and not self.dev.isChecked():
+                    continue
+                content = ' '.join([section, topic.title, topic.intro, *(' '.join(step) for step in topic.steps)]).casefold()
+                if not all(word in content for word in words):
+                    continue
+                if group != section:
+                    group = section
+                    heading = QListWidgetItem(group.upper(), self.index)
+                    heading.setFlags(Qt.NoItemFlags)
+                item = QListWidgetItem(topic.title, self.index)
+                item.setData(Qt.UserRole, topic)
+                if first < 0:
+                    first = self.index.row(item)
+                if topic.title == self.active:
+                    selected = self.index.row(item)
+            self.index.setCurrentRow(selected if selected >= 0 else first)
+        self.render()
+
+    def render(self):
+        item = self.index.currentItem()
+        topic = item.data(Qt.UserRole) if item else None
+        self.active = topic.title if topic else None
+        panel = QFrame(objectName='panel')
+        panel.setStyleSheet('QFrame#panel {background:rgba(14,29,47,239);border:1px solid #354b62;border-radius:8px;}')
+        body = QVBoxLayout(panel)
+        body.setContentsMargins(21, 17, 21, 20)
+        body.setSpacing(7)
+        if topic is None:
+            body.addWidget(text('No matching guides', 'missionHeading'))
+            body.addWidget(text('Try a shorter search or clear the search box.'))
+        else:
+            header = QHBoxLayout()
+            header.addWidget(text(topic.title, 'missionHeading'), 1)
+            if topic.page is not None and self.owner.model:
+                jump = QPushButton('Open workspace  →', objectName='photoControl')
+                jump.clicked.connect(lambda: self.open_page(topic))
+                header.addWidget(jump)
+            body.addLayout(header)
+            if topic.title == 'TTI Overview':
+                body.addWidget(Cover(QPixmap(str(ROOT / 'assets' / 'wallpapers' / 'dcs-viper.webp'))))
+            body.addWidget(text(topic.intro))
+            if topic.shot:
+                photo = QPixmap(str(SHOTS / (topic.shot + '.jpg')))
+                if not photo.isNull():
+                    body.addWidget(Screenshot(topic.title, photo))
+                    body.addWidget(QLabel('Select image to enlarge   •   Georgian Coast', objectName='muted'), 0, Qt.AlignRight)
+            for heading, content in topic.steps:
+                body.addSpacing(5)
+                title = text(heading)
+                title.setStyleSheet('color:#87dcff; font-weight:600; font-size:15px;')
+                body.addWidget(title)
+                body.addWidget(text(content))
+            if topic.report:
+                report = QPlainTextEdit()
+                report.setReadOnly(True)
+                try:
+                    report.setPlainText((REF / topic.report).read_text(encoding='utf-8-sig', errors='replace'))
+                except OSError:
+                    report.setPlainText('This reference file is missing from the installation.')
+                body.addWidget(report, 1)
+            else:
+                following = self.index.item(self.index.currentRow()+1)
+                if following and following.data(Qt.UserRole):
+                    more = QPushButton(following.text() + '  →', objectName='photoControl')
+                    more.clicked.connect(lambda: self.index.setCurrentRow(self.index.currentRow()+1))
+                    body.addSpacing(6)
+                    body.addWidget(more, 0, Qt.AlignLeft)
+        if not topic or not topic.report:
+            body.addStretch()
+        self.scroll.setWidget(panel)
+        self.scroll.verticalScrollBar().setValue(0)
+
+    def open_page(self, topic):
+        self.owner.nav.setCurrentRow(topic.page)
+        if topic.section:
+            self.owner.section.setCurrentText(topic.section)

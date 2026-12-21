@@ -309,6 +309,17 @@ class Mission:
         out.mkdir(exist_ok=False)
         for name,s in self.edited().items(): (out/name).write_text(s,encoding='utf-8',newline='\n')
         return out
+    def edit_count(self):
+        """Count real edits, ignoring setting and roster buckets emptied by resets."""
+        from tti.qol import different
+        settings = sum(different(self, name, field) for name in self.changes
+                       for field in fields(self.scripts[name]))
+        added = sum(len(keys) for tables in self.additions.values() for keys in tables.values())
+        return (settings + added + int(self.use_saved != self.source.original) +
+                bool(self.zone_edit) + bool(self.wind) + len(self.disabled) +
+                len(self.options.changes) + len(self.weather.changes) +
+                len(self.ai.changes) + len(self.start_changes) + len(self.liveries.changes))
+
     def preset(self):
         return {'version':1,'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):

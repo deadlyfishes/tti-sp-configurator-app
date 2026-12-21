@@ -42,8 +42,8 @@ class PlayerTypesTest(unittest.TestCase):
         w = self.w
         before = w.model.preset()
         boxes = w.player_types.boxes
-        self.assertTrue(all(boxes[t].isVisible() for t in ('Attacker', 'CAP', 'Transport', 'Helo', 'WW2')))
-        w.table.selectRow(next(i for i, (_, cols, _) in enumerate(w.rows) if cols[-1] == 'CAP'))
+        self.assertTrue(all(boxes[t].isVisible() for t in ('Attacker', 'Fighter', 'Transport', 'Helicopter', 'WWII')))
+        w.table.selectRow(next(i for i, (_, cols, _) in enumerate(w.rows) if cols[-1] == 'Fighter'))
         boxes['Attacker'].click()
         self.assertEqual(w.table.currentRow(), -1)
         self.assertFalse(w.air_photo.isEnabled())
@@ -55,10 +55,10 @@ class PlayerTypesTest(unittest.TestCase):
         w.search.clear()
         w.player_types.all.click()
         self.assertEqual(len(self.visible()), len(w.model.slots))
-        boxes['WW2'].click()
+        boxes['WWII'].click()
         self.assertTrue(self.visible())
-        self.assertEqual({t for _, t in self.visible()}, {'WW2'})
-        boxes['WW2'].click()
+        self.assertEqual({t for _, t in self.visible()}, {'WWII'})
+        boxes['WWII'].click()
         self.assertEqual(len(self.visible()), len(w.model.slots))
         self.assertEqual(w.model.preset(), before)
 
@@ -85,7 +85,7 @@ class PlayerTypesTest(unittest.TestCase):
 
     def test_visible_only_and_export(self):
         w = self.w
-        w.player_types.boxes['Helo'].click()
+        w.player_types.boxes['Helicopter'].click()
         w.sort_column(5)
         helos = {s.group_id for s, _ in self.visible()}
         self.assertTrue(helos)

@@ -1,0 +1,115 @@
+import os
+import unittest
+from unittest.mock import patch
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from PySide6.QtCore import Qt, QEvent
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import QApplication, QMessageBox
+from app import Window, ROOT
+from tti.guide import SHOTS, Screenshot
+from tti.guide_content import chapters
+
+
+class GuideTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        cls.fixture = next((ROOT / 'tests/fixtures').glob('*.miz'))
+
+    def setUp(self):
+        self.w = Window()
+        self.w.resize(1280, 760)
+        self.w.show()
+        self.app.processEvents()
+
+    def tearDown(self):
+        self.w.close()
+        self.w.deleteLater()
+        self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+    def test_offline_guide_and_reports(self):
+        w = self.w
+        w.nav.setCurrentRow(1)
+        guide = w.doc
+        self.assertFalse(w.unload_button.isVisible())
+        self.assertEqual(guide.active, 'TTI Overview')
+        guide.search.setText('audit')
+        self.assertIsNone(guide.active)
+        guide.dev.click()
+        self.assertEqual(guide.active, 'Audit')
+        guide.search.setText('catalogue coverage')
+        self.assertEqual(guide.active, 'Catalogue coverage')
+        guide.dev.click()
+        self.assertIsNone(guide.active)
+        guide.search.setText('lfs.writedir')
+        self.assertEqual(guide.active, 'DCS file access')
+        self.assertFalse(any('briefing' in topic.title.lower() for _, topic in guide.entries))
+
+    def test_guide_covers_workspaces(self):
+        w = self.w
+        w.import_path(self.fixture)
+        pages = set()
+        for _, topic in chapters(w.model):
+            if topic.page is not None:
+                pages.add(topic.page)
+            if topic.shot:
+                self.assertFalse(QPixmap(str(SHOTS / (topic.shot + '.jpg'))).isNull(), topic.title)
+            if topic.title == 'Saved Games' and not w.model.source.issue:
+                self.assertIn(w.model.source.directory, ' '.join(value for _, value in topic.steps))
+                for name in w.model.scripts:
+                    self.assertIn(name, ' '.join(value for _, value in topic.steps))
+        self.assertEqual(pages, set(range(w.nav.count())) - {1})
+        w.nav.setCurrentRow(1)
+        guide = w.doc
+        guide.search.setText('nautical miles')
+        self.app.processEvents()
+        self.assertIsNotNone(guide.scroll.widget().findChild(Screenshot))
+        guide.open_page(guide.index.currentItem().data(Qt.UserRole))
+        self.assertEqual((w.nav.currentRow(), w.section.currentText()), (5, 'Distance bands'))
+
+    def test_cancel_discard_and_reopen(self):
+        w = self.w
+        w.import_path(self.fixture)
+        model = w.model
+        w.nav.setCurrentRow(2)
+        w.player_types.boxes['Helicopter'].click()
+        w.bulk_temperature('Hot')
+        self.assertGreater(model.edit_count(), 0)
+        w.modified.setChecked(True)
+        w.nav.setCurrentRow(1)
+        w.doc.dev.click()
+        w.doc.search.setText('Audit')
+        self.assertTrue(w.unload_button.isVisible())
+        with patch.object(QMessageBox, 'question', side_effect=[QMessageBox.Cancel, QMessageBox.Discard]) as ask:
+            w.unload_button.click()
+            self.assertIs(w.model, model)
+            self.assertTrue(w.model.start_changes)
+            self.assertEqual(ask.call_args.args[-1], QMessageBox.Cancel)
+            w.unload_button.click()
+        self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+        self.assertIsNone(w.model)
+        self.assertEqual(w.nav.currentRow(), 0)
+        self.assertFalse(w.header.isVisible())
+        self.assertFalse(w.modified.isChecked())
+        self.assertFalse(w.doc.dev.isChecked())
+        self.assertFalse(w.doc.search.text())
+        w.import_path(self.fixture)
+        w.nav.setCurrentRow(2)
+        self.assertFalse(w.player_types.selected())
+        self.assertEqual(w.model.edit_count(), 0)
+
+    def test_clean_unload_resets_views(self):
+        w = self.w
+        w.import_path(self.fixture)
+        w.nav.setCurrentRow(6)
+        w.section.setCurrentText('Traffic spawn pools')
+        w.nav.setCurrentRow(0)
+        w.overview_tabs.setCurrentIndex(1)
+        with patch.object(QMessageBox, 'question') as ask:
+            w.unload_mission()
+            ask.assert_not_called()
+        self.assertIsNone(w.model)
+        self.assertEqual(w.overview_tabs.currentIndex(), 0)
+        self.assertFalse(hasattr(w, 'roster_source'))
+        self.assertFalse(w.unload_button.isVisible())

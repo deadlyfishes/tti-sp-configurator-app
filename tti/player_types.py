@@ -9,8 +9,8 @@ from tti.unit_icons import unit_pixmap
 
 
 # Keep catalogue names intact so existing artwork and data packs still work.
-TYPES = {'CAP': 'CAP', 'Attacker': 'Attacker', 'Transport': 'Transport',
-         'Helicopter': 'Helo', 'WWII': 'WW2', 'Bomber': 'Bomber', 'Other': 'Other'}
+TYPES = {'CAP': 'Fighter', 'Attacker': 'Attacker', 'Transport': 'Transport',
+         'Helicopter': 'Helicopter', 'WWII': 'WWII', 'Bomber': 'Bomber', 'Other': 'Other'}
 
 
 def player_type(classification):

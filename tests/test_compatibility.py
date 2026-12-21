@@ -1,5 +1,5 @@
 import unittest
-from tti.compatibility import inspect,updates,version_key
+from tti.compatibility import VERSION,inspect,updates,version_key
 from tti.core import fields
 
 BLOCK="""tti_mission_version = "2.8.2a"
@@ -13,7 +13,8 @@ class CompatibilityTest(unittest.TestCase):
     def test_states(self):
         self.assertEqual(inspect(BLOCK).state,'Compatible test build')
         self.assertEqual(inspect(BLOCK.replace('TEST','RELEASE')).state,'Compatible')
-        self.assertEqual(inspect(BLOCK.replace('0.18','0.19')).state,'Update configurator')
+        self.assertEqual(inspect(BLOCK.replace('0.18',VERSION)).state,'Compatible test build')
+        self.assertEqual(inspect(BLOCK.replace('0.18','99.0')).state,'Update configurator')
         self.assertEqual(inspect(BLOCK.replace('format = 1','format = 0')).state,'Update mission')
         self.assertEqual(inspect(BLOCK.replace('format = 1','format = 2')).state,'Update configurator')
         self.assertEqual(inspect('--[[\n'+BLOCK+'\n]]').state,'Unverified')

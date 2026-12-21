@@ -1,4 +1,12 @@
-# TTI Mission Configurator v0.18k preview
+# TTI Mission Configurator v0.19 preview
+
+## What's new in v0.19
+
+Open **Documentation** before or after loading a mission. Start with TTI Overview, search by feature or file, and click a screenshot to enlarge it. **Open workspace** takes you to the relevant controls. **Developer mode** reveals the audit and catalogue snapshots for this session.
+
+**Unload mission** returns to the welcome screen without closing the configurator. Export first to keep your edits. The original MIZ and earlier exports stay on disk.
+
+Player Aircraft now shows **Fighter**, **Helicopter** and **WWII**. AI roles, data pack keys and Lua identifiers stay the same.
 
 ## Player Aircraft
 
@@ -98,7 +106,7 @@ The Player Aircraft detail panel uses 52 offline images for 64 simulator IDs. Cu
 
 Open **Weather & Time** for cloud thumbnails, manual weather, editable mission time and live or pasted METAR previews. Open **Aircraft Liveries** to choose a Blue or Red AI skin from the combined CJTF catalogue or type a custom ID. Use **Export MIZ** to save embedded changes. See the [workspace guide](reference/Weather%20and%20Liveries%20v0.15.txt) for coverage, limitations and data credits.
 
-Long dropdown choices wrap across lines. Section, documentation and spawn pool selectors also expand the selected label. Player Aircraft draws each start label once while keeping its text available for sorting and search.
+Long dropdown choices wrap across lines. Section and spawn pool selectors also expand the selected label. Player Aircraft draws each start label once while keeping its text available for sorting and search.
 
 ## Windows quick start
 1. Install Python 3.12 (64-bit) with the Python launcher.
@@ -159,7 +167,7 @@ All 70 client aircraft in the supplied Georgian Coast mission are individually s
 General Mission Settings includes era and shared controls. Air-to-Air Missions contains A2A settings, AI skill, EWR and aircraft spawn pools. Air-to-Ground Missions contains ground settings, distance bands, objectives and ground spawn pools. Random Air Traffic retains settings and pools; Carrier Settings includes moving-carrier reference controls. CTLD & CSAR includes logistics controls and era-specific hostile rosters. No settings values or template names are altered by navigation.
 
 Select a player aircraft or any roster unit, then click **Change photo…** and choose a local JPEG, PNG, WebP or BMP. The image is resized and stored as JPEG inside the data pack. Save data pack (default TTI-data.json in tti_configurator_data or beside app.py) to persist and share your photos; Load data pack imports them. In the data pack editor, select a row on Units and click Import photo for selected unit, or choose Automatic / default to return to the built-in photo. Only choose images you have rights to redistribute. Imported photos are marked as user-supplied. JSON has no executable or mission content. Existing schema-1 packs are accepted. No internet is required at runtime.
-Additional individually licensed Wikimedia and public-domain DVIDS imagery is bundled. See Photo credits and Catalogue coverage in Documentation.
+Additional individually licensed Wikimedia and public-domain DVIDS imagery is bundled. See Photo credits in Documentation. Catalogue coverage is under Developer mode.
 
 ### v0.9 — mission workflow and QoL
 - The bundled TTI-data.json comes from the user's uploaded schema-1 pack: all 401 unit records and 353 setting names are unchanged; all 353 descriptions were revised. The separate data pack is identical to the bundled file. Back up your existing data pack before replacing it. No photos or era overrides were replaced.
@@ -234,7 +242,7 @@ Five original DCS World screenshots by **deadlyfishes** join the four public-dom
 The aircraft detail panels now include supplied La-7 and XF-104 images. The XF-104 illustrates the Starfighter family for F-104G. Custom photos still take priority. Image authorship and redistribution terms were not supplied.
 
 ## v0.13f
-Player Aircraft uses TTI recommendations for 64 DCS aircraft types. See Aircraft Eras in Documentation. A custom data pack can override these labels. Unlisted types retain the previous fallback. The recommendations do not restrict slots or modify AI spawn pools.
+Player Aircraft uses TTI recommendations for 64 DCS aircraft types. See Player Aircraft in Documentation. A custom data pack can override these labels. Unlisted types retain the previous fallback. The recommendations do not restrict slots or modify AI spawn pools.
 
 ## v0.14
 See [Operations guide](reference/Operations-v0.14.txt) for RAT filters, wind over deck, Blue and Red AI liveries, and hot or cold player starts.

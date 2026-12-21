@@ -3,7 +3,7 @@ import re,sys,json,pathlib,traceback
 from PySide6.QtCore import Qt, QSize, QTimer
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import *
-from tti.core import Mission,fields,quote,unquote,ROOT,REF
+from tti.core import Mission,fields,quote,unquote,ROOT
 from tti.presentation import human,choices,display,aircraft
 from tti.rosters import pool_name,pool_side
 from tti.operations import rat_group, rat_side, WIND, Liveries
@@ -171,8 +171,27 @@ class DefenseCombo(MenuCombo):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__(); self.model=None; self.rows=[]; self.pack=empty(); self.collapsed=set(); self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}'); self.resize(1350,820)
+        super().__init__()
+        self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
+        self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
+        self.pack = empty()
+        # A sidecar data pack works with both source and PyInstaller builds.
+        sidecar=data_pack_path()
+        if sidecar.is_file():
+            try:self.pack=load(sidecar)
+            except Exception as e:self.statusBar().showMessage("Data pack ignored: "+str(e))
+        self.build_workspace()
+
+    def build_workspace(self):
+        self.model = None
+        self.rows = []
+        self.collapsed = set()
+        self.era_index = {}
+        self.mission_identity = None
+        self.briefing_data = self.briefing_source = None
+        self.selected_unit = None
+        self.__dict__.pop('roster_source', None)
         self.deck=FlightDeck()
         self.setCentralWidget(self.deck)
         layout=QHBoxLayout(self.deck)
@@ -234,11 +253,17 @@ class Window(QMainWindow):
         self.current_era_combo = MenuCombo()
         for k,v in ERAS.items():self.current_era_combo.addItem(v,k)
         self.current_era_combo.setEnabled(False); self.current_era_combo.currentIndexChanged.connect(self.change_current_era); era_box.addWidget(self.current_era_combo); hh.addLayout(era_box)
+        self.unload_button = QPushButton('Unload mission')
+        self.unload_button.setToolTip('Close this mission and return to the welcome screen.')
+        self.unload_button.clicked.connect(self.unload_mission)
+        hh.insertWidget(hh.count()-1, self.unload_button)
         self.header=header; main.addWidget(header)
         shadow(header)
         top=QHBoxLayout(); self.title=label('Mission overview','heading'); top.addWidget(self.title,1)
+        self.mission_actions = []
         for name,fn in [('Load preset',self.load),('Save preset',self.save),('Export Saved Games',self.saved),('Export MIZ',self.export)]:
             b=QPushButton(name); b.clicked.connect(fn); top.addWidget(b)
+            self.mission_actions.append(b)
             if name=='Export MIZ':
                 b.setObjectName('primary')
                 shadow(b, 10, 2)
@@ -323,7 +348,7 @@ class Window(QMainWindow):
             self.overview_tabs.addTab(panel,title)
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
-        self.player_resize = QTimer(self, singleShot=True, interval=50)
+        self.player_resize = QTimer(self.deck, singleShot=True, interval=50)
         self.player_resize.timeout.connect(self.resize_player_rows)
         self.table.horizontalHeader().sectionResized.connect(self.schedule_player_resize)
         self.table.setItemDelegateForColumn(3, StartCellDelegate(self.table))
@@ -332,7 +357,9 @@ class Window(QMainWindow):
         self.table.horizontalHeader().setSectionsClickable(True)
         self.table.horizontalHeader().sectionClicked.connect(self.sort_column)
         self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
-        self.doc=QWidget(); dl=QVBoxLayout(self.doc); self.docs=SectionCombo(); self.docs.addItems([p.name for p in sorted(REF.glob('*.txt'))]); dl.addWidget(self.docs); self.doc_text=QPlainTextEdit(); self.doc_text.setReadOnly(True); dl.addWidget(self.doc_text); self.docs.currentTextChanged.connect(self.show_doc); self.docs.setCurrentText('00 - Persistence setup (v0.9).txt'); self.stack.addWidget(self.doc); self.show_doc(self.docs.currentText())
+        from tti.guide import Guide
+        self.doc = Guide(self)
+        self.stack.addWidget(self.doc)
         self.roster_page=QWidget(); rl=QVBoxLayout(self.roster_page); rl.setContentsMargins(0,0,0,0)
         self.pool=SectionCombo()
         pool_bar=QHBoxLayout()
@@ -370,11 +397,7 @@ class Window(QMainWindow):
         self.band_editor = BandEditor(self)
         self.stack.addWidget(self.band_editor)
         self.nav.setCurrentRow(0)
-        # A sidecar data pack works with both source and PyInstaller builds.
-        sidecar=data_pack_path()
-        if sidecar.is_file():
-            try:self.pack=load(sidecar)
-            except Exception as e:self.statusBar().showMessage("Data pack ignored: "+str(e))
+
     def mission_key(self):
         return self.mission_identity[0]+' | '+self.mission_identity[2]
     def mission_pixmap(self):
@@ -462,6 +485,28 @@ class Window(QMainWindow):
     def open(self):
         p,_=QFileDialog.getOpenFileName(self,'Import TTI mission','','DCS mission (*.miz)')
         if p: self.run(lambda:self.import_path(p))
+    def unload_mission(self):
+        if not self.model:
+            return
+        if self.model.edit_count():
+            decision = QMessageBox.question(
+                self, 'Unload mission', 'Discard edits and return to the welcome screen?\n\n'
+                'Changes in this session will be cleared. Your original mission and any exports will stay on disk.',
+                QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Cancel)
+            if decision != QMessageBox.Discard:
+                return
+        self.weather_panel.cancel()
+        if self.ai_panel.reference:
+            self.ai_panel.reference.close()
+        # Recreate all bound panels together. Keep this window and its custom
+        # data pack, and drop mission-specific timers, filters and callbacks.
+        self.player_resize.stop()
+        old = self.takeCentralWidget()
+        old.hide()
+        old.deleteLater()
+        self.build_workspace()
+        self.statusBar().showMessage('Mission unloaded', 3500)
+
     def import_path(self,p):
         m=Mission(p)
         if self.ai_panel.reference:
@@ -472,6 +517,7 @@ class Window(QMainWindow):
             self.livery_panel.deleteLater()
             self.livery_panel = None
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
+        self.overview_tabs.setCurrentIndex(0)
         self.nav.setCurrentRow(0); self.page(0)
         self.player_types.clear()
     def updates(self):
@@ -514,7 +560,7 @@ class Window(QMainWindow):
         image.setToolTip(self.image_credit())
         line.addWidget(image)
         info=QVBoxLayout()
-        info.addWidget(label('MISSION BRIEFING','kicker'))
+        info.addWidget(label('LOADED MISSION','kicker'))
         loaded=label(m.path.name)
         loaded.setToolTip(str(m.path))
         info.addWidget(loaded)
@@ -537,7 +583,7 @@ class Window(QMainWindow):
         self.ov.addWidget(hero)
         if m:
             metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
-            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES',int(m.use_saved!=m.source.original)+bool(m.zone_edit)+len(m.options.changes)+len(m.weather.changes)+len(m.ai.changes)+len(m.start_changes)+len(m.liveries.changes)+bool(m.wind)+sum(different(m,n,f) for n,s in m.scripts.items() for f in fields(s))+len(m.disabled)+sum(len(k) for pools in m.additions.values() for k in pools.values()))]:
+            for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES', m.edit_count())]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'metricLabel')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
@@ -679,8 +725,6 @@ class Window(QMainWindow):
                 for era in ERAS.values():
                     if t.endswith(era.replace(' ','').upper()):self.era.setCurrentText(era);break
             self.refresh_page();self.pool.setCurrentIndex(self.pool.findData(t))
-    def show_doc(self,n):
-        if n:self.doc_text.setPlainText((REF/n).read_text(encoding='utf-8-sig'))
     def sort_rosters(self, order):
         if order == 0:
             self.refresh_roster()
@@ -794,8 +838,10 @@ class Window(QMainWindow):
         self.deck.update()
         self.header.setVisible(bool(self.model))
         self.sync_source(i)
-        self.actions_bar.setVisible(bool(self.model) or i!=0)
-        self.subtitle.setVisible(i!=0)
+        for action in self.mission_actions:
+            action.setVisible(bool(self.model) and i != 1)
+        self.actions_bar.setVisible(i != 1 and (bool(self.model) or i != 0))
+        self.subtitle.setVisible(i not in (0,1))
         self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,13,14))
         self.stack.show()
         self.sync_header()
@@ -829,7 +875,9 @@ class Window(QMainWindow):
         if i==0:
             self.subtitle.setText('Configure your mission and export a new copy. Original files stay untouched.'); self.stack.setCurrentIndex(0); self.refresh_overview(); return
         if i==1:
-            self.subtitle.setText('Original TTI documentation.'); self.stack.setCurrentIndex(2); return
+            self.stack.setCurrentWidget(self.doc)
+            self.doc.sync()
+            return
         if not self.model:self.stack.setCurrentIndex(0); return
         if i==14:
             self.subtitle.setText('Choose which DCS settings to enforce when you export the MIZ.')
@@ -996,7 +1044,7 @@ class Window(QMainWindow):
         if i == 2:
             header.moveSection(header.visualIndex(5), 2)
         header.setStretchLastSection(i != 2)
-        widths = (82, 178, 82, 140, 146, 112) if i == 2 else (220, 245, 120)
+        widths = (82, 178, 82, 140, 146, 125) if i == 2 else (220, 245, 120)
         for column, width in enumerate(widths):
             self.table.setColumnWidth(column, width)
         if i == 2:
@@ -1367,7 +1415,7 @@ class Window(QMainWindow):
         box.setInformativeText(
             '1. Before loading external settings, enable the file access used for TTI persistence '
             'in DCS Scripts\\MissionScripting.lua (desanitization). The default loader needs '
-            'lfs.writedir() and dofile. See Documentation → 01 - Saved Games setup. '
+            'lfs.writedir() and dofile. See Documentation → DCS file access. '
             'Only run trusted scripts. This app never changes DCS security settings. '
             'Saving mission progress is optional.\n\n'
             '2. Click Export Saved Games and select the parent profile folder. '

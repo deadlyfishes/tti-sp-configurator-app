@@ -52,7 +52,7 @@ def player_picture(pack, aircraft):
                 with ZipFile(ROOT/'player-photos.zip') as archive:
                     pixmap = QPixmap()
                     if pixmap.loadFromData(archive.read(filename)):
-                        return pixmap, 'Family reference photo • '+source+'\nSee Player-aircraft-photos in Documentation.'
+                        return pixmap, 'Family reference photo • '+source+'\nSee Player aircraft photos in Documentation.'
             except (OSError, KeyError, BadZipFile):
                 pass
     path, entry = picture(pack, aircraft, 'air')
