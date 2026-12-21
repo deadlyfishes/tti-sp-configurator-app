@@ -32,13 +32,16 @@ def test_reserved_name():
         shutil.copy2(root / DATA / HELPER, work / HELPER)
         archive = work / 'update.zip'
         with ZipFile(archive, 'w') as z:
+            # A flat package is identified by the top-level executable.
+            z.writestr(EXE, b'MZfixture')
             z.writestr(DATA + '/valid.txt', 'ok')
             z.writestr(DATA + '/NUL.txt', 'invalid')
         result = subprocess.run([str(work / HELPER), '0', '999.0', sha(archive)],
                                 cwd=work, timeout=60)
         assert result.returncode == 1
+        error = (work / 'error').read_text(encoding='utf-8')
+        assert error == 'Unsafe path in the update ZIP.', error
         assert (work / 'new' / DATA / 'valid.txt').read_text() == 'ok'
-        assert (work / 'error').read_text() == 'Unsafe path in the update ZIP.'
         assert not (work / 'prepared').exists()
     print('Packaged helper accepted a normal path and blocked a reserved device name.')
 
