@@ -37,10 +37,10 @@ def build_setup():
               '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:Microsoft.CSharp.dll']
     setup = out / 'TTI-Mission-Configurator-Setup.exe'
     subprocess.run([*common, '/target:winexe', '/win32icon:'+str(icon), '/out:'+str(setup),
-                    'installer/Package.cs', 'installer/Setup.cs'], check=True)
+                    str(Path(__file__).with_name('Package.cs')), str(Path(__file__).with_name('Setup.cs'))], check=True)
     tests = work / 'Tests.exe'
     subprocess.run([*common, '/target:exe', '/out:'+str(tests),
-                    'installer/Package.cs', 'installer/Tests.cs'], check=True)
+                    str(Path(__file__).with_name('Package.cs')), str(Path(__file__).with_name('Tests.cs'))], check=True)
     print('Setup size:', setup.stat().st_size, 'bytes')
     return tests
 
