@@ -282,8 +282,12 @@ class Window(QMainWindow):
         fl.addWidget(self.rat_side)
         fl.addWidget(self.rat_era)
         fl.addWidget(self.wind_button)
-        self.band_button=QPushButton('Visualize distance bands…',objectName='primary')
+        self.band_button=QPushButton('Open full map…',objectName='primary')
         self.band_button.clicked.connect(self.show_bands)
+        self.band_table = QPushButton('Settings table')
+        self.band_table.setCheckable(True)
+        self.band_table.toggled.connect(self.refresh_page)
+        fl.addWidget(self.band_table)
         fl.addWidget(self.band_button)
         fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
         self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
@@ -349,6 +353,9 @@ class Window(QMainWindow):
         from tti.zone_ui import ZonePanel
         self.zone_panel=ZonePanel()
         self.stack.addWidget(self.zone_panel)
+        from tti.band_editor import BandEditor
+        self.band_editor = BandEditor(self)
+        self.stack.addWidget(self.band_editor)
         self.nav.setCurrentRow(0)
         # A sidecar data pack works with both source and PyInstaller builds.
         sidecar=data_pack_path()
@@ -634,6 +641,9 @@ class Window(QMainWindow):
             _,n,k=target;p,sec=location(n,k)
             if p==6:self.rat_side.setCurrentText(rat_side(k))
             self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec));self.refresh_page()
+            if self.stack.currentWidget()==self.band_editor:
+                self.band_editor.focus_key(k)
+                return
             if self.stack.currentWidget()==self.roster_page:
                 dest='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
                 for i in range(self.pool.count()):
@@ -775,7 +785,10 @@ class Window(QMainWindow):
         self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
         self.rat_side.setVisible(i==6)
         self.rat_era.setVisible(i==6 and self.is_roster())
-        self.band_button.setVisible(i==5 and self.section.currentText()=='Distance bands' and self.model is not None)
+        bands = i==5 and self.section.currentText()=='Distance bands' and self.model is not None
+        self.band_button.setVisible(bands)
+        self.band_table.setVisible(bands)
+        self.band_table.setText('Visual editor' if self.band_table.isChecked() else 'Settings table')
         self.wind_button.setVisible(i==7)
         self.wind_button.setEnabled(bool(self.model))
         self.wind_button.setText('Wind over deck • edited' if self.model and self.model.wind else 'Wind over deck…')
@@ -864,6 +877,14 @@ class Window(QMainWindow):
                 except (ValueError,KeyError,IndexError):
                     note='TIC zones could not be checked.'
                 self.subtitle.setText('Select one or more spawn references. '+note if self.rows else 'This mission has no Troops in Contact settings. Open a mission with TIC settings in Mission Settings.lua.')
+        if bands and not self.band_table.isChecked():
+            if self.band_editor.bind(self.model, self.rows):
+                self.table.blockSignals(False)
+                self.stack.setCurrentWidget(self.band_editor)
+                self.subtitle.setText('Drag either handle to set a limit or move the colored bar to shift the whole range. Any zone ignores both limits.')
+                self.update_collapse()
+                return
+            self.band_table.hide()
         self.table.setColumnCount(len(headers)); self.table.setHorizontalHeaderLabels(headers); self.table.setRowCount(len(self.rows)); self.table.verticalHeader().setDefaultSectionSize(36 if i==2 else 39); self.table.setIconSize(QSize(76,32))
         self.order_rows(i)
         for r,(obj,cols,n) in enumerate(self.rows):
@@ -1050,13 +1071,17 @@ class Window(QMainWindow):
         self.model.disabled={s.group_id for s in self.model.slots if s.safe and not enabled}
         self.page(2,False)
     def filter(self,s):
+        if hasattr(self,'band_editor') and self.stack.currentWidget()==self.band_editor:
+            self.band_editor.filter()
+            return
         if hasattr(self,'roster_page') and self.stack.currentWidget()==self.roster_page:self.refresh_roster(); return
         for r,(obj,cols,n) in enumerate(self.rows):
             self.table.setRowHidden(r,(not n and self.class_filter.currentText() not in ('All classifications',self.player_class(obj))) or s.casefold() not in (' '.join(cols)+' '+getattr(obj,'key','')).casefold() or (n and not self.advanced.isChecked() and advanced(obj.key)) or (self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes)))
     def store(self,n,obj,val):
         self.model.changes.setdefault(n,{})[obj.line]=val
         if not different(self.model,n,obj):reset_field(self.model,n,obj)
-        self.apply_dependencies()
+        if self.stack.currentWidget()!=self.band_editor:
+            self.apply_dependencies()
         if obj.key=="mission_era":self.sync_header()
         if self.modified.isChecked() and self.stack.currentWidget()==self.table_page:self.filter(self.search.text())
         self.statusBar().showMessage('Unsaved configuration edits • export a new mission when ready')
@@ -1124,6 +1149,9 @@ class Window(QMainWindow):
         self.convoy_layout.addRow(label('Friendly convoy quantity and reinforcement roster are not exposed in the supplied settings. Reinforcement quantities are editable.','muted'))
     def reset_selected(self):
         if not self.model:return
+        if self.stack.currentWidget()==self.band_editor:
+            self.band_editor.reset()
+            return
         if self.stack.currentWidget()==self.roster_page:
             n,t=self.roster_source,self.pool.currentData()
             if not t:return
@@ -1173,6 +1201,10 @@ class Window(QMainWindow):
             if p==6:self.rat_side.setCurrentText(rat_side(k))
             dialog.accept(); self.advanced.setChecked(True); self.modified.setChecked(False)
             self.nav.setCurrentRow(p); self.section.setCurrentText(sec); self.collapsed.discard((p,sec)); self.refresh_page()
+            if self.stack.currentWidget()==self.band_editor:
+                self.search.clear()
+                self.band_editor.focus_key(k)
+                return
             if self.stack.currentWidget()==self.roster_page and sec=='Convoy settings & rosters':
                 target='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
                 for i in range(self.pool.count()):

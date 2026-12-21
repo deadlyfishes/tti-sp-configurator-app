@@ -35,6 +35,8 @@ class GuiSmoke(unittest.TestCase):
         self.assertEqual({k:v for k,v in w.model.edited().items() if k!='Mission Era.lua'},{k:v for k,v in before.items() if k!='Mission Era.lua'})
         w.current_era_combo.setCurrentIndex(w.current_era_combo.findData('cold_war'))
         w.nav.setCurrentRow(5); w.section.setCurrentText('Distance bands')
+        self.assertIs(w.stack.currentWidget(), w.band_editor)
+        w.band_table.click()
         row=next(i for i,(f,_,n) in enumerate(w.rows) if f.key=='MR_MissionDist_Min')
         from PySide6.QtWidgets import QSpinBox
         w.table.cellWidget(row,0).findChild(QSpinBox).setValue(25)

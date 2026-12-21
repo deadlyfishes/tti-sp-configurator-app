@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.18i preview
+# TTI Mission Configurator v0.18j preview
 
 ## Georgian Coast v2.8.2a TEST v5
 
@@ -69,7 +69,9 @@ Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for 
 
 Existing unrecognized values are preserved. The extended F10 editor and Supercarrier IMC switch are not implemented. Non-auto spotting dot values are shown by DCS number because their individual labels could not be verified.
 
-**Air-to-Ground Missions → Distance bands** uses numeric NM fields. Choose **Visualize distance bands** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
+**Air-to-Ground Missions → Distance bands** opens a visual editor with a live map. Drag either handle or enter an exact minimum or maximum in nautical miles. Drag the colored bar to move both limits together. Each slider uses its own labeled scale. Drag the maximum to the right edge and release to expand the scale, or type a larger value. Select **Any zone** to ignore the limits while retaining both values. **Reset** restores the imported band and its checkbox.
+
+Counts show mission zone centers inside each range before runtime exclusions such as active or completed missions. Use **Settings table** for the original fields, or **Open full map** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
 
 Easy, Hard and SEAD use `mainBlueAirbase`. Helicopter and Infantry use `mainBlueAirbase_helo` when available, otherwise the main reference. A nearby airfield supplies the label. If the main reference is absent, the map can use a marked player airfield estimate. Distances use DCS grid coordinates. The offline coastline is approximate and may omit small islands or inland water. Confirm terrain and placement in the DCS Mission Editor.
 

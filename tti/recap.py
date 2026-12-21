@@ -8,6 +8,7 @@ from tti.presentation import human,display
 from tti.datapack import setting
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
+BAND_NAMES = [('MR','Easy ground'),('AG','Hard ground'),('SEAD','SEAD'),('AGH','Helicopter'),('INF','Infantry')]
 PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground mission zones',14:'Standard Mission Options'}
 @dataclass
 class Entry:
@@ -105,7 +106,7 @@ def snapshot(model,pack):
         if old!=new:note+='\nAdded: '+(', '.join(sorted(new-old)) or 'None')+'\nRemoved: '+(', '.join(sorted(old-new)) or 'None')
         entries.append(Entry(p,sec,pool_name(t)+' — '+n.removesuffix('.lua'),f'{len(old)} templates',count,note,('pool',n,t),old!=new))
     bands=[]
-    for pre,name in [('MR','Easy ground'),('AG','Hard ground'),('SEAD','SEAD'),('AGH','Helicopter'),('INF','Infantry')]:
+    for pre,name in BAND_NAMES:
         try:
             lo=float(vals[pre+'_MissionDist_Min']); hi=float(vals[pre+'_MissionDist_Max'])
             bands.append((name,lo,hi,vals.get('randomAnyZone_'+pre)=='true'))

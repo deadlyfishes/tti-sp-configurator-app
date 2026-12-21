@@ -1,0 +1,130 @@
+import os
+import unittest
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from zipfile import ZipFile
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from PySide6.QtCore import Qt, QPoint
+from PySide6.QtTest import QTest
+from app import Window, QApplication, ROOT
+from tti.core import Mission
+from tti.recap import snapshot
+
+
+class BandTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        cls.w = Window()
+        cls.w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+        cls.w.resize(1650, 995)
+        cls.w.show()
+        cls.editor = cls.w.band_editor
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.w.model.changes.clear()
+        cls.w.close()
+
+    def setUp(self):
+        w = self.w
+        w.model.changes.clear()
+        w.search.clear()
+        w.modified.setChecked(False)
+        w.band_table.setChecked(False)
+        w.nav.setCurrentRow(5)
+        w.section.setCurrentText('Distance bands')
+        w.refresh_page()
+        self.app.processEvents()
+        self.assertIs(w.stack.currentWidget(), self.editor)
+        self.row = self.editor.rows['MR']
+        self.assertEqual(self.row.values(), (16, 60, False))
+
+    def drag(self, start, end):
+        slider = self.row.slider
+        a, b = [QPoint(round(slider.x(v)), 13) for v in (start, end)]
+        QTest.mousePress(slider, Qt.LeftButton, pos=a)
+        QTest.mouseMove(slider, b)
+        QTest.mouseRelease(slider, Qt.LeftButton, pos=b)
+        self.app.processEvents()
+
+    def test_handles_bar_and_map(self):
+        self.drag(16, 23)
+        self.drag(60, 70)
+        self.assertEqual(self.row.values(), (23, 70, False))
+        self.drag(40, 50)
+        self.assertEqual(self.row.values(), (33, 80, False))
+        self.assertIn(('Easy ground', 33, 80, False), self.editor.map.bands)
+        self.assertEqual(self.editor.map.bands, snapshot(self.w.model, self.w.pack)[1])
+        self.assertIn('MR_MissionDist_Min = 33', self.w.model.edited()['Mission Settings.lua'])
+        self.drag(33, 90)
+        self.assertEqual(self.row.values(), (80, 80, False))
+        self.drag(80, 25)
+        self.assertEqual(self.row.values(), (25, 80, False))
+        self.drag(80, 100)
+        self.assertGreater(self.row.slider.limit, 100)
+
+    def test_center_rounding_and_coarse_scale_click(self):
+        self.row = self.editor.rows['SEAD']
+        self.row.slider.setFixedWidth(458)
+        try:
+            self.row.high.setValue(350)
+            self.drag(350, 354)
+            self.assertEqual(self.row.high.value(), 354)
+            self.row.high.setValue(1950)
+            self.drag(1950, 1950)
+            self.assertEqual(self.row.high.value(), 1950)
+        finally:
+            self.row.slider.setMinimumWidth(160)
+            self.row.slider.setMaximumWidth(16777215)
+
+    def test_random_filter_and_reset(self):
+        self.row.high.setValue(75)
+        self.row.any_zone.click()
+        self.assertFalse(self.row.slider.isEnabled())
+        self.assertFalse(self.row.low.isEnabled())
+        self.assertNotIn('Easy ground', self.editor.map.visible_bands)
+        self.row.any_zone.click()
+        self.assertEqual(self.row.values(), (16, 75, False))
+        self.w.modified.setChecked(True)
+        self.assertTrue(self.editor.rows['SEAD'].isHidden())
+        self.assertFalse(self.row.isHidden())
+        self.row.reset.click()
+        self.assertEqual(self.row.values(), (16, 60, False))
+        self.assertTrue(self.row.isHidden())
+        self.w.modified.setChecked(False)
+        self.w.search.setText('MR_MissionDist_Max')
+        self.assertFalse(self.row.isHidden())
+        self.assertTrue(self.editor.rows['AG'].isHidden())
+
+    def test_table_and_precision(self):
+        self.row.low.setValue(20.5)
+        self.row.high.setValue(502)
+        self.assertGreaterEqual(self.row.slider.limit, 502)
+        self.w.band_table.click()
+        self.assertIs(self.w.stack.currentWidget(), self.w.table_page)
+        self.w.band_table.click()
+        self.assertEqual(self.row.values(), (20.5, 502, False))
+        self.row.low.setValue(600)
+        self.assertEqual(self.row.low.value(), self.row.high.value())
+        self.w.reset_selected()
+        self.assertEqual(self.row.values(), (16, 60, False))
+
+    def test_preset_and_exports(self):
+        self.row.low.setValue(27)
+        self.editor.rows['INF'].any_zone.click()
+        model = self.w.model
+        preset = model.preset()
+        model.changes.clear()
+        model.load_preset(preset)
+        with TemporaryDirectory() as folder:
+            saved = model.save_games(Path(folder))
+            self.assertIn('MR_MissionDist_Min = 27', (saved/'Mission Settings.lua').read_text(encoding='utf-8'))
+            path = Path(folder)/'bands.miz'
+            model.export(path)
+            with ZipFile(model.path) as a, ZipFile(path) as b:
+                changed = [name for name in a.namelist() if a.read(name) != b.read(name)]
+                self.assertEqual(len(changed), 1)
+            other = Mission(path)
+            self.assertEqual(snapshot(other, self.w.pack)[1], self.editor.map.bands)
