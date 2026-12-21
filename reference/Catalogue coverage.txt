@@ -1,21 +1,19 @@
-Declared database templates: 786
-Unique roster settings identifiers: 442
-Unmatched settings identifiers: 9
-Unmatched active identifiers: 3
-Distinct family photos: 49
-Declared templates with family photo: 131
-Player aircraft types with family photo: 52 / 63
-Client slots with family photo: 59 / 70
+Georgian Coast v2.8.2a TEST v5
 
-Missing declarations, not eligible for new additions (original settings preserved):
-blue_cap_mf1_bd [enabled in at least one supplied pool]
-blue_cas_mf1_bd [commented only]
-blue_cas_su24m [commented only]
-blue_cas_su34 [commented only]
-blue_cas_wingloong [commented only]
-blue_helo_ah64a [commented only]
-red_cap_la7 [enabled in at least one supplied pool]
-red_helo_ah64a [enabled in at least one supplied pool]
-red_transport_il76 [commented only]
+791 declared database templates
+444 distinct roster identifiers
+0 unresolved active roster identifiers
+230 AI payload groups, of which 228 are visible after filtering initialization templates
 
-Origin/classification coverage is partial. Photos are family references; exact variants may differ. Custom photos may be imported or replaced via the GUI.
+Restored entries include red_cap_la7 and blue_cap_mf1_bd. The corrected Blue PGZ09 identifier is blue_aa_aaa_pgz09. The Apache pools use the available AH-64D.
+
+Seven unavailable identifiers appear only in comments.
+blue_cas_mf1_bd
+blue_cas_su24m
+blue_cas_su34
+blue_cas_wingloong
+blue_helo_ah64a
+red_helo_ah64a
+red_transport_il76
+
+Availability depends on the loaded mission. Use Validate mission to review active references and Zeus Commands Workshop to look up exact identifiers.

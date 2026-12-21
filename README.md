@@ -1,4 +1,14 @@
-# TTI Mission Configurator v0.18h preview
+# TTI Mission Configurator v0.18i preview
+
+## Georgian Coast v2.8.2a TEST v5
+
+Use **Mission Overview → Validate mission** to check for active roster entries with missing templates, repeated air group indices, conflicting TEST revisions and known settings overrides in older scripts. Notices leave the original mission intact. Install the audited mission scripts in the MIZ to get the runtime fixes. Rebuilding the editor alone cannot update scripts inside existing missions.
+
+Under **Air-to-Ground Missions → Mission settings**, each airbase defense group has its own switch. Turn on **Advanced settings** to choose Blue defense templates for each era. Hover over a selection to see the exact Lua identifier.
+
+AI Aircraft Loadouts uses the group name even when multiple groups share a unit name. The TEST v5 database includes the Red La-7 and Blue Mirage F1BD. The original payload fields determine which edits are available. Disabled AH-64A references can stay in older pools, but a preset cannot enable a template absent from the mission.
+
+## Earlier appearance updates
 
 Fighter, WWII and attacker icons now use the selected PNG artwork in `assets/classes/`. The OH-58D Kiowa Warrior lists the United States. Multi-country origins display one country per line. Keep using slashes in the data pack editor, for example `China / Pakistan`.
 
@@ -18,7 +28,7 @@ v0.18e introduces new unit icons and separates large bombers, WWII combat aircra
 
 ## Troops in Contact
 
-Open **Air-to-Ground Missions → Troops in Contact** in TEST v3. Automatic events and the F10 force-start menu work independently. Set the time between attempts, simultaneous event limit, aircraft distances, infantry counts, squad separation and smoke markers. Equal minimum and maximum values give a fixed interval, distance or count.
+Open **Air-to-Ground Missions → Troops in Contact** in TEST v3 and later. Automatic events and the F10 force-start menu work independently. Set the time between attempts, simultaneous event limit, aircraft distances, infantry counts, squad separation and smoke markers. Equal minimum and maximum values give a fixed interval, distance or count.
 
 Select at least one spawn reference. Each event picks a reference. **PLAYER** uses an active Blue player’s current position. **POINT** uses the first Blue player’s spawn. **ZONE** ignores distance limits and requires a trigger zone such as `TroopsInContactZone-1`. Ordinary `MissionZone-#` triggers do not count. The supplied Georgian Coast TEST v3 mission defaults to PLAYER and has no TIC zones.
 
@@ -34,12 +44,12 @@ Keep the following block at the end of the embedded `l10n/DEFAULT/Mission Settin
 -- TTI Mission Configurator compatibility (maintainer only)
 tti_mission_version = "2.8.2a"
 tti_mission_status = "TEST"
-tti_mission_revision = 2
+tti_mission_revision = 5
 tti_configurator_min_version = "0.18"
 tti_configurator_format = 1
 ```
 
-1. For TEST v3, change only the revision to 3. Use RELEASE and revision 0 for the final build. Keep the version at 2.8.2a for this cycle.
+1. For each TEST build, match the revision to the filename. Use RELEASE and revision 0 for the final build. Keep the version at 2.8.2a for this cycle.
 2. Raise the minimum only when a mission needs a newer configurator. Bump the format only for incompatible changes to how settings are read or written. Add support for a new format in the app before shipping it.
 3. Update `versions.json` on main when publishing builds. Set `mission_test` to the latest test version and revision, or null. Set `mission_release` to the public version string once confirmed. Set `configurator` to the latest source version.
 4. **Check for updates** requests the public GitHub latest release tag and the version manifest only when clicked. It sends no MIZ data. Test revisions are compared only for test missions. No downloads or installations happen automatically. Local compatibility remains available offline.

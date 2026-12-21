@@ -293,6 +293,7 @@ red_cap_bf109
 red_cap_fw190
 red_cap_i16
 red_cap_mosquito
+red_cap_la7
 
 red_antiship_tu22m3
 red_antiship_tu42
@@ -321,7 +322,6 @@ red_bomber_route_tu95ms
 red_helo_mi28n
 red_helo_ka50
 red_helo_ah64d
-red_helo_ah64a
 red_helo_ah1w
 red_helo_sa342mis
 red_helo_ch74d

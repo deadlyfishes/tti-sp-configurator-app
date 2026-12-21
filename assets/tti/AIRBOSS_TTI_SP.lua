@@ -32,16 +32,16 @@ if carrierCvnExist == true then
 
 BASE:I(cloudBase) 
 BASE:I(weatherVisibility )
-if weatherVisibility > 5 
-then
-	if cloudBase > 3000
-		then airbossCASE = 1
-	
-	elseif cloudBase < 3000 and cloudBase >1000
-		then airbossCASE = 2
-	end
-else 
-airbossCASE = 3
+if type(weatherVisibility) == "number" and weatherVisibility > 5 and type(cloudBase) == "number" then
+    if cloudBase > 3000 then
+        airbossCASE = 1
+    elseif cloudBase > 1000 then
+        airbossCASE = 2
+    else
+        airbossCASE = 3
+    end
+else
+    airbossCASE = 3
 end
 
 if force_airboss_case == true then
@@ -96,7 +96,7 @@ carrierTanker:SetTACAN(31, "KST")
 carrierTanker:SetRadio(253, "AM")
 carrierTanker:SetRespawnOn()
 carrierTanker:Start()
-airbossCVN:SetRecoveryTanker(CVNTanker)
+airbossCVN:SetRecoveryTanker(carrierTanker)
 end
 
 if airboss_enable_rescue_helo == true then
@@ -191,12 +191,18 @@ local function startRouteHold()
 		return false
 	end
 
+	local carrierWasAlive = carrierUnit:IsAlive() == true
 	local function scanCarrierMovementHold()
+		local carrierAlive = carrierUnit:IsAlive()
+		if carrierWasAlive and carrierAlive == nil then
+			return -- Previously active carrier no longer exists.
+		end
 		timer.scheduleFunction(scanCarrierMovementHold, nil, timer.getTime() + carrier_hold_scan_interval)
 
-		if not carrierUnit:IsAlive() then
-			return
+		if not carrierAlive then
+			return -- Still waiting for late activation (or temporarily inactive).
 		end
+		carrierWasAlive = true
 
 		local playerInRange = carrierHoldZoneHasPlayer()
 

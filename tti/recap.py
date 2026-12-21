@@ -118,7 +118,8 @@ def snapshot(model,pack):
     except (KeyError,ValueError):pass
     for name,lo,hi,ignore in bands:
         if not ignore and (lo<0 or hi<lo):warnings.append(f'{name}: invalid configured distance band.')
-    if vals.get('tti_enableMissionZonePersistence')=='false':warnings.append('Persistence off is configured; the supplied v2.8.2a runtime can override this value. See Documentation.')
+    from tti.lua_audit import notices
+    warnings.extend(notices(model))
     # The supplied performance suggestions specifically identify these features.
     for k,label in [('convoy_missions_autostart','Ground convoy autostart'),('ship_convoy_missions_autostart','Ship convoy autostart'),('airboss_enable','Airboss'),('atis_enable','ATIS'),('enable_sc_cvn_deck_template_on_start','Carrier deck statics')]:
         if vals.get(k)=='true':warnings.append(label+' enabled; supplied performance guide recommends disabling it when unused.')

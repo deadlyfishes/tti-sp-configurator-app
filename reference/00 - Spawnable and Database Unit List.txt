@@ -2,7 +2,7 @@ Here is the list of spawnable units using the 'Zeus' map marker spawning method.
 
 Additionally, these are the aircraft or ground unit types you enter for spawning pools or other customizable options that require you to specify units (like airbase units and backup CAP)
 
-NOTE: this list is only showing red_, but know that blue_ will also work if you need the unit to be blue_
+This list uses Red examples. Check Zeus Commands Workshop for exact Blue and Red availability in the loaded mission.
 
 
 ----------------------------------
@@ -52,6 +52,7 @@ red_cap_bf109
 red_cap_fw190
 red_cap_i16
 red_cap_mosquito
+red_cap_la7
 
 red_antiship_tu22m3
 red_antiship_tu42
@@ -80,7 +81,6 @@ red_bomber_route_tu95ms
 red_helo_mi28n
 red_helo_ka50
 red_helo_ah64d
-red_helo_ah64a
 red_helo_ah1w
 red_helo_sa342mis
 red_helo_ch74d

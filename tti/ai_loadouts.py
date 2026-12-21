@@ -22,10 +22,22 @@ def discover(source):
         if m[0].startswith('--'):
             masked[m.start():m.end()]=' '*len(m[0])
     clean=''.join(masked)
+    # A shared unit can carry a stale name. The containing group's direct
+    # name is the roster identity, even if a callsign or unit has its own name.
+    groups = {m.end()-1 for m in re.finditer(r'\bTTI_AirGroup\s*\(\s*\{', clean)}
+    parents = {}
+    group_names = {}
     braces={}; stack=[]
     for m in LEX.finditer(clean):
-        if m[0]=='{':stack.append(m.start())
-        elif m[0]=='}' and stack:braces[stack.pop()]=m.end()
+        if m[0]=='{':
+            if stack and stack[-1] in groups:
+                parents[m.start()] = stack[-1]
+            stack.append(m.start())
+        elif m[0]=='}' and stack:
+            braces[stack.pop()]=m.end()
+        elif stack and stack[-1] in groups and m[0].startswith('"'):
+            if re.search(r'\bname\s*=\s*$',clean[max(0,m.start()-60):m.start()]):
+                group_names[stack[-1]] = m[0][1:-1]
     out={}
     for m in HEAD.finditer(clean):
         a=m.end()-1;b=braces.get(a)
@@ -36,7 +48,9 @@ def discover(source):
         payload=re.search(r'\bpayload\s*=\s*\{',shared)
         if not (typ and name and payload):continue
         start=a+payload.end()-1;end=braces.get(start)
-        if end and name[1] not in out:out[name[1]]=Template(name[1],typ[1],start,end,source[start:end])
+        key = group_names.get(parents.get(a), name[1])
+        if end and key not in out:
+            out[key] = Template(key,typ[1],start,end,source[start:end])
     return out
 
 def values(payload):

@@ -67,7 +67,7 @@ TemplateTable_Antiship_KOREANWAR = {
 
 TemplateTable_Helo_KOREANWAR = {
 "red_helo_ah1w",
-"red_helo_ah64a",
+--"red_helo_ah64a",
 "red_helo_ah64d",
 "red_helo_ch74d",
 "red_helo_ch53e",

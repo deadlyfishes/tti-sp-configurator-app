@@ -19,4 +19,4 @@ Security: permitting io and lfs gives mission scripts filesystem access. Only ru
 
 Source: original supplied persistence reference points to a Google document (not accessible during this revision). The file requirements, save location and behavior above were checked against the supplied mission's embedded Trigger List SP.lua. Runtime behavior has not been tested in DCS.
 
-IMPORTANT FOR GEORGIAN COAST v2.8.2a_test: Trigger List SP.lua also assigns tti_enableMissionZonePersistence = true after the settings trigger. The configurator preserves this original resource, so switching the settings checkbox off may be overridden by the mission's bundled runtime script. To guarantee persistence is disabled without editing mission scripts, restore the original DCS script sandbox. The app cannot guarantee the checkbox is honored in this build.
+Georgian Coast v2.8.2a TEST v5 respects the persistence switch in Mission Settings.lua. Some older versions of Trigger List SP.lua force persistence on. Use Validate mission to check for that override before exporting.

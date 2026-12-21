@@ -17,6 +17,7 @@ from tti.categories import category
 from tti.qol import *
 from tti.compatibility import VERSION
 from tti import tic
+from tti.lua_audit import notices
 from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
 from tti.classification import CLASSES,classify,flag_paths,origin_text
 from tti.unit_icons import unit_pixmap
@@ -158,6 +159,13 @@ class WorkspaceNavigation:
 
     def count(self):
         return self.view.count()
+
+
+class DefenseCombo(MenuCombo):
+    """Keep exact IDs in the expanded list while the closed control shows the name."""
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        option.currentText = option.currentText.partition('  ·  ')[0]
 
 
 class Window(QMainWindow):
@@ -369,6 +377,9 @@ class Window(QMainWindow):
         self.compatibility_status.setText(c.state+('   •   '+c.detail if c.version else '   •   No version declaration'))
         source=self.model.source.paths.get('Mission Settings.lua','Embedded DO SCRIPT')
         details=f'{self.model.path}\nSettings source: {source}\n{c.detail}'
+        if self.model.revision_warning:
+            self.compatibility_status.setText('Test revision mismatch   •   See Validate mission')
+            details += '\n' + self.model.revision_warning
         self.compatibility_status.setToolTip(details)
         self.mission_name.setToolTip(str(self.model.path))
         if not c.version:
@@ -525,7 +536,13 @@ class Window(QMainWindow):
         vals={f.key:m.changes.get(n,{}).get(f.line,f.value) for n,s in m.scripts.items() for f in fields(s) if f.kind!='pool'}
         state='On' if vals.get('tti_enableMissionZonePersistence')=='true' else 'Off'
         added=sum(len(k) for pools in m.additions.values() for k in pools.values())
-        info.addWidget(label('Review validation issues' if m.validate() else 'Structural checks passed'))
+        findings = notices(m)
+        summary = 'Structural checks passed'
+        if findings:
+            summary = f'Validate mission to review {len(findings)} Lua notice(s)'
+        if m.validate():
+            summary = 'Review validation issues'
+        info.addWidget(label(summary))
         info.addWidget(label(f'Persistence  {state}     •     Added templates  {added}','muted'))
         row.addLayout(info,1)
         for title,fn in [('Performance preset',self.performance),('Validate mission',lambda:self.run(self.validate))]:
@@ -543,7 +560,11 @@ class Window(QMainWindow):
             if not ix:
                 if warnings:
                     root=QTreeWidgetItem(tree,['Review before export',str(len(warnings))+' notice(s)'])
-                    for w in warnings:QTreeWidgetItem(root,[w]);root.setExpanded(True)
+                    for warning in warnings:
+                        item = QTreeWidgetItem(root, [warning])
+                        item.setFirstColumnSpanned(True)
+                        item.setToolTip(0, warning)
+                    root.setExpanded(True)
                 root=QTreeWidgetItem(tree,['Mission distance bands','Nautical miles','Configured ranges; random zones ignore their band'])
                 maximum=max([hi for _,lo,hi,ignore in bands]+[1])
                 for name,lo,hi,ignore in bands:
@@ -855,20 +876,32 @@ class Window(QMainWindow):
                 if obj.kind in ('bool','pool'):
                     v.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable|Qt.ItemIsUserCheckable); v.setCheckState(Qt.Checked if val=='true' else Qt.Unchecked)
                 else:
-                    opts=choices(obj.key)
+                    defense = obj.key.startswith('mainAirbaseAntiAirType_')
+                    opts = self.model.airbase_defenses() if defense else choices(obj.key)
                     if opts:
-                        combo=MenuCombo()
+                        combo=DefenseCombo() if defense else MenuCombo()
                         current=unquote(val) if obj.kind=='string' else val
-                        for opt in dict.fromkeys([*opts,current]):combo.addItem(display(opt),opt)
+                        for opt in dict.fromkeys([*opts,current]):
+                            if defense and opt in self.model.database:
+                                typ = self.model.database[opt][2]
+                                name = unit(self.model,opt,self.era_index)[0]
+                                if '_sam_' not in opt:
+                                    name = self.pack['units'].get(typ,{}).get('name') or name
+                                combo.addItem(f'{name}  ·  {opt}',opt)
+                            else:
+                                combo.addItem(display(opt),opt)
+                        if defense:
+                            combo.currentTextChanged.connect(combo.setToolTip)
+                            combo.setToolTip(combo.currentText())
                         combo.setCurrentIndex(combo.findData(current)); combo.currentIndexChanged.connect(lambda _,c=combo,f=obj,source=n:self.store(source,f,quote(c.currentData()) if f.kind=='string' else c.currentData()))
                         self.table.setCellWidget(r,0,combo)
                     elif obj.kind=='number' and obj.key in tic.CONTROLS:
-                        unit,minimum=tic.CONTROLS[obj.key][3:]
-                        decimal=unit in (' min',' NM',' sec')
+                        suffix,minimum=tic.CONTROLS[obj.key][3:]
+                        decimal=suffix in (' min',' NM',' sec')
                         spin=TicNumber() if decimal else QSpinBox()
                         if decimal:spin.setDecimals(3)
                         spin.setRange(minimum,1000000000)
-                        spin.setSuffix(unit)
+                        spin.setSuffix(suffix)
                         spin.setValue(float(val) if decimal else int(float(val)))
                         spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,str(value)))
                         self.table.setCellWidget(r,0,spin)
@@ -1152,7 +1185,15 @@ class Window(QMainWindow):
         if not self.model:raise ValueError('Import a mission first.')
         errs=self.model.validate()
         if errs:raise ValueError('\n'.join(errs))
-        QMessageBox.information(self,'Validation','Structural checks passed. DCS runtime behavior is not verified.')
+        notes = notices(self.model)
+        count = len(self.model.database)
+        summary = f'Structural checks passed. Found {count} database templates.'
+        if notes:
+            summary += '\n\nReview before export\n' + '\n'.join('• '+note for note in notes)
+        else:
+            summary += '\nAll active roster entries resolve to mission templates.'
+        summary += '\n\nDCS runtime behavior is not verified.'
+        QMessageBox.information(self,'Mission validation',summary)
     def reset(self):
         if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
             self.model.use_saved = self.model.source.original

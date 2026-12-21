@@ -83,7 +83,10 @@ class AIPanel(QWidget):
         if not self.key:
             self.title.setText('Select template');return
         k=self.key;t=self.model.templates[k];p=self.model.current(k);self.title.setText(self.aircraft_name(t.aircraft)+' • '+t.name)
-        for i in self.model.station_ids(k):
+        station_ids = self.model.station_ids(k)
+        if not station_ids:
+            self.title.setText(self.title.text()+'\nNo known pylon stations. Expand Aircraft settings to edit the available quantities.')
+        for i in station_ids:
             v=stations(p).get(i)
             row=self.table.rowCount();self.table.insertRow(row);self.table.setItem(row,0,QTableWidgetItem(str(i)));c=MenuCombo();c.setStyleSheet("QComboBox {padding: 2px 6px;}")
             known=set(self.model.options(k,i));opts=set(known)

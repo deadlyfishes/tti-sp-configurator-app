@@ -46,6 +46,7 @@ TemplateTable_EASY_MODERN = {
 "red_cap_su17m4",
 "red_cap_mig27k",
 "red_cap_ajs37",
+"red_cap_f104g",
 
 --CAS
 --"red_cas_mf1_bd",
@@ -113,6 +114,7 @@ TemplateTable_NORMAL_MODERN = {
 --"red_cap_su17m4",
 "red_cap_mig27k",
 --"red_cap_ajs37",
+--"red_cap_f104g",
 
 --CAS
 "red_cas_mf1_bd",
@@ -246,6 +248,7 @@ TemplateTable_ALL_MODERN = {
 "red_cap_su17m4",
 "red_cap_mig27k",
 "red_cap_ajs37",
+"red_cap_f104g",
 
 --CAS
 "red_cas_mf1_bd",
@@ -316,6 +319,7 @@ TemplateTable_Bombing_Escort_MODERN = {
 "red_cap_su17m4",
 "red_cap_mig27k",
 "red_cap_ajs37",
+"red_cap_f104g",
 
 ----Korean War
 --"red_cap_mig15",
@@ -401,7 +405,7 @@ TemplateTable_Antiship_MODERN = {
 
 TemplateTable_Helo_MODERN = {
 "red_helo_ah1w",
-"red_helo_ah64a",
+--"red_helo_ah64a",
 "red_helo_ah64d",
 "red_helo_ch74d",
 "red_helo_ch53e",

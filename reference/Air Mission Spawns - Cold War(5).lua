@@ -19,6 +19,8 @@ TemplateTable_EASY_COLDWAR = {
 --"red_cap_f16",
 --"red_cap_f14b",
 "red_cap_f5",
+--"red_cap_f100d",
+--"red_cap_f104g",
 
 --trainer
 "red_cap_l39",
@@ -72,6 +74,8 @@ TemplateTable_NORMAL_COLDWAR = {
 --"red_cap_f16",
 --"red_cap_f14b",
 "red_cap_f5",
+--"red_cap_f100d",
+"red_cap_f104g",
 
 ----trainer
 "red_cap_l39",
@@ -140,6 +144,7 @@ TemplateTable_HARD_COLDWAR = {
 --"red_cap_f16",
 --"red_cap_f14b",
 "red_cap_f5",
+"red_cap_f104g",
 
 ----trainer
 "red_cap_l39",
@@ -209,6 +214,7 @@ TemplateTable_ALL_COLDWAR = {
 --"red_cap_f16",
 --"red_cap_f14b",
 "red_cap_f5",
+"red_cap_f104g",
 
 ----trainer
 "red_cap_l39",
@@ -394,7 +400,7 @@ TemplateTable_Antiship_COLDWAR = {
 
 TemplateTable_Helo_COLDWAR = {
 "red_helo_ah1w",
-"red_helo_ah64a",
+--"red_helo_ah64a",
 "red_helo_ah64d",
 "red_helo_ch74d",
 "red_helo_ch53e",
@@ -447,6 +453,7 @@ TemplateTable_Blue_Backup_Airfield_1_COLDWAR = {
 --"blue_cap_mig27k",
 "blue_cap_ajs37",
 "blue_cap_f100d",
+"blue_cap_f104g",
 
 --"blue_cap_mig15",
 --"blue_cap_mig19",

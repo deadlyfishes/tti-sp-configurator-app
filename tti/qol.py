@@ -28,6 +28,8 @@ def reset_field(model,n,f):
 def original_roster(model,n,t):
     return {f.key for f in fields(model.scripts[n]) if f.table==t and f.kind=='pool' and f.value=='true'}
 def dependencies(key):
+    if key.startswith('mainAirbaseAntiAirType_'):
+        return [('enable_friendly_airbase_aa_'+key.rsplit('_',1)[1], 'true')]
     if '_MissionDist_' in key:return [('randomAnyZone_'+key.split('_')[0],'false')]
     if key=='constantAirSpawnDelayAfterKilled':return [('respawnA2aConstantMethod','"kill"')]
     if key=='airboss_case_override':return [('force_airboss_case','true')]

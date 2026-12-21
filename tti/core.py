@@ -92,7 +92,7 @@ def groups(m):
             # Only group tables have a direct groupId; use indentation of closing brace.
             indent=m[m.rfind('\n',0,tok.start())+1:tok.start()]
             if indent.strip(): continue
-            body=m[start:end]; direct=re.compile(r'^'+re.escape(indent)+'\t\["(\w+)"\]\s*=\s*([^\n]+)',re.M)
+            body=m[start:end]; direct=re.compile(r'^'+re.escape(indent)+r'\t\["(\w+)"\]\s*=\s*([^\n]+)',re.M)
             d=dict(direct.findall(body))
             if 'groupId' not in d or 'units' not in d: continue
             skills=re.findall(r'\["skill"\]\s*=\s*"([^"]+)"',body)
@@ -138,12 +138,19 @@ class Mission:
             self.use_saved = self.source.original
             self.scripts = self.source.scripts
             self.compatibility=compatibility_info(self.scripts.get(SETTINGS,''))
+            from tti.lua_audit import runtime_checks, revision_conflict
+            self.revision_warning = revision_conflict(self.path, self.compatibility)
+            self.runtime_findings = runtime_checks(z, self.ai.sources)
             if self.compatibility.blocked:
                 raise ValueError(self.compatibility.state+' • '+self.compatibility.detail+
                                  '\nUse Check for updates on the welcome screen.')
         self.slots=groups(self.m)
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}
+    def airbase_defenses(self):
+        return sorted(k for k, (side, domain, _) in self.database.items()
+                      if side == 'blue' and domain == 'ground' and k.startswith('blue_aa_'))
+
     def roster_candidates(self,name,table):
         fs=[f for f in fields(self.scripts[name]) if f.table==table and f.kind=='pool']
         keys={f.key for f in fs}; side=pool_side(table,keys)
@@ -191,6 +198,16 @@ class Mission:
             # Only newly emptied pools are blocked; preserve preexisting empty pools.
             old=Counter(f.table for f in fields(self.scripts[name]) if f.kind=='pool' and f.value=='true')
             errors += [f'{name}: {p} would become empty' for p in pools if old[p] and not active[p]]
+        # Preserve pre-existing missing entries on legacy imports, but do not
+        # let a preset reactivate disabled templates absent from this archive.
+        for name, changes in self.changes.items():
+            for f in fields(self.scripts[name]):
+                if f.line not in changes or changes[f.line] == f.value:
+                    continue
+                if f.kind == 'pool' and changes[f.line] == 'true' and f.key not in self.database:
+                    errors.append(f'{f.key} is unavailable in this mission ({f.table}).')
+                if f.key.startswith('mainAirbaseAntiAirType_') and unquote(changes[f.line]) not in self.airbase_defenses():
+                    errors.append(f'{f.key} requires a Blue air defense template from this mission.')
         errors.extend(tic.errors(vals))
         for k,v in vals.items():
             if k.endswith('Min') and k[:-3]+'Max' in vals:

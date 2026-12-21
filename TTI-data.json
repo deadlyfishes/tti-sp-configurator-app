@@ -251,7 +251,7 @@
     },
     "Mission Settings.lua::tti_enableMissionZonePersistence": {
       "name": "Save completed mission zones between sessions",
-      "description": "Remember completed mission zones between DCS sessions. Requires io and lfs access in MissionScripting.lua; see Documentation > Persistence setup. Note: the supplied v2.8.2a runtime also sets this flag to true, so disabling it here may be overridden."
+      "description": "Remember completed zones across DCS sessions. Requires persistence file access. Validate mission checks for older scripts that force this on."
     },
     "Mission Settings.lua::a2g_easy_autostart": {
       "name": "Air-to-ground easy automatic start",
@@ -622,8 +622,8 @@
       "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
     },
     "Mission Settings.lua::a2aHeloMaxGroupSize": {
-      "name": "Air-to-air helicopter max group size",
-      "description": "Maximum number of AI aircraft in each group of this mission type. The original settings recommend no more than two."
+      "name": "Maximum helicopters per enemy group",
+      "description": "TEST v5 uses this value for helicopter groups independently of normal fighter groups."
     },
     "Mission Settings.lua::a2aBomberEscortMaxGroupSize": {
       "name": "Air-to-air bomber escort max group size",
@@ -718,8 +718,8 @@
       "description": "Enable blue CAP backup reinforcements in spawning menu."
     },
     "Mission Settings.lua::ewr_scriptEnabled": {
-      "name": "EWR script enabled",
-      "description": "Enable the early warning radar reporting system."
+      "name": "Enable early warning radar (EWR)",
+      "description": "Controls the EWR system. Validate mission checks whether the embedded EWRS script forces it on."
     },
     "Mission Settings.lua::ewrEnableReports": {
       "name": "EWR enable reports",
@@ -742,8 +742,8 @@
       "description": "Allow to display EWR helper header for contact report text you can disable or enable this optionally on a per-client basis."
     },
     "Mission Settings.lua::ewr_enableAttentionWarningSounds": {
-      "name": "EWR enable attention warning sounds",
-      "description": "Enable sounds when the ATTN! warning appears for close aircraft."
+      "name": "EWR attention warning sounds",
+      "description": "Play sounds for close contacts. This is separate from the EWR master switch and text reports."
     },
     "Mission Settings.lua::enable_map_markers": {
       "name": "Enable map markers",
@@ -1106,44 +1106,44 @@
       "description": "Max distance of the zeus created landing zone point."
     },
     "Mission Settings.lua::enable_friendly_airbase_aa_1": {
-      "name": "Enable friendly airbase Anti-air 1",
-      "description": "Turn friendly airbase anti-air 1 on or off for this mission."
+      "name": "Enable friendly airbase defense 1",
+      "description": "Enable defense group 1 at the starting airbase. Choose the template for each era in Advanced settings."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_Modern_1": {
-      "name": "Main airbase anti air type modern 1",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 1 · Modern",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_ColdWar_1": {
-      "name": "Main airbase anti air type cold war 1",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 1 · Cold War",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_KoreanWar_1": {
-      "name": "Main airbase anti air type korean war 1",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 1 · Korean War",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_WW2_1": {
-      "name": "Main airbase anti air type WWII 1",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 1 · WWII",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::enable_friendly_airbase_aa_2": {
-      "name": "Enable friendly airbase Anti-air 2",
-      "description": "Turn friendly airbase anti-air 2 on or off for this mission."
+      "name": "Enable friendly airbase defense 2",
+      "description": "Enable defense group 2 at the starting airbase. Choose the template for each era in Advanced settings."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_Modern_2": {
-      "name": "Main airbase anti air type modern 2",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 2 · Modern",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_ColdWar_2": {
-      "name": "Main airbase anti air type cold war 2",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 2 · Cold War",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_KoreanWar_2": {
-      "name": "Main airbase anti air type korean war 2",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 2 · Korean War",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_WW2_2": {
-      "name": "Main airbase anti air type WWII 2",
-      "description": "Select the friendly air-defense template at the reference airbase for this era. Use an exact supported database template name."
+      "name": "Airbase defense 2 · WWII",
+      "description": "Choose a Blue air defense group from this mission. The original template ID is saved to Lua."
     },
     "Mission Settings.lua::show_groundMissionHdgRngIntel": {
       "name": "Show ground mission hdg rng intel",
