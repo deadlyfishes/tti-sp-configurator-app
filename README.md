@@ -2,9 +2,13 @@
 
 ## Install on Windows
 
-Download **[TTI-Mission-Configurator-Setup.exe](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Setup.exe)** and choose Install. Setup uses the Windows .NET Framework and downloads the current full release from GitHub. It displays the download size, checks the SHA-256 digest, validates the extracted package and offers to launch it. A desktop shortcut is optional.
+Run **TTI-Mission-Configurator-Launcher.exe**. This single file handles both setup and launch. For a fresh install it checks the latest full [GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest), verifies the Windows ZIP and offers two independent options to create a desktop shortcut and a Start menu entry. Reopen the launcher to start an installed copy without downloading it again.
 
-Setup installs under `%LOCALAPPDATA%\Programs\TTI Mission Configurator` for the current user. Change lets you select a different parent folder. Existing installations are left alone. Use Check for updates inside the app for future versions. For offline use, download the portable Windows ZIP instead. To remove a copy, first save custom files elsewhere, then remove the installation folder and its shortcut.
+- **Program Files** defaults to `C:\Program Files\TTI Mission Configurator`. Allow Windows to install to this protected location. For v0.20b updates there, start the installed configurator as administrator when updating.
+- **Just for me** uses `%LOCALAPPDATA%\Programs\TTI Mission Configurator` for updates without administrator permissions.
+- **Choose folder** lets you select another parent folder. The launcher remembers the installation location for your Windows account.
+
+Existing installations and shortcuts to other copies are preserved. The portable ZIP is also available from the launcher. To remove a copy, save custom files elsewhere and remove its folder and shortcuts.
 
 ## What's new in v0.20b
 
@@ -40,7 +44,7 @@ User missions, presets and Saved Games stay separate. A modified bundled TTI-dat
 
 1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20a follows v0.20.
 2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, README and complete data folder together.
-3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20a`. Attach the generated `TTI-Mission-Configurator-Setup.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20a-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20a`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20a-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
 4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The workflow cannot publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
 v0.19d and older need one manual upgrade to v0.20 or newer.
@@ -182,7 +186,7 @@ Long dropdown choices wrap across lines. Section and spawn pool selectors also e
 6. Open the exported mission in DCS Mission Editor and test it before distributing.
 
 ## Build a standalone Windows executable
-Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TTI-Mission-Configurator-Setup.exe` always installs the latest public GitHub release. Use the ZIP to test unpublished builds. Each successful build creates and verifies **`build/TTI-Mission-Configurator-Windows.zip`**, replacing the previous ZIP. Share that file with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. The ZIP contains one folder with the executable, a one-page `README.pdf` and the `tti_configurator_data` folder. Keep these together. Each build replaces the generated app folder in `build/TTI-Mission-Configurator/`. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
+Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TTI-Mission-Configurator-Launcher.exe` always installs the latest public GitHub release. Use the ZIP to test unpublished builds. Each successful build creates and verifies **`build/TTI-Mission-Configurator-Windows.zip`**, replacing the previous ZIP. Share that file with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. The ZIP contains one folder with the executable, a one-page `README.pdf` and the `tti_configurator_data` folder. Keep these together. Each build replaces the generated app folder in `build/TTI-Mission-Configurator/`. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
 
 ## Saved Games
 

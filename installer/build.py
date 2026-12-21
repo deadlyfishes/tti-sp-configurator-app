@@ -35,12 +35,11 @@ def build_setup():
     common = [str(compiler), '/nologo', '/optimize+', '/platform:x64', '/warn:3',
               '/r:System.IO.Compression.dll', '/r:System.Web.Extensions.dll',
               '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:Microsoft.CSharp.dll']
-    setup = out / 'TTI-Mission-Configurator-Setup.exe'
-    subprocess.run([*common, '/target:winexe', '/win32icon:'+str(icon), '/out:'+str(setup),
-                    str(Path(__file__).with_name('Package.cs')), str(Path(__file__).with_name('Setup.cs'))], check=True)
+    common += [str(Path(__file__).with_name(name)) for name in ('Package.cs','Locations.cs','Setup.cs')]
+    setup = out / 'TTI-Mission-Configurator-Launcher.exe'
+    subprocess.run([*common, '/target:winexe', '/win32icon:'+str(icon), '/out:'+str(setup)], check=True)
     tests = work / 'Tests.exe'
-    subprocess.run([*common, '/target:exe', '/out:'+str(tests),
-                    str(Path(__file__).with_name('Package.cs')), str(Path(__file__).with_name('Tests.cs'))], check=True)
+    subprocess.run([*common, '/target:exe', '/out:'+str(tests), '/main:Tests', str(Path(__file__).with_name('Tests.cs'))], check=True)
     print('Setup size:', setup.stat().st_size, 'bytes')
     return tests
 

@@ -1,10 +1,15 @@
 name: Windows desktop build
-on: [workflow_dispatch, push]
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore:
+      - 'installer/**'
+      - '.github/workflows/launcher.yml'
+      - 'README.md'
 permissions:
   contents: read
 jobs:
   tests:
-    if: github.event_name != 'push' || github.event.before != 'ba808cc2ee820dbfd76478b483b69a3fbb652c08' || github.event.head_commit.message != 'Publish v0.20b Windows installer and portable ZIP'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,7 +19,6 @@ jobs:
       - run: pip install -r requirements.txt lupa
       - run: python -m unittest discover -s tests -v
   windows:
-    if: github.event_name != 'push' || github.event.before != 'ba808cc2ee820dbfd76478b483b69a3fbb652c08' || github.event.head_commit.message != 'Publish v0.20b Windows installer and portable ZIP'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,101 +37,8 @@ jobs:
           path: build/TTI-Mission-Configurator/
       - uses: actions/upload-artifact@v4
         with:
-          name: TTI-Mission-Configurator-Setup
-          path: build/TTI-Mission-Configurator-Setup.exe
+          name: TTI-Mission-Configurator-Launcher
+          path: build/TTI-Mission-Configurator-Launcher.exe
       - name: Check setup against the public release feed
         run: build/.setup-work/Tests.exe live
 
-  # This release reuses the exact binaries from a successful run. No other
-  # push, branch or manual build can publish these artifacts.
-  setup-window:
-    if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.repository == 'deadlyfishes/tti-sp-configurator-app' &&
-      github.event.before == 'ba808cc2ee820dbfd76478b483b69a3fbb652c08' &&
-      github.event.head_commit.message == 'Publish v0.20b Windows installer and portable ZIP'
-    runs-on: windows-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: '17472368665'
-          run-id: '50882129584'
-          github-token: ${{ github.token }}
-          merge-multiple: true
-      - name: Check the setup window on Windows
-        shell: pwsh
-        run: |
-          $exe = (Get-Item ./TTI-Mission-Configurator-Setup.exe).FullName
-          if ((Get-FileHash $exe).Hash -ne '78a2f1d814e1331080e1dcec7c94b739d9b26117aadfa56f29a2462c37564a1b') { throw 'Setup digest mismatch' }
-          $process = Start-Process $exe -PassThru
-          try {
-            if (-not $process.WaitForInputIdle(25000)) { throw 'Setup window was not ready' }
-            Start-Sleep -Seconds 4
-            $process.Refresh()
-            if ($process.HasExited) { throw 'Setup exited unexpectedly' }
-            Write-Host "Installer running. Window title = $($process.MainWindowTitle)"
-          } finally {
-            if (-not $process.HasExited) { $process.Kill() }
-          }
-    permissions:
-      actions: read
-      contents: read
-  publish-v020b:
-    needs: setup-window
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - name: Verify the approved artifacts and publish the full release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SOURCE: 'ba808cc2ee820dbfd76478b483b69a3fbb652c08'
-          RUN_ID: '50882129584'
-        run: |
-          set -euo pipefail
-          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e --arg sha "$SOURCE" '.head_sha==$sha and .conclusion=="success"'
-          test "$(gh api "repos/$GH_REPO/compare/$SOURCE...$GITHUB_SHA" --jq '.files[].filename')" = .github/workflows/build.yml
-          zip=TTI-Mission-Configurator-v0.20b-Windows.zip
-          setup=TTI-Mission-Configurator-Setup.exe
-          gh api "repos/$GH_REPO/actions/artifacts/17473781579/zip" > "$zip"
-          gh api "repos/$GH_REPO/actions/artifacts/17472368665/zip" > setup.zip
-          echo "90ca8a17884b35d9f43a87d8905f26720f0b7f3a6365816e96a2674ef052f550  $zip" | sha256sum --check
-          echo "e81239b2bc1a39e5d8afee3cc659d97e2b2163d583147b27fa14d183072f5ef6  setup.zip" | sha256sum --check
-          unzip -tq "$zip"
-          unzip -p "$zip" tti_configurator_data/release.json | jq -e '.version=="0.20b"'
-          unzip -p setup.zip "$setup" > "$setup"
-          echo "78a2f1d814e1331080e1dcec7c94b739d9b26117aadfa56f29a2462c37564a1b  $setup" | sha256sum --check
-          cat > notes.md <<'NOTES'
-          New installation? Download TTI-Mission-Configurator-Setup.exe. It checks the latest public Windows release, shows the download size and verifies the files before installation.
-
-          - Fixed the updater error involving PureWindowsPath.is_reserved on newer Python builds.
-          - Reduced the Windows ZIP from 70.8 MB to 50.4 MB by removing unused Qt components. Photos, documentation and offline catalogues are included.
-          - The portable Windows ZIP is available for offline setup. Extract it into a new folder before launching the EXE.
-
-          If your current updater reports an is_reserved error, use Setup or the ZIP once. Save any custom files before switching folders. These Windows builds are unsigned.
-          NOTES
-          gh release create v0.20b "$zip" "$setup" --target "$GITHUB_SHA" --latest --title "TTI Mission Configurator v0.20b" --notes-file notes.md
-          gh api "repos/$GH_REPO/releases/latest" | jq -e '.tag_name=="v0.20b" and .draft==false and .prerelease==false and any(.assets[]; .digest=="sha256:90ca8a17884b35d9f43a87d8905f26720f0b7f3a6365816e96a2674ef052f550") and any(.assets[]; .digest=="sha256:78a2f1d814e1331080e1dcec7c94b739d9b26117aadfa56f29a2462c37564a1b")'
-  verify-live-install:
-    needs: publish-v020b
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Verify installer discovery, HTTPS download, extraction and EXE identity
-        shell: pwsh
-        run: |
-          python installer/build.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          for ($i=0; $i -lt 4; $i++) {
-            & .\build\.setup-work\Tests.exe live v0.20b c8002251fe8c6331d7dffc8d9bae85fd638d507c4301a15ca89595547f334976
-            if ($LASTEXITCODE -eq 0) { exit 0 }
-            Start-Sleep -Seconds 10
-          }
-          exit 1

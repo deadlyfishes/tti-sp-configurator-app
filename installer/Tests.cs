@@ -12,6 +12,44 @@ class Tests
         throw new Exception("Expected rejection");
     }
 
+    static void CheckLauncher(string folder,string app,string version)
+    {
+        if (Locations.VersionAt(app) != version || Locations.VersionAt(folder)!=null)
+            throw new Exception("Wrong installation detection");
+        if (!Locations.Default.Equals(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Package.Title)) || Locations.Under(Locations.Default)!=Locations.Default)
+            throw new Exception("Wrong Program Files default");
+        for (int mask=0;mask<4;mask++)
+        {
+            string d = Path.Combine(folder,"desktop"+mask);
+            string m = Path.Combine(folder,"menu"+mask);
+            bool desktop = (mask&1)!=0, menu=(mask&2)!=0;
+            if (Locations.Links(app,desktop,menu,d,m)!="") throw new Exception("Shortcut failure");
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            foreach (string path in new[]{d,m})
+            {
+                string link = Path.Combine(path,Package.Title+".lnk");
+                if (File.Exists(link)!=(path==d?desktop:menu)) throw new Exception("Wrong shortcut");
+                if (!File.Exists(link)) continue;
+                dynamic shortcut = shell.CreateShortcut(link);
+                if (!String.Equals(Path.GetFullPath((string)shortcut.TargetPath),Path.GetFullPath(Path.Combine(app,Package.Exe)),
+                                   StringComparison.OrdinalIgnoreCase) && !File.Exists((string)shortcut.TargetPath))
+                    throw new Exception("Shortcut target missing");
+                if (Package.Hash((string)shortcut.TargetPath)!=Package.Hash(Path.Combine(app,Package.Exe)))
+                    throw new Exception("Wrong shortcut target");
+            }
+        }
+        using (var form=new Setup(null))
+        {
+            int options=0;
+            foreach (System.Windows.Forms.Control c in form.Controls)
+                if (c is System.Windows.Forms.CheckBox && ((System.Windows.Forms.CheckBox)c).Checked) options++;
+            if (options!=2) throw new Exception("Expected two independent shortcut options");
+        }
+        Console.WriteLine("Program Files default, launcher detection and all four shortcut combinations passed.");
+    }
+
+    [STAThread]
     static void Main(string[] args)
     {
         string folder = Path.Combine(Path.GetTempPath(), "TTI setup test " + Guid.NewGuid().ToString("N"));
@@ -24,6 +62,7 @@ class Tests
                 var latest = Package.Latest(CancellationToken.None);
                 if (args.Length > 1 && latest.tag_name != args[1]) throw new Exception("Unexpected release");
                 Package.Install(latest, app, delegate(int n,string s){}, CancellationToken.None);
+                CheckLauncher(folder,app,latest.tag_name.TrimStart('v','V'));
                 Console.WriteLine("Verified public download and fresh install of " + latest.tag_name);
                 if (args.Length > 2 && Package.Hash(Path.Combine(app,Package.Exe)) != args[2])
                     throw new Exception("Installed application hash differs");
@@ -40,6 +79,7 @@ class Tests
             r = json.Deserialize<Package.Release>(json.Serialize(r));
             a = r.assets[0];
             Package.Unpack(zip,app,r,CancellationToken.None);
+            CheckLauncher(folder,app,args[1].TrimStart('v','V'));
             r.draft=true; Reject(()=>Package.Select(r)); r.draft=false;
             r.prerelease=true; Reject(()=>Package.Select(r)); r.prerelease=false;
             r.assets=new[]{a,a}; Reject(()=>Package.Select(r)); r.assets=new[]{a};

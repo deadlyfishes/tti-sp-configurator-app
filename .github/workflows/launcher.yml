@@ -1,0 +1,41 @@
+name: Standalone Windows launcher
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'installer/**'
+      - '.github/workflows/launcher.yml'
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build single EXE
+        run: python installer/build.py
+      - name: Verify live download, install detection and shortcut choices
+        run: build/.setup-work/Tests.exe live
+      - name: Verify standalone launcher window
+        shell: pwsh
+        run: |
+          $exe = (Get-Item ./build/TTI-Mission-Configurator-Launcher.exe).FullName
+          $process = Start-Process $exe -PassThru
+          try {
+            if (-not $process.WaitForInputIdle(25000)) { throw 'Window was not ready' }
+            Start-Sleep -Seconds 4
+            $process.Refresh()
+            if ($process.HasExited -or $process.MainWindowTitle -ne 'TTI Mission Configurator Launcher') { throw 'Launcher did not open' }
+            Write-Host "Verified $($process.MainWindowTitle)"
+          } finally {
+            if (-not $process.HasExited) { $process.Kill() }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TTI-Mission-Configurator-Launcher
+          path: build/TTI-Mission-Configurator-Launcher.exe

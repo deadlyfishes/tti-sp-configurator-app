@@ -8,18 +8,19 @@ using System.Windows.Forms;
 
 internal sealed class Setup : Form
 {
-    const string Folder = "TTI Mission Configurator";
     readonly TextBox path = new TextBox();
     readonly Label version = new Label();
     readonly Label status = new Label();
     readonly ProgressBar bar = new ProgressBar();
-    readonly Button browse = new Button();
-    readonly Button install = new Button();
-    readonly Button close = new Button();
-    readonly CheckBox desktop = new CheckBox();
+    readonly Button browse = new Button(), personal = new Button(), standard = new Button();
+    readonly Button action = new Button(), close = new Button();
+    readonly CheckBox desktop = new CheckBox(), menu = new CheckBox();
+    readonly LinkLabel portable = new LinkLabel();
+    readonly bool installOnly;
     Package.Release release;
     CancellationTokenSource job;
-    bool finished;
+    bool ready, waiting;
+    internal bool Installed;
 
     T Put<T>(T control, string caption, int x, int y, int w, int h) where T : Control
     {
@@ -29,141 +30,260 @@ internal sealed class Setup : Form
         return control;
     }
 
-    Setup()
+    internal Setup(string protectedFolder)
     {
-        Text = Package.Title + " Setup";
+        installOnly = protectedFolder != null;
+        Text = Package.Title + (installOnly ? " Setup" : " Launcher");
         Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         AutoScaleDimensions = new SizeF(96,96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        Font = new Font("Segoe UI", 10);
+        Font = new Font("Segoe UI",10);
         BackColor = Color.FromArgb(15,29,46);
         ForeColor = Color.White;
-        ClientSize = new Size(528,342);
-        var title = Put(new Label(), Package.Title,24,19,484,38);
+        ClientSize = new Size(552,434);
+        var title = Put(new Label(),Package.Title,22,17,508,37);
         title.Font = new Font("Segoe UI",17,FontStyle.Bold);
-        Put(version, "Latest Windows release from GitHub",26,61,480,26);
+        Put(version,"Windows",24,57,507,24);
         version.ForeColor = Color.FromArgb(130,211,255);
-        Put(new Label(),"Install location",26,105,470,23);
-        Put(path,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                             "Programs", Folder),26,131,379,28);
+        Put(new Label(),"Install location",24,96,490,22);
+        Put(path,protectedFolder ?? Locations.Find(),24,122,503,29);
         path.ReadOnly = true;
-        Put(browse,"Change...",413,129,89,30);
-        Put(desktop,"Create a desktop shortcut",26,169,450,27);
-        desktop.Checked = true;
-        Put(bar,"",26,208,476,7);
-        Put(status,"",26,223,476,50);
-        Put(close,"Cancel",264,283,103,36);
-        Put(install,"Install",375,283,127,36);
-        foreach (Button b in new[] {browse, close, install})
+        Put(standard,"Program Files",24,157,147,31);
+        Put(personal,"Just for me",180,157,145,31);
+        Put(browse,"Choose folder...",334,157,193,31);
+        Put(desktop,"Create a desktop shortcut",24,202,244,27);
+        Put(menu,"Add to the Start menu",275,202,252,27);
+        desktop.Checked = menu.Checked = true;
+        Put(bar,"",24,248,503,7);
+        Put(status,"",24,269,503,66);
+        Put(portable,"Download portable ZIP",24,369,230,35);
+        portable.LinkColor = version.ForeColor;
+        portable.ActiveLinkColor = Color.White;
+        portable.VisitedLinkColor = version.ForeColor;
+        portable.LinkClicked += delegate {
+            string url = release == null ? Package.Releases+"/latest" : Package.Select(release).browser_download_url;
+            try { Process.Start(new ProcessStartInfo(url){UseShellExecute=true}); }
+            catch { MessageBox.Show(this,url,"Portable download"); }
+        };
+        Put(close,"Cancel",267,359,105,39);
+        Put(action,"Install",382,359,145,39);
+        foreach (Button b in new[] {standard, personal, browse, close, action})
         {
             b.FlatStyle = FlatStyle.Flat;
             b.FlatAppearance.BorderSize = 0;
             b.BackColor = Color.FromArgb(44,67,93);
         }
-        install.BackColor = Color.FromArgb(98,201,252);
-        install.ForeColor = BackColor;
-        AcceptButton = install;
+        action.BackColor = Color.FromArgb(98,201,252);
+        action.ForeColor = BackColor;
+        AcceptButton = action;
         CancelButton = close;
+        if (installOnly)
+        {
+            standard.Visible = personal.Visible = browse.Visible = desktop.Visible = menu.Visible = portable.Visible = false;
+            Put(new Label(),"Windows administrator approval applies to this install only.\nShortcuts and launch are handled by your original window.",24,167,502,70);
+        }
         close.Click += delegate { Close(); };
         FormClosing += delegate(object sender, FormClosingEventArgs e) {
-            if (job != null) { e.Cancel = true; job.Cancel(); status.Text = "Cancelling..."; }
+            if (job == null) return;
+            e.Cancel = true;
+            if (!waiting) { job.Cancel(); status.Text = "Cancelling..."; }
         };
+        standard.Click += delegate { SetLocation(Locations.Default); };
+        personal.Click += delegate { SetLocation(Locations.Personal); };
         browse.Click += delegate {
             using (var chooser = new FolderBrowserDialog())
             {
-                chooser.Description = "Choose a parent folder. Setup will create a " + Folder + " folder inside.";
-                if (chooser.ShowDialog(this) == DialogResult.OK) path.Text = Path.Combine(chooser.SelectedPath,Folder);
+                chooser.Description = "Choose a parent folder for TTI Mission Configurator.";
+                if (chooser.ShowDialog(this)==DialogResult.OK) SetLocation(Locations.Under(chooser.SelectedPath));
             }
         };
-        Shown += delegate { Run(false); };
-        install.Click += delegate {
-            if (finished)
-            {
-                try { Process.Start(new ProcessStartInfo(Path.Combine(path.Text,Package.Exe)) {
-                    WorkingDirectory = path.Text, UseShellExecute = true }); Close(); }
-                catch (Exception e) { MessageBox.Show(this,e.Message,Text); }
-            }
-            else Run(release != null);
+        Shown += delegate { SetLocation(path.Text); };
+        action.Click += delegate {
+            if (ready) Launch();
+            else Run(release!=null);
         };
     }
 
-    void Shortcut(string location)
+    void SetLocation(string location)
     {
-        string link = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),Folder + ".lnk");
-        if (File.Exists(link)) throw new IOException("A desktop shortcut already exists.");
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-        dynamic shortcut = shell.CreateShortcut(link);
-        shortcut.TargetPath = Path.Combine(location, Package.Exe);
-        shortcut.WorkingDirectory = location;
-        shortcut.Save();
+        path.Text = location;
+        path.SelectionStart = path.TextLength;
+        path.ScrollToCaret();
+        bar.Value = 0;
+        string installed = Locations.VersionAt(location);
+        ready = !installOnly && !String.IsNullOrEmpty(installed);
+        desktop.Enabled = menu.Enabled = !ready;
+        desktop.Visible = menu.Visible = !ready && !installOnly;
+        if (ready)
+        {
+            version.Text = "Installed   /   v" + installed;
+            status.Text = "Ready to launch. You can also select a different installation folder.";
+            action.Text = "Launch";
+            action.Enabled = true;
+            close.Text = "Close";
+        }
+        else if (Directory.Exists(location) || File.Exists(location))
+        {
+            version.Text = "Folder already in use";
+            status.Text = "Existing files will be left alone. Choose a different location.";
+            action.Enabled = false;
+        }
+        else if (release==null) Run(false);
+        else ShowRelease();
+    }
+
+    void ShowRelease()
+    {
+        version.Text = String.Format("Windows   /   {0}   /   {1:F1} MB download",release.tag_name,Package.Select(release).size/1e6);
+        close.Text = "Cancel";
+        action.Text = "Install";
+        action.Enabled = true;
+        status.Text = installOnly ? "Confirm this installation location to continue." :
+            path.Text==Locations.Default ? "Program Files requires administrator permission for installation and updates. Choose Just for me for updates without elevation." :
+            "Setup installs the latest public version. Protected folders require administrator permission.";
+    }
+
+    void Launch()
+    {
+        try
+        {
+            if (String.IsNullOrEmpty(Locations.VersionAt(path.Text))) { SetLocation(path.Text);return; }
+            Process.Start(new ProcessStartInfo(Path.Combine(path.Text,Package.Exe)) {
+                WorkingDirectory=path.Text,UseShellExecute=false });
+            Close();
+        }
+        catch (Exception e) { MessageBox.Show(this,e.Message,Text); }
+    }
+
+    async Task ProtectedInstall(string location)
+    {
+        // Only the installation gets elevated. Never launch user apps or create
+        // user shortcuts in the elevated child or trust a caller-supplied ZIP.
+        waiting = true;
+        close.Enabled = false;
+        status.Text = "Complete installation in the Windows setup window.";
+        try
+        {
+            var start = new ProcessStartInfo(Application.ExecutablePath,
+                "--install-only \"" + location + "\"") { UseShellExecute=true,Verb="runas" };
+            using (var child = Process.Start(start))
+            {
+                await Task.Run(()=>child.WaitForExit());
+                if (child.ExitCode != 0) throw new OperationCanceledException();
+            }
+            if (String.IsNullOrEmpty(Locations.VersionAt(location)))
+                throw new IOException("Setup could not confirm installation.");
+        }
+        catch (System.ComponentModel.Win32Exception e)
+        {
+            if (e.NativeErrorCode==1223) throw new OperationCanceledException();
+            throw;
+        }
+        finally { waiting=false;close.Enabled=true; }
     }
 
     async void Run(bool download)
     {
-        if (job != null) return;
+        if (job!=null) return;
         job = new CancellationTokenSource();
         var stop = job.Token;
         string location = path.Text;
-        browse.Enabled = desktop.Enabled = install.Enabled = false;
+        standard.Enabled=personal.Enabled=browse.Enabled=desktop.Enabled=menu.Enabled=action.Enabled=false;
         status.Text = download ? "Connecting to GitHub..." : "Checking for the latest release...";
         bar.Value = 0;
         var progress = new Progress<Tuple<int,string>>(p => {
-            if (job != null && job.Token == stop && !stop.IsCancellationRequested)
-            { bar.Value = p.Item1; status.Text = p.Item2; }
+            if (job!=null && job.Token==stop && !stop.IsCancellationRequested && !Installed)
+            { bar.Value=p.Item1;status.Text=p.Item2; }
         });
         try
         {
             if (!download)
             {
-                release = await Task.Run(() => Package.Latest(stop));
-                version.Text = String.Format("Windows   /   {0}   /   {1:F1} MB download", release.tag_name,
-                                              Package.Select(release).size/1e6);
-                install.Text = "Install";
-                status.Text = "Installs for your Windows account. No Python setup required.";
+                release = await Task.Run(()=>Package.Latest(stop));
+                ShowRelease();
             }
             else
             {
-                await Task.Run(() => Package.Install(release,location,(n,msg) =>
-                    ((IProgress<Tuple<int,string>>)progress).Report(Tuple.Create(n,msg)),stop));
-                finished = true;
-                bar.Value = 100;
-                status.Text = "Installed successfully.";
-                install.Text = "Launch";
-                close.Text = "Close";
-                if (desktop.Checked)
+                if (!installOnly && location==Locations.Default && !Locations.Elevated())
+                    await ProtectedInstall(location);
+                else
                 {
-                    try { Shortcut(location); }
-                    catch { status.Text = "Installed successfully. Open the EXE in the folder above. No new shortcut was created."; }
+                    bool protectedPath=false;
+                    try
+                    {
+                        await Task.Run(()=>Package.Install(release,location,(n,msg)=>
+                            ((IProgress<Tuple<int,string>>)progress).Report(Tuple.Create(n,msg)),stop));
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        if (installOnly || Locations.Elevated()) throw;
+                        protectedPath=true;
+                    }
+                    if (protectedPath) await ProtectedInstall(location);
+                }
+                Installed = ready = true;
+                if (!installOnly)
+                {
+                    string failed = Locations.Links(location,desktop.Checked,menu.Checked,
+                        Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                        Environment.GetFolderPath(Environment.SpecialFolder.Programs));
+                    status.Text = failed.Length==0 ? "Installed successfully." :
+                        "Installed. Could not create the " + failed + " shortcut. Existing shortcuts were preserved.";
+                    try { Locations.Remember(location); }
+                    catch { status.Text += " The folder could not be remembered."; }
+                    bar.Value = 100;
+                    action.Text = "Launch";
+                    close.Text = "Close";
                 }
             }
+        }
+        catch (OperationCanceledException)
+        {
+            status.Text = "Installation cancelled. Choose Just for me to install without administrator access.";
         }
         catch (Exception e)
         {
             if (!stop.IsCancellationRequested)
             {
-                status.Text = "Setup could not finish. Check the connection and folder, then retry.";
+                status.Text = "Setup could not finish. Check your connection and folder, then retry.";
                 MessageBox.Show(this,e.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
                 release = null;
-                install.Text = "Retry";
+                action.Text = "Retry";
             }
         }
         finally
         {
             job.Dispose();
-            job = null;
-            if (stop.IsCancellationRequested && !finished) Close();
-            else { install.Enabled = true; browse.Enabled = desktop.Enabled = !finished; }
+            job=null;
+            if ((stop.IsCancellationRequested && !Installed) || (installOnly && Installed)) Close();
+            else
+            {
+                action.Enabled=true;
+                standard.Enabled=personal.Enabled=browse.Enabled=desktop.Enabled=menu.Enabled=!Installed;
+            }
         }
     }
 
     [STAThread]
-    static void Main()
+    static int Main(string[] args)
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new Setup());
+        string fixedLocation=null;
+        if (args.Length!=0)
+        {
+            if (args.Length!=2 || args[0]!="--install-only" || !Locations.Elevated()) return 2;
+            fixedLocation=Path.GetFullPath(args[1]);
+            if (!String.Equals(Path.GetFileName(fixedLocation),Package.Title,StringComparison.OrdinalIgnoreCase)
+                || fixedLocation.StartsWith(@"\\") || fixedLocation.IndexOf('"')>=0) return 2;
+        }
+        using (var form = new Setup(fixedLocation))
+        {
+            Application.Run(form);
+            return form.Installed || fixedLocation==null ? 0 : 1;
+        }
     }
 }
