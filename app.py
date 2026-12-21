@@ -436,6 +436,9 @@ class Window(QMainWindow):
         self.band_editor = BandEditor(self)
         self.stack.addWidget(self.band_editor)
         self.stack.addWidget(self.defense_pool)
+        from tti.ctld_ui import BuildablesPanel
+        self.ctld_panel = BuildablesPanel(self)
+        self.stack.addWidget(self.ctld_panel)
         self.nav.setCurrentRow(0)
 
     def mission_key(self):
@@ -710,6 +713,12 @@ class Window(QMainWindow):
     def recap_jump(self,item,col):
         target=item.data(0,Qt.UserRole)
         if not target:return
+        if target[0]=='ctld':
+            self.nav.setCurrentRow(8)
+            self.section.setCurrentText('CTLD buildables')
+            self.collapsed.discard(self.section_key())
+            self.refresh_page()
+            return
         if target[0]=='zones':
             self.nav.setCurrentRow(13)
             self.zone_tabs.setCurrentIndex(1)
@@ -954,6 +963,18 @@ class Window(QMainWindow):
             self.doc.sync()
             return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==8:
+            self.advanced.hide()
+            if self.section.currentText()=='CTLD buildables':
+                self.detail_scroll.hide()
+                self.search.hide()
+                self.modified.hide()
+                self.reset_selected_button.hide()
+                self.subtitle.setText('Edit the F10 construction menu. Choose up to eight Blue units in the order pilots should see them.')
+                self.stack.setCurrentWidget(self.ctld_panel)
+                self.ctld_panel.bind()
+                self.update_collapse()
+                return
         if i==14:
             self.subtitle.setText('Choose which DCS settings to enforce when you export the MIZ.')
             self.stack.setCurrentWidget(self.options_panel)
@@ -1005,6 +1026,8 @@ class Window(QMainWindow):
         else:
             sec=self.section.currentText()
             self.subtitle.setText('Select a setting to reset it. Advanced mode reveals technical controls; modified-only shows changes from the imported mission.')
+            if i==8:
+                self.subtitle.setText('All logistics controls are visible. Choose CTLD buildables to edit the F10 unit menu.')
             if i==6:
                 self.subtitle.setText('Shared traffic rules appear for both coalitions. Choose Traffic spawn pools to browse by era.')
             names={13:['Mission Settings.lua'],3:['Mission Era.lua','Mission Settings.lua'],4:['Mission Settings.lua'],5:['Mission Settings.lua'],6:['RAT Settings.lua'],7:['Carrier and Airboss Settings.lua','Mission Settings.lua'],8:['CTLD and CSAR Settings.lua','Mission Settings.lua']}[i]
@@ -1292,7 +1315,7 @@ class Window(QMainWindow):
         for r,(obj,cols,n) in enumerate(self.rows):
             wrong_type = bool(selected) and cols[-1] not in selected
             match = s.casefold() in (' '.join(cols)+' '+getattr(obj,'key','')).casefold()
-            advanced_only = n and not self.advanced.isChecked() and advanced(obj.key)
+            advanced_only = n and self.nav.currentRow()!=8 and not self.advanced.isChecked() and advanced(obj.key)
             unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes)
             self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))
         self.table_resize.start()
@@ -1402,6 +1425,10 @@ class Window(QMainWindow):
         prompt = ('Restore all distance bands and starting references, including hidden bands?' if self.nav.currentRow()==13
                   else 'Restore this section to the imported mission values?')
         if QMessageBox.question(self,'Reset section',prompt)!=QMessageBox.Yes:return
+        if self.stack.currentWidget()==self.ctld_panel:
+            self.model.ctld.reset()
+            self.ctld_panel.refresh()
+            return
         if self.nav.currentRow()==7:self.model.wind.clear()
         if self.stack.currentWidget()==self.roster_page:
             n,t=self.roster_source,self.pool.currentData()
@@ -1423,6 +1450,11 @@ class Window(QMainWindow):
         results=QListWidget(); layout.addWidget(results)
         def populate():
             results.clear(); q=query.text().casefold()
+            for row in self.model.ctld.rows:
+                if q in ('CTLD buildables BuildablesCtldList '+row.summary()).casefold():
+                    item=QListWidgetItem(row.name+'  •  CTLD buildables / '+row.template)
+                    item.setData(Qt.UserRole,(8,'CTLD buildables',row.template))
+                    results.addItem(item)
             for n,script in self.model.scripts.items():
                 for f in fields(script):
                     if f.kind=='pool':continue
@@ -1471,6 +1503,7 @@ class Window(QMainWindow):
             self.model.zone_edit=None
             self.model.weather.changes.clear()
             self.model.wind.clear()
+            self.model.ctld.reset()
             self.model.liveries.changes.clear()
             self.model.ai.changes.clear()
             self.model.changes.clear();self.model.disabled.clear();self.model.additions.clear();self.page(self.nav.currentRow())

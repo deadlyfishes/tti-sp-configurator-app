@@ -1,5 +1,11 @@
 # TTI Mission Configurator v0.20
 
+## CTLD buildables
+
+Open **CTLD & CSAR → CTLD buildables** to edit the F10 menu in `CTLD and CSAR Settings.lua`. Use up to eight entries. Click a unit for a searchable list of the current MIZ's Blue ground templates. Aircraft, ships, submarines and Red units are excluded. These are database choices, and individual groups still need testing in DCS. Enter a unique menu name, crates required, kilograms per crate and the available stock. Step below zero to select Unlimited (Lua `nil`). Remove a row to free a slot, then use the arrows to change menu order.
+
+The same list is used for MIZ export, Saved Games and presets. Reset section restores the imported order and settings. Separate sections cover FARP, FOB and repair construction, CSAR settings and CSAR hostile spawn pools. Weight, rope length and smoke colors are visible without Advanced settings. The embedded CTLD implementation and built-in troop groups are left unchanged.
+
 ## What's new in v0.20
 
 The portable Windows app now checks for published releases in the background at startup. Use **Check for updates** below the version number to check manually or switch off startup checks. **Skip version** hides automatic prompts for that release. **Remind me later** checks again on the next launch. An offline check never interrupts startup.

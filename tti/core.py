@@ -137,6 +137,8 @@ class Mission:
             self.source = SettingsSource(z,self.m,self.anchors,self.tokens)
             self.use_saved = self.source.original
             self.scripts = self.source.scripts
+            from tti.ctld import Buildables, SOURCE
+            self.ctld = Buildables(self.scripts.get(SOURCE,''),self.database)
             self.compatibility=compatibility_info(self.scripts.get(SETTINGS,''))
             from tti.lua_audit import runtime_checks, revision_conflict
             self.revision_warning = revision_conflict(self.path, self.compatibility)
@@ -184,6 +186,9 @@ class Mission:
             from tti.operations import CARRIER,add_wind
             if name==CARRIER and self.wind:
                 edited=add_wind(edited,self.wind)
+            from tti.ctld import SOURCE
+            if name == SOURCE:
+                edited = self.ctld.render(edited)
             result[name]=edited
         return result
     def validate(self):
@@ -315,13 +320,13 @@ class Mission:
         settings = sum(different(self, name, field) for name in self.changes
                        for field in fields(self.scripts[name]))
         added = sum(len(keys) for tables in self.additions.values() for keys in tables.values())
-        return (settings + added + int(self.use_saved != self.source.original) +
+        return (settings + added + self.ctld.changed + int(self.use_saved != self.source.original) +
                 bool(self.zone_edit) + bool(self.wind) + len(self.disabled) +
                 len(self.options.changes) + len(self.weather.changes) +
                 len(self.ai.changes) + len(self.start_changes) + len(self.liveries.changes))
 
     def preset(self):
-        return {'version':1,'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+        return {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):
         changes={}
         for n, items in p['settings'].items():
@@ -346,12 +351,16 @@ class Mission:
         options=dict(p.get('options',{}))
         self.options.validate(options)
         self.weather.validate(weather)
+        previous_ctld = self.ctld.rows
+        new_ctld = self.ctld.from_preset(p.get('ctld_buildables'))
         old_ops=self.start_changes,self.liveries.changes,self.wind
         self.start_changes,self.liveries.changes,self.wind=starts,skins,wind
         old=self.changes,self.disabled,self.additions; self.changes,self.disabled,self.additions=changes,disabled,{n:{t:set(v) for t,v in ts.items()} for n,ts in p.get("additions",{}).items()}
+        self.ctld.rows = new_ctld
         try:
             if self.validate(): raise ValueError('\n'.join(self.validate()))
         except Exception:
+            self.ctld.rows = previous_ctld
             self.start_changes,self.liveries.changes,self.wind=old_ops
             self.changes,self.disabled,self.additions=old; raise
         self.options.changes=options

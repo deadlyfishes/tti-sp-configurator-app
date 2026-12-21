@@ -165,17 +165,25 @@ class DialogTests(unittest.TestCase):
         self.w.deck.settings = QSettings(str(Path(temp.name)/'test.ini'), QSettings.IniFormat)
         self.w.show()
 
+    def wait_for_reply(self):
+        for _ in range(100):
+            d = self.w.update_dialog
+            if d is None or not d.timer.isActive():
+                return
+            QTest.qWait(40)
+        self.fail('Update check did not finish')
+
     def test_skip_manual_override_and_disabled_startup(self):
         with patch.object(ui,'installed', return_value=True), patch.object(r, 'check', return_value=r.candidate(release())) as check:
             ui.show_updates(self.w, True)
-            QTest.qWait(250)
+            self.wait_for_reply()
             self.assertTrue(self.w.update_dialog.action.isVisible())
             self.w.update_dialog.skip.click()
             ui.show_updates(self.w, True)
-            QTest.qWait(250)
+            self.wait_for_reply()
             self.assertIsNone(self.w.update_dialog)
             self.w.updates()
-            QTest.qWait(250)
+            self.wait_for_reply()
             self.assertTrue(self.w.update_dialog.action.isVisible())
             self.w.update_dialog.auto.click()
             self.w.update_dialog.reject()
@@ -187,10 +195,10 @@ class DialogTests(unittest.TestCase):
     def test_offline_silent_and_save_cancelled(self):
         with patch.object(r, 'check', side_effect=OSError('offline')):
             ui.show_updates(self.w, True)
-            QTest.qWait(250)
+            self.wait_for_reply()
             self.assertIsNone(self.w.update_dialog)
             self.w.updates()
-            QTest.qWait(250)
+            self.wait_for_reply()
             d = self.w.update_dialog
             self.assertIn('offline', d.status.text())
             self.w.model = MagicMock()

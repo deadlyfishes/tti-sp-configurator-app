@@ -39,6 +39,12 @@ def snapshot(model,pack):
             name,desc=setting(pack,n,f.key,human(f.key),f.context)
             vals[f.key]=v; names[f.key]=name; scalars.append((n,f,v,name,desc))
     entries=[]
+    menu=model.ctld
+    for index in range(max(len(menu.rows),len(menu.original))):
+        old=menu.original[index].summary() if index<len(menu.original) else 'Empty'
+        new=menu.rows[index].summary() if index<len(menu.rows) else 'Empty'
+        entries.append(Entry(8,'CTLD buildables',f'F10 slot {index+1}',old,new,
+                             'Blue ground construction menu',('ctld',index),old!=new))
     if model.zone_edit:
         from tti.zones import ZoneList
         a,b,body=model.zone_edit
