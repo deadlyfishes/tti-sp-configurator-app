@@ -4,12 +4,13 @@ import math
 import re
 from zipfile import ZipFile
 
+from tti.inputs import DecimalField, TimeField
 from PySide6.QtCore import QSize, Qt, QTime, QUrl
 from PySide6.QtGui import QPixmap, QIcon
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QFormLayout,
-    QLineEdit, QListWidget, QListWidgetItem, QTabWidget, QTimeEdit, QPushButton,
-    QLabel, QDoubleSpinBox, QPlainTextEdit, QScrollArea, QGroupBox, QAbstractItemView)
+    QLineEdit, QListWidget, QListWidgetItem, QTabWidget, QPushButton,
+    QLabel, QPlainTextEdit, QScrollArea, QGroupBox, QAbstractItemView)
 from tti.dropdowns import MenuCombo
 from tti.weather import (BASES, CLOUDS, NAMES, LIMITS, PRESET, ARCHIVE, AIRFIELDS,
                          decode, describe, start_fields)
@@ -34,7 +35,7 @@ class WeatherPanel(QWidget):
         bar = QHBoxLayout()
         root.addLayout(bar)
         bar.addWidget(QLabel('Mission time'))
-        self.time = QTimeEdit()
+        self.time = TimeField()
         self.time.setDisplayFormat('HH:mm:ss')
         self.time.timeChanged.connect(lambda t:self.edit('start_time',t.msecsSinceStartOfDay()//1000))
         bar.addWidget(self.time)
@@ -93,7 +94,7 @@ class WeatherPanel(QWidget):
             form = QFormLayout(box)
             for key in keys:
                 name,low,high = LIMITS[key]
-                spin = QDoubleSpinBox()
+                spin = DecimalField()
                 spin.setDecimals(0 if key in ('clouds.density','clouds.iprecptns') else 2)
                 spin.setRange(low,high)
                 spin.setKeyboardTracking(False)
@@ -130,7 +131,7 @@ class WeatherPanel(QWidget):
         row = QHBoxLayout()
         layout.addLayout(row)
         row.addWidget(QLabel('Field elevation (m MSL)'))
-        self.elevation = QDoubleSpinBox()
+        self.elevation = DecimalField()
         self.elevation.setRange(-500,6000)
         self.elevation.setDecimals(0)
         row.addWidget(self.elevation)

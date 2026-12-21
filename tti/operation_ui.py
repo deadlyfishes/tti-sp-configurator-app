@@ -1,8 +1,9 @@
 from tti.dropdowns import MenuCombo
 from pathlib import Path
+from tti.inputs import DecimalField
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayout,
-    QFormLayout, QPushButton, QLabel, QCheckBox, QDoubleSpinBox, QComboBox,
+    QFormLayout, QPushButton, QLabel, QCheckBox, QComboBox,
     QLineEdit, QListWidget, QListWidgetItem, QFileDialog, QMessageBox)
 from tti.core import fields, unquote
 from tti.operations import (CARRIER, DEFAULTS, WIND, SKINS, skin_type, validate_wind,
@@ -34,7 +35,7 @@ class WindDialog(QDialog):
                 widget = QCheckBox()
                 widget.setChecked(current.get(key,'false')=='true')
             else:
-                widget = QDoubleSpinBox()
+                widget = DecimalField()
                 widget.setRange(0, 10000)
                 widget.setValue(float(current.get(key, DEFAULTS[key])))
             self.inputs[key] = widget

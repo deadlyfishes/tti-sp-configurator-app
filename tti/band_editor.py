@@ -1,9 +1,10 @@
 """Distance bands in nautical miles, with a shared DCS zone preview."""
 
+from tti.inputs import DecimalField, Choice
 from PySide6.QtCore import Qt, QPointF, QRectF, Signal, QSignalBlocker, QLocale
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
-    QWidget, QFrame, QLabel, QCheckBox, QDoubleSpinBox, QPushButton, QComboBox,
+    QWidget, QFrame, QLabel, QCheckBox, QPushButton,
     QHBoxLayout, QVBoxLayout, QScrollArea, QSizePolicy, QListWidget, QListWidgetItem, QGridLayout,
 )
 from tti.qol import different, reset_field
@@ -135,15 +136,10 @@ class RangeSlider(QWidget):
             self.update()
 
 
-class Distance(QDoubleSpinBox):
+class Distance(DecimalField):
     def textFromValue(self, value):
         return f'{value:.3f}'.rstrip('0').rstrip('.')
 
-    def wheelEvent(self, event):
-        if self.hasFocus():
-            super().wheelEvent(event)
-        else:
-            event.ignore()
 
 
 class BandRow(QFrame):
@@ -256,7 +252,7 @@ class BandEditor(QWidget):
         grid.addWidget(self.restore_refs, 0, 2, Qt.AlignRight)
         self.starts = []
         for col, (title, prefix) in enumerate(zip(('Easy / Hard / SEAD', 'Helo / Infantry Assault'), GROUPS)):
-            box = QComboBox()
+            box = Choice()
             box.setAccessibleName(title + ' reference')
             box.currentIndexChanged.connect(lambda _, k=prefix, b=box: self.set_start(k,b))
             grid.addWidget(QLabel(title), 1, col)
@@ -304,7 +300,7 @@ class BandEditor(QWidget):
         panel.addLayout(top)
         top.addWidget(QLabel('MAP RADIUS', objectName='metricLabel'))
         top.addStretch()
-        self.zoom = QComboBox()
+        self.zoom = Choice()
         self.zoom.addItem('Fit ranges', None)
         self.zoom.addItem('Fit zones', 0)
         for n in (15, 30, 60, 100, 200, 350):

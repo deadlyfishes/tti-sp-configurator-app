@@ -1,5 +1,6 @@
 from tti.dropdowns import MenuCombo, SectionCombo, StartCellDelegate
 import re,sys,json,pathlib,traceback
+from tti.inputs import IntegerField, DecimalField
 from PySide6.QtCore import Qt, QSize, QTimer
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import *
@@ -56,10 +57,14 @@ QSpinBox::down-arrow,QDoubleSpinBox::down-arrow {image:url(assets/down.svg);widt
 QSpinBox,QDoubleSpinBox {background:#1a2a3c;color:#d9e5f1;border:1px solid #385068;padding:3px;}
 QSlider::groove:horizontal {height:5px;background:#344d64;border-radius:2px;}
 QSlider::handle:horizontal {background:#5ed4e5;width:14px;margin:-5px 0;border-radius:7px;}
-QScrollBar:vertical {background:#162231;width:11px;}
+QScrollBar:vertical {background:#162231;width:11px;margin:0;border:none;}
+QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical,
+QScrollBar::add-page:horizontal,QScrollBar::sub-page:horizontal {background:#162231;border:none;}
+QScrollBar::handle:vertical:hover,QScrollBar::handle:horizontal:hover {background:#6998b9;}
+QAbstractScrollArea::corner {background:#162231;}
 QScrollBar::handle:vertical {background:#456078;border-radius:5px;min-height:25px;}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0px;}
-QScrollBar:horizontal {background:#162231;height:11px;}
+QScrollBar:horizontal {background:#162231;height:11px;margin:0;border:none;}
 QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
@@ -69,6 +74,8 @@ STYLE += THEME
 
 
 def install_theme(app):
+    # Keep Qt's native Windows hover/focus plates out of the custom dark theme.
+    app.setStyle('Fusion')
     configure_fonts(app)
     app.setStyleSheet(STYLE.replace("url(assets/", "url(" + (ROOT / "assets").as_posix() + "/"))
 
@@ -90,7 +97,7 @@ def logo(filename, width, fallback):
         widget.setFixedSize(scaled.deviceIndependentSize().toSize())
     return widget
 
-class TicNumber(QDoubleSpinBox):
+class TicNumber(DecimalField):
     def textFromValue(self,value):
         return self.locale().toString(value,'f',self.decimals()).rstrip('0').rstrip(self.locale().decimalPoint()) if self.decimals() else super().textFromValue(value)
 
@@ -373,9 +380,11 @@ class Window(QMainWindow):
             self.overview_tabs.addTab(panel,title)
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
-        self.player_resize = QTimer(self.deck, singleShot=True, interval=50)
-        self.player_resize.timeout.connect(self.resize_player_rows)
-        self.table.horizontalHeader().sectionResized.connect(self.schedule_player_resize)
+        self.table.setObjectName('missionFields')
+        self.table.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.table_resize = QTimer(self.deck, singleShot=True, interval=50)
+        self.table_resize.timeout.connect(self.resize_table_rows)
+        self.table.horizontalHeader().sectionResized.connect(self.schedule_table_resize)
         self.table.setItemDelegateForColumn(3, StartCellDelegate(self.table))
         self.table.setItemDelegateForColumn(4, OriginDelegate(self.table))
         self.sorts = {}
@@ -526,7 +535,7 @@ class Window(QMainWindow):
             self.ai_panel.reference.close()
         # Recreate all bound panels together. Keep this window and its custom
         # data pack, and drop mission-specific timers, filters and callbacks.
-        self.player_resize.stop()
+        self.table_resize.stop()
         old = self.takeCentralWidget()
         old.hide()
         old.deleteLater()
@@ -783,12 +792,13 @@ class Window(QMainWindow):
         else:
             self.table.scrollToTop()
 
-    def schedule_player_resize(self, column, old, new):
-        if self.nav.currentRow() == 2 and column in (1, 4):
-            self.player_resize.start()
+    def schedule_table_resize(self, column, old, new):
+        if self.stack.currentWidget() == self.table_page and old != new:
+            self.table_resize.start()
 
-    def resize_player_rows(self):
-        if self.nav.currentRow() == 2:
+    def resize_table_rows(self):
+        # The last column may stretch again after the page and scrollbar appear.
+        if self.stack.currentWidget() == self.table_page:
             self.table.resizeRowsToContents()
 
     def order_rows(self, page):
@@ -1069,7 +1079,7 @@ class Window(QMainWindow):
                     elif obj.kind=='number' and obj.key in tic.CONTROLS:
                         suffix,minimum=tic.CONTROLS[obj.key][3:]
                         decimal=suffix in (' min',' NM',' sec')
-                        spin=TicNumber() if decimal else QSpinBox()
+                        spin=TicNumber() if decimal else IntegerField()
                         if decimal:spin.setDecimals(3)
                         spin.setRange(minimum,1000000000)
                         spin.setSuffix(suffix)
@@ -1078,14 +1088,14 @@ class Window(QMainWindow):
                         self.table.setCellWidget(r,0,spin)
                     elif obj.kind=='number' and ('seconds' in obj.context.lower() or obj.key in {'sam_respawn_time','constantAirSpawnDelayAfterKilled','carrier_ref_point_update_time','carrier_hold_scan_interval','heloTransportDelayTime'} or 'respawn_time_' in obj.key):
                         holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0)
-                        mins=QSpinBox(); mins.setRange(0,10000000); mins.setSuffix(' min'); mins.setValue(int(float(val))//60)
-                        secs=QSpinBox(); secs.setRange(0,59); secs.setSuffix(' sec'); secs.setValue(int(float(val))%60)
+                        mins=IntegerField(); mins.setRange(0,10000000); mins.setSuffix(' min'); mins.setValue(int(float(val))//60)
+                        secs=IntegerField(); secs.setRange(0,59); secs.setSuffix(' sec'); secs.setValue(int(float(val))%60)
                         for sp in (mins,secs):
                             sp.valueChanged.connect(lambda _,m=mins,s=secs,f=obj,source=n:self.store(source,f,str(m.value()*60+s.value()))); h.addWidget(sp)
                         self.table.setCellWidget(r,0,holder)
                     elif obj.kind=='number':
                         decimal = '.' in obj.value or '.' in val
-                        spin=QDoubleSpinBox() if decimal else QSpinBox()
+                        spin=DecimalField() if decimal else IntegerField()
                         if decimal and 'MissionDist_' in obj.key:
                             spin.setDecimals(3)
                         spin.setRange(0 if 'MissionDist_' in obj.key else -1000000000,1000000000)
@@ -1275,6 +1285,7 @@ class Window(QMainWindow):
             advanced_only = n and not self.advanced.isChecked() and advanced(obj.key)
             unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes)
             self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))
+        self.table_resize.start()
         if players:
             if self.table.currentRow() >= 0 and self.table.isRowHidden(self.table.currentRow()):
                 self.clear_player_detail()
@@ -1353,7 +1364,7 @@ class Window(QMainWindow):
             if f.kind=='bool':
                 w=QCheckBox(); w.setChecked(val=='true'); w.toggled.connect(lambda v,f=f:self.store(n,f,'true' if v else 'false'))
             elif f.kind=='number':
-                w=QSpinBox(); w.setRange(0,1000000); w.setValue(int(float(val))); w.valueChanged.connect(lambda v,f=f:self.store(n,f,str(v)))
+                w=IntegerField(); w.setRange(0,1000000); w.setValue(int(float(val))); w.valueChanged.connect(lambda v,f=f:self.store(n,f,str(v)))
             else:continue
             w.setToolTip(desc); row=QWidget(); layout=QHBoxLayout(row); layout.setContentsMargins(0,0,0,0); layout.addWidget(w); b=QPushButton('Reset'); b.clicked.connect(lambda _,f=f:(reset_field(self.model,n,f),self.refresh_roster())); layout.addWidget(b); layout.addStretch(); self.convoy_layout.addRow(name,row)
         self.convoy_layout.addRow(label('Friendly convoy quantity and reinforcement roster are not exposed in the supplied settings. Reinforcement quantities are editable.','muted'))

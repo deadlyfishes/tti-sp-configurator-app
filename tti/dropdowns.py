@@ -1,9 +1,10 @@
 """Variable-height menu labels without changing underlying values."""
 from math import ceil
 
+from tti.inputs import Choice
 from PySide6.QtCore import QPointF, QSize, Qt
 from PySide6.QtGui import QColor, QTextLayout, QTextOption
-from PySide6.QtWidgets import (QComboBox, QListView, QStyle, QStyledItemDelegate,
+from PySide6.QtWidgets import (QListView, QStyle, QStyledItemDelegate,
                                QStyleOptionComboBox, QStylePainter)
 
 
@@ -52,7 +53,7 @@ class MenuLabel(QStyledItemDelegate):
         painter.restore()
 
 
-class MenuCombo(QComboBox):
+class MenuCombo(Choice):
     def showPopup(self):
         if not self.count():
             return

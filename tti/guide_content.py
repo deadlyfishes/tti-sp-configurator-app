@@ -55,6 +55,7 @@ def chapters(model):
     yield FLY, Topic('General Mission Settings',
         'Adjust mission-wide behavior here. Each mission supplies its own settings, so the controls can vary between releases.',
         (('Choose a section', 'Mission settings includes mission progression and saving completed zones. Support & notifications covers services such as ATIS and tanker support. Select a setting to read its description and check any dependencies.'),
+         ('Scroll through settings', 'Use the wheel anywhere over the list, even over a number or a closed dropdown. To edit a value, open the dropdown, type a number or use the arrow keys. Scroll inside an open menu to browse its choices.'),
          ('Find a control', 'Search within a section or use Global search across workspaces. Enable Advanced settings for more specific controls. Modified only is useful for reviewing your edits. Clear it to see the original list again.'),
          ('Restore a value', 'Reset selected returns the highlighted setting to its original value. Check the section name before using Reset section, which affects several settings together.')), 3, 'general')
     yield FLY, Topic('Air-to-Air Missions',

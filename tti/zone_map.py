@@ -1,10 +1,11 @@
 """Offline DCS grid map. All mission distances use original DCS metres."""
 import json
 import math
+from tti.inputs import Choice
 from PySide6.QtCore import QPointF,QRectF,Qt,Signal
 from PySide6.QtGui import QColor,QPainter,QPainterPath,QPen,QPolygonF
 from PySide6.QtWidgets import (QWidget,QDialog,QVBoxLayout,QHBoxLayout,QLabel,
-    QCheckBox,QPushButton,QComboBox)
+    QCheckBox,QPushButton)
 from tti.core import ROOT, fields
 from tti.band_references import CARRIERS, GROUPS, selection, ship_positions
 from tti.weather import AIRFIELDS,start_fields
@@ -383,7 +384,7 @@ class BandDialog(QDialog):
         side=QVBoxLayout()
         row.addLayout(side)
         side.addWidget(QLabel('MAP RADIUS',objectName='muted'))
-        self.zoom=QComboBox()
+        self.zoom=Choice()
         full=max([hi for _,lo,hi,skip in bands if not skip and 0<=lo<=hi]+[1])
         self.zoom.addItem('Fit selected ranges',None)
         self.zoom.addItem('Fit mission zones',0)

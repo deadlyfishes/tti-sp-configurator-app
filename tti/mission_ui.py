@@ -1,7 +1,8 @@
+from tti.inputs import IntegerField
 from PySide6.QtCore import Qt
 from tti.zone_map import BandDialog
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QLabel,
-    QScrollArea,QCheckBox,QSpinBox,QPushButton,QDialog,QLineEdit)
+    QScrollArea,QCheckBox,QPushButton,QDialog,QLineEdit)
 from tti.dropdowns import MenuCombo
 from tti.mission_options import NAMES, CHOICES
 
@@ -48,7 +49,7 @@ class OptionsPanel(QWidget):
                     value.addItem(name,key)
                 signal=value.currentIndexChanged
             elif k=='birds':
-                value=QSpinBox()
+                value=IntegerField()
                 value.setRange(0,100)
                 value.setSuffix(' %')
                 signal=value.valueChanged

@@ -1,4 +1,5 @@
 from tti.dropdowns import MenuCombo
+from tti.inputs import DecimalField
 from PySide6.QtWidgets import *
 from PySide6.QtCore import Qt
 from tti.ai_loadouts import values,stations
@@ -100,7 +101,7 @@ class AIPanel(QWidget):
             c.completer().setFilterMode(Qt.MatchContains);c.completer().setCaseSensitivity(Qt.CaseInsensitive)
             c.setCurrentIndex(0 if v is None else c.findData(v));c.activated.connect(lambda index,c=c,k=k,i=i:self.change_station(c,k,i,index));self.table.setCellWidget(row,1,c)
         for j,(field,v) in enumerate(values(p).items()):
-            spin=QDoubleSpinBox();spin.setDecimals(3 if field=='fuel' else 0);spin.setRange(0,max(v,100 if field=='gun' else 1000000));spin.setValue(v);spin.valueChanged.connect(lambda x,k=k,f=field:self.window.run(lambda:self.model.set_values(k,{f:x})));self.form.addWidget(QLabel(field.replace('_',' ').title()),j//3,(j%3)*2);self.form.addWidget(spin,j//3,(j%3)*2+1)
+            spin=DecimalField();spin.setDecimals(3 if field=='fuel' else 0);spin.setRange(0,max(v,100 if field=='gun' else 1000000));spin.setValue(v);spin.valueChanged.connect(lambda x,k=k,f=field:self.window.run(lambda:self.model.set_values(k,{f:x})));self.form.addWidget(QLabel(field.replace('_',' ').title()),j//3,(j%3)*2);self.form.addWidget(spin,j//3,(j%3)*2+1)
     def change_station(self,combo,key,station,index):
         previous=stations(self.model.current(key)).get(station)
         try:

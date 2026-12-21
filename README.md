@@ -1,4 +1,10 @@
-# TTI Mission Configurator v0.19c preview
+# TTI Mission Configurator v0.19d preview
+
+## What's new in v0.19d
+
+Use the mouse wheel anywhere over a settings list to scroll, including over a dropdown, time field or number. To change a value, click a dropdown or use the keyboard or spinner arrows. Open dropdown lists still scroll and the zone map still zooms.
+
+Settings rows adjust to the available width. The desktop theme uses uniform selection highlights and solid scrollbar tracks on Windows.
 
 ## What's new in v0.19c
 

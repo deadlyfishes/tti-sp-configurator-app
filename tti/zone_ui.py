@@ -1,9 +1,10 @@
+from tti.inputs import IntegerField
 from PySide6.QtCore import Qt,QUrl,QPointF,QTimer
 from PySide6.QtGui import QColor,QDesktopServices
 from tti.zone_map import ZoneMap,NM
 import math
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,
-    QSpinBox,QTableWidget,QTableWidgetItem,QHeaderView,QAbstractItemView,
+    QTableWidget,QTableWidgetItem,QHeaderView,QAbstractItemView,
     QMessageBox,QFileDialog,QLineEdit)
 from tti.zones import current,apply,PREFIX
 
@@ -79,7 +80,7 @@ class ZonePanel(QWidget):
         self.repair.clicked.connect(lambda:self.confirm(None))
         tools.addWidget(self.repair)
         tools.addStretch()
-        self.count=QSpinBox()
+        self.count=IntegerField()
         self.count.setAccessibleName('Number of highest zones to delete')
         self.count.setMinimumWidth(85)
         self.count.setWrapping(False)

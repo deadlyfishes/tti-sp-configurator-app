@@ -201,6 +201,9 @@ QTabBar::tab {padding:10px 17px;background:rgba(10,23,40,215);color:#bbcee2;bord
 QTabBar::tab:hover {background:#1c344c;}
 QTabBar::tab:selected {color:#a4e4ff;border-bottom:2px solid #60ccff;background:#193850;}
 QTreeWidget,QTextEdit,QListView,QTableView {background:#101e30;alternate-background-color:#16273b;selection-background-color:#225073;selection-color:white;gridline-color:#22354a;}
+QTableView::item:selected {background:#225073;color:white;border:none;border-radius:0;}
+QTableWidget#missionFields {outline:none;}
+QTableWidget#missionFields::item {padding:3px 1px;}
 QHeaderView::section {background:#20354d;color:#c7def0;font-size:13px;font-weight:600;padding:8px;border:none;border-bottom:1px solid #405771;}
 QScrollArea,QScrollArea > QWidget > QWidget {background:transparent;}
 QTableView::indicator {width:16px;height:16px;border:1px solid #7791a8;background:#142236;border-radius:3px;}
