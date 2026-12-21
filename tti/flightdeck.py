@@ -40,7 +40,9 @@ class FlightDeck(QWidget):
         bar.setContentsMargins(0, 4, 0, 0)
         self.caption = QLabel()
         self.caption.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.caption.setWordWrap(True)
+        # A wrapped caption changes the height-for-width of the entire window
+        # when a workspace expands or collapses. Keep the photo bar on one line.
+        self.caption.setWordWrap(False)
         self.caption.setObjectName('credit')
         for title, callback in [('Previous', lambda: self.advance(-1)), ('Next', self.advance),
                                 ('Pause', self.toggle), ('Hide photos', self.hide_photos)]:
@@ -97,6 +99,7 @@ class FlightDeck(QWidget):
             self.timer.stop()
         _, source, subject, author = PHOTOS[self.index]
         self.caption.setText(f'{source}  /  {subject}  •  {author}' if active else '')
+        self.caption.setToolTip(self.caption.text())
         for b in self.buttons[:3]:
             b.setVisible(active)
         self.buttons[2].setText('Pause' if self.mode == 'Rotate' else 'Resume')
