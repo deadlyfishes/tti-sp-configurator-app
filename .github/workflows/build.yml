@@ -4,8 +4,8 @@ jobs:
   windows:
     if: >-
       github.event_name != 'push' || github.ref != 'refs/heads/main' ||
-      github.event.before != 'cd17a18197b130400ee3bee51447f57a5d3a1ba4' ||
-      github.event.head_commit.message != 'Publish verified v0.20a build with existing public icons'
+      github.event.before != 'bf6df1ca6a6ac7091322476803b773db709ad925' ||
+      github.event.head_commit.message != 'Tag v0.20a on main after verifying identical application sources'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,8 +29,8 @@ jobs:
     if: >-
       github.repository == 'deadlyfishes/tti-sp-configurator-app' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.event.before == 'cd17a18197b130400ee3bee51447f57a5d3a1ba4' &&
-      github.event.head_commit.message == 'Publish verified v0.20a build with existing public icons'
+      github.event.before == 'bf6df1ca6a6ac7091322476803b773db709ad925' &&
+      github.event.head_commit.message == 'Tag v0.20a on main after verifying identical application sources'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -76,7 +76,10 @@ jobs:
 
           Already running v0.20? Use **Check for updates** in the sidebar. For a fresh installation, extract the Windows ZIP into a new folder and run TTI-Mission-Configurator.exe.
           NOTES
-          gh release create v0.20a "$zip" --target "$TESTED_COMMIT" --latest --title 'TTI Mission Configurator v0.20a' --notes-file notes.md
+          # The release tag belongs on main. Only workflow configuration may differ from the tested SHA.
+          gh api "repos/$GH_REPO/compare/$TESTED_COMMIT...$GITHUB_SHA" --jq '.files[].filename' > changes.txt
+          test "$(cat changes.txt)" = '.github/workflows/build.yml'
+          gh release create v0.20a "$zip" --target "$GITHUB_SHA" --latest --title 'TTI Mission Configurator v0.20a' --notes-file notes.md
           gh api "repos/$GH_REPO/releases/latest" --jq '{tag_name,draft,prerelease,assets:[.assets[]|{name,digest,size,browser_download_url}]}'
       - name: Verify public discovery and download with the v0.20 client
         run: |
