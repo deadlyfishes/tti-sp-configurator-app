@@ -1,5 +1,5 @@
 from tti.dropdowns import MenuCombo, SectionCombo, StartCellDelegate
-import re,sys,json,pathlib,traceback
+import re,sys,json,pathlib,traceback,copy
 from tti.inputs import IntegerField, DecimalField
 from PySide6.QtCore import Qt, QSize, QTimer
 from PySide6.QtGui import QIcon, QPixmap
@@ -191,6 +191,7 @@ class Window(QMainWindow):
         if sidecar.is_file():
             try:self.pack=load(sidecar)
             except Exception as e:self.statusBar().showMessage("Data pack ignored: "+str(e))
+        self.saved_pack = copy.deepcopy(self.pack)
         self.build_workspace()
 
     def build_workspace(self):
@@ -219,6 +220,10 @@ class Window(QMainWindow):
         version = label(f'Mission Configurator    v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
+        updates = QPushButton('Check for updates')
+        updates.setObjectName('photoControl')
+        updates.clicked.connect(self.updates)
+        side.addWidget(updates)
         launch=QPushButton('Open mission…')
         launch.setObjectName('primary')
         shadow(launch, 12)
@@ -506,12 +511,19 @@ class Window(QMainWindow):
         from tti.datapack import save
         sidecar=data_pack_path()
         path,_=QFileDialog.getSaveFileName(self,'Save data & photos',str(sidecar),'JSON (*.json)')
-        if path:self.run(lambda:save(path,self.pack))
+        if path:
+            try:
+                save(path,self.pack)
+                self.saved_pack = copy.deepcopy(self.pack)
+                return True
+            except Exception as e:
+                self.error(e)
+        return False
     def load_pack(self):
         path,_=QFileDialog.getOpenFileName(self,"Load presentation data pack","","JSON (*.json)")
         if path:
             def work():
-                self.pack=load(path); self.page(self.nav.currentRow(),False)
+                self.pack=load(path); self.saved_pack=copy.deepcopy(self.pack); self.page(self.nav.currentRow(),False)
             self.run(work)
     def error(self,e): QMessageBox.critical(self,'TTI Configurator',str(e))
     def run(self,fn):
@@ -556,10 +568,8 @@ class Window(QMainWindow):
         self.nav.setCurrentRow(0); self.page(0)
         self.player_types.clear()
     def updates(self):
-        from tti.update_ui import UpdateDialog
-        dialog=UpdateDialog(self)
-        dialog.exec()
-        dialog.deleteLater()
+        from tti.update_ui import show_updates
+        show_updates(self)
 
     def refresh_overview(self):
         while self.ov.count():
@@ -1545,7 +1555,9 @@ class Window(QMainWindow):
                         self.saved(companion=False)
                 else:
                     QMessageBox.information(self,'Export complete',p)
-            self.run(work)
+                return True
+            return self.run(work)
+        return False
 
     def saved(self, _clicked=False, *, companion=True):
         if not self.model:return
@@ -1563,5 +1575,8 @@ class Window(QMainWindow):
             self.run(work)
 if __name__=='__main__':
     app=QApplication(sys.argv); install_theme(app); w=Window(); w.show()
-    if len(sys.argv)>1:w.run(lambda:w.import_path(sys.argv[1]))
+    from tti.update_ui import startup
+    if len(sys.argv)>1 and sys.argv[1] not in ('--tti-updated', '--tti-restored'):
+        w.run(lambda:w.import_path(sys.argv[1]))
+    startup(w, sys.argv[1:])
     sys.exit(app.exec())

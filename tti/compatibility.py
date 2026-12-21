@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import re
 
-VERSION = '0.19d'
+VERSION = '0.20'
 FORMATS = (1,)
 KEYS = ('tti_mission_version','tti_mission_status','tti_mission_revision',
         'tti_configurator_min_version','tti_configurator_format')
@@ -98,7 +98,6 @@ def updates(data,mission,release=None):
         compare('GitHub release',release,VERSION)
     if not data:
         return messages+['TTI version manifest unavailable.']
-    compare('Configurator source',data['configurator'],VERSION)
     if not mission or not mission.version:
         messages.append('Open a versioned mission to compare TTI builds.')
         return messages

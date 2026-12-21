@@ -1,4 +1,23 @@
-# TTI Mission Configurator v0.19d preview
+# TTI Mission Configurator v0.20
+
+## What's new in v0.20
+
+The portable Windows app now checks for published releases in the background at startup. Use **Check for updates** below the version number to check manually or switch off startup checks. **Skip version** hides automatic prompts for that release. **Remind me later** checks again on the next launch. An offline check never interrupts startup.
+
+Read the release notes before choosing **Download & install**. Save any mission and photo changes when prompted. A cancelled or failed save stops the update. Leave the app in a writable folder and close other copies before installing. No administrator privileges or Python installation are required.
+
+The app downloads only from this project's GitHub releases over HTTPS and checks the size, GitHub SHA-256 digest, ZIP paths and embedded version. It trusts the repository and GitHub's release metadata. There is no separate publisher signing key. A helper in `tti_configurator_data` backs up the app, restarts it and rolls back if replacing files or starting the new version fails. The temporary backup is removed after startup. For power loss during replacement, look for `.tti-update-*/previous` in the app folder and keep a copy before extracting a fresh release.
+
+User missions, presets and Saved Games stay separate. A modified bundled TTI-data.json, including imported photos, carries forward as a whole. A legacy data pack beside the EXE still takes precedence. Custom unit icons are retained. Use **Load data pack** to reopen a pack you saved under another name.
+
+### Publishing an update
+
+1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20a follows v0.20.
+2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, README and complete data folder together.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20a`. Attach **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20a-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The workflow cannot publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
+
+v0.19d and older need one manual upgrade to v0.20 or newer.
 
 ## What's new in v0.19d
 
@@ -80,7 +99,7 @@ tti_configurator_format = 1
 1. For each TEST build, match the revision to the filename. Use RELEASE and revision 0 for the final build. Keep the version at 2.8.2a for this cycle.
 2. Raise the minimum only when a mission needs a newer configurator. Bump the format only for incompatible changes to how settings are read or written. Add support for a new format in the app before shipping it.
 3. Update `versions.json` on main when publishing builds. Set `mission_test` to the latest test version and revision, or null. Set `mission_release` to the public version string once confirmed. Set `configurator` to the latest source version.
-4. **Check for updates** requests the public GitHub latest release tag and the version manifest only when clicked. It sends no MIZ data. Test revisions are compared only for test missions. No downloads or installations happen automatically. Local compatibility remains available offline.
+4. Mission compatibility is checked locally. The configurator updater never reads a development branch and sends no MIZ data.
 
 
 ## Ground Mission Zones Settings

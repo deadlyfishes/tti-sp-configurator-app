@@ -1,5 +1,5 @@
 {
-  "configurator": "0.19d",
+  "configurator": "0.20",
   "mission_release": null,
   "mission_test": {"version": "2.8.2a", "revision": 5}
 }
