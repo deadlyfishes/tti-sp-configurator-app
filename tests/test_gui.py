@@ -37,7 +37,7 @@ class GuiSmoke(unittest.TestCase):
         self.assertEqual(w.era.currentText(),'Korean War'); self.assertEqual(w.model.disabled,slots)
         self.assertEqual({k:v for k,v in w.model.edited().items() if k!='Mission Era.lua'},{k:v for k,v in before.items() if k!='Mission Era.lua'})
         w.current_era_combo.setCurrentIndex(w.current_era_combo.findData('cold_war'))
-        w.nav.setCurrentRow(15)
+        w.nav.setCurrentRow(13)
         self.assertIs(w.stack.currentWidget(), w.band_editor)
         w.band_table.click()
         row=next(i for i,(f,_,n) in enumerate(w.rows) if f.key=='MR_MissionDist_Min')
@@ -54,7 +54,7 @@ class GuiSmoke(unittest.TestCase):
         key=w.available.item(0).data(256);w.available.item(0).setSelected(True);w.change_roster(True)
         self.assertIn(key,w.model.roster(w.roster_source,w.pool.currentData()))
         # v0.9 section controls, dependency and modified filtering
-        w.nav.setCurrentRow(15)
+        w.nav.setCurrentRow(13)
         w.search.clear()
         r=next(i for i,(f,_,_) in enumerate(w.rows) if f.key=='MR_MissionDist_Min')
         w.modified.setChecked(True); self.assertFalse(w.table.isRowHidden(r))

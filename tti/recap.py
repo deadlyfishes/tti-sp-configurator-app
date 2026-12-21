@@ -9,7 +9,7 @@ from tti.datapack import setting
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
 BAND_NAMES = [('MR','Easy ground'),('AG','Hard ground'),('SEAD','SEAD'),('AGH','Helicopter'),('INF','Infantry')]
-PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',15:'Ground Mission Distance Bands',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground mission zones',14:'Standard Mission Options'}
+PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground Mission Zones Settings',14:'Standard Mission Options'}
 @dataclass
 class Entry:
     page:int
@@ -44,7 +44,7 @@ def snapshot(model,pack):
         a,b,body=model.zone_edit
         initial=ZoneList(model.m[a:b])
         final=ZoneList(body)
-        entries.append(Entry(13,'Ground mission zones','Numbered zones',str(len(initial.by_number)),
+        entries.append(Entry(13,'Zone Validator & Editor','Numbered zones',str(len(initial.by_number)),
                              str(len(final.by_number)),'MIZ only. Review placement and references in DCS.',('zones',),True))
     modes=('Inside MIZ','Saved Games')
     entries.append(Entry(3,'Mission settings','Load mission settings from',

@@ -163,12 +163,12 @@ class BandRow(QFrame):
         title = QLabel(name)
         title.setStyleSheet(f'font-size:15px; font-weight:700; color:{color}')
         header.addWidget(title)
-        header.setSpacing(10)
+        header.setSpacing(6)
         self.count = QLabel('', objectName='muted')
         header.addWidget(self.count)
         header.addStretch()
-        self.any_zone = QCheckBox('Any zone')
-        self.any_zone.setAccessibleName(name + ' • Any zone')
+        self.any_zone = QCheckBox('Ignore distance band limits')
+        self.any_zone.setAccessibleName(name + ' • Ignore distance band limits')
         self.any_zone.setToolTip('Ignore both limits and keep their values for later.')
         self.any_zone.toggled.connect(self.update_values)
         header.addWidget(self.any_zone)
@@ -176,7 +176,7 @@ class BandRow(QFrame):
         self.solo.setToolTip('Switch between this band and all bands without changing the mission.')
         header.addWidget(self.solo)
         self.reset = QPushButton('Reset', objectName='photoControl')
-        self.reset.setToolTip('Restore both distances and the Any zone setting from the imported mission.')
+        self.reset.setToolTip('Restore the imported distances and checkbox state.')
         self.reset.clicked.connect(lambda: self.restore.emit())
         header.addWidget(self.reset)
         line = QHBoxLayout()
@@ -237,7 +237,7 @@ class BandEditor(QWidget):
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.NoFrame)
         self.scroll.setMinimumWidth(430)
-        outer.addWidget(self.scroll, 6)
+        outer.addWidget(self.scroll, 3)
         cards = QWidget()
         self.scroll.setWidget(cards)
         layout = QVBoxLayout(cards)
@@ -297,7 +297,7 @@ class BandEditor(QWidget):
         layout.setAlignment(Qt.AlignTop)
 
         chart = QFrame(objectName='panel')
-        outer.addWidget(chart, 5)
+        outer.addWidget(chart, 2)
         panel = QVBoxLayout(chart)
         top = QHBoxLayout()
         panel.addLayout(top)
@@ -315,6 +315,8 @@ class BandEditor(QWidget):
         self.legend.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         panel.addWidget(self.legend)
         self.map = ZoneMap()
+        top.addWidget(self.map.reset_button())
+        self.zoom.currentIndexChanged.connect(self.map.reset_view)
         self.map.picked.connect(self.select_zone)
         self.map.centered = True
         panel.addWidget(self.map, 1)
@@ -355,7 +357,7 @@ class BandEditor(QWidget):
             with QSignalBlocker(row):
                 row.any_zone.setChecked(skip == 'true')
                 row.set_distances(lo, hi)
-            row.search = 'any zone ' + ' '.join(' '.join(cols) + ' ' + f.key for f, cols, _ in rows if f in fs).casefold()
+            row.search = 'any zone ignore distance band limits ' + ' '.join(' '.join(cols) + ' ' + f.key for f, cols, _ in rows if f in fs).casefold()
         self.active = [self.rows[p] for p in present]
         with QSignalBlocker(self.view):
             previous = None if new else self.view.currentData()
@@ -398,6 +400,7 @@ class BandEditor(QWidget):
         with QSignalBlocker(self.interval):
             self.interval.setEnabled(INTERVAL in self.values)
             self.interval.setValue(float(self.values.get(INTERVAL, '60')))
+        self.map.reset_view()
         self.map.references(self.model, self.values)
         self.note.setText(self.map.reference_note)
         self.note.setVisible(bool(self.map.reference_note))
@@ -427,6 +430,7 @@ class BandEditor(QWidget):
     def change_view(self):
         if not hasattr(self, 'active'):
             return
+        self.map.reset_view()
         self.map.selected = None
         with QSignalBlocker(self.zoom):
             self.zoom.setCurrentIndex(0)
@@ -437,7 +441,7 @@ class BandEditor(QWidget):
     def mark(self, item):
         self.map.selected = item.data(Qt.UserRole) if item else None
         if item and self.map.selected not in self.map.hits:
-            self.zoom.setCurrentIndex(0)
+            self.map.view_center = self.map.points.get(self.map.selected)
         self.map.update()
 
     def select_zone(self, number):
@@ -531,8 +535,8 @@ class BandEditor(QWidget):
             self.legend.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         else:
             self.legend.setStyleSheet('color:#b2d1ea')
-            self.legend.setText('Any zone  •  Distance limits ignored' if solo and self.map.center()
+            self.legend.setText('Distance band limits ignored' if solo and self.map.center()
                                 else '●  Mission zone center   ◆  Starting reference')
         self.info.setText('No starting reference found. Distance rings are unavailable.' if not self.map.center()
-                          else 'Counts include active and completed zones. Hover to measure distance.')
+                          else 'Drag to pan • Scroll to zoom • Hover to measure distance.')
         self.map.update()

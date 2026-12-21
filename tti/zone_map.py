@@ -42,7 +42,23 @@ class ZoneMap(QWidget):
         self.reference_note=''
         self.fixed=(None, None, 'No reference')
 
+        self.reset_view()
+
+    def reset_view(self):
+        self.view_center=None
+        self.zoom_factor=1.0
+        self.drag=None
+        self.setCursor(Qt.OpenHandCursor)
+        self.update()
+
+    def reset_button(self):
+        button=QPushButton('Reset view',objectName='photoControl')
+        button.setToolTip('Restore map framing. Drag to pan, scroll to zoom or double-click to reset.')
+        button.clicked.connect(self.reset_view)
+        return button
+
     def bind(self,model,zones):
+        self.reset_view()
         self.terrain=model.weather.theatre
         self.fields=AIRFIELDS.get(self.terrain,[])
         refs={z.name:z for z in zones.all if z.name in ('mainBlueAirbase','mainBlueAirbase_helo')}
@@ -157,7 +173,8 @@ class ZoneMap(QWidget):
         y=max(1000,max(abs(i-cy) for i in ys))
         if self.radius:
             x=y=self.radius*NM
-        return (cx,cy),min((self.height()-54)/(2*x),(self.width()-60)/(2*y))
+        scale=min((self.height()-54)/(2*x),(self.width()-60)/(2*y))
+        return self.view_center or (cx,cy),scale*self.zoom_factor
 
     def paintEvent(self,event):
         p=QPainter(self)
@@ -177,11 +194,11 @@ class ZoneMap(QWidget):
         pixels=step*NM*s
         p.setPen(QPen(QColor(158,202,228,30),1))
         if pixels>4:
-            x=(w/2)%pixels
+            x=(w/2-cy*s)%pixels
             while x<w:
                 p.drawLine(int(x),0,int(x),h)
                 x+=pixels
-            y=(h/2)%pixels
+            y=(h/2+cx*s)%pixels
             while y<h:
                 p.drawLine(0,int(y),w,int(y))
                 y+=pixels
@@ -225,6 +242,7 @@ class ZoneMap(QWidget):
                     labels.append((rp,center,r))
         used=[]
         for rp,center,r in labels:
+            if not self.rect().contains((center+QPointF(0,-rp)).toPoint()):continue
             used.append(badge(center+QPointF(4,-rp-10),f'{r:g} NM','#e2f5ff'))
         origin=at(*self.center()) if self.center() else None
         if origin:
@@ -255,7 +273,7 @@ class ZoneMap(QWidget):
                     p.setBrush(QColor('#82e8fe' if not self.bands else '#e4f7ff'))
                     r = 2.9
                 p.drawEllipse(pt,r,r)
-        if origin:
+        if origin and self.rect().contains(origin.toPoint()):
             p.setBrush(QColor('#ffe08a'))
             p.setPen(QPen(QColor('#0d1723'),1))
             p.drawPolygon(QPolygonF([origin+QPointF(x,y) for x,y in [(0,-8),(8,0),(0,8),(-8,0)]]))
@@ -277,14 +295,54 @@ class ZoneMap(QWidget):
         return min((i for i,p in self.hits.items() if (p-pt).manhattanLength()<12),
                    key=lambda i:(self.hits[i]-pt).manhattanLength(),default=None)
 
+    def wheelEvent(self,event):
+        delta=event.angleDelta().y() or event.pixelDelta().y()*2
+        if not delta or self.drag or not (self.points or self.center()):
+            return
+        # X is north, Y is east. Keep the world point below the cursor fixed.
+        (x,y),scale=self.frame()
+        pos=event.position()
+        self.zoom_factor=max(.1,min(100,self.zoom_factor*1.25**max(-5,min(5,delta/120))))
+        diff=1/scale-1/self.frame()[1]
+        self.view_center=(x-(pos.y()-self.height()/2)*diff,y+(pos.x()-self.width()/2)*diff)
+        self.update()
+        event.accept()
+
+    def mouseDoubleClickEvent(self,event):
+        if event.button()==Qt.LeftButton:
+            self.reset_view()
+
     def mousePressEvent(self,event):
-        i=self.closest(event.position())
-        if i is not None:
-            self.selected=i
-            self.picked.emit(i)
+        if event.button()==Qt.LeftButton:
+            self.drag=(event.position(),self.frame())
+            self.panning=False
+            self.setCursor(Qt.ClosedHandCursor)
+
+    def pan(self,pos):
+        start,((x,y),scale)=self.drag
+        offset=pos-start
+        if self.panning or offset.manhattanLength()>=4:
+            self.panning=True
+            self.view_center=(x+offset.y()/scale,y-offset.x()/scale)
             self.update()
 
+    def mouseReleaseEvent(self,event):
+        if event.button()!=Qt.LeftButton or not self.drag:
+            return
+        self.pan(event.position())
+        self.drag=None
+        self.setCursor(Qt.OpenHandCursor)
+        if not self.panning:
+            i=self.closest(event.position())
+            if i is not None:
+                self.selected=i
+                self.picked.emit(i)
+                self.update()
+
     def mouseMoveEvent(self,event):
+        if self.drag:
+            self.pan(event.position())
+            return
         if not self.center():
             return
         i=self.closest(event.position())
@@ -335,12 +393,13 @@ class BandDialog(QDialog):
         self.zoom.currentIndexChanged.connect(self.zoom_changed)
         self.zoom.setCurrentIndex(0 if full>1 else 1)
         side.addWidget(self.zoom)
+        side.addWidget(self.map.reset_button())
         self.boxes={}
         side.addSpacing(12)
         side.addWidget(QLabel('SHOW RANGES',objectName='muted'))
         for i,(name,lo,hi,skip) in enumerate(bands):
             enabled=bool(not skip and 0<=lo<=hi and self.map.anchor(name))
-            status='Any zone' if skip else 'Invalid' if not 0<=lo<=hi else f'{lo:g}–{hi:g} NM'
+            status='Limits ignored' if skip else 'Invalid' if not 0<=lo<=hi else f'{lo:g}–{hi:g} NM'
             box=QCheckBox(f'{name}   {status}')
             box.setStyleSheet('color:'+ (COLORS[i] if enabled else '#a0afbe'))
             box.setEnabled(enabled)
@@ -356,7 +415,7 @@ class BandDialog(QDialog):
         self.summary.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         side.addWidget(self.summary)
         side.addStretch()
-        legend=QLabel('◆  Starting reference\n●  Mission zone center\n\nHover to see overlapping ranges. Click a dot to mark a zone.\n\n'+
+        legend=QLabel('◆  Starting reference\n●  Mission zone center\n\nDrag to pan. Scroll to zoom. Hover to see overlapping ranges. Click a dot to mark a zone.\n\n'+
                       (self.map.reference_note or ('Helicopter and infantry use the helicopter reference.' if self.map.helo else 'Using the main reference for all ranges.'))+
                       '\n\nApproximate coastline where available. Distances use DCS coordinates.')
         legend.setWordWrap(True)
@@ -381,6 +440,7 @@ class BandDialog(QDialog):
         self.zoom_changed()
 
     def zoom_changed(self):
+        self.map.reset_view()
         radius = self.zoom.currentData()
         self.map.radius = self.map.auto_radius() if radius is None else radius
         self.map.update()

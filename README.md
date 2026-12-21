@@ -1,10 +1,10 @@
-# TTI Mission Configurator v0.19a preview
+# TTI Mission Configurator v0.19b preview
 
-## What's new in v0.19a
+## What's new in v0.19b
 
-**Ground Mission Distance Bands** now sits between Air-to-Ground Missions and Ground Mission Zones. Click **Solo** on a range to see green dots for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** restores the comparison view. The preview, zoom and selected zone stay local.
+**Ground Mission Zones Settings** combines Distance Bands and Zone Validator & Editor directly below Air-to-Ground Missions. Distance Bands opens first. Drag any map to pan, scroll to zoom around the pointer and double-click or use **Reset view** to restore the framing. The map controls only change your view.
 
-Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The map uses initial positions from the mission. Actual carrier movement and runtime zone availability can change the result. The in-app guide includes a screenshot and the full workflow.
+**Air-to-Ground Missions → Home Airfield Defenses** now shows both switches and all eight era-specific unit choices without Advanced settings. Aircraft lists use the Bomber icon for the B-17G and Attacker for the Su-24MR.
 
 ## What's new in v0.19
 
@@ -24,7 +24,7 @@ Click the **Type** header for A–Z, click again for Z–A, then click a third t
 
 Use **Mission Overview → Validate mission** to check for active roster entries with missing templates, repeated air group indices, conflicting TEST revisions and known settings overrides in older scripts. Notices leave the original mission intact. Install the audited mission scripts in the MIZ to get the runtime fixes. Rebuilding the editor alone cannot update scripts inside existing missions.
 
-Under **Air-to-Ground Missions → Mission settings**, each airbase defense group has its own switch. Turn on **Advanced settings** to choose Blue defense templates for each era. Hover over a selection to see the exact Lua identifier.
+Under **Air-to-Ground Missions → Home Airfield Defenses**, enable each position separately and choose Blue defense templates for Modern, Cold War, Korean War and WWII. The mission era determines which choice TTI uses. Hover over a selection to see the exact Lua identifier.
 
 AI Aircraft Loadouts uses the group name even when multiple groups share a unit name. The TEST v5 database includes the Red La-7 and Blue Mirage F1BD. The original payload fields determine which edits are available. Disabled AH-64A references can stay in older pools, but a preset cannot enable a template absent from the mission.
 
@@ -75,11 +75,21 @@ tti_configurator_format = 1
 4. **Check for updates** requests the public GitHub latest release tag and the version manifest only when clicked. It sends no MIZ data. Test revisions are compared only for test missions. No downloads or installations happen automatically. Local compatibility remains available offline.
 
 
-## Ground Mission Zones
+## Ground Mission Zones Settings
 
-Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for a continuous sequence starting at MissionZone-1, regardless of the order of trigger entries. Search the list or select a row to locate its center in the north-up preview. See **How to edit ground mission zones** for DCS editing instructions.
+### Distance Bands
 
-- **Add missing zones** fills gaps up to the highest existing number. Each new zone gets a unique ID and copies the nearest numbered original, preferring the lower number on ties. Review each new position in DCS for terrain, roads, other triggers and mission logic. The map shows zone centers. Click a point to select its numbered zone. Find Ground Mission Zones immediately below Air-to-Ground Missions.
+The first tab opens a visual editor with a live map. Drag either handle or enter an exact minimum or maximum in nautical miles. Drag the colored bar to move both limits together. Each slider uses its own labeled scale. Drag the maximum to the right edge and release to expand the scale, or type a larger value. Select **Ignore distance band limits** to ignore the limits while retaining both values. **Reset** restores the imported band and its checkbox.
+
+Counts show mission zone centers inside each range before runtime exclusions such as active or completed missions. Use **Settings table** for the original fields, or **Open full map** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
+
+Click **Solo** on a range to see green dots for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** restores the comparison view. Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The preview uses starting positions. Actual carrier movement and runtime zone availability can change the result.
+
+### Zone Validator & Editor
+
+Open a TTI MIZ and select **Ground Mission Zones Settings → Zone Validator & Editor**. Verify numbering checks for a continuous sequence starting at MissionZone-1, regardless of the order of trigger entries. Search the list or select a row to locate its center in the north-up preview. See **How to edit ground mission zones** for DCS editing instructions.
+
+- **Add missing zones** fills gaps up to the highest existing number. Each new zone gets a unique ID and copies the nearest numbered original, preferring the lower number on ties. Review each new position in DCS for terrain, roads, other triggers and mission logic. The map shows zone centers. Click a point to select its numbered zone.
 - **Delete zones** removes the requested count from the highest numbers down. **Delete all except MissionZone-1** keeps one template for a rebuild. Filters never change which numbers are removed. Check the confirmation list before proceeding.
 - **Map edits cannot be undone individually.** Each confirmed operation first exports a timestamped backup MIZ of the current state, including pending edits, to TTI Zone Backups beside the source or a folder you choose. If backup fails, nothing changes. Open that file to recover. Use Export MIZ to save the edited layout to a new file. Presets and Saved Games Lua exports exclude zone changes.
 - Keep your persistence files separate. Check old saved progress and any custom trigger references before using a different layout. No scripts or persistence files are automatically rewritten to match zone changes.
@@ -88,10 +98,6 @@ Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for 
 **Standard Mission Options** lets you enforce 25 DCS settings in the exported MIZ. Check Enforce before changing a value. An enforced Off or zero overrides the pilot setting. Clearing Enforce removes the override. DCS players who select “No force from mission, use mine” can ignore these overrides. Presets, recap and reset include mission options. Saved Games Lua export does not carry DCS mission options.
 
 Existing unrecognized values are preserved. The extended F10 editor and Supercarrier IMC switch are not implemented. Non-auto spotting dot values are shown by DCS number because their individual labels could not be verified.
-
-**Ground Mission Distance Bands** opens a visual editor with a live map. Drag either handle or enter an exact minimum or maximum in nautical miles. Drag the colored bar to move both limits together. Each slider uses its own labeled scale. Drag the maximum to the right edge and release to expand the scale, or type a larger value. Select **Any zone** to ignore the limits while retaining both values. **Reset** restores the imported band and its checkbox.
-
-Counts show mission zone centers inside each range before runtime exclusions such as active or completed missions. Use **Settings table** for the original fields, or **Open full map** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
 
 Easy, Hard and SEAD use `mainBlueAirbase`. Helicopter and Infantry use `mainBlueAirbase_helo` when available, otherwise the main reference. A nearby airfield supplies the label. If the main reference is absent, the map can use a marked player airfield estimate. Distances use DCS grid coordinates. The offline coastline is approximate and may omit small islands or inland water. Confirm terrain and placement in the DCS Mission Editor.
 
@@ -177,7 +183,7 @@ Additional individually licensed Wikimedia and public-domain DVIDS imagery is bu
 
 ### v0.9 — mission workflow and QoL
 - The bundled TTI-data.json comes from the user's uploaded schema-1 pack: all 401 unit records and 353 setting names are unchanged; all 353 descriptions were revised. The separate data pack is identical to the bundled file. Back up your existing data pack before replacing it. No photos or era overrides were replaced.
-- Automatic starts appear first in Air-to-Air and Air-to-Ground. Ground Mission Distance Bands has its own workspace. Air missions do not have a separate distance-band setting in the fixture. General settings separate support/notifications.
+- Automatic starts appear first in Air-to-Air and Air-to-Ground. Distance Bands opens first under Ground Mission Zones Settings. Air missions do not have a separate distance-band setting in the fixture. General settings separate support/notifications.
 - Convoy settings & rosters combines the two enemy convoy quantity controls, map markers, autostart and the matching era roster. The quantity applies across eras, not per template. Friendly ground convoy has a roster but no exposed configurable quantity. Reinforcement quantity and related settings are in Reinforcement settings; the actual reinforcement roster is hardcoded in Ground Missions.lua, outside the 13 settings files. It is not rewritten.
 - Basic mode hides selected technical controls; Advanced reveals every discovered scalar. Search locally or use Global search to find scalar settings across all pages (including advanced settings). Double-click a result to navigate. Modified only shows differences from imported values (including removed/added roster entries and disabled slots). Collapse/expand remembers the subsection while the app is open. Reset selected restores a scalar, slot or selected templates. Section reset restores the current scalar section or current pool, including its associated convoy settings. It does not reset other eras or the data pack.
 - Dependent controls are disabled when a verified parent setting makes them inapplicable. Their values are preserved; no automatic changes are made. Dependencies are partial, not a complete runtime rules engine.

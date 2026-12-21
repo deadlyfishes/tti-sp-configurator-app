@@ -882,23 +882,23 @@
       "description": "Set the maximum distance from the reference base for SEAD missions, in nautical miles."
     },
     "Mission Settings.lua::randomAnyZone_MR": {
-      "name": "Easy ground – ignore range limits",
+      "name": "Easy ground – Ignore distance band limits",
       "description": "Allow easy ground missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_AG": {
-      "name": "Hard ground – ignore range limits",
+      "name": "Hard ground – Ignore distance band limits",
       "description": "Allow hard ground missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_AGH": {
-      "name": "Helicopter ground – ignore range limits",
+      "name": "Helicopter ground – Ignore distance band limits",
       "description": "Allow helicopter ground missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_INF": {
-      "name": "Infantry – ignore range limits",
+      "name": "Infantry – Ignore distance band limits",
       "description": "Allow infantry missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_SEAD": {
-      "name": "SEAD – ignore range limits",
+      "name": "SEAD – Ignore distance band limits",
       "description": "Allow SEAD missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::startWithMainAirbaseOnMovingCvn": {
@@ -1107,7 +1107,7 @@
     },
     "Mission Settings.lua::enable_friendly_airbase_aa_1": {
       "name": "Enable friendly airbase defense 1",
-      "description": "Enable defense group 1 at the starting airbase. Choose the template for each era in Advanced settings."
+      "description": "Enable defense group 1 at the starting airbase. Choose a Blue anti-air group for each era below."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_Modern_1": {
       "name": "Airbase defense 1 · Modern",
@@ -1127,7 +1127,7 @@
     },
     "Mission Settings.lua::enable_friendly_airbase_aa_2": {
       "name": "Enable friendly airbase defense 2",
-      "description": "Enable defense group 2 at the starting airbase. Choose the template for each era in Advanced settings."
+      "description": "Enable defense group 2 at the starting airbase. Choose a Blue anti-air group for each era below."
     },
     "Mission Settings.lua::mainAirbaseAntiAirType_Modern_2": {
       "name": "Airbase defense 2 · Modern",
@@ -3189,7 +3189,7 @@
       "origin": "Soviet Union / Russia",
       "era": "",
       "photo": "",
-      "classification": "Other"
+      "classification": "Attacker"
     },
     "Su-27": {
       "name": "Su-27",

@@ -23,6 +23,8 @@ class ZonePanel(QWidget):
         super().__init__()
         self.model=None
         self.folder=None
+        self.reveal_timer=QTimer(self,singleShot=True)
+        self.reveal_timer.timeout.connect(self.reveal)
         layout=QVBoxLayout(self)
         layout.setContentsMargins(0,0,0,0)
         top=QHBoxLayout()
@@ -60,8 +62,11 @@ class ZonePanel(QWidget):
         right=QVBoxLayout()
         content.addLayout(right,2)
         self.map_title=QLabel('Zone centers',objectName='muted')
-        right.addWidget(self.map_title)
         self.preview=ZoneMap()
+        map_controls=QHBoxLayout()
+        map_controls.addWidget(self.map_title,1)
+        map_controls.addWidget(self.preview.reset_button())
+        right.addLayout(map_controls)
         self.preview.picked.connect(self.locate)
         right.addWidget(self.preview,1)
         self.detail=QLabel()
@@ -172,7 +177,7 @@ class ZonePanel(QWidget):
                 self.table.setItem(row,col,item)
         if rows:
             self.table.setCurrentCell(rows.index(z.missing[0]) if z.missing else 0,0)
-            QTimer.singleShot(0,self.reveal)
+            self.reveal_timer.start(0)
 
     def reveal(self):
         item=self.table.currentItem()
@@ -205,6 +210,8 @@ class ZonePanel(QWidget):
             i=item.data(Qt.UserRole)
             if i in self.preview.points and not self.zones.issues:
                 self.preview.selected=i
+                if self.preview.view_center and i not in self.preview.hits:
+                    self.preview.view_center=self.preview.points[i]
                 x,y=self.preview.points[i]
                 zone=self.zones.by_number[i]
                 size=f'{len(zone.points)} vertices' if zone.points else f'Radius {zone.extent():,.0f} m'

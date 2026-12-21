@@ -7,6 +7,10 @@ LARGE_BOMBERS={'B-17G','B-1B','B-52H','H-6J','Tu-22M3','Tu-95MS'}
 WWII_AIRCRAFT={t for t,era in PLAYER_ERAS.items() if era=='World War II'}|{'A-20G','Ju-88A4','TF-51D','P-51D-25-NA'}
 NON_MBT_TANKS={'Centaur_IV','CHAP_FV101','Churchill_VII','Cromwell_IV','Elefant_SdKfz_184','CHAP_FV107','Jagdpanther_G1','JagdPz_IV','M10_GMC','M4A4_Sherman_FF','Stug_IV','SturmPzIV','Type_89_I_Go','Type_98_Ke_Ni','Pz_IV_H','Pz_V_Panther_G','M4_Sherman','T-34-85','Tiger_I','Tiger_II_H','CHAP_ZTQ15'}
 def classify(role,domain,key='',override='',typ=''):
+    if domain=='air':
+        code=typ.lower().replace('-', '').replace('_', '')
+        if code=='b17g':return 'Bomber'
+        if code=='su24mr':return 'Attacker'
     if override in CLASSES:return override
     r=role.lower(); k=key.lower()
     if domain=='air':

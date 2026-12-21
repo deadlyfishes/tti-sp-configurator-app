@@ -18,12 +18,45 @@ class MapTest(unittest.TestCase):
 
     def test_navigation(self):
         nav=self.w.nav
-        self.assertEqual(nav.view.item(7).text(),'Ground Mission Zones')
-        nav.view.setCurrentRow(7)
+        self.assertEqual(nav.view.item(6).text(),'Ground Mission Zones Settings')
+        nav.view.setCurrentRow(6)
+        self.assertIs(self.w.stack.currentWidget(),self.w.band_editor)
+        self.w.zone_tabs.setCurrentIndex(1)
         self.assertIs(self.w.stack.currentWidget(),self.w.zone_panel)
         self.assertIn(1,self.w.zone_panel.preview.points)
-        nav.view.setCurrentRow(8)
+        nav.view.setCurrentRow(7)
         self.assertEqual(nav.currentRow(),6)
+
+    def test_pan_zoom_and_pick(self):
+        from PySide6.QtCore import QPointF,QPoint,Qt
+        from PySide6.QtGui import QWheelEvent
+        from PySide6.QtTest import QTest
+        from tti.zone_map import ZoneMap
+        chart=ZoneMap()
+        chart.points={1:(0,0),2:(10000,10000),3:(-10000,-10000)}
+        chart.resize(600,400)
+        chart.show()
+        self.app.processEvents()
+        original=chart.frame()
+        clicks=[]
+        chart.picked.connect(clicks.append)
+        center=QPoint(300,200)
+        QTest.mousePress(chart,Qt.LeftButton,pos=center)
+        QTest.mouseMove(chart,center+QPoint(60,30))
+        QTest.mouseRelease(chart,Qt.LeftButton,pos=center+QPoint(60,30))
+        self.assertFalse(clicks)
+        self.assertNotEqual(original,chart.frame())
+        wheel=QWheelEvent(QPointF(360,230),QPointF(360,230),QPoint(),QPoint(0,120),
+                          Qt.NoButton,Qt.NoModifier,Qt.NoScrollPhase,False)
+        self.app.sendEvent(chart,wheel)
+        self.app.processEvents()
+        self.assertGreater(chart.frame()[1],original[1])
+        self.assertEqual(chart.hits[1].toPoint(),QPoint(360,230))
+        QTest.mouseClick(chart,Qt.LeftButton,pos=QPoint(360,230))
+        self.assertEqual(clicks,[1])
+        chart.reset_button().click()
+        self.assertEqual(original,chart.frame())
+        chart.close()
 
     def test_overlap(self):
         bands=[('Easy ground',16,60,False),('Hard ground',60,250,False),

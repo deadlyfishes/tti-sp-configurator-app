@@ -66,7 +66,17 @@ class GuideTests(unittest.TestCase):
         self.app.processEvents()
         self.assertIsNotNone(guide.scroll.widget().findChild(Screenshot))
         guide.open_page(guide.index.currentItem().data(Qt.UserRole))
-        self.assertEqual((w.nav.currentRow(), w.section.currentText()), (15, 'Distance bands'))
+        self.assertEqual((w.nav.currentRow(), w.section.currentText()), (13, 'Distance bands'))
+        self.assertIs(w.stack.currentWidget(), w.band_editor)
+        for _, topic in chapters(w.model):
+            if topic.shot in ('zones','defenses'):
+                w.nav.setCurrentRow(1)
+                guide.open_page(topic)
+                if topic.shot=='zones':
+                    self.assertIs(w.stack.currentWidget(), w.zone_panel)
+                else:
+                    self.assertEqual((w.nav.currentRow(), w.section.currentText()), (5, 'Home Airfield Defenses'))
+
 
     def test_cancel_discard_and_reopen(self):
         w = self.w

@@ -80,7 +80,7 @@ class TestOptions(unittest.TestCase):
         self.assertEqual(spin.value(),28)
         w.options_panel.restore()
         self.assertFalse(w.model.options.changes)
-        w.nav.setCurrentRow(15)
+        w.nav.setCurrentRow(13)
         a.processEvents()
         self.assertTrue(w.band_button.isVisible())
         self.assertFalse(w.table.findChildren(QSlider))

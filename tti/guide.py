@@ -160,8 +160,8 @@ class Guide(QWidget):
                     heading = QListWidgetItem(group.upper(), self.index)
                     heading.setFlags(Qt.NoItemFlags)
                 item = QListWidgetItem(topic.title, self.index)
-                if topic.page == 15:
-                    item.setText('Ground Mission\nDistance Bands')
+                if topic.page == 13 and not topic.section:
+                    item.setText('Ground Mission\nZones Settings')
                     item.setToolTip(topic.title)
                 item.setData(Qt.UserRole, topic)
                 if first < 0:
@@ -227,5 +227,9 @@ class Guide(QWidget):
 
     def open_page(self, topic):
         self.owner.nav.setCurrentRow(topic.page)
-        if topic.section:
+        if topic.page==13:
+            self.owner.zone_tabs.setCurrentIndex(int(topic.section=='Zone Validator & Editor'))
+            if not topic.section:
+                self.owner.band_table.setChecked(False)
+        elif topic.section:
             self.owner.section.setCurrentText(topic.section)
