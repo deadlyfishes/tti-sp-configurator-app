@@ -1,4 +1,10 @@
-# TTI Mission Configurator v0.18j preview
+# TTI Mission Configurator v0.18k preview
+
+## Player Aircraft
+
+Check one or more types above the list to show their combined slots. **All types** clears the type filter. Each count includes all slots of that type in the mission, including disabled slots. Search and **Modified only** narrow the list further.
+
+Click the **Type** header for A–Z, click again for Z–A, then click a third time for mission order. Filtering and sorting only change the view. The availability and start buttons affect visible slots. Clear filters and search to apply those actions to the whole list.
 
 ## Georgian Coast v2.8.2a TEST v5
 

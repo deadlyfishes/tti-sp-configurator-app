@@ -1,6 +1,6 @@
 from tti.dropdowns import MenuCombo, SectionCombo, StartCellDelegate
 import re,sys,json,pathlib,traceback
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QTimer
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import *
 from tti.core import Mission,fields,quote,unquote,ROOT,REF
@@ -9,6 +9,7 @@ from tti.rosters import pool_name,pool_side
 from tti.operations import rat_group, rat_side, WIND, Liveries
 from tti.operation_ui import WindDialog, LiveryDialog
 from tti.player_eras import ERA_NOTE
+from tti.player_types import PlayerTypeFilter, player_type
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
 from tti.photos import photo,caption,player_picture
 from tti.datapack import empty,load,setting,decorate,picture
@@ -290,9 +291,18 @@ class Window(QMainWindow):
         fl.addWidget(self.band_table)
         fl.addWidget(self.band_button)
         fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
+        self.player_types = PlayerTypeFilter()
+        self.player_types.changed.connect(lambda: self.filter(self.search.text()))
+        main.addWidget(self.player_types)
+        self.player_types.hide()
+        self.availability_buttons = []
         self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
         for title,enabled in [("Select All",True),("Select None",False)]:
-            b=QPushButton(title); b.clicked.connect(lambda _,v=enabled:self.bulk_slots(v)); bl.addWidget(b)
+            b = QPushButton(title)
+            b.clicked.connect(lambda _, v=enabled: self.bulk_slots(v))
+            b.setToolTip('Change availability only for visible, editable slots.')
+            self.availability_buttons.append(b)
+            bl.addWidget(b)
         for mode in ('Cold','Hot','Original'):
             b=QPushButton(mode+' • visible')
             b.setToolTip('Apply to visible player starts only. Locations stay unchanged.')
@@ -313,6 +323,9 @@ class Window(QMainWindow):
             self.overview_tabs.addTab(panel,title)
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
+        self.player_resize = QTimer(self, singleShot=True, interval=50)
+        self.player_resize.timeout.connect(self.resize_player_rows)
+        self.table.horizontalHeader().sectionResized.connect(self.schedule_player_resize)
         self.table.setItemDelegateForColumn(3, StartCellDelegate(self.table))
         self.table.setItemDelegateForColumn(4, OriginDelegate(self.table))
         self.sorts = {}
@@ -460,6 +473,7 @@ class Window(QMainWindow):
             self.livery_panel = None
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.nav.setCurrentRow(0); self.page(0)
+        self.player_types.clear()
     def updates(self):
         from tti.update_ui import UpdateDialog
         dialog=UpdateDialog(self)
@@ -635,6 +649,7 @@ class Window(QMainWindow):
         self.search.clear();self.advanced.setChecked(True);self.modified.setChecked(False)
         if target[0]=='slot':
             self.nav.setCurrentRow(2)
+            self.player_types.clear()
             for r,(f,_,_) in enumerate(self.rows):
                 if f.group_id==target[1]:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
         elif target[0]=='setting':
@@ -693,6 +708,14 @@ class Window(QMainWindow):
         else:
             self.table.scrollToTop()
 
+    def schedule_player_resize(self, column, old, new):
+        if self.nav.currentRow() == 2 and column in (1, 4):
+            self.player_resize.start()
+
+    def resize_player_rows(self):
+        if self.nav.currentRow() == 2:
+            self.table.resizeRowsToContents()
+
     def order_rows(self, page):
         # The table, editor callbacks and self.rows must share the same order.
         column, descending = self.sorts.get(self.section_key(), (None, False))
@@ -703,6 +726,8 @@ class Window(QMainWindow):
             if column == 0:
                 self.rows.sort(key=lambda row: row[0].group_id in self.model.disabled, reverse=descending)
             else:
+                if page == 2 and column == 5:
+                    self.rows.sort(key=lambda row: row[1][0].casefold())
                 self.rows.sort(key=lambda row: row[1][column-1].casefold(), reverse=descending)
         for idx in range(self.table.columnCount()):
             if idx == 0 and page != 2:
@@ -774,7 +799,8 @@ class Window(QMainWindow):
         self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,13,14))
         self.stack.show()
         self.sync_header()
-        self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
+        self.player_types.setVisible(i == 2 and self.model is not None)
+        self.advanced.setVisible(i != 2)
         if reset:
             self.class_filter.blockSignals(True); self.class_filter.setCurrentIndex(0); self.class_filter.blockSignals(False)
             self.search.blockSignals(True); self.search.clear(); self.search.blockSignals(False)
@@ -782,7 +808,7 @@ class Window(QMainWindow):
             self.section.addItems(SECTIONS.get(i,[]))
             self.section.blockSignals(False); self.section.update_height()
             self.section.update_height()
-        self.class_filter.setVisible(i==2 or (i in SECTIONS and self.is_roster()))
+        self.class_filter.setVisible(i in SECTIONS and self.is_roster())
         self.rat_side.setVisible(i==6)
         self.rat_era.setVisible(i==6 and self.is_roster())
         bands = i==5 and self.section.currentText()=='Distance bands' and self.model is not None
@@ -843,12 +869,14 @@ class Window(QMainWindow):
         self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
             self.subtitle.setText(ERA_NOTE)
-            headers=['Available','Aircraft','Era','Start location / state','Origin']
+            headers=['Available','Aircraft','Era','Start location','Origin','Type']
             for slot in self.model.slots:
                 name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era)
                 start=self.model.starts.get(slot.group_id)
                 start_location=(start.location+' · '+self.model.start_changes.get(slot.group_id,start.mode)) if start else 'As authored'
-                self.rows.append((slot,[name,era,start_location,country],None))
+                category = player_type(self.player_class(slot))
+                self.rows.append((slot,[name,era,start_location,country,category],None))
+            self.player_types.bind(self.rows)
         else:
             sec=self.section.currentText()
             self.subtitle.setText('Select a setting to reset it. Advanced mode reveals technical controls; modified-only shows changes from the imported mission.')
@@ -944,9 +972,8 @@ class Window(QMainWindow):
             self.table.setItem(r,0,v)
             for c,x in enumerate(cols,1):
                 item=QTableWidgetItem(x); item.setToolTip(x+('\nLua key: '+obj.key if n else '')); item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable)
-                if c==1 and i==2:
-                    _,role,origin=player_info(obj); _,role,origin,_=decorate(self.pack,obj.aircraft,'',role,origin,'')
-                    item.setIcon(self.unit_icon(self.unit_class(obj.aircraft,role,'air'),''))
+                if c==5 and i==2:
+                    item.setIcon(self.unit_icon(self.player_class(obj),''))
                 if c==4 and i==2:
                     text = origin_text(x)
                     item.setText(text)
@@ -965,14 +992,21 @@ class Window(QMainWindow):
                     self.table.setCellWidget(r,c,combo)
         header=self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Interactive)
-        header.setStretchLastSection(True)
-        widths = (88, 204, 100, 154, 152) if i == 2 else (220, 245, 120)
+        # Keep the existing start and origin delegates on their logical columns.
+        if i == 2:
+            header.moveSection(header.visualIndex(5), 2)
+        header.setStretchLastSection(i != 2)
+        widths = (82, 178, 82, 140, 146, 112) if i == 2 else (220, 245, 120)
         for column, width in enumerate(widths):
             self.table.setColumnWidth(column, width)
+        if i == 2:
+            header.setSectionResizeMode(1, QHeaderView.Stretch)
+            header.setSectionResizeMode(4, QHeaderView.Stretch)
         self.table.setWordWrap(True)
         self.table.resizeRowsToContents()
         self.table.blockSignals(False); self.apply_dependencies(); self.filter(self.search.text()); self.update_collapse()
-        if i==2 and self.rows:self.air_photo.setEnabled(False); self.table.clearSelection(); self.table.setCurrentCell(-1,-1); self.detail_image.clear(); self.detail_flags.clear(); self.detail_name.setText("Select an aircraft"); self.detail_info.clear(); self.detail_credit.clear(); self.update_slot_count()
+        if i == 2:
+            self.clear_player_detail()
     def open_roster(self,i):
         self.stack.setCurrentIndex(3); self.rows=[]
         self.roster_source='CTLD and CSAR Settings.lua' if i==8 else 'RAT Settings.lua' if i==6 else f'{"Air" if i==4 else "Ground"} Mission Spawns - {self.era.currentText()}.lua'
@@ -1050,9 +1084,19 @@ class Window(QMainWindow):
             for item in widget.selectedItems():self.model.set_roster_unit(self.roster_source,self.pool.currentData(),item.data(Qt.UserRole),add)
             self.refresh_roster()
         self.run(work)
+    def clear_player_detail(self):
+        self.table.clearSelection()
+        self.table.setCurrentCell(-1, -1)
+        self.air_photo.setEnabled(False)
+        self.detail_image.clear()
+        self.detail_flags.clear()
+        self.detail_name.setText("Select an aircraft")
+        self.detail_info.clear()
+        self.detail_credit.clear()
+
     def detail_update(self):
         r=self.table.currentRow()
-        if self.nav.currentRow()!=2 or not 0<=r<len(self.rows):return
+        if self.nav.currentRow()!=2 or not 0<=r<len(self.rows) or self.table.isRowHidden(r):return
         self.air_photo.setEnabled(True); slot=self.rows[r][0]; name,role,country=player_info(slot)
         name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,player_era(self.model,slot,self.era_index))
         image, credit = player_picture(self.pack, slot.aircraft)
@@ -1062,21 +1106,50 @@ class Window(QMainWindow):
         self.detail_credit.setText(credit)
         self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{origin_text(country)}\n\n'+('This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'))
     def update_slot_count(self):
-        if self.model:
-            count=sum(s.count for s in self.model.slots if s.group_id not in self.model.disabled)
-            self.slot_count.setText(f"{count} aircraft slots available" if count else "⚠ No player aircraft available — enable at least one before export.")
-            self.slot_count.setStyleSheet("color: #ff9f85; font-weight: bold;" if not count else "")
+        visible = [slot for r, (slot, _, _) in enumerate(self.rows) if not self.table.isRowHidden(r)]
+        shown = sum(slot.count for slot in visible)
+        count = sum(s.count for s in self.model.slots if s.group_id not in self.model.disabled)
+        limited = len(visible) < len(self.rows)
+        for button, full, filtered in zip(self.availability_buttons,
+                                           ('Select All', 'Select None'), ('Enable visible', 'Disable visible')):
+            button.setText(filtered if limited else full)
+            button.setEnabled(any(s.safe for s in visible))
+        summary = f'{count} aircraft slots available' if count else 'No player aircraft available. Enable at least one before export.'
+        if limited:
+            summary = (f'{shown} shown' if shown else 'No matching aircraft') + '  •  ' + (f'{count} available overall' if count else summary)
+        self.slot_count.setText(summary)
+        self.slot_count.setStyleSheet("color: #ff9f85; font-weight: bold;" if not count else "")
+
     def bulk_slots(self,enabled):
-        if not self.model:return
-        self.model.disabled={s.group_id for s in self.model.slots if s.safe and not enabled}
-        self.page(2,False)
+        if not self.model or self.nav.currentRow()!=2:
+            return
+        for r, (slot, _, _) in enumerate(self.rows):
+            if slot.safe and not self.table.isRowHidden(r):
+                if enabled:
+                    self.model.disabled.discard(slot.group_id)
+                else:
+                    self.model.disabled.add(slot.group_id)
+        self.refresh_page()
+
     def filter(self,s):
         if hasattr(self,'band_editor') and self.stack.currentWidget()==self.band_editor:
             self.band_editor.filter()
             return
         if hasattr(self,'roster_page') and self.stack.currentWidget()==self.roster_page:self.refresh_roster(); return
+        if self.stack.currentWidget() != self.table_page:
+            return
+        players = self.nav.currentRow() == 2
+        selected = self.player_types.selected() if players else set()
         for r,(obj,cols,n) in enumerate(self.rows):
-            self.table.setRowHidden(r,(not n and self.class_filter.currentText() not in ('All classifications',self.player_class(obj))) or s.casefold() not in (' '.join(cols)+' '+getattr(obj,'key','')).casefold() or (n and not self.advanced.isChecked() and advanced(obj.key)) or (self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes)))
+            wrong_type = bool(selected) and cols[-1] not in selected
+            match = s.casefold() in (' '.join(cols)+' '+getattr(obj,'key','')).casefold()
+            advanced_only = n and not self.advanced.isChecked() and advanced(obj.key)
+            unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes)
+            self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))
+        if players:
+            if self.table.currentRow() >= 0 and self.table.isRowHidden(self.table.currentRow()):
+                self.clear_player_detail()
+            self.update_slot_count()
     def store(self,n,obj,val):
         self.model.changes.setdefault(n,{})[obj.line]=val
         if not different(self.model,n,obj):reset_field(self.model,n,obj)

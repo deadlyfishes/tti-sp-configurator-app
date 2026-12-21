@@ -1,0 +1,112 @@
+import os
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from PySide6.QtCore import Qt, QPoint
+from PySide6.QtTest import QTest
+from app import QApplication, Mission, ROOT, Window
+
+
+class PlayerTypesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        cls.w = Window()
+        cls.w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
+        cls.w.resize(1280, 760)
+        cls.w.show()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.w.close()
+
+    def setUp(self):
+        w = self.w
+        w.model.disabled.clear()
+        w.model.start_changes.clear()
+        w.modified.setChecked(False)
+        w.sorts.clear()
+        w.nav.setCurrentRow(2)
+        w.player_types.clear()
+        w.search.clear()
+        w.refresh_page()
+        self.app.processEvents()
+
+    def visible(self):
+        return [(slot, cols[-1]) for i, (slot, cols, _) in enumerate(self.w.rows)
+                if not self.w.table.isRowHidden(i)]
+
+    def test_multi_select_and_search(self):
+        w = self.w
+        before = w.model.preset()
+        boxes = w.player_types.boxes
+        self.assertTrue(all(boxes[t].isVisible() for t in ('Attacker', 'CAP', 'Transport', 'Helo', 'WW2')))
+        w.table.selectRow(next(i for i, (_, cols, _) in enumerate(w.rows) if cols[-1] == 'CAP'))
+        boxes['Attacker'].click()
+        self.assertEqual(w.table.currentRow(), -1)
+        self.assertFalse(w.air_photo.isEnabled())
+        boxes['Transport'].click()
+        self.assertEqual({t for _, t in self.visible()}, {'Attacker', 'Transport'})
+        w.search.setText('A-10')
+        self.assertTrue(self.visible())
+        self.assertTrue(all(s.aircraft.startswith('A-10') for s, _ in self.visible()))
+        w.search.clear()
+        w.player_types.all.click()
+        self.assertEqual(len(self.visible()), len(w.model.slots))
+        boxes['WW2'].click()
+        self.assertTrue(self.visible())
+        self.assertEqual({t for _, t in self.visible()}, {'WW2'})
+        boxes['WW2'].click()
+        self.assertEqual(len(self.visible()), len(w.model.slots))
+        self.assertEqual(w.model.preset(), before)
+
+    def test_header_sort_and_return_to_settings(self):
+        w = self.w
+        original = [slot.group_id for slot in w.model.slots]
+        header = w.table.horizontalHeader()
+        self.assertEqual(header.logicalIndex(2), 5)
+        self.assertEqual(w.table.horizontalHeaderItem(5).text(), 'Type')
+        w.table.selectRow(5)
+        for desc in (False, True, None):
+            QTest.mouseClick(header.viewport(), Qt.LeftButton, Qt.NoModifier,
+                             QPoint(header.sectionViewportPosition(5)+15, 10))
+            self.app.processEvents()
+            if desc is not None:
+                labels = [label for _, label in self.visible()]
+                self.assertEqual(labels, sorted(labels, reverse=desc))
+            self.assertEqual(w.rows[w.table.currentRow()][0].group_id, original[5])
+        self.assertEqual([s.group_id for s, _ in self.visible()], original)
+        self.assertEqual(w.table.horizontalScrollBar().maximum(), 0)
+        w.nav.setCurrentRow(3)
+        self.assertFalse(w.player_types.isVisible())
+        self.assertEqual([header.logicalIndex(i) for i in range(header.count())], [0,1,2,3])
+
+    def test_visible_only_and_export(self):
+        w = self.w
+        w.player_types.boxes['Helo'].click()
+        w.sort_column(5)
+        helos = {s.group_id for s, _ in self.visible()}
+        self.assertTrue(helos)
+        w.bulk_temperature('Hot')
+        self.assertTrue(w.model.start_changes)
+        self.assertTrue(set(w.model.start_changes) <= helos)
+        w.player_types.all.click()
+        w.player_types.boxes['Transport'].click()
+        targets = {s.group_id for s, _ in self.visible() if s.safe}
+        self.assertTrue(targets)
+        w.availability_buttons[1].click()
+        self.assertEqual(w.model.disabled, targets)
+        w.player_types.all.click()
+        w.modified.setChecked(True)
+        self.assertEqual({s.group_id for s, _ in self.visible()}, targets | set(w.model.start_changes))
+        with TemporaryDirectory() as d:
+            path = Path(d)/'players.miz'
+            w.model.export(path)
+            result = Mission(path)
+            self.assertEqual([s.group_id for s in result.slots],
+                             [s.group_id for s in w.model.slots if s.group_id not in targets])
+            for gid in w.model.start_changes:
+                self.assertEqual(result.starts[gid].mode, 'Hot')
+                self.assertEqual(result.starts[gid].location, w.model.starts[gid].location)
