@@ -1,4 +1,10 @@
-# TTI Mission Configurator v0.19 preview
+# TTI Mission Configurator v0.19a preview
+
+## What's new in v0.19a
+
+**Ground Mission Distance Bands** now sits between Air-to-Ground Missions and Ground Mission Zones. Click **Solo** on a range to see green dots for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** restores the comparison view. The preview, zoom and selected zone stay local.
+
+Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The map uses initial positions from the mission. Actual carrier movement and runtime zone availability can change the result. The in-app guide includes a screenshot and the full workflow.
 
 ## What's new in v0.19
 
@@ -83,7 +89,7 @@ Open a TTI MIZ and select **Ground Mission Zones**. Verify numbering checks for 
 
 Existing unrecognized values are preserved. The extended F10 editor and Supercarrier IMC switch are not implemented. Non-auto spotting dot values are shown by DCS number because their individual labels could not be verified.
 
-**Air-to-Ground Missions → Distance bands** opens a visual editor with a live map. Drag either handle or enter an exact minimum or maximum in nautical miles. Drag the colored bar to move both limits together. Each slider uses its own labeled scale. Drag the maximum to the right edge and release to expand the scale, or type a larger value. Select **Any zone** to ignore the limits while retaining both values. **Reset** restores the imported band and its checkbox.
+**Ground Mission Distance Bands** opens a visual editor with a live map. Drag either handle or enter an exact minimum or maximum in nautical miles. Drag the colored bar to move both limits together. Each slider uses its own labeled scale. Drag the maximum to the right edge and release to expand the scale, or type a larger value. Select **Any zone** to ignore the limits while retaining both values. **Reset** restores the imported band and its checkbox.
 
 Counts show mission zone centers inside each range before runtime exclusions such as active or completed missions. Use **Settings table** for the original fields, or **Open full map** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
 
@@ -164,14 +170,14 @@ Open a mission and choose **Edit / export data pack**. Settings names and descri
 All 70 client aircraft in the supplied Georgian Coast mission are individually selectable, including three previously reference-locked aircraft. Select None clears every slot; the editor displays a warning and validation prevents export until at least one is enabled. Export removes deselected complete player groups, preserving all other archive members. Mixed AI/client groups in other missions remain protected from whole-group deletion. References in scripts or triggers are not rewritten; the mission author is responsible for any dependencies. Expanded metadata for additional aircraft, armor, radar, infantry and ships; ambiguous generic units remain uncatalogued and editable via the data pack.
 
 ### v0.8 — mission-specific navigation and image customization
-General Mission Settings includes era and shared controls. Air-to-Air Missions contains A2A settings, AI skill, EWR and aircraft spawn pools. Air-to-Ground Missions contains ground settings, distance bands, objectives and ground spawn pools. Random Air Traffic retains settings and pools; Carrier Settings includes moving-carrier reference controls. CTLD & CSAR includes logistics controls and era-specific hostile rosters. No settings values or template names are altered by navigation.
+General Mission Settings includes era and shared controls. Air-to-Air Missions contains A2A settings, AI skill, EWR and aircraft spawn pools. Air-to-Ground Missions contains ground settings, objectives and ground spawn pools. Random Air Traffic retains settings and pools; Carrier Settings includes moving-carrier reference controls. CTLD & CSAR includes logistics controls and era-specific hostile rosters. No settings values or template names are altered by navigation.
 
 Select a player aircraft or any roster unit, then click **Change photo…** and choose a local JPEG, PNG, WebP or BMP. The image is resized and stored as JPEG inside the data pack. Save data pack (default TTI-data.json in tti_configurator_data or beside app.py) to persist and share your photos; Load data pack imports them. In the data pack editor, select a row on Units and click Import photo for selected unit, or choose Automatic / default to return to the built-in photo. Only choose images you have rights to redistribute. Imported photos are marked as user-supplied. JSON has no executable or mission content. Existing schema-1 packs are accepted. No internet is required at runtime.
 Additional individually licensed Wikimedia and public-domain DVIDS imagery is bundled. See Photo credits in Documentation. Catalogue coverage is under Developer mode.
 
 ### v0.9 — mission workflow and QoL
 - The bundled TTI-data.json comes from the user's uploaded schema-1 pack: all 401 unit records and 353 setting names are unchanged; all 353 descriptions were revised. The separate data pack is identical to the bundled file. Back up your existing data pack before replacing it. No photos or era overrides were replaced.
-- Automatic starts appear first in Air-to-Air and Air-to-Ground; ground distance bands are next. Air missions do not have a separate distance-band setting in the fixture. General settings separate support/notifications.
+- Automatic starts appear first in Air-to-Air and Air-to-Ground. Ground Mission Distance Bands has its own workspace. Air missions do not have a separate distance-band setting in the fixture. General settings separate support/notifications.
 - Convoy settings & rosters combines the two enemy convoy quantity controls, map markers, autostart and the matching era roster. The quantity applies across eras, not per template. Friendly ground convoy has a roster but no exposed configurable quantity. Reinforcement quantity and related settings are in Reinforcement settings; the actual reinforcement roster is hardcoded in Ground Missions.lua, outside the 13 settings files. It is not rewritten.
 - Basic mode hides selected technical controls; Advanced reveals every discovered scalar. Search locally or use Global search to find scalar settings across all pages (including advanced settings). Double-click a result to navigate. Modified only shows differences from imported values (including removed/added roster entries and disabled slots). Collapse/expand remembers the subsection while the app is open. Reset selected restores a scalar, slot or selected templates. Section reset restores the current scalar section or current pool, including its associated convoy settings. It does not reset other eras or the data pack.
 - Dependent controls are disabled when a verified parent setting makes them inapplicable. Their values are preserved; no automatic changes are made. Dependencies are partial, not a complete runtime rules engine.

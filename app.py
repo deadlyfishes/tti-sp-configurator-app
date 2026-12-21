@@ -9,6 +9,7 @@ from tti.rosters import pool_name,pool_side
 from tti.operations import rat_group, rat_side, WIND, Liveries
 from tti.operation_ui import WindDialog, LiveryDialog
 from tti.player_eras import ERA_NOTE
+from tti.band_references import REFERENCE_KEYS
 from tti.player_types import PlayerTypeFilter, player_type
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
 from tti.photos import photo,caption,player_picture
@@ -140,7 +141,7 @@ class WorkspaceStack(QStackedWidget):
 
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
-    order=(0,1,2,3,4,5,13,6,7,8,9,10,11,14,12)
+    order=(0,1,2,3,4,5,15,13,6,7,8,9,10,11,14,12)
     def __init__(self,view):
         self.view=view
 
@@ -221,7 +222,7 @@ class Window(QMainWindow):
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Ground Mission Distance Bands'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
         data=QPushButton('Data pack')
@@ -288,6 +289,8 @@ class Window(QMainWindow):
         self.modified=QCheckBox('Modified only'); self.modified.toggled.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.modified)
         for name,fn in [('Global search…',self.global_search),('Reset selected',self.reset_selected),('Reset section',self.reset_section)]:
             b=QPushButton(name); b.clicked.connect(fn); toolbar.addWidget(b)
+        self.main_layout = main
+        self.search_index = main.indexOf(self.search)
         toolbar.addStretch()
         self.collapse=QPushButton('Collapse section'); self.collapse.clicked.connect(self.toggle_section)
         self.filters=QWidget(); fl=QHBoxLayout(self.filters); fl.setContentsMargins(0,0,0,0)
@@ -313,6 +316,11 @@ class Window(QMainWindow):
         self.band_table = QPushButton('Settings table')
         self.band_table.setCheckable(True)
         self.band_table.toggled.connect(self.refresh_page)
+        self.band_view = MenuCombo()
+        self.band_view.setAccessibleName('Show distance bands')
+        self.band_view.setMinimumWidth(175)
+        self.band_view.currentIndexChanged.connect(lambda: self.band_editor.change_view())
+        fl.addWidget(self.band_view)
         fl.addWidget(self.band_table)
         fl.addWidget(self.band_button)
         fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
@@ -828,7 +836,8 @@ class Window(QMainWindow):
 
     def show_bands(self):
         from tti.mission_ui import BandDialog
-        BandDialog(self,snapshot(self.model,self.pack)[1]).exec()
+        solo = self.band_view.currentData() if self.stack.currentWidget()==self.band_editor else None
+        BandDialog(self,snapshot(self.model,self.pack)[1],solo).exec()
 
     def refresh_page(self,*args):
         self.page(self.nav.currentRow(),False)
@@ -845,8 +854,9 @@ class Window(QMainWindow):
         self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,13,14))
         self.stack.show()
         self.sync_header()
-        self.player_types.setVisible(i == 2 and self.model is not None)
-        self.advanced.setVisible(i != 2)
+        if i != 2 or not self.model:
+            self.player_types.hide()
+        self.advanced.setVisible(i not in (2,15))
         if reset:
             self.class_filter.blockSignals(True); self.class_filter.setCurrentIndex(0); self.class_filter.blockSignals(False)
             self.search.blockSignals(True); self.search.clear(); self.search.blockSignals(False)
@@ -857,7 +867,15 @@ class Window(QMainWindow):
         self.class_filter.setVisible(i in SECTIONS and self.is_roster())
         self.rat_side.setVisible(i==6)
         self.rat_era.setVisible(i==6 and self.is_roster())
-        bands = i==5 and self.section.currentText()=='Distance bands' and self.model is not None
+        bands = i==15 and self.model is not None
+        if bands and self.main_layout.indexOf(self.search) >= 0:
+            self.settings_toolbar.layout().insertWidget(0, self.search, 1)
+            self.search.setPlaceholderText('Find a band or reference…')
+        elif not bands and self.main_layout.indexOf(self.search) < 0:
+            self.main_layout.insertWidget(self.search_index, self.search)
+            self.search.setPlaceholderText('Search by setting, template, aircraft, or description…')
+        self.section.setVisible(i!=15)
+        self.band_view.setVisible(bands and not self.band_table.isChecked())
         self.band_button.setVisible(bands)
         self.band_table.setVisible(bands)
         self.band_table.setText('Visual editor' if self.band_table.isChecked() else 'Settings table')
@@ -870,8 +888,8 @@ class Window(QMainWindow):
                 self.rat_era.blockSignals(True)
                 self.rat_era.setCurrentIndex(0)
                 self.rat_era.blockSignals(False)
-        self.title.setText(self.nav.item(i).text()); self.filters.setVisible(i in SECTIONS); self.era.setVisible(i in (4,5,8) and self.is_roster()); self.detail_scroll.setVisible(i==2)
-        self.search.setVisible(2<=i<9); self.bulk.setVisible(i==2 and self.model is not None)
+        self.title.setText(self.nav.item(i).text()); self.filters.setVisible(i in SECTIONS); self.era.setVisible(i in (4,5,8) and self.is_roster())
+        self.search.setVisible(2<=i<9 or i==15); self.bulk.setVisible(i==2 and self.model is not None)
         if i==0:
             self.subtitle.setText('Configure your mission and export a new copy. Original files stay untouched.'); self.stack.setCurrentIndex(0); self.refresh_overview(); return
         if i==1:
@@ -914,6 +932,7 @@ class Window(QMainWindow):
             self.search.hide();self.subtitle.setText("Edit AI templates only. Player aircraft remain unchanged.");self.stack.setCurrentWidget(self.ai_panel);self.ai_panel.refresh();return
         if i in SECTIONS and self.is_roster():
             self.open_roster(i); return
+        self.detail_scroll.setVisible(i==2)
         self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
             self.subtitle.setText(ERA_NOTE)
@@ -925,17 +944,18 @@ class Window(QMainWindow):
                 category = player_type(self.player_class(slot))
                 self.rows.append((slot,[name,era,start_location,country,category],None))
             self.player_types.bind(self.rows)
+            self.player_types.show()
         else:
             sec=self.section.currentText()
             self.subtitle.setText('Select a setting to reset it. Advanced mode reveals technical controls; modified-only shows changes from the imported mission.')
             if i==6:
                 self.subtitle.setText('Shared traffic rules appear for both coalitions. Choose Traffic spawn pools to browse by era.')
-            names={3:['Mission Era.lua','Mission Settings.lua'],4:['Mission Settings.lua'],5:['Mission Settings.lua'],6:['RAT Settings.lua'],7:['Carrier and Airboss Settings.lua','Mission Settings.lua'],8:['CTLD and CSAR Settings.lua','Mission Settings.lua']}[i]
-            target={3:'General',4:'Air',5:{'Distance bands':'Distance bands','Objectives':'Objectives'}.get(sec,'Ground'),6:'Traffic',7:'Carrier',8:'Logistics'}[i]
+            names={15:['Mission Settings.lua'],3:['Mission Era.lua','Mission Settings.lua'],4:['Mission Settings.lua'],5:['Mission Settings.lua'],6:['RAT Settings.lua'],7:['Carrier and Airboss Settings.lua','Mission Settings.lua'],8:['CTLD and CSAR Settings.lua','Mission Settings.lua']}[i]
             headers=['Value','Setting','Category','Description']
             for n in names:
                 for f in fields(self.model.scripts[n]):
-                    if f.kind=='pool' or location(n,f.key)!=(i,sec):continue
+                    shared = i == 7 and n == 'Mission Settings.lua' and f.key in REFERENCE_KEYS
+                    if f.kind=='pool' or (not shared and location(n,f.key)!=(i,sec)):continue
                     if i==6 and rat_side(f.key) not in ('Shared',self.rat_side.currentText()):
                         continue
                     display_name,description=setting(self.pack,n,f.key,human(f.key),f.context)
@@ -957,10 +977,12 @@ class Window(QMainWindow):
             if self.band_editor.bind(self.model, self.rows):
                 self.table.blockSignals(False)
                 self.stack.setCurrentWidget(self.band_editor)
-                self.subtitle.setText('Drag either handle to set a limit or move the colored bar to shift the whole range. Any zone ignores both limits.')
+                self.subtitle.setText('Drag a handle or move the entire range. Solo a band to highlight zone centers within its limits.')
                 self.update_collapse()
                 return
             self.band_table.hide()
+            self.band_view.hide()
+            self.subtitle.setText('This mission has missing or nonstandard band settings. Review the available fields below.')
         self.table.setColumnCount(len(headers)); self.table.setHorizontalHeaderLabels(headers); self.table.setRowCount(len(self.rows)); self.table.verticalHeader().setDefaultSectionSize(36 if i==2 else 39); self.table.setIconSize(QSize(76,32))
         self.order_rows(i)
         for r,(obj,cols,n) in enumerate(self.rows):
@@ -1010,8 +1032,12 @@ class Window(QMainWindow):
                             sp.valueChanged.connect(lambda _,m=mins,s=secs,f=obj,source=n:self.store(source,f,str(m.value()*60+s.value()))); h.addWidget(sp)
                         self.table.setCellWidget(r,0,holder)
                     elif obj.kind=='number':
-                        spin=QDoubleSpinBox() if '.' in obj.value else QSpinBox()
-                        spin.setRange(-1000000000,1000000000); spin.setValue(float(val) if '.' in obj.value else int(float(val)))
+                        decimal = '.' in obj.value or '.' in val
+                        spin=QDoubleSpinBox() if decimal else QSpinBox()
+                        if decimal and 'MissionDist_' in obj.key:
+                            spin.setDecimals(3)
+                        spin.setRange(0 if 'MissionDist_' in obj.key else -1000000000,1000000000)
+                        spin.setValue(float(val) if decimal else int(float(val)))
                         spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,str(value)))
                         if 'MissionDist_' in obj.key:
                             holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0); spin.setSuffix(' NM'); h.addWidget(spin); self.table.setCellWidget(r,0,holder)
@@ -1289,7 +1315,9 @@ class Window(QMainWindow):
             self.refresh_page()
     def reset_section(self):
         if not self.model or self.nav.currentRow()<2:return
-        if QMessageBox.question(self,'Reset section','Restore this section to the imported mission values?')!=QMessageBox.Yes:return
+        prompt = ('Restore all distance bands and starting references, including hidden bands?' if self.nav.currentRow()==15
+                  else 'Restore this section to the imported mission values?')
+        if QMessageBox.question(self,'Reset section',prompt)!=QMessageBox.Yes:return
         if self.nav.currentRow()==7:self.model.wind.clear()
         if self.stack.currentWidget()==self.roster_page:
             n,t=self.roster_source,self.pool.currentData()

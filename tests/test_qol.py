@@ -10,7 +10,8 @@ class QolTests(unittest.TestCase):
    for f in fields(s):
     if f.kind!='pool':
      page,section=location(n,f.key);self.assertIn(section,SECTIONS[page])
-  self.assertEqual(SECTIONS[5][:2],['Automatic starts','Distance bands'])
+  self.assertNotIn('Distance bands', SECTIONS[5])
+  self.assertEqual(SECTIONS[15],['Distance bands'])
   self.assertEqual(location('Mission Settings.lua','convoy_missions_autostart'),(5,'Automatic starts'))
   self.assertEqual(location('Mission Settings.lua','redGroundConvoyMaxUnits'),(5,'Convoy settings & rosters'))
   self.assertEqual(location('Mission Settings.lua','redGroundResupplyMaxUnits'),(5,'Reinforcement settings'))

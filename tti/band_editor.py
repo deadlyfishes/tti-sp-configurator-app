@@ -1,15 +1,15 @@
 """Distance bands in nautical miles, with a shared DCS zone preview."""
-import math
 
 from PySide6.QtCore import Qt, QPointF, QRectF, Signal, QSignalBlocker, QLocale
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QWidget, QFrame, QLabel, QCheckBox, QDoubleSpinBox, QPushButton, QComboBox,
-    QHBoxLayout, QVBoxLayout, QScrollArea, QSizePolicy,
+    QHBoxLayout, QVBoxLayout, QScrollArea, QSizePolicy, QListWidget, QListWidgetItem, QGridLayout,
 )
 from tti.qol import different, reset_field
 from tti.recap import BAND_NAMES
-from tti.zone_map import ZoneMap, COLORS, NM
+from tti.zone_map import ZoneMap, COLORS, IN_RANGE
+from tti.band_references import GROUPS, CARRIERS, INTERVAL, REFERENCE_KEYS, selection
 from tti.zones import current
 
 SOURCE = 'Mission Settings.lua'
@@ -156,7 +156,7 @@ class BandRow(QFrame):
         self.setObjectName('panel')
         self.setMaximumHeight(118)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(13, 8, 13, 6)
+        layout.setContentsMargins(12, 6, 12, 4)
         layout.setSpacing(3)
         header = QHBoxLayout()
         layout.addLayout(header)
@@ -172,6 +172,9 @@ class BandRow(QFrame):
         self.any_zone.setToolTip('Ignore both limits and keep their values for later.')
         self.any_zone.toggled.connect(self.update_values)
         header.addWidget(self.any_zone)
+        self.solo = QPushButton('Solo', objectName='photoControl')
+        self.solo.setToolTip('Switch between this band and all bands without changing the mission.')
+        header.addWidget(self.solo)
         self.reset = QPushButton('Reset', objectName='photoControl')
         self.reset.setToolTip('Restore both distances and the Any zone setting from the imported mission.')
         self.reset.clicked.connect(lambda: self.restore.emit())
@@ -239,15 +242,58 @@ class BandEditor(QWidget):
         self.scroll.setWidget(cards)
         layout = QVBoxLayout(cards)
         layout.setContentsMargins(0, 0, 4, 0)
-        layout.setSpacing(7)
+        layout.setSpacing(5)
+        self.view = window.band_view
+        self.refs = QFrame(objectName='panel')
+        grid = QGridLayout(self.refs)
+        grid.setContentsMargins(12, 8, 12, 9)
+        grid.setVerticalSpacing(4)
+        grid.addWidget(QLabel('STARTING REFERENCES', objectName='metricLabel'), 0, 0, 1, 2)
+        self.restore_refs = QPushButton('Reset', objectName='photoControl')
+        self.restore_refs.setToolTip('Restore both starting references and the carrier update interval.')
+        self.restore_refs.clicked.connect(self.reset_refs)
+        grid.addWidget(self.restore_refs, 0, 2, Qt.AlignRight)
+        self.starts = []
+        for col, (title, prefix) in enumerate(zip(('Easy / Hard / SEAD', 'Helicopter / Infantry'), GROUPS)):
+            box = QComboBox()
+            box.setAccessibleName(title + ' reference')
+            box.currentIndexChanged.connect(lambda _, k=prefix, b=box: self.set_start(k,b))
+            grid.addWidget(QLabel(title), 1, col)
+            grid.addWidget(box, 2, col)
+            grid.setColumnStretch(col, 1)
+            self.starts.append(box)
+        self.interval = Distance()
+        self.interval.setDecimals(3)
+        self.interval.setRange(0.001, 1_000_000_000)
+        self.interval.setSuffix(' sec')
+        self.interval.setAccessibleName('Carrier position update interval')
+        self.interval.setToolTip('How often TTI updates the moving reference point in flight.')
+        self.interval.setKeyboardTracking(False)
+        self.interval.valueChanged.connect(self.update_interval)
+        self.interval.setFixedWidth(116)
+        grid.addWidget(QLabel('Carrier update'), 1, 2)
+        grid.addWidget(self.interval, 2, 2)
+        self.note = QLabel(objectName='muted')
+        self.note.setWordWrap(True)
+        grid.addWidget(self.note, 3, 0, 1, 3)
+        layout.addWidget(self.refs)
         for index, (prefix, name) in enumerate(BAND_NAMES):
             row = BandRow(prefix, name, COLORS[index])
             self.rows[prefix] = row
+            row.solo.clicked.connect(lambda _, r=row: self.view.setCurrentIndex(
+                0 if self.view.currentData()==r.name else self.view.findData(r.name)))
             row.edited.connect(lambda r=row: self.commit(r))
             row.restore.connect(lambda r=row: self.reset(r))
             layout.addWidget(row, 1)
         self.empty = QLabel('No matching distance bands.', objectName='muted')
         layout.addWidget(self.empty)
+        self.result_title = QLabel(objectName='metricLabel')
+        layout.addWidget(self.result_title)
+        self.results = QListWidget()
+        self.results.setAccessibleName('In-range mission zones by distance')
+        self.results.setMinimumHeight(110)
+        self.results.currentItemChanged.connect(self.mark)
+        layout.addWidget(self.results, 2)
         layout.setAlignment(Qt.AlignTop)
 
         chart = QFrame(objectName='panel')
@@ -258,13 +304,18 @@ class BandEditor(QWidget):
         top.addWidget(QLabel('MAP RADIUS', objectName='metricLabel'))
         top.addStretch()
         self.zoom = QComboBox()
-        self.zoom.addItem('All ranges', None)
+        self.zoom.addItem('Fit ranges', None)
         self.zoom.addItem('Fit zones', 0)
         for n in (15, 30, 60, 100, 200, 350):
             self.zoom.addItem(f'{n} NM', n)
         self.zoom.currentIndexChanged.connect(self.preview)
         top.addWidget(self.zoom)
+        self.legend = QLabel()
+        self.legend.setWordWrap(True)
+        self.legend.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        panel.addWidget(self.legend)
         self.map = ZoneMap()
+        self.map.picked.connect(self.select_zone)
         self.map.centered = True
         panel.addWidget(self.map, 1)
         self.info = QLabel('', objectName='muted')
@@ -276,6 +327,7 @@ class BandEditor(QWidget):
 
     def bind(self, model, rows):
         fields = {f.key: f for f, _, _ in rows}
+        new = getattr(self, "model", None) is not model
         self.model = model
         self.fields = fields
         self.selected = None
@@ -283,7 +335,10 @@ class BandEditor(QWidget):
         if not fields or len(fields) != len(rows):
             return False
         present = [p for p in self.rows if all(k in fields for k in keys(p))]
-        if len(present)*3 != len(fields):
+        if any(fields[k].kind != ('number' if k == INTERVAL else 'bool')
+               for k in fields.keys() & REFERENCE_KEYS):
+            return False
+        if not present or len(present)*3 != len(fields.keys() - REFERENCE_KEYS):
             return False
         changed = model.changes.get(SOURCE, {})
         for prefix, row in self.rows.items():
@@ -302,20 +357,96 @@ class BandEditor(QWidget):
                 row.set_distances(lo, hi)
             row.search = 'any zone ' + ' '.join(' '.join(cols) + ' ' + f.key for f, cols, _ in rows if f in fs).casefold()
         self.active = [self.rows[p] for p in present]
-        if getattr(self, '_last_path', None) != model.path:
+        with QSignalBlocker(self.view):
+            previous = None if new else self.view.currentData()
+            self.view.clear()
+            self.view.addItem('All bands', None)
+            for r in self.active:
+                self.view.addItem('Solo  ·  ' + r.name, r.name)
+            self.view.setCurrentIndex(max(0, self.view.findData(previous)))
+        if new:
             with QSignalBlocker(self.zoom):
                 self.zoom.setCurrentIndex(0)
-            self._last_path = model.path
         self.map.selected = None
+        self.map.fixed = (None, None, 'Zone data unavailable')
         self.map.helo = self.map.origin = None
         self.map.points, self.map.fields, self.map.terrain = {}, [], ''
         try:
             self.map.bind(model, current(model))
         except (ValueError, KeyError, IndexError):
             self.map.base = 'Zone data unavailable'
+        self.bind_refs()
         self.preview()
         self.filter()
         return True
+
+    def bind_refs(self):
+        changes = self.model.changes.get(SOURCE, {})
+        self.values = {k:changes.get(f.line, f.value) for k,f in self.fields.items() if k in REFERENCE_KEYS}
+        for prefix, box in zip(GROUPS, self.starts):
+            with QSignalBlocker(box):
+                box.clear()
+                box.addItem('Fixed airbase', '')
+                for key, name in CARRIERS.items():
+                    if prefix+key in self.values:
+                        box.addItem(name, key)
+                choice = selection(self.values, prefix)
+                if choice == 'conflict':
+                    box.addItem('Multiple selected', 'conflict')
+                box.setCurrentIndex(box.findData(choice))
+                box.setEnabled(box.count()>1)
+        with QSignalBlocker(self.interval):
+            self.interval.setEnabled(INTERVAL in self.values)
+            self.interval.setValue(float(self.values.get(INTERVAL, '60')))
+        self.map.references(self.model, self.values)
+        self.note.setText(self.map.reference_note)
+        self.note.setVisible(bool(self.map.reference_note))
+
+    def set_start(self, prefix, box):
+        selected = box.currentData()
+        if selected == 'conflict':
+            return
+        for key in CARRIERS:
+            if prefix+key in self.values:
+                self.owner.store(SOURCE, self.fields[prefix+key], 'true' if selected==key else 'false')
+        self.bind_refs()
+        self.preview()
+        self.filter()
+
+    def update_interval(self, value):
+        self.owner.store(SOURCE, self.fields[INTERVAL], self.interval.textFromValue(value))
+        self.filter()
+
+    def reset_refs(self):
+        for key in self.values:
+            reset_field(self.model, SOURCE, self.fields[key])
+        self.bind_refs()
+        self.preview()
+        self.filter()
+
+    def change_view(self):
+        if not hasattr(self, 'active'):
+            return
+        self.map.selected = None
+        with QSignalBlocker(self.zoom):
+            self.zoom.setCurrentIndex(0)
+        self.scroll.verticalScrollBar().setValue(0)
+        self.preview()
+        self.filter()
+
+    def mark(self, item):
+        self.map.selected = item.data(Qt.UserRole) if item else None
+        if item and self.map.selected not in self.map.hits:
+            self.zoom.setCurrentIndex(0)
+        self.map.update()
+
+    def select_zone(self, number):
+        with QSignalBlocker(self.results):
+            for i in range(self.results.count()):
+                if self.results.item(i).data(Qt.UserRole) == number:
+                    self.results.setCurrentRow(i)
+                    return
+            self.results.setCurrentRow(-1)
 
     def commit(self, row):
         self.selected = row
@@ -330,20 +461,36 @@ class BandEditor(QWidget):
 
     def filter(self):
         search = self.owner.search.text().casefold()
+        refs_dirty = any(different(self.model, SOURCE, self.fields[k]) for k in self.values)
+        self.restore_refs.setEnabled(refs_dirty)
+        ref_words = 'starting references carrier airbase helicopter update cvn lha tarawa kuznetsov essex ' + ' '.join(self.values).casefold()
+        self.refs.setVisible(bool(self.values) and search in ref_words and (refs_dirty or not self.owner.modified.isChecked()))
         visible = False
         for row in self.active:
             dirty = any(different(self.model, SOURCE, self.fields[k]) for k in keys(row.prefix))
             row.reset.setEnabled(dirty)
             show = search in (row.name.casefold() + ' ' + row.search) and (dirty or not self.owner.modified.isChecked())
+            show = show and self.view.currentData() in (None, row.name)
+            row.solo.setText('All bands' if self.view.currentData() else 'Solo')
             row.setVisible(show)
             visible |= show
         if self.selected and self.selected.isHidden():
             self.selected = None
-        self.empty.setVisible(not visible)
+        self.empty.setVisible(not visible and self.refs.isHidden())
+        show_results = visible and bool(self.map.solo) and self.map.solo in self.map.visible_bands
+        self.result_title.setVisible(show_results)
+        self.results.setVisible(show_results and self.results.count()>0)
 
     def focus_key(self, key):
+        if key in self.values:
+            self.scroll.ensureWidgetVisible(self.refs)
+            target = self.interval if key == INTERVAL else self.starts[int(key.startswith(GROUPS[1]))]
+            target.setFocus()
+            return
         for row in self.active:
             if key in keys(row.prefix):
+                if self.view.currentData() and self.view.currentData()!=row.name:
+                    self.view.setCurrentIndex(self.view.findData(row.name))
                 self.selected = row
                 self.scroll.ensureWidgetVisible(row)
                 control = (row.low, row.high, row.any_zone)[keys(row.prefix).index(key)]
@@ -359,22 +506,33 @@ class BandEditor(QWidget):
             self.owner.statusBar().showMessage(row.name + ' restored to imported settings')
 
     def preview(self):
-        bands = []
+        solo = self.view.currentData()
+        self.map.solo = solo
+        self.map.bands = [(row.name, *row.values()) for row in self.active]
+        self.map.visible_bands = {name for name,_,_,skip in self.map.bands
+                                  if not skip and solo in (None,name) and self.map.anchor(name)}
         for row in self.active:
-            lo, hi, skip = row.values()
-            bands.append((row.name, lo, hi, skip))
-            anchor = self.map.anchor(row.name)
-            text = ''
-            if not skip and anchor and self.map.points:
-                count = sum(lo <= math.dist(anchor, xy)/NM <= hi for xy in self.map.points.values())
-                text = f'{count} zone' + ('' if count == 1 else 's')
-            row.count.setText(text)
-        self.map.bands = bands
-        self.map.visible_bands = {name for name, _, _, skip in bands if not skip}
+            count = len(self.map.zones_in_band(row.name))
+            row.count.setText('' if row.any_zone.isChecked() or not self.map.anchor(row.name)
+                              else f'{count} zone' + ('' if count==1 else 's'))
         radius = self.zoom.currentData()
-        if radius is None:
-            radius = max((hi for _, _, hi, skip in bands if not skip), default=0)
-        self.map.radius = radius
-        self.info.setText('Zone counts use center points. Hover to check overlap.' if self.map.origin
-                          else 'No starting reference found. Distance rings are unavailable.')
+        self.map.radius = self.map.auto_radius() if radius is None else radius
+        hits = self.map.highlights()
+        self.result_title.setText('IN RANGE   /   NEAREST FIRST' if hits else
+                                  'No zones in range. TTI may use any unused zone.')
+        with QSignalBlocker(self.results):
+            self.results.clear()
+            for number, distance in sorted(hits.items(), key=lambda item: item[1]):
+                item = QListWidgetItem(f'MissionZone-{number}      {distance:.1f} NM', self.results)
+                item.setData(Qt.UserRole, number)
+            self.select_zone(self.map.selected)
+        if solo and solo in self.map.visible_bands:
+            self.legend.setText(f'●  {len(hits)} of {len(self.map.points)} in range   •   Gray outside')
+            self.legend.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
+        else:
+            self.legend.setStyleSheet('color:#b2d1ea')
+            self.legend.setText('Any zone  •  Distance limits ignored' if solo and self.map.center()
+                                else '●  Mission zone center   ◆  Starting reference')
+        self.info.setText('No starting reference found. Distance rings are unavailable.' if not self.map.center()
+                          else 'Counts include active and completed zones. Hover to measure distance.')
         self.map.update()

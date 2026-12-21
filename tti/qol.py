@@ -1,11 +1,13 @@
 """UI-only classification and edit tracking; never rewrites Lua identifiers."""
 from tti import tic
 from tti.categories import category
+from tti.band_references import REFERENCE_KEYS
 from tti.core import fields
-SECTIONS={3:['Mission settings','Support & notifications'],4:['Automatic starts','Mission settings','Aircraft spawn pools'],5:['Automatic starts','Distance bands','Objectives',tic.SECTION,'Mission settings','Convoy settings & rosters','Reinforcement settings','Ground unit spawn pools'],6:['Traffic settings','Traffic spawn pools'],7:['Carrier settings'],8:['Logistics settings','CSAR hostile spawn pools']}
-PAGES={'General':3,'Air':4,'Ground':5,'Distance bands':5,'Objectives':5,'Traffic':6,'Carrier':7,'Logistics':8}
+SECTIONS={3:['Mission settings','Support & notifications'],4:['Automatic starts','Mission settings','Aircraft spawn pools'],15:['Distance bands'],5:['Automatic starts','Objectives',tic.SECTION,'Mission settings','Convoy settings & rosters','Reinforcement settings','Ground unit spawn pools'],6:['Traffic settings','Traffic spawn pools'],7:['Carrier settings'],8:['Logistics settings','CSAR hostile spawn pools']}
+PAGES={'General':3,'Air':4,'Ground':5,'Distance bands':15,'Objectives':5,'Traffic':6,'Carrier':7,'Logistics':8}
 def location(source,key):
     if source=='Mission Settings.lua' and key.startswith(tic.PREFIX):return 5,tic.SECTION
+    if source=='Mission Settings.lua' and key in REFERENCE_KEYS:return 15,'Distance bands'
     c=category(source,key); p=PAGES[c]; k=key.lower()
     if source=='Mission Settings.lua' and 'resupply' in k:p=5
     if source=='Mission Settings.lua' and (k.startswith(('singlerandommission','enablemissionssequence','enableacceptnextmission','requireacceptfirst','a2g_')) and ('autostart' in k or 'smm' in k or k.startswith(('single','enable','require')))):

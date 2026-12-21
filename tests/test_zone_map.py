@@ -18,11 +18,11 @@ class MapTest(unittest.TestCase):
 
     def test_navigation(self):
         nav=self.w.nav
-        self.assertEqual(nav.view.item(6).text(),'Ground Mission Zones')
-        nav.view.setCurrentRow(6)
+        self.assertEqual(nav.view.item(7).text(),'Ground Mission Zones')
+        nav.view.setCurrentRow(7)
         self.assertIs(self.w.stack.currentWidget(),self.w.zone_panel)
         self.assertIn(1,self.w.zone_panel.preview.points)
-        nav.view.setCurrentRow(7)
+        nav.view.setCurrentRow(8)
         self.assertEqual(nav.currentRow(),6)
 
     def test_overlap(self):
@@ -43,3 +43,23 @@ class MapTest(unittest.TestCase):
         d.zoom.setCurrentIndex(d.zoom.findData(15))
         self.assertEqual(chart.radius,15)
         self.assertFalse(d.grab().isNull())
+
+    def test_solo_boundary_and_color(self):
+        from tti.zone_map import ZoneMap, IN_RANGE, OUTSIDE
+        view = ZoneMap()
+        self.addCleanup(view.close)
+        view.origin = (0,0)
+        view.centered = True
+        view.resize(700,600)
+        view.radius = 40
+        view.points = {1:(-10*NM,0), 2:(-20*NM,0), 3:(-21*NM,8*NM)}
+        view.bands = [('Easy ground', 10, 20, False)]
+        view.visible_bands = {'Easy ground'}
+        view.solo = 'Easy ground'
+        self.assertEqual(set(view.highlights()), {1,2})
+        image = view.grab().toImage()
+        for i, pt in view.hits.items():
+            color = image.pixelColor(pt.toPoint()).name()
+            self.assertEqual(color, IN_RANGE if i in (1,2) else OUTSIDE)
+        view.origin = None
+        self.assertEqual(view.highlights(), {})

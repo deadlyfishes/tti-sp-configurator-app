@@ -64,14 +64,17 @@ def chapters(model):
          ('Edit aircraft spawn pools', 'Choose an era and pool, then move aircraft between the available and included lists. Check the coalition and keep eligible entries for each enabled role. CAP here refers to combat air patrol.')), 4, 'air')
     yield FLY, Topic('Air-to-Ground Missions',
         'Set the objectives, timing and ground units you want to encounter. Use the section menu to switch between mission systems.',
-        (('Choose missions', 'Automatic starts controls timing and sequencing. Objectives adjusts what the mission asks you to complete. Use Distance bands to set how far you want to fly.'),
+        (('Choose missions', 'Automatic starts controls timing and sequencing. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Distance Bands workspace to choose how far you want to fly.'),
          ('Set up Troops in Contact', 'Choose Troops in Contact for the enable switch and automatic start timing. The F10 menu can remain available for manual requests when automatic starts are off. Check whether the reference is the player, a point or a named zone such as TroopsInContactZone-1.'),
          ('Choose ground forces', 'Set convoy behavior and rosters separately from reinforcement settings. In Ground unit spawn pools pick an era and role before moving units. Check individual airbase defense switches in Mission settings.')), 5, 'ground')
-    yield FLY, Topic('Distance bands',
-        'A band is a range of distances from the starting reference. A zone can qualify for more than one mission type where the ranges overlap.',
-        (('Adjust a range', 'Drag either end to set the minimum or maximum. Drag the colored band to shift both together. Use the number fields for exact nautical miles. Any zone removes the distance restriction for that type.'),
-         ('Check the reference', 'Easy, Hard and SEAD use the main blue airbase. Helicopter and Infantry use the helicopter reference when available. Use the distance chart to compare the bands around the starting point.'),
-         ('Check coverage', 'Counts use zone centers before active and completed zones are excluded. If there are no matches, widen the band or check the mission zones. Settings table gives you the underlying controls.')), 5, 'bands', 'Distance bands')
+    yield FLY, Topic('Ground Mission Distance Bands',
+        'Set how far TTI looks for ground missions. All bands shows the five ranges together. Where two rings overlap, the same zone can fall within either range.',
+        (('Solo a band', 'Click Solo beside Easy ground, Hard ground, SEAD, Helicopter or Infantry. You can also choose one in the All bands menu. The map fits that range. Choose All bands to compare them again. These view controls never change mission settings.'),
+         ('Read the green dots', 'Green dots mark zone centers inside the selected band, including both limits. Gray dots fall outside. Select a zone in the nearest-first list to mark it on the map, or click a dot to find its entry. Hover for distance in nautical miles. Use Fit zones to see the whole area.'),
+         ('Change the range', 'Drag the minimum or maximum handle, move the whole colored bar, or enter a precise distance. Any zone ignores both limits for random selection and keeps your values for later. It has no ring or green highlights. Reset restores one band. Reset section restores all bands and reference settings.'),
+         ('Choose starting references', 'Easy, Hard and SEAD share the main airbase. Helicopter and Infantry share the helicopter start. Each can follow one carrier. Carrier update sets the interval in seconds. These controls use the same values as Carrier Settings. Moving references require carrier operations in the mission.'),
+         ('Check the preview', 'The map uses starting coordinates. Carriers move in flight. Green dots include zones that may already be active or completed. When no unused zone qualifies, the TEST v5 script can fall back to another unused zone.'),
+         ('Compare or export', 'Open full map starts with your current selection. Check multiple ranges to compare them or leave one checked for green dots. Settings table exposes individual Lua settings. Export MIZ or Export Saved Games saves the ranges, Any zone switches and starting references.')), 15, 'bands')
     yield FLY, Topic('Ground Mission Zones',
         'These are the areas where TTI can place ground missions. Changes affect map elements and cannot be undone individually. Keep the backup and export to a new MIZ.',
         (('Check the sequence', 'Run Verify numbering. MissionZone-1 through the last number must be consecutive. For example, MissionZone-64 followed by MissionZone-66 leaves a gap at 65.'),
@@ -83,7 +86,7 @@ def chapters(model):
          ('Choose the aircraft', 'Open Traffic spawn pools, choose the coalition and era, then check the pool name. Add aircraft to the included list or remove entries. Carrier pools are shared across eras and appear under Blue.')), 6, 'traffic', 'Traffic spawn pools')
     yield FLY, Topic('Carrier Settings',
         'Configure carrier operations, recovery support and AIRBOSS behavior for the ships your mission includes.',
-        (('Choose your ship', 'Search for the carrier or service you use. Check the recovery case, tanker and support settings for that ship. Confirm the corresponding service is enabled.'),
+        (('Choose your ship', 'Search for the carrier or service you use. Check the recovery case, tanker and support settings for that ship. Confirm the corresponding service is enabled. The moving reference switches are also available in Ground Mission Distance Bands.'),
          ('Review wind over deck', 'Open Wind over deck to review the installed controller and its wind target. Automatic turns can depend on nearby players and the carrier’s current state. If the controller is unavailable, use a mission with a compatible AIRBOSS script.'),
          ('Save the route behavior', 'Check surface winds under Weather & Time. Export MIZ to carry changes to the embedded wind controller into DCS.')), 7, 'carrier')
     yield FLY, Topic('CTLD & CSAR',

@@ -1,7 +1,7 @@
 """Offline aircraft backgrounds. Images and credits are independent of mission data."""
 from PySide6.QtCore import QUrl, Qt, QSettings, QTimer, QVariantAnimation
 from PySide6.QtGui import QDesktopServices, QColor, QLinearGradient, QPainter, QPixmap
-from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QPushButton, QLabel
+from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QPushButton, QLabel, QSizePolicy
 from tti.core import ROOT
 
 PHOTOS = (
@@ -39,7 +39,8 @@ class FlightDeck(QWidget):
         bar = QHBoxLayout(self.controls)
         bar.setContentsMargins(0, 4, 0, 0)
         self.caption = QLabel()
-        self.caption.setMinimumWidth(0)
+        self.caption.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.caption.setWordWrap(True)
         self.caption.setObjectName('credit')
         for title, callback in [('Previous', lambda: self.advance(-1)), ('Next', self.advance),
                                 ('Pause', self.toggle), ('Hide photos', self.hide_photos)]:
@@ -95,7 +96,7 @@ class FlightDeck(QWidget):
         else:
             self.timer.stop()
         _, source, subject, author = PHOTOS[self.index]
-        self.caption.setText(f'{source}    /    {subject}     •     {author}' if active else '')
+        self.caption.setText(f'{source}  /  {subject}  •  {author}' if active else '')
         for b in self.buttons[:3]:
             b.setVisible(active)
         self.buttons[2].setText('Pause' if self.mode == 'Rotate' else 'Resume')

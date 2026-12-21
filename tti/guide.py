@@ -160,6 +160,9 @@ class Guide(QWidget):
                     heading = QListWidgetItem(group.upper(), self.index)
                     heading.setFlags(Qt.NoItemFlags)
                 item = QListWidgetItem(topic.title, self.index)
+                if topic.page == 15:
+                    item.setText('Ground Mission\nDistance Bands')
+                    item.setToolTip(topic.title)
                 item.setData(Qt.UserRole, topic)
                 if first < 0:
                     first = self.index.row(item)
@@ -213,7 +216,7 @@ class Guide(QWidget):
             else:
                 following = self.index.item(self.index.currentRow()+1)
                 if following and following.data(Qt.UserRole):
-                    more = QPushButton(following.text() + '  →', objectName='photoControl')
+                    more = QPushButton(following.data(Qt.UserRole).title + '  →', objectName='photoControl')
                     more.clicked.connect(lambda: self.index.setCurrentRow(self.index.currentRow()+1))
                     body.addSpacing(6)
                     body.addWidget(more, 0, Qt.AlignLeft)

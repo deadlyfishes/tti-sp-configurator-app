@@ -66,7 +66,7 @@ class GuideTests(unittest.TestCase):
         self.app.processEvents()
         self.assertIsNotNone(guide.scroll.widget().findChild(Screenshot))
         guide.open_page(guide.index.currentItem().data(Qt.UserRole))
-        self.assertEqual((w.nav.currentRow(), w.section.currentText()), (5, 'Distance bands'))
+        self.assertEqual((w.nav.currentRow(), w.section.currentText()), (15, 'Distance bands'))
 
     def test_cancel_discard_and_reopen(self):
         w = self.w

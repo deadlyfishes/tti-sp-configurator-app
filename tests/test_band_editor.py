@@ -33,8 +33,8 @@ class BandTests(unittest.TestCase):
         w.search.clear()
         w.modified.setChecked(False)
         w.band_table.setChecked(False)
-        w.nav.setCurrentRow(5)
-        w.section.setCurrentText('Distance bands')
+        w.band_view.setCurrentIndex(0)
+        w.nav.setCurrentRow(15)
         w.refresh_page()
         self.app.processEvents()
         self.assertIs(w.stack.currentWidget(), self.editor)
@@ -128,3 +128,69 @@ class BandTests(unittest.TestCase):
                 self.assertEqual(len(changed), 1)
             other = Mission(path)
             self.assertEqual(snapshot(other, self.w.pack)[1], self.editor.map.bands)
+
+    def test_solo_is_view_only_and_clickable(self):
+        from tti.zone_map import BandDialog, NM
+        from math import dist
+        e = self.editor
+        m = self.w.model
+        before = m.preset()
+        for row in e.active:
+            e.view.setCurrentIndex(e.view.findData(row.name))
+            self.app.processEvents()
+            self.assertEqual([r for r in e.active if r.isVisible()], [row])
+            self.assertEqual(e.map.solo, row.name)
+            self.assertEqual(e.map.frame()[0], e.map.anchor(row.name))
+            lo, hi, skip = row.values()
+            expected = {k for k, xy in e.map.points.items()
+                        if not skip and lo <= dist(xy, e.map.anchor(row.name))/NM <= hi}
+            self.assertEqual(set(e.map.highlights()), expected)
+            self.assertEqual(e.results.count(), len(expected))
+        self.row.solo.click()
+        self.assertEqual(e.map.solo, self.row.name)
+        e.results.setCurrentRow(0)
+        self.assertIn(e.map.selected, e.map.highlights())
+        d = BandDialog(self.w, e.map.bands, e.map.solo)
+        self.addCleanup(d.close)
+        self.assertEqual(d.map.highlights(), e.map.highlights())
+        d.boxes['SEAD'].click()
+        self.assertFalse(d.map.highlights())
+        self.row.solo.click()
+        self.assertIsNone(e.map.solo)
+        self.assertFalse(e.map.highlights())
+        self.assertEqual(m.preset(), before)
+
+    def test_live_solo_limits_and_random(self):
+        e = self.editor
+        self.row.solo.click()
+        self.row.low.setValue(0)
+        self.row.high.setValue(0)
+        self.assertEqual(e.results.count(), len(e.map.highlights()))
+        self.row.high.setValue(500)
+        self.assertTrue(e.map.highlights())
+        self.row.any_zone.click()
+        self.assertFalse(e.map.highlights())
+        self.assertTrue(e.results.isHidden())
+        self.assertIn('Any zone', e.legend.text())
+        self.row.reset.click()
+        self.assertEqual(e.map.solo, self.row.name)
+        self.assertEqual(self.row.values(), (16,60,False))
+
+    def test_choose_reference_and_reset(self):
+        from tti.band_references import GROUPS, INTERVAL
+        e = self.editor
+        main, helo = e.starts
+        for box, code in ((main, 'Cvn'), (main, 'Lha'), (helo, 'Cvn')):
+            self.assertGreater(box.findData(code), 0)
+            box.setCurrentIndex(box.findData(code))
+        e.interval.setValue(45)
+        model = self.w.model
+        text = model.edited()['Mission Settings.lua']
+        for key, value in [(GROUPS[0]+'Cvn','false'),(GROUPS[0]+'Lha','true'),
+                           (GROUPS[1]+'Cvn','true'), (INTERVAL,'45')]:
+            self.assertIn(key+' = '+value, text)
+        self.assertEqual(e.map.base,'LHA-1 Tarawa')
+        self.assertEqual(e.map.helo_label,'CVN-7X')
+        e.restore_refs.click()
+        self.assertFalse(model.edit_count())
+        self.assertEqual(e.map.origin, e.map.fixed[0])
