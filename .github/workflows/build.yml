@@ -2,10 +2,11 @@ name: Windows desktop build
 on: [workflow_dispatch, push]
 jobs:
   windows:
+    if: >-
+      github.event_name != 'push' || github.ref != 'refs/heads/main' ||
+      github.event.before != 'cd17a18197b130400ee3bee51447f57a5d3a1ba4' ||
+      github.event.head_commit.message != 'Publish verified v0.20a build with existing public icons'
     runs-on: windows-latest
-    outputs:
-      artifact_id: ${{ steps.windows_zip.outputs.artifact-id }}
-      digest: ${{ steps.windows_zip.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,19 +20,17 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
       - uses: actions/upload-artifact@v4
-        id: windows_zip
         with:
           name: TTI-Mission-Configurator-Windows
           path: build/TTI-Mission-Configurator/
 
   # One approved main transition. Routine builds and manual reruns cannot publish new versions.
   publish-v020a:
-    needs: windows
     if: >-
       github.repository == 'deadlyfishes/tti-sp-configurator-app' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.event.before == '073a28958999511dcb1a1760e679c4b279fd32cf' &&
-      github.event.head_commit.message == 'Publish TTI Mission Configurator v0.20a'
+      github.event.before == 'cd17a18197b130400ee3bee51447f57a5d3a1ba4' &&
+      github.event.head_commit.message == 'Publish verified v0.20a build with existing public icons'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -40,17 +39,20 @@ jobs:
       - name: Check out the v0.20 updater for compatibility testing
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.before }}
+          ref: 073a28958999511dcb1a1760e679c4b279fd32cf
           persist-credentials: false
       - name: Publish the tested portable Windows ZIP
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          ARTIFACT_ID: ${{ needs.windows.outputs.artifact_id }}
-          EXPECTED_DIGEST: ${{ needs.windows.outputs.digest }}
+          ARTIFACT_ID: '17468764309'
+          TESTED_COMMIT: 'cd17a18197b130400ee3bee51447f57a5d3a1ba4'
+          EXPECTED_DIGEST: 'sha256:88ed0b277513093f04f85b9716309c4d33f826ccce1140c55a349f01e43e84e8'
         run: |
           set -euo pipefail
           zip=TTI-Mission-Configurator-v0.20a-Windows.zip
+          test "$(gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID" --jq '.workflow_run.head_sha')" = "$TESTED_COMMIT"
+          test "$(gh api "repos/$GH_REPO/actions/jobs/157029834110" --jq '.conclusion')" = success
           gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID/zip" > "$zip"
           echo "${EXPECTED_DIGEST#sha256:}  $zip" | sha256sum --check
           unzip -tq "$zip"
@@ -59,7 +61,14 @@ jobs:
           grep -Fx 'TTI-Mission-Configurator.exe' paths.txt
           grep -Fx 'tti_configurator_data/TTI-Updater.exe' paths.txt
           grep -Fx 'README.pdf' paths.txt
-          if grep -F 'assets/unit-icons/' paths.txt; then exit 1; fi
+          # Only the two previously published overrides may be present.
+          grep -F 'assets/unit-icons/' paths.txt | sort > icons.txt
+          for icon in sam.png ship.png; do
+            entry="tti_configurator_data/assets/unit-icons/$icon"
+            echo "$entry" >> expected.txt
+            unzip -p "$zip" "$entry" | cmp - "assets/unit-icons/$icon"
+          done
+          diff -u expected.txt icons.txt
           cat > notes.md <<'NOTES'
           - See how many zones are in range on each distance band and on the focused map.
           - Inspect the selected CTLD buildable and preview Blue ground units before choosing a replacement. The side panel shows the unit's role, origin, era and template ID.
@@ -67,7 +76,7 @@ jobs:
 
           Already running v0.20? Use **Check for updates** in the sidebar. For a fresh installation, extract the Windows ZIP into a new folder and run TTI-Mission-Configurator.exe.
           NOTES
-          gh release create v0.20a "$zip" --target "$GITHUB_SHA" --latest --title 'TTI Mission Configurator v0.20a' --notes-file notes.md
+          gh release create v0.20a "$zip" --target "$TESTED_COMMIT" --latest --title 'TTI Mission Configurator v0.20a' --notes-file notes.md
           gh api "repos/$GH_REPO/releases/latest" --jq '{tag_name,draft,prerelease,assets:[.assets[]|{name,digest,size,browser_download_url}]}'
       - name: Verify public discovery and download with the v0.20 client
         run: |
