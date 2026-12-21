@@ -1,8 +1,14 @@
-# TTI Mission Configurator v0.20
+# TTI Mission Configurator v0.20a
+
+## What's new in v0.20a
+
+- Ground Mission Zones Settings shows how many zones are in range on each distance band and on the focused map.
+- Select a CTLD buildable to see its role, origin, era and template ID. Compare alternatives in the Blue ground unit picker before applying a change.
+- Unit previews use the unit type icon when a photo is unavailable.
 
 ## CTLD buildables
 
-Open **CTLD & CSAR → CTLD buildables** to edit the F10 menu in `CTLD and CSAR Settings.lua`. Use up to eight entries. Click a unit for a searchable list of the current MIZ's Blue ground templates. Aircraft, ships, submarines and Red units are excluded. These are database choices, and individual groups still need testing in DCS. Enter a unique menu name, crates required, kilograms per crate and the available stock. Step below zero to select Unlimited (Lua `nil`). Remove a row to free a slot, then use the arrows to change menu order.
+Open **CTLD & CSAR → CTLD buildables** to edit the F10 menu in `CTLD and CSAR Settings.lua`. Use up to eight entries. Click a unit for a searchable list of the current MIZ's Blue ground templates. Aircraft, ships, submarines and Red units are excluded. These are database choices, and individual groups still need testing in DCS. Enter a unique menu name, crates required, kilograms per crate and the available stock. Step below zero to select Unlimited (Lua `nil`). Remove a row to free a slot, then use Move up or Move down to change menu order.
 
 The same list is used for MIZ export, Saved Games and presets. Reset section restores the imported order and settings. Separate sections cover FARP, FOB and repair construction, CSAR settings and CSAR hostile spawn pools. Weight, rope length and smoke colors are visible without Advanced settings. The embedded CTLD implementation and built-in troop groups are left unchanged.
 

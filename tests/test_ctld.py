@@ -95,6 +95,16 @@ class CtldTests(unittest.TestCase):
         panel=w.ctld_panel
         self.assertTrue(panel.isVisible())
         self.assertFalse(panel.add.isEnabled())
+        self.assertEqual(panel.details.key,w.model.ctld.rows[0].template)
+        panel.grid.setCurrentCell(3,0)
+        self.assertEqual(panel.details.key,'blue_ar_mbt_abrams')
+        self.assertFalse(panel.details.image.pixmap().isNull())
+        self.assertTrue(panel.details.credit.text())
+        field=panel.grid.cellWidget(1,1)
+        field.setFocus()
+        app.processEvents()
+        self.assertEqual(panel.details.key,w.model.ctld.rows[1].template)
+        self.assertIs(w.focusWidget(),field)
         panel.grid.cellWidget(1,3).setValue(4)
         self.assertEqual(w.model.ctld.rows[1].crates,4)
         panel.move(1,-1)
@@ -102,7 +112,15 @@ class CtldTests(unittest.TestCase):
         panel.move(2,0)
         self.assertTrue(panel.add.isEnabled())
         def select(picker):
+            picker.search.setText('blue_aa_sam_tac_avenger')
+            self.assertEqual(picker.details.key,picker.selected())
+            self.assertFalse(picker.details.image.pixmap().isNull())
+            self.assertFalse(picker.details.credit.text())
+            picker.search.setText('no_such_template')
+            self.assertIsNone(picker.details.key)
+            self.assertFalse(picker.select.isEnabled())
             picker.search.setText('blue_ar_mbt_abrams')
+            self.assertEqual(picker.details.key,'blue_ar_mbt_abrams')
             self.assertEqual(picker.selected(),'blue_ar_mbt_abrams')
             return True
         with patch.object(UnitPicker,'exec',select):

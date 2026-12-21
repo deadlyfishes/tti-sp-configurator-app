@@ -37,7 +37,22 @@ def caption(entry):
 PLAYER_PHOTOS = json.loads((ROOT/'player-photos.json').read_text(encoding='utf-8'))
 
 
-def player_picture(pack, aircraft):
+def unit_picture(pack, typ, domain, kind, width=224, height=160):
+    """Prefer custom and catalogued images, then the same icon used in lists."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QPixmap
+    from tti.datapack import picture
+    from tti.unit_icons import unit_pixmap
+
+    path, entry = picture(pack, typ, domain)
+    if entry:
+        image = QPixmap(str(path))
+        if not image.isNull():
+            return image.scaled(width, height, Qt.KeepAspectRatio, Qt.SmoothTransformation), caption(entry)
+    return unit_pixmap(kind, min(width, height, 108)).copy(), ''
+
+
+def player_picture(pack, aircraft, kind=None):
     """Return a player thumbnail without changing AI roster or data pack photos."""
     from zipfile import ZipFile, BadZipFile
     from PySide6.QtGui import QPixmap
@@ -55,5 +70,7 @@ def player_picture(pack, aircraft):
                         return pixmap, 'Family reference photo • '+source+'\nSee Player aircraft photos in Documentation.'
             except (OSError, KeyError, BadZipFile):
                 pass
+    if kind:
+        return unit_picture(pack, aircraft, 'air', kind, 640, 480)
     path, entry = picture(pack, aircraft, 'air')
     return QPixmap(str(path)), caption(entry)

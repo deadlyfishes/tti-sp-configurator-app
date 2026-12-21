@@ -13,8 +13,8 @@ from tti.player_eras import ERA_NOTE
 from tti.band_references import REFERENCE_KEYS
 from tti.player_types import PlayerTypeFilter, player_type
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
-from tti.photos import photo,caption,player_picture
-from tti.datapack import empty,load,setting,decorate,picture
+from tti.photos import player_picture,unit_picture
+from tti.datapack import empty,load,setting,decorate
 from tti.pack_editor import PackEditor
 from tti.categories import category
 from tti.qol import *
@@ -1225,8 +1225,9 @@ class Window(QMainWindow):
         name,role,country,era,domain=unit(self.model,k,self.era_index)
         name,role,country,era=decorate(self.pack,unit_type(self.model,k),name,role,country,era)
         if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
-        path,entry=picture(self.pack,unit_type(self.model,k),domain)
-        self.unit_title.setText(name); self.unit_image.setPixmap(QPixmap(str(path)).scaled(224,160,Qt.KeepAspectRatio,Qt.SmoothTransformation)); self.unit_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.unit_text.setText(f'{role}\n\nOrigin\n{origin_text(country)}\n\nRecommended era: {era}'); self.unit_credit.setText(caption(entry))
+        typ=unit_type(self.model,k)
+        image,credit=unit_picture(self.pack,typ,domain,self.unit_class(typ,role,domain,k))
+        self.unit_title.setText(name); self.unit_image.setPixmap(image); self.unit_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.unit_text.setText(f'{role}\n\nOrigin\n{origin_text(country)}\n\nRecommended era: {era}'); self.unit_credit.setText(credit)
     def change_photo(self,player):
         if not self.model:return
         row=self.table.currentRow()
@@ -1268,9 +1269,9 @@ class Window(QMainWindow):
         if self.nav.currentRow()!=2 or not 0<=r<len(self.rows) or self.table.isRowHidden(r):return
         self.air_photo.setEnabled(True); slot=self.rows[r][0]; name,role,country=player_info(slot)
         name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,player_era(self.model,slot,self.era_index))
-        image, credit = player_picture(self.pack, slot.aircraft)
+        image, credit = player_picture(self.pack, slot.aircraft, self.player_class(slot))
         image.setDevicePixelRatio(self.devicePixelRatioF())
-        size = QSize(215, 160) * self.devicePixelRatioF()
+        size = (QSize(215, 160) if credit else QSize(108, 108)) * self.devicePixelRatioF()
         self.detail_image.setPixmap(image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         self.detail_credit.setText(credit)
         self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{origin_text(country)}\n\n'+('This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'))

@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
 )
 from tti.qol import different, reset_field
 from tti.bands import BAND_NAMES, COLORS
-from tti.zone_map import ZoneMap, IN_RANGE
+from tti.zone_map import ZoneMap, IN_RANGE, zones_in_range
 from tti.band_references import GROUPS, CARRIERS, INTERVAL, REFERENCE_KEYS, selection
 from tti.zones import current
 
@@ -158,17 +158,18 @@ class BandRow(QFrame):
         layout.addLayout(header)
         title = QLabel(name)
         title.setStyleSheet(f'font-size:15px; font-weight:700; color:{color}')
-        header.addWidget(title)
+        header.addWidget(title, 1)
         header.setSpacing(6)
         self.count = QLabel('', objectName='muted')
-        self.count.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        header.addWidget(self.count, 1)
+        coverage = QHBoxLayout()
+        layout.addLayout(coverage)
+        coverage.addWidget(self.count, 1)
         self.any_zone = QCheckBox('Ignore distance band limits')
         self.any_zone.setStyleSheet('font-size:12px')
         self.any_zone.setAccessibleName(name + ' • Ignore distance band limits')
         self.any_zone.setToolTip('Ignore both limits and keep their values for later.')
         self.any_zone.toggled.connect(self.update_values)
-        header.addWidget(self.any_zone)
+        coverage.addWidget(self.any_zone)
         self.solo = QPushButton('Focus', objectName='photoControl')
         self.solo.setToolTip('Focus on this mission type or return to all bands without changing the mission.')
         header.addWidget(self.solo)
@@ -515,7 +516,7 @@ class BandEditor(QWidget):
         for row in self.active:
             count = len(self.map.zones_in_band(row.name))
             row.count.setText('' if row.any_zone.isChecked() or not self.map.anchor(row.name)
-                              else f'{count} zone' + ('' if count==1 else 's'))
+                              else zones_in_range(count))
         radius = self.zoom.currentData()
         self.map.radius = self.map.auto_radius() if radius is None else radius
         hits = self.map.highlights()
@@ -528,7 +529,7 @@ class BandEditor(QWidget):
                 item.setData(Qt.UserRole, number)
             self.select_zone(self.map.selected)
         if solo and solo in self.map.visible_bands:
-            self.legend.setText(f'●  {len(hits)} of {len(self.map.points)} in range   •   Gray outside')
+            self.legend.setText(f'●  {zones_in_range(len(hits))}   /   {len(self.map.points)} total   •   Gray outside')
             self.legend.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         else:
             self.legend.setStyleSheet('color:#b2d1ea')

@@ -1,13 +1,15 @@
 """CTLD menu authoring with a searchable picker scoped to the loaded mission."""
 from dataclasses import replace
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QEvent, QSignalBlocker
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QHeaderView, QLabel,
-    QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+    QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QFrame, QScrollArea, QSizePolicy)
 from tti.catalog import unit, unit_type
 from tti.ctld import LIMIT, Item
 from tti.datapack import decorate
 from tti.dropdowns import MenuCombo
 from tti.inputs import IntegerField
+from tti.photos import unit_picture
+from tti.classification import origin_text
 
 
 def table(headers):
@@ -23,11 +25,92 @@ def table(headers):
     return grid
 
 
+class UnitDetails(QScrollArea):
+    """A read-only preview shared by the F10 menu and its replacement picker."""
+    def __init__(self, owner):
+        super().__init__()
+        self.owner = owner
+        self.setFrameShape(QFrame.NoFrame)
+        self.setWidgetResizable(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setFixedWidth(227)
+        self.card = QFrame(objectName='panel')
+        self.setWidget(self.card)
+        body = QVBoxLayout(self.card)
+        body.setContentsMargins(12, 12, 12, 12)
+        body.setSpacing(7)
+
+        def line(style=''):
+            label = QLabel(objectName=style)
+            label.setWordWrap(True)
+            label.setTextFormat(Qt.PlainText)
+            label.setMinimumWidth(0)
+            label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+            body.addWidget(label)
+            return label
+
+        self.heading = line('kicker')
+        self.title = line()
+        self.title.setStyleSheet('font-size:17px;font-weight:700')
+        self.image = line()
+        self.image.setAlignment(Qt.AlignCenter)
+        self.role = line()
+        self.flags = line()
+        self.origin = line()
+        self.era = line('muted')
+        self.template = line()
+        self.template.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.template.setStyleSheet('color:#86d5ff;font-size:12px')
+        self.credit = line('muted')
+        self.credit.setStyleSheet('font-size:11px')
+        body.addStretch()
+
+    def display(self, key, slot=None):
+        self.key = key
+        w = self.owner
+        self.heading.setText('UNIT DETAILS' if slot is None else f'SLOT {slot+1}  ·  UNIT DETAILS')
+        for label in (self.title, self.image, self.role, self.flags, self.origin,
+                      self.era, self.template, self.credit):
+            label.clear()
+        if not key:
+            self.title.setText('Select a unit')
+            return
+        model = w.model
+        typ = unit_type(model, key)
+        name, role, country, era, domain = unit(model, key, w.era_index)
+        name, role, country, era = decorate(w.pack, typ, name, role, country, era)
+        kind = w.unit_class(typ, role, domain, key)
+        image, credit = unit_picture(w.pack, typ, domain, kind, 187, 116)
+        self.title.setText(name)
+        self.image.setPixmap(image)
+        self.image.setAccessibleName(name + (' photo' if credit else ' • ' + kind + ' icon'))
+        self.role.setText(role if key in model.database else 'Template unavailable in this mission')
+        self.flags.setPixmap(w.flag_icon(country).pixmap(76,32))
+        self.origin.setText(origin_text(country))
+        self.era.setText('Recommended era\n' + era)
+        self.template.setText(key)
+        self.credit.setText(credit)
+        self.verticalScrollBar().setValue(0)
+
+
+class UnitButton(QPushButton):
+    def __init__(self, name):
+        super().__init__()
+        self.name = name
+        self.setAccessibleName('Replace ' + name)
+        self.setStyleSheet('text-align:left;padding:4px 6px')
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        text = self.fontMetrics().elidedText(self.name, Qt.ElideRight, max(0, self.width()-65))
+        self.setText(text.replace('&', '&&')+'  ▾')
+
+
 class UnitPicker(QDialog):
     def __init__(self, panel, current=None):
         super().__init__(panel)
         self.setWindowTitle('Choose a Blue ground unit')
-        self.resize(850,570)
+        self.resize(1080,585)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel('Blue ground units', objectName='heading'))
         filters = QHBoxLayout()
@@ -44,7 +127,11 @@ class UnitPicker(QDialog):
         grid.setColumnWidth(3,260)
         grid.verticalHeader().setDefaultSectionSize(39)
         grid.setIconSize(QSize(30,26))
-        layout.addWidget(grid)
+        row = QHBoxLayout()
+        layout.addLayout(row,1)
+        row.addWidget(grid,1)
+        self.details = UnitDetails(panel.owner)
+        row.addWidget(self.details)
         grid.setRowCount(len(panel.units))
         self.contents = []
         for n,(key,(name,kind,origin,icon)) in enumerate(sorted(panel.units.items(),
@@ -69,6 +156,7 @@ class UnitPicker(QDialog):
         self.select.setDefault(True)
         self.select.clicked.connect(self.accept)
         foot.addWidget(self.select)
+        grid.currentCellChanged.connect(lambda *_: self.details.display(self.selected()))
         grid.cellDoubleClicked.connect(lambda *_: self.accept())
         self.search.textChanged.connect(self.filter)
         self.kind.currentIndexChanged.connect(self.filter)
@@ -89,6 +177,7 @@ class UnitPicker(QDialog):
         self.select.setEnabled(bool(shown))
         if shown and self.grid.currentRow() not in shown:
             self.grid.selectRow(shown[0])
+        self.details.display(self.selected())
 
     def selected(self):
         n=self.grid.currentRow()
@@ -106,16 +195,27 @@ class BuildablesPanel(QWidget):
         body.addLayout(head)
         self.count=QLabel(objectName='kicker')
         head.addWidget(self.count,1)
+        self.up = QPushButton('↑ Move up')
+        self.down = QPushButton('↓ Move down')
+        self.remove = QPushButton('Remove')
+        for button, delta in ((self.up,-1), (self.down,1), (self.remove,0)):
+            button.clicked.connect(lambda _,d=delta: self.move(self.grid.currentRow(),d))
+            head.addWidget(button)
         self.add=QPushButton('+ Add buildable',objectName='primary')
         self.add.clicked.connect(lambda: self.choose(None))
         head.addWidget(self.add)
-        self.grid=grid=table(['#','Menu name','Blue ground unit','Crates','kg / crate','Stock','Order / remove'])
+        self.grid=grid=table(['#','Menu name','Blue ground unit','Crates','kg / crate','Stock'])
         grid.horizontalHeader().setSectionResizeMode(2,QHeaderView.Stretch)
         grid.horizontalHeader().setMinimumSectionSize(35)
-        for c,width in enumerate([38,180,210,85,106,120,155]):
+        for c,width in enumerate([36,142,210,80,96,116]):
             grid.setColumnWidth(c,width)
         grid.verticalHeader().setDefaultSectionSize(46)
-        body.addWidget(grid,1)
+        row = QHBoxLayout()
+        body.addLayout(row,1)
+        row.addWidget(grid,1)
+        self.details = UnitDetails(owner)
+        row.addWidget(self.details)
+        grid.currentCellChanged.connect(self.selection_changed)
         self.message=QLabel(objectName='muted')
         self.message.setWordWrap(True)
         self.message.setTextFormat(Qt.PlainText)
@@ -123,6 +223,7 @@ class BuildablesPanel(QWidget):
 
     def bind(self):
         w=self.owner
+        active = self.grid.currentRow() if getattr(self, "menu", None) is w.model.ctld else 0
         self.menu=w.model.ctld
         self.units={}
         for k in self.menu.units:
@@ -131,7 +232,28 @@ class BuildablesPanel(QWidget):
             name,role,origin,_=decorate(w.pack,typ,name,role,origin,era)
             kind=w.unit_class(typ,role,domain,k)
             self.units[k]=(name,kind,origin,w.unit_icon(kind,''))
-        self.refresh()
+        self.refresh(active)
+
+    def selection_changed(self, n, *_):
+        size = len(self.menu.rows)
+        self.up.setEnabled(0 < n < size)
+        self.down.setEnabled(0 <= n < size-1)
+        self.remove.setEnabled(0 <= n < size)
+        if 0 <= n < size:
+            self.details.display(self.menu.rows[n].template, n)
+        else:
+            self.details.display(None)
+
+    def watch(self, widget, n):
+        widget.setProperty('ctldRow', n)
+        widget.installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QEvent.FocusIn, QEvent.MouseButtonPress):
+            n = obj.property('ctldRow')
+            if n is not None and n != self.grid.currentRow() and 0 <= n < self.grid.rowCount():
+                self.grid.setCurrentCell(n, 0)
+        return super().eventFilter(obj, event)
 
     def status(self, error=''):
         n=len(self.menu.rows)
@@ -149,8 +271,9 @@ class BuildablesPanel(QWidget):
         self.message.setStyleSheet('color:#ffbf72' if error else '')
         self.message.setText(error or 'Click a unit to replace it. Stock uses Unlimited for Lua nil. Zero means no stock. FARP, FOB and repair have separate settings.')
 
-    def refresh(self):
+    def refresh(self, active=0):
         grid=self.grid
+        blocker=QSignalBlocker(grid)
         grid.setRowCount(0)
         grid.setRowCount(len(self.menu.rows))
         for n,row in enumerate(self.menu.rows):
@@ -160,10 +283,11 @@ class BuildablesPanel(QWidget):
             name=QLineEdit(row.name)
             name.setAccessibleName(f'Menu name {n+1}')
             name.editingFinished.connect(lambda n=n,field=name: self.rename(n,field))
+            self.watch(name,n)
             grid.setCellWidget(n,1,name)
             label,kind,origin,icon=self.units.get(row.template,(row.template,'Unknown','',None))
-            button=QPushButton(label.replace('&','&&')+'  ▾')
-            button.setStyleSheet('text-align:left;padding:4px 7px')
+            button=UnitButton(label)
+            self.watch(button,n)
             button.setToolTip(f'{label}\n{kind} • {origin}\n{row.template}')
             if icon:
                 button.setIcon(icon)
@@ -180,19 +304,13 @@ class BuildablesPanel(QWidget):
                 value=getattr(row,key)
                 field.setValue(-1 if value is None else value)
                 field.valueChanged.connect(lambda x,n=n,k=key:self.change(n,**{k:None if x<0 else x}))
+                self.watch(field,n)
+                self.watch(field.lineEdit(),n)
                 grid.setCellWidget(n,c,field)
-            actions=QWidget()
-            layout=QHBoxLayout(actions)
-            layout.setContentsMargins(2,2,2,2)
-            layout.setSpacing(3)
-            for text,delta in [('↑',-1),('↓',1),('Remove',0)]:
-                b=QPushButton(text)
-                b.setStyleSheet('padding:5px 7px')
-                b.setAccessibleName(f'{text} entry {n+1}')
-                b.setEnabled(0<=n+delta<len(self.menu.rows))
-                b.clicked.connect(lambda _,n=n,d=delta:self.move(n,d))
-                layout.addWidget(b)
-            grid.setCellWidget(n,6,actions)
+        if self.menu.rows:
+            grid.setCurrentCell(min(max(active,0), len(self.menu.rows)-1),0)
+        blocker.unblock()
+        self.selection_changed(grid.currentRow())
         self.status()
 
     def rename(self,n,field):
@@ -213,11 +331,13 @@ class BuildablesPanel(QWidget):
 
     def move(self,n,delta):
         rows=self.menu.rows
+        if not (0<=n<len(rows) and 0<=n+delta<len(rows)):
+            return
         if delta:
             rows[n],rows[n+delta]=rows[n+delta],rows[n]
         else:
             rows.pop(n)
-        self.refresh()
+        self.refresh(n+delta)
 
     def choose(self,n):
         if n is None and len(self.menu.rows)>=LIMIT:
@@ -235,6 +355,6 @@ class BuildablesPanel(QWidget):
                 self.menu.rows.append(Item(name,key))
             else:
                 self.change(n,template=key)
-            self.refresh()
+            self.refresh(n if n is not None else len(self.menu.rows)-1)
         finally:
             picker.deleteLater()

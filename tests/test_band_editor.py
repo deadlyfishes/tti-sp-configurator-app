@@ -49,6 +49,17 @@ class BandTests(unittest.TestCase):
         QTest.mouseRelease(slider, Qt.LeftButton, pos=b)
         self.app.processEvents()
 
+    def test_zone_count_tracks_limits(self):
+        from tti.zone_map import zones_in_range
+        self.assertEqual(zones_in_range(1), '1 Zone in Range')
+        self.assertEqual(zones_in_range(60), '60 Zones in Range')
+        for maximum in (60, 120):
+            self.row.high.setValue(maximum)
+            count = len(self.editor.map.zones_in_band(self.row.name))
+            self.assertEqual(self.row.count.text(), zones_in_range(count))
+        self.row.any_zone.click()
+        self.assertFalse(self.row.count.text())
+
     def test_handles_bar_and_map(self):
         self.drag(16, 23)
         self.drag(60, 70)

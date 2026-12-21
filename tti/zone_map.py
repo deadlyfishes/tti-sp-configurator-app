@@ -11,6 +11,10 @@ from tti.band_references import CARRIERS, GROUPS, selection, ship_positions
 from tti.weather import AIRFIELDS,start_fields
 from tti.zones import current
 
+def zones_in_range(count):
+    return f"{count} {'Zone' if count == 1 else 'Zones'} in Range"
+
+
 NM=1852
 IN_RANGE = '#44ff88'
 OUTSIDE = '#8195a5'
@@ -434,7 +438,7 @@ class BandDialog(QDialog):
         selected = self.map.visible_bands
         self.map.solo = next(iter(selected)) if len(selected)==1 else None
         self.title.setText(self.map.center_label()+'   /   '+(self.map.solo or 'Distance bands'))
-        self.summary.setText(f'●  {len(self.map.highlights())} in range   •   Gray outside'
+        self.summary.setText(f'●  {zones_in_range(len(self.map.highlights()))}   •   Gray outside'
                              if self.map.solo else 'Show one range to highlight matching zones.')
         self.info.setText('Hover over a zone to measure distance.')
         self.zoom_changed()
