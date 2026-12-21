@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   launcher:
+    if: github.event.before != 'ebba7406077ff28bb7ac167ac56eeab81c5af797' || github.event.head_commit.message != 'Attach the tested standalone launcher to v0.20b'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,3 +40,41 @@ jobs:
         with:
           name: TTI-Mission-Configurator-Launcher
           path: build/TTI-Mission-Configurator-Launcher.exe
+
+  attach-launcher:
+    if: >-
+      github.repository == 'deadlyfishes/tti-sp-configurator-app' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.before == 'ebba7406077ff28bb7ac167ac56eeab81c5af797' &&
+      github.event.head_commit.message == 'Attach the tested standalone launcher to v0.20b'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Verify tested Windows launcher and attach to existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          name=TTI-Mission-Configurator-Launcher.exe
+          digest=a37bda0faeecabf5e7fb82fd1a5aecd3b66929b6b1d730257e89cbe4821628e1
+          gh api "repos/$GH_REPO/actions/runs/50888817709" | jq -e '.conclusion=="success" and .head_sha=="ebba7406077ff28bb7ac167ac56eeab81c5af797"'
+          gh api "repos/$GH_REPO/actions/artifacts/17475248286/zip" > launcher.zip
+          echo "a697b9c2c79a8a70bb1c0ed41f9a2a41d97943cf5d932e21036badbfb9d9330d  launcher.zip" | sha256sum --check
+          unzip -p launcher.zip "$name" > "$name"
+          echo "$digest  $name" | sha256sum --check
+          gh api "repos/$GH_REPO/releases/tags/v0.20b" > before.json
+          jq -e '.draft==false and .prerelease==false and .tag_name=="v0.20b"' before.json
+          if ! jq -e --arg n "$name" 'any(.assets[]; .name==$n)' before.json; then
+            gh release upload v0.20b "$name"
+          fi
+          gh api "repos/$GH_REPO/releases/tags/v0.20b" > after.json
+          jq -e --slurpfile old before.json --arg n "$name" --arg h "sha256:$digest" '
+            .id==$old[0].id and (.assets | any(.name==$n and .digest==$h and .state=="uploaded")) and
+            (($old[0].assets | map(.id)) - (.assets | map(.id)) | length)==0' after.json
+          url="https://github.com/$GH_REPO/releases/download/v0.20b/$name"
+          curl -fsSL --retry 5 --retry-all-errors "$url" > public.exe
+          echo "$digest  public.exe" | sha256sum --check
+          echo "Verified $url"
