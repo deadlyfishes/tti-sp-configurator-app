@@ -95,6 +95,9 @@ def test_build(damaged):
 
 
 if __name__ == '__main__':
+    app = Path('build') / EXE[:-4] / EXE
+    subprocess.run([str(app), '--tti-package-check'], check=True, timeout=60)
+    print('Packaged image decoders, Qt and Python TLS support and window rendering passed.')
     test_reserved_name()
     test_build(False)
     test_build(True)

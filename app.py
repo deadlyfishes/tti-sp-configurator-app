@@ -1609,6 +1609,15 @@ class Window(QMainWindow):
             self.run(work)
 if __name__=='__main__':
     app=QApplication(sys.argv); install_theme(app); w=Window(); w.show()
+    if sys.argv[1:] == ['--tti-package-check']:
+        from PySide6.QtGui import QImageReader
+        from PySide6.QtNetwork import QSslSocket
+        import ssl
+        formats = {bytes(f) for f in QImageReader.supportedImageFormats()}
+        ok = ({b'jpeg', b'png', b'webp', b'svg', b'bmp'} <= formats and
+              QSslSocket.supportsSsl() and ssl.create_default_context().check_hostname and
+              not w.grab().isNull())
+        sys.exit(0 if ok else 1)
     from tti.update_ui import startup
     if len(sys.argv)>1 and sys.argv[1] not in ('--tti-updated', '--tti-restored'):
         w.run(lambda:w.import_path(sys.argv[1]))

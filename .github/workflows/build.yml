@@ -1,7 +1,9 @@
 name: Windows desktop build
 on: [workflow_dispatch, push]
+permissions:
+  contents: read
 jobs:
-  windows:
+  tests:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -10,6 +12,14 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt lupa
       - run: python -m unittest discover -s tests -v
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
       - run: python windows_build.py
       - name: Test packaged Windows update and rollback
         run: python windows_update_smoke.py
@@ -19,3 +29,9 @@ jobs:
         with:
           name: TTI-Mission-Configurator-Windows
           path: build/TTI-Mission-Configurator/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TTI-Mission-Configurator-Setup
+          path: build/TTI-Mission-Configurator-Setup.exe
+      - name: Check setup against the public release feed
+        run: build/.setup-work/Tests.exe live
