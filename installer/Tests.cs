@@ -49,6 +49,59 @@ class Tests
         Console.WriteLine("Program Files default, launcher detection and all four shortcut combinations passed.");
     }
 
+    static void TestExistingFolders(string folder,string app)
+    {
+        string desktop = Path.Combine(folder,"Desktop");
+        string target = Locations.Under(desktop);
+        Directory.CreateDirectory(target);
+        File.WriteAllText(Path.Combine(desktop,"leave.txt"),"safe");
+        if (target!=Path.Combine(desktop,Package.Title) || Locations.Available(target)!=target)
+            throw new Exception("Empty Desktop subfolder not reused");
+        File.WriteAllText(Path.Combine(target,"user.txt"),"personal");
+        if (Locations.Available(target)!=target+" (2)") throw new Exception("Expected numbered folder");
+        try
+        {
+            Package.Commit(app,target,true);
+            throw new Exception("Replaced an unrecognized folder");
+        }
+        catch (IOException) { }
+        if (File.ReadAllText(Path.Combine(target,"user.txt"))!="personal") throw new Exception("User file lost");
+        string dest=Locations.Available(target);
+        Directory.CreateDirectory(dest);
+        Package.Commit(app,dest,false);
+        if (!Locations.Repairable(dest) || Locations.Available(dest)!=dest)
+            throw new Exception("Valid installation was not detected");
+        string pack=Path.Combine(dest,Package.Data,"TTI-data.json");
+        string mission=Path.Combine(dest,"Pilot.miz");
+        string icon=Path.Combine(dest,Package.Data,"assets","unit-icons","test.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(icon));
+        File.WriteAllText(icon,"custom");
+        File.WriteAllText(pack,"custom pack");
+        File.WriteAllText(mission,"mission");
+        string exe=Path.Combine(dest,Package.Exe);
+        string original=Package.Hash(exe);
+        foreach (bool fail in new[]{true,false})
+        {
+            string staged=Path.Combine(folder,fail?"broken":"working");
+            string data=Path.Combine(staged,Package.Data);
+            Directory.CreateDirectory(data);
+            foreach (string file in new[]{"release.json","TTI-Updater.exe"})
+                File.Copy(Path.Combine(dest,Package.Data,file),Path.Combine(data,file));
+            File.WriteAllText(Path.Combine(staged,"README.pdf"),"guide");
+            if (!fail) File.WriteAllText(Path.Combine(staged,Package.Exe),"repaired");
+            string backup=null;
+            try { backup=Package.Commit(staged,dest,true); }
+            catch (IOException) { if (!fail) throw; }
+            if (fail && (backup!=null || Package.Hash(exe)!=original)) throw new Exception("Rollback failed");
+            if (!fail && (File.ReadAllText(exe)!="repaired" || Package.Hash(Path.Combine(backup,Package.Exe))!=original))
+                throw new Exception("Backup or install failed");
+            if (File.ReadAllText(pack)!="custom pack" || File.ReadAllText(icon)!="custom" ||
+                File.ReadAllText(mission)!="mission" || File.ReadAllText(Path.Combine(desktop,"leave.txt"))!="safe")
+                throw new Exception("Personal files changed");
+        }
+        Console.WriteLine("Desktop isolation, empty folders, unrelated files, backup, custom files and rollback passed.");
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -66,6 +119,7 @@ class Tests
                 Console.WriteLine("Verified public download and fresh install of " + latest.tag_name);
                 if (args.Length > 2 && Package.Hash(Path.Combine(app,Package.Exe)) != args[2])
                     throw new Exception("Installed application hash differs");
+                TestExistingFolders(folder,app);
                 return;
             }
             string zip = args[0];
@@ -80,6 +134,7 @@ class Tests
             a = r.assets[0];
             Package.Unpack(zip,app,r,CancellationToken.None);
             CheckLauncher(folder,app,args[1].TrimStart('v','V'));
+            TestExistingFolders(folder,app);
             r.draft=true; Reject(()=>Package.Select(r)); r.draft=false;
             r.prerelease=true; Reject(()=>Package.Select(r)); r.prerelease=false;
             r.assets=new[]{a,a}; Reject(()=>Package.Select(r)); r.assets=new[]{a};

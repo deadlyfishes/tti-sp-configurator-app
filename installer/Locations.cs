@@ -3,7 +3,7 @@ using System.IO;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 using System.Collections.Generic;
-using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Security.Principal;
 
 internal static class Locations
@@ -13,10 +13,65 @@ internal static class Locations
     internal static readonly string Personal = Under(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"));
 
+    internal static bool AppFolder(string path)
+    {
+        return Regex.IsMatch(Path.GetFileName(path), @"\A" + Regex.Escape(Package.Title) +
+            @"( \([0-9]+\))?\z",RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    }
+
+    internal static bool Linked(string path)
+    {
+        return (File.GetAttributes(path) & FileAttributes.ReparsePoint)!=0;
+    }
+
+    internal static bool EmptyOrMissing(string path)
+    {
+        if (File.Exists(path)) return false;
+        if (!Directory.Exists(path)) return true;
+        try
+        {
+            if (Linked(path)) return false;
+            using (var files = Directory.EnumerateFileSystemEntries(path).GetEnumerator())
+                return !files.MoveNext();
+        }
+        catch (UnauthorizedAccessException) { return false; }
+        catch (IOException) { return false; }
+    }
+
+    internal static string Available(string requested)
+    {
+        if (EmptyOrMissing(requested) || Repairable(requested)) return requested;
+        string parent = Path.GetDirectoryName(requested);
+        for (int i=2;i<=1000;i++)
+        {
+            string alternate = Path.Combine(parent, Package.Title+" ("+i+")");
+            if (EmptyOrMissing(alternate) || Repairable(alternate)) return alternate;
+        }
+        throw new IOException("No free app folder. Choose another parent folder.");
+    }
+
+    // A matching folder name alone is never approval to replace files.
+    internal static bool Repairable(string root)
+    {
+        try
+        {
+            if (!AppFolder(root) || !Directory.Exists(root) || Linked(root)) return false;
+            string data=Path.Combine(root,Package.Data);
+            string file=Path.Combine(data,"release.json");
+            if (!File.Exists(file) || Linked(data) || Linked(file) || new FileInfo(file).Length > 1048576)
+                return false;
+            var stamp = new JavaScriptSerializer().Deserialize<Package.Stamp>(File.ReadAllText(file));
+            if (stamp==null || !Regex.IsMatch(stamp.version ?? "", @"\A\d+\.\d+(\.\d+)?[a-zA-Z]?\z") ||
+                !Regex.IsMatch(stamp.default_pack ?? "", @"\A[a-f0-9]{64}\z")) return false;
+            return File.Exists(Path.Combine(root,Package.Exe)) || File.Exists(Path.Combine(data,"TTI-Updater.exe"));
+        }
+        catch (Exception) { return false; }
+    }
+
     internal static string Under(string parent)
     {
         string folder = Path.GetFullPath(parent).TrimEnd('\\');
-        if (String.Equals(Path.GetFileName(folder), Package.Title, StringComparison.OrdinalIgnoreCase)) return folder;
+        if (AppFolder(folder)) return folder;
         return Path.Combine(Path.GetFullPath(parent), Package.Title);
     }
 
@@ -47,7 +102,7 @@ internal static class Locations
         try { using (var k = Registry.CurrentUser.OpenSubKey(Key)) if (k != null) saved = k.GetValue("Folder") as string; }
         catch (Exception) { }
         foreach (string candidate in new[]{saved,Default,Personal})
-            if (!String.IsNullOrEmpty(VersionAt(candidate))) return candidate;
+            if (!String.IsNullOrEmpty(candidate) && Repairable(candidate)) return candidate;
         return Default;
     }
 

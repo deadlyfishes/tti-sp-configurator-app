@@ -184,11 +184,98 @@ internal static class Package
                 if (file.ReadByte()!=77 || file.ReadByte()!=90) throw new InvalidDataException("Invalid Windows executable.");
     }
 
-    internal static void Install(Release release, string destination, Action<int,string> report, CancellationToken stop)
+    static void PreserveSettings(string root, string staged)
+    {
+        string data = Path.Combine(root,Data), target = Path.Combine(staged,Data);
+        var stamp = new JavaScriptSerializer().Deserialize<Stamp>(File.ReadAllText(Path.Combine(data,"release.json")));
+        string pack=Path.Combine(data,"TTI-data.json");
+        if (File.Exists(pack) && !Locations.Linked(pack) && Hash(pack)!=stamp.default_pack)
+            File.Copy(pack,Path.Combine(target,"TTI-data.json"),true);
+        string assets=Path.Combine(data,"assets"), icons=Path.Combine(assets,"unit-icons");
+        if (!Directory.Exists(icons) || Locations.Linked(assets) || Locations.Linked(icons)) return;
+        string dest=Path.Combine(target,"assets","unit-icons");
+        Directory.CreateDirectory(dest);
+        foreach (var file in Directory.EnumerateFiles(icons))
+            if (!Locations.Linked(file) && Regex.IsMatch(Path.GetExtension(file),@"\A\.(png|svg|webp|jpe?g)\z",RegexOptions.IgnoreCase))
+                File.Copy(file,Path.Combine(dest,Path.GetFileName(file)),true);
+    }
+
+    static void MovePart(string from,string to,string name)
+    {
+        string source=Path.Combine(from,name), destination=Path.Combine(to,name);
+        if (name==Data) Directory.Move(source,destination);
+        else File.Move(source,destination);
+    }
+
+    // Move only the files owned by setup. A rollback never deletes the destination folder.
+    internal static string Commit(string staged,string destination,bool replace)
+    {
+        if (!replace && !Directory.Exists(destination))
+        {
+            Directory.Move(staged,destination);
+            return null;
+        }
+        if (!Locations.AppFolder(destination) ||
+            (replace ? !Locations.Repairable(destination) : !Locations.EmptyOrMissing(destination)))
+            throw new IOException("The installation folder changed. Select it again.");
+        string[] parts = {Data,"README.pdf",Exe};
+        var moved = new Stack<string>();
+        var placed = new Stack<string>();
+        string backup=null;
+        if (replace)
+        {
+            foreach (string name in parts)
+            {
+                string path=Path.Combine(destination,name);
+                if ((File.Exists(path)||Directory.Exists(path)) && Locations.Linked(path))
+                    throw new IOException("Setup cannot replace linked files.");
+            }
+            PreserveSettings(destination,staged);
+            backup=Path.Combine(destination,"TTI Backup "+DateTime.Now.ToString("yyyy-MM-dd HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
+            Directory.CreateDirectory(backup);
+        }
+        try
+        {
+            if (replace)
+            {
+                foreach (string name in new[]{Exe,"README.pdf",Data})
+                {
+                    string path=Path.Combine(destination,name);
+                    if (!File.Exists(path) && !Directory.Exists(path)) continue;
+                    MovePart(destination,backup,name);
+                    moved.Push(name);
+                }
+            }
+            foreach (string name in parts)
+            {
+                MovePart(staged,destination,name);
+                placed.Push(name);
+            }
+            if (String.IsNullOrEmpty(Locations.VersionAt(destination)))
+                throw new IOException("Could not verify installation.");
+            return backup;
+        }
+        catch (Exception error)
+        {
+            try
+            {
+                while (placed.Count!=0) MovePart(destination,staged,placed.Pop());
+                while (moved.Count!=0) MovePart(backup,destination,moved.Pop());
+            }
+            catch (IOException)
+            {
+                throw new IOException("Close the configurator and check the backup folder before retrying. " + backup);
+            }
+            if (backup!=null) try { Directory.Delete(backup,false); } catch (IOException) { }
+            throw new IOException("Could not finish. Close any running copies and retry. "+error.Message,error);
+        }
+    }
+
+    internal static string Install(Release release, string destination, Action<int,string> report, CancellationToken stop, bool replace=false)
     {
         Asset asset = Select(release);
-        if (Directory.Exists(destination) || File.Exists(destination))
-            throw new IOException("This folder already exists. Use Check for updates in the installed app or choose another location.");
+        if (replace ? !Locations.Repairable(destination) : !Locations.EmptyOrMissing(destination))
+            throw new IOException("The installation folder changed. Select it again.");
         string parent = Path.GetDirectoryName(destination);
         string temp = Path.Combine(parent, ".tti-setup-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
@@ -203,7 +290,7 @@ internal static class Package
             report(92, "Checking the download and extracting files...");
             Unpack(zip, staged, release, stop);
             stop.ThrowIfCancellationRequested();
-            Directory.Move(staged, destination);
+            return Commit(staged,destination,replace);
         }
         finally
         {
