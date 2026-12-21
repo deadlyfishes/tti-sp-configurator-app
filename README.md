@@ -1,4 +1,10 @@
-# TTI Mission Configurator v0.20a
+# TTI Mission Configurator v0.20b
+
+## What's new in v0.20b
+
+The Windows updater can check ZIP filenames on newer Python builds that removed `PureWindowsPath.is_reserved()`. Reserved device names, unsafe paths and duplicate entries remain blocked.
+
+If your existing updater reports an `is_reserved` error, close the app and extract the full v0.20b Windows ZIP into a new folder. Start `TTI-Mission-Configurator.exe` there. Keep your old folder until you have transferred any custom data pack, photos and icons. Future downloads still come from published releases only.
 
 ## What's new in v0.20a
 

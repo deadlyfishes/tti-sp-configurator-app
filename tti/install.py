@@ -2,7 +2,7 @@
 import hashlib
 import json
 import os
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import re
 import shutil
 import stat
@@ -42,11 +42,23 @@ def metadata(root):
     return json.loads((root / DATA / STAMP).read_text(encoding='utf-8'))
 
 
+# Always validate Windows names, even in cross-platform tests. Python 3.12
+# lacks ntpath.isreserved and newer releases removed PurePath.is_reserved.
+try:
+    from ntpath import isreserved as reserved_name
+except ImportError:
+    _DEVICES = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'}
+    _DEVICES.update(prefix + n for prefix in ('COM', 'LPT') for n in '123456789¹²³')
+
+    def reserved_name(part):
+        return part.partition('.')[0].rstrip(' ').upper() in _DEVICES
+
+
 def safe_parts(name):
     parts = name.rstrip('/').split('/')
     for part in parts:
         if (not part or part in ('.', '..') or part[-1] in '. ' or
-                re.search(r'[\x00-\x1f\\:*?"<>|]', part) or PureWindowsPath(part).is_reserved()):
+                re.search(r'[\x00-\x1f\\:*?"<>|]', part) or reserved_name(part)):
             raise ValueError('Unsafe path in the update ZIP.')
     return parts
 

@@ -20,6 +20,29 @@ def await_file(path, timeout=70):
         time.sleep(.15)
 
 
+def test_reserved_name():
+    # Exercise the frozen helper, which runs its own bundled Python runtime.
+    build = Path('build') / EXE[:-4]
+    with tempfile.TemporaryDirectory(prefix='TTI path test ') as temp:
+        root = Path(temp)
+        (root / DATA).mkdir()
+        for name in (EXE, DATA + '/' + HELPER, DATA + '/' + STAMP):
+            shutil.copy2(build / name, root / name)
+        work = Path(tempfile.mkdtemp(dir=root, prefix=PREFIX))
+        shutil.copy2(root / DATA / HELPER, work / HELPER)
+        archive = work / 'update.zip'
+        with ZipFile(archive, 'w') as z:
+            z.writestr(DATA + '/valid.txt', 'ok')
+            z.writestr(DATA + '/NUL.txt', 'invalid')
+        result = subprocess.run([str(work / HELPER), '0', '999.0', sha(archive)],
+                                cwd=work, timeout=60)
+        assert result.returncode == 1
+        assert (work / 'new' / DATA / 'valid.txt').read_text() == 'ok'
+        assert (work / 'error').read_text() == 'Unsafe path in the update ZIP.'
+        assert not (work / 'prepared').exists()
+    print('Packaged helper accepted a normal path and blocked a reserved device name.')
+
+
 def test_build(damaged):
     build = Path('build') / EXE[:-4]
     with tempfile.TemporaryDirectory(prefix='TTI test ') as temp:
@@ -69,6 +92,7 @@ def test_build(damaged):
 
 
 if __name__ == '__main__':
+    test_reserved_name()
     test_build(False)
     test_build(True)
     print('Packaged startup, user data, failed installation and rollback passed.')

@@ -135,6 +135,22 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(i.metadata(self.root)['version'], '0.20')
         self.assertEqual((self.root/'README.pdf').read_bytes(), b'MZ0.20')
 
+    def test_extract_without_pathlib_reserved_method(self):
+        # Older Python versions still expose the removed method. Fail if called.
+        from pathlib import PureWindowsPath
+        with patch.object(PureWindowsPath, 'is_reserved', create=True,
+                          side_effect=AttributeError('removed API')):
+            self.stage()
+        self.assertEqual(i.metadata(self.new)['version'], '0.20a')
+
+    def test_windows_component_validation(self):
+        for name in ['NUL', 'con.TXT', 'PRN .cfg', 'LPT1.png', 'COM².foo', 'AUX',
+                     'conin$', 'CONOUT$.log', 'a.', 'a ', 'a:b', 'a?b', '..', '']:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                i.safe_parts(f'{i.DATA}/{name}/data.json')
+        for name in ['config.txt', 'COM10', 'console.dll', 'auxiliary.png', 'TTI-Updater.exe']:
+            self.assertEqual(i.safe_parts(f'{i.DATA}/{name}'), [i.DATA, name])
+
     def test_bad_archive(self):
         for extra in ['../corrupt', 'foo.bat', i.DATA+'/../bad', i.DATA+'/con.txt',
                       i.DATA+'/UPPER:ads', i.DATA+'/tti-DATA.json']:
