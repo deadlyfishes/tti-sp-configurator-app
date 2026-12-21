@@ -59,8 +59,8 @@ class MapTest(unittest.TestCase):
         chart.close()
 
     def test_overlap(self):
-        bands=[('Easy ground',16,60,False),('Hard ground',60,250,False),
-               ('SEAD',90,350,False),('Helicopter',3,15,False),('Infantry',3,15,False)]
+        bands=[('A2G Easy',16,60,False),('A2G Hard',60,250,False),
+               ('A2G SEAD',90,350,False),('A2G Helo',3,15,False),('A2G Infantry Assault',3,15,False)]
         d=BandDialog(self.w,bands)
         self.addCleanup(d.close)
         d.show()
@@ -68,11 +68,11 @@ class MapTest(unittest.TestCase):
         chart=d.map
         self.assertEqual(chart.base,'Gudauta')
         x,y=chart.origin
-        self.assertEqual(chart.matches((x+100*NM,y)),['Hard ground','SEAD'])
-        d.toggle('SEAD',False)
-        self.assertEqual(chart.matches((x+100*NM,y)),['Hard ground'])
+        self.assertEqual(chart.matches((x+100*NM,y)),['A2G Hard','A2G SEAD'])
+        d.toggle('A2G SEAD',False)
+        self.assertEqual(chart.matches((x+100*NM,y)),['A2G Hard'])
         u,v=chart.helo
-        self.assertEqual(chart.matches((u+8*NM,v)),['Helicopter','Infantry'])
+        self.assertEqual(chart.matches((u+8*NM,v)),['A2G Helo','A2G Infantry Assault'])
         d.zoom.setCurrentIndex(d.zoom.findData(15))
         self.assertEqual(chart.radius,15)
         self.assertFalse(d.grab().isNull())
@@ -86,9 +86,9 @@ class MapTest(unittest.TestCase):
         view.resize(700,600)
         view.radius = 40
         view.points = {1:(-10*NM,0), 2:(-20*NM,0), 3:(-21*NM,8*NM)}
-        view.bands = [('Easy ground', 10, 20, False)]
-        view.visible_bands = {'Easy ground'}
-        view.solo = 'Easy ground'
+        view.bands = [('A2G Easy', 10, 20, False)]
+        view.visible_bands = {'A2G Easy'}
+        view.solo = 'A2G Easy'
         self.assertEqual(set(view.highlights()), {1,2})
         image = view.grab().toImage()
         for i, pt in view.hits.items():

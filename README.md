@@ -1,10 +1,12 @@
-# TTI Mission Configurator v0.19b preview
+# TTI Mission Configurator v0.19c preview
 
-## What's new in v0.19b
+## What's new in v0.19c
+
+**Distance Bands** now lists A2G Easy (green), A2G Hard (orange), A2G Helo (purple), A2G Infantry Assault (yellow) and A2G SEAD (light brown). Choose **Focus** to highlight one band and **All bands** to compare them.
 
 **Ground Mission Zones Settings** combines Distance Bands and Zone Validator & Editor directly below Air-to-Ground Missions. Distance Bands opens first. Drag any map to pan, scroll to zoom around the pointer and double-click or use **Reset view** to restore the framing. The map controls only change your view.
 
-**Air-to-Ground Missions → Home Airfield Defenses** now shows both switches and all eight era-specific unit choices without Advanced settings. Aircraft lists use the Bomber icon for the B-17G and Attacker for the Su-24MR.
+**Air-to-Ground Missions → Home Airfield Defenses** opens a searchable, sortable Blue unit pool. Pick an era, select a unit and click **Assign to 1** or **Assign to 2**. The switches apply across eras. **Restore** reverts one assignment, and **Settings table** shows all eight choices together. Aircraft lists use the Bomber icon for the B-17G and Attacker for the Su-24MR.
 
 ## What's new in v0.19
 
@@ -83,7 +85,7 @@ The first tab opens a visual editor with a live map. Drag either handle or enter
 
 Counts show mission zone centers inside each range before runtime exclusions such as active or completed missions. Use **Settings table** for the original fields, or **Open full map** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
 
-Click **Solo** on a range to see green dots for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** restores the comparison view. Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The preview uses starting positions. Actual carrier movement and runtime zone availability can change the result.
+Click **Focus** on a range to see green dots for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** restores the comparison view. Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The preview uses starting positions. Actual carrier movement and runtime zone availability can change the result.
 
 ### Zone Validator & Editor
 

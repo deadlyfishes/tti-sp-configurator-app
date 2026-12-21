@@ -842,63 +842,63 @@
       "description": "Inner limit of the reinforcement spawn area around the objective."
     },
     "Mission Settings.lua::AGH_MissionDist_Min": {
-      "name": "Helicopter ground – minimum range (NM)",
+      "name": "A2G Helo – minimum range (NM)",
       "description": "Set the minimum distance from the reference base for helicopter ground missions, in nautical miles."
     },
     "Mission Settings.lua::AGH_MissionDist_Max": {
-      "name": "Helicopter ground – maximum range (NM)",
+      "name": "A2G Helo – maximum range (NM)",
       "description": "Set the maximum distance from the reference base for helicopter ground missions, in nautical miles."
     },
     "Mission Settings.lua::INF_MissionDist_Min": {
-      "name": "Infantry – minimum range (NM)",
+      "name": "A2G Infantry Assault – minimum range (NM)",
       "description": "Set the minimum distance from the reference base for infantry missions, in nautical miles."
     },
     "Mission Settings.lua::INF_MissionDist_Max": {
-      "name": "Infantry – maximum range (NM)",
+      "name": "A2G Infantry Assault – maximum range (NM)",
       "description": "Set the maximum distance from the reference base for infantry missions, in nautical miles."
     },
     "Mission Settings.lua::MR_MissionDist_Min": {
-      "name": "Easy ground – minimum range (NM)",
+      "name": "A2G Easy – minimum range (NM)",
       "description": "Set the minimum distance from the reference base for easy ground missions, in nautical miles."
     },
     "Mission Settings.lua::MR_MissionDist_Max": {
-      "name": "Easy ground – maximum range (NM)",
+      "name": "A2G Easy – maximum range (NM)",
       "description": "Set the maximum distance from the reference base for easy ground missions, in nautical miles."
     },
     "Mission Settings.lua::AG_MissionDist_Min": {
-      "name": "Hard ground – minimum range (NM)",
+      "name": "A2G Hard – minimum range (NM)",
       "description": "Set the minimum distance from the reference base for hard ground missions, in nautical miles."
     },
     "Mission Settings.lua::AG_MissionDist_Max": {
-      "name": "Hard ground – maximum range (NM)",
+      "name": "A2G Hard – maximum range (NM)",
       "description": "Set the maximum distance from the reference base for hard ground missions, in nautical miles."
     },
     "Mission Settings.lua::SEAD_MissionDist_Min": {
-      "name": "SEAD – minimum range (NM)",
+      "name": "A2G SEAD – minimum range (NM)",
       "description": "Set the minimum distance from the reference base for SEAD missions, in nautical miles."
     },
     "Mission Settings.lua::SEAD_MissionDist_Max": {
-      "name": "SEAD – maximum range (NM)",
+      "name": "A2G SEAD – maximum range (NM)",
       "description": "Set the maximum distance from the reference base for SEAD missions, in nautical miles."
     },
     "Mission Settings.lua::randomAnyZone_MR": {
-      "name": "Easy ground – Ignore distance band limits",
+      "name": "A2G Easy – Ignore distance band limits",
       "description": "Allow easy ground missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_AG": {
-      "name": "Hard ground – Ignore distance band limits",
+      "name": "A2G Hard – Ignore distance band limits",
       "description": "Allow hard ground missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_AGH": {
-      "name": "Helicopter ground – Ignore distance band limits",
+      "name": "A2G Helo – Ignore distance band limits",
       "description": "Allow helicopter ground missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_INF": {
-      "name": "Infantry – Ignore distance band limits",
+      "name": "A2G Infantry Assault – Ignore distance band limits",
       "description": "Allow infantry missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::randomAnyZone_SEAD": {
-      "name": "SEAD – Ignore distance band limits",
+      "name": "A2G SEAD – Ignore distance band limits",
       "description": "Allow SEAD missions to select any eligible zone, ignoring the distance band."
     },
     "Mission Settings.lua::startWithMainAirbaseOnMovingCvn": {

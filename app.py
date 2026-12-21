@@ -22,6 +22,7 @@ from tti import tic
 from tti.lua_audit import notices
 from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
 from PySide6.QtCore import QSignalBlocker
+from tti.bands import COLORS as BAND_COLORS, FIELD_ORDER
 from tti.classification import CLASSES,classify,flag_paths,origin_text
 from tti.unit_icons import unit_pixmap
 from tti.custom_images import cached_photo
@@ -297,6 +298,7 @@ class Window(QMainWindow):
         self.modified=QCheckBox('Modified only'); self.modified.toggled.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.modified)
         for name,fn in [('Global search…',self.global_search),('Reset selected',self.reset_selected),('Reset section',self.reset_section)]:
             b=QPushButton(name); b.clicked.connect(fn); toolbar.addWidget(b)
+            if name=='Reset selected':self.reset_selected_button=b
         self.main_layout = main
         self.search_index = main.indexOf(self.search)
         toolbar.addStretch()
@@ -315,7 +317,14 @@ class Window(QMainWindow):
         self.wind_button=QPushButton('Wind over deck…')
         self.wind_button.setObjectName('primary')
         self.wind_button.clicked.connect(self.edit_wind)
+        from tti.defenses import DefensePool
+        self.defense_pool=DefensePool(self)
+        self.defense_table=QPushButton('Settings table', checkable=True)
+        self.defense_table.toggled.connect(lambda _: self.search.clear())
+        self.defense_table.toggled.connect(self.refresh_page)
         fl.addWidget(self.section)
+        fl.addWidget(self.defense_pool.era)
+        fl.addWidget(self.defense_table)
         fl.addWidget(self.rat_side)
         fl.addWidget(self.rat_era)
         fl.addWidget(self.wind_button)
@@ -412,6 +421,7 @@ class Window(QMainWindow):
         from tti.band_editor import BandEditor
         self.band_editor = BandEditor(self)
         self.stack.addWidget(self.band_editor)
+        self.stack.addWidget(self.defense_pool)
         self.nav.setCurrentRow(0)
 
     def mission_key(self):
@@ -655,7 +665,7 @@ class Window(QMainWindow):
                     if not ignore and 0<=lo<=hi:
                         bar=QWidget(); bar.setMinimumHeight(22); hl=QHBoxLayout(bar);hl.setContentsMargins(0,4,0,4);hl.setSpacing(0)
                         if lo:hl.addStretch(max(1,int(lo*1000/maximum)))
-                        band=QFrame();band.setStyleSheet('background:#39b7c8;border-radius:3px;');hl.addWidget(band,max(1,int((hi-lo)*1000/maximum)))
+                        band=QFrame();band.setStyleSheet('background:'+BAND_COLORS[name]+';border-radius:3px;');hl.addWidget(band,max(1,int((hi-lo)*1000/maximum)))
                         if maximum>hi:hl.addStretch(max(1,int((maximum-hi)*1000/maximum)))
                         tree.setItemWidget(item,2,bar)
                     else:item.setText(2,'Distance limits ignored' if ignore else 'Invalid range')
@@ -718,6 +728,9 @@ class Window(QMainWindow):
         elif target[0]=='setting':
             _,n,k=target;p,sec=location(n,k)
             if p==13:self.zone_tabs.setCurrentIndex(0)
+            if sec=='Home Airfield Defenses':
+                self.search.clear()
+                self.defense_table.setChecked(True)
             if p==6:self.rat_side.setCurrentText(rat_side(k))
             self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec));self.refresh_page()
             if self.stack.currentWidget()==self.band_editor:
@@ -883,12 +896,21 @@ class Window(QMainWindow):
         self.class_filter.setVisible(i in SECTIONS and self.is_roster())
         self.rat_side.setVisible(i==6)
         self.rat_era.setVisible(i==6 and self.is_roster())
-        if bands and self.main_layout.indexOf(self.search) >= 0:
+        defenses=i==5 and self.section.currentText()=='Home Airfield Defenses' and bool(self.model)
+        pool=defenses and not self.defense_table.isChecked()
+        self.defense_table.setVisible(defenses)
+        self.defense_table.setText('Unit pool' if self.defense_table.isChecked() else 'Settings table')
+        self.defense_pool.era.setVisible(pool)
+        self.modified.setVisible(not pool)
+        self.reset_selected_button.setVisible(not pool)
+        if pool:self.advanced.hide()
+        if (bands or pool) and self.main_layout.indexOf(self.search) >= 0:
             self.settings_toolbar.layout().insertWidget(0, self.search, 1)
-            self.search.setPlaceholderText('Find a band or reference…')
-        elif not bands and self.main_layout.indexOf(self.search) < 0:
+        elif not (bands or pool) and self.main_layout.indexOf(self.search) < 0:
             self.main_layout.insertWidget(self.search_index, self.search)
             self.search.setPlaceholderText('Search by setting, template, aircraft, or description…')
+        if bands:self.search.setPlaceholderText('Find a band or reference…')
+        if pool:self.search.setPlaceholderText('Find a unit, origin or template ID…')
         self.section.setVisible(i!=13)
         self.band_view.setVisible(bands and not self.band_table.isChecked())
         self.band_button.setVisible(bands)
@@ -980,6 +1002,17 @@ class Window(QMainWindow):
                         display_name=WIND[f.key]
                     group=tic.CONTROLS[f.key][0] if f.key in tic.CONTROLS else n.replace('.lua','')
                     self.rows.append((f,[display_name,group,description],n))
+            if defenses and pool:
+                if self.defense_pool.bind(self.model, self.rows):
+                    self.table.blockSignals(False)
+                    self.stack.setCurrentWidget(self.defense_pool)
+                    self.subtitle.setText('Select a Blue unit and assign it to a position. Browsing eras leaves the current mission era unchanged.')
+                    self.update_collapse()
+                    return
+                self.defense_table.hide()
+                self.defense_pool.era.hide()
+                self.modified.show()
+                self.reset_selected_button.show()
             if sec=='Home Airfield Defenses':
                 self.subtitle.setText('Enable each position separately. TTI uses the Blue air defense group chosen for the mission era.' if self.rows else 'This mission has no home airfield defense settings in Mission Settings.lua.')
             if sec==tic.SECTION:
@@ -990,11 +1023,13 @@ class Window(QMainWindow):
                 except (ValueError,KeyError,IndexError):
                     note='TIC zones could not be checked.'
                 self.subtitle.setText('Select one or more spawn references. '+note if self.rows else 'This mission has no Troops in Contact settings. Open a mission with TIC settings in Mission Settings.lua.')
+        if bands:
+            self.rows.sort(key=lambda row: FIELD_ORDER.get(row[0].key, len(FIELD_ORDER)))
         if bands and not self.band_table.isChecked():
             if self.band_editor.bind(self.model, self.rows):
                 self.table.blockSignals(False)
                 self.stack.setCurrentWidget(self.band_editor)
-                self.subtitle.setText('Drag a handle or move the entire range. Solo a band to highlight zone centers within its limits.')
+                self.subtitle.setText('Drag a handle or move the entire range. Choose Focus to highlight zones in range.')
                 self.update_collapse()
                 return
             self.band_table.hide()
@@ -1223,6 +1258,9 @@ class Window(QMainWindow):
         self.refresh_page()
 
     def filter(self,s):
+        if hasattr(self,'defense_pool') and self.stack.currentWidget()==self.defense_pool:
+            self.defense_pool.filter()
+            return
         if hasattr(self,'band_editor') and self.stack.currentWidget()==self.band_editor:
             self.band_editor.filter()
             return
@@ -1244,7 +1282,7 @@ class Window(QMainWindow):
     def store(self,n,obj,val):
         self.model.changes.setdefault(n,{})[obj.line]=val
         if not different(self.model,n,obj):reset_field(self.model,n,obj)
-        if self.stack.currentWidget()!=self.band_editor:
+        if self.stack.currentWidget() not in (self.band_editor,self.defense_pool):
             self.apply_dependencies()
         if obj.key=="mission_era":self.sync_header()
         if self.modified.isChecked() and self.stack.currentWidget()==self.table_page:self.filter(self.search.text())
@@ -1373,6 +1411,9 @@ class Window(QMainWindow):
         def jump(item):
             p,sec,k=item.data(Qt.UserRole)
             if p==13:self.zone_tabs.setCurrentIndex(0)
+            if sec=='Home Airfield Defenses':
+                self.search.clear()
+                self.defense_table.setChecked(True)
             if p==6:self.rat_side.setCurrentText(rat_side(k))
             dialog.accept(); self.advanced.setChecked(True); self.modified.setChecked(False)
             self.nav.setCurrentRow(p); self.section.setCurrentText(sec); self.collapsed.discard((p,sec)); self.refresh_page()

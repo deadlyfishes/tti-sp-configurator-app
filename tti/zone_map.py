@@ -13,8 +13,7 @@ from tti.zones import current
 NM=1852
 IN_RANGE = '#44ff88'
 OUTSIDE = '#8195a5'
-HELO_BANDS = ('Helicopter', 'Infantry')
-COLORS=['#53d9ff','#ffbd62','#ce9bff','#69efac','#ff899a']
+from tti.bands import COLORS, HELO_BANDS
 COASTS=json.loads((ROOT/'assets/terrain/coasts.json').read_text(encoding='utf8'))
 
 
@@ -211,12 +210,12 @@ class ZoneMap(QWidget):
             p.drawText(rect,Qt.AlignCenter,text)
             return rect
         labels=[]
-        for j,(name,lo,hi,random) in enumerate(self.bands):
+        for name,lo,hi,random in self.bands:
             ref=self.anchor(name)
             if not ref or random or name not in self.visible_bands or not 0<=lo<=hi:
                 continue
             center=at(*ref)
-            tint=QColor(COLORS[j])
+            tint=QColor(COLORS[name])
             tint.setAlpha(42)
             path=QPainterPath()
             edge=math.hypot(max(abs(center.x()),abs(w-center.x())),max(abs(center.y()),abs(h-center.y())))
@@ -231,8 +230,8 @@ class ZoneMap(QWidget):
             for r in sorted({lo,hi}):
                 if r<=0 or r*NM*s>edge:
                     continue
-                pen=QPen(QColor(COLORS[j]),1.8)
-                if name=='Infantry':
+                pen=QPen(QColor(COLORS[name]),1.8)
+                if name=='A2G Infantry Assault':
                     pen.setStyle(Qt.DashLine)
                 p.setPen(pen)
                 p.setBrush(Qt.NoBrush)
@@ -397,11 +396,11 @@ class BandDialog(QDialog):
         self.boxes={}
         side.addSpacing(12)
         side.addWidget(QLabel('SHOW RANGES',objectName='muted'))
-        for i,(name,lo,hi,skip) in enumerate(bands):
+        for name,lo,hi,skip in bands:
             enabled=bool(not skip and 0<=lo<=hi and self.map.anchor(name))
             status='Limits ignored' if skip else 'Invalid' if not 0<=lo<=hi else f'{lo:g}–{hi:g} NM'
             box=QCheckBox(f'{name}   {status}')
-            box.setStyleSheet('color:'+ (COLORS[i] if enabled else '#a0afbe'))
+            box.setStyleSheet('color:'+ (COLORS[name] if enabled else '#a0afbe'))
             box.setEnabled(enabled)
             self.boxes[name]=box
             box.setChecked(enabled and (not solo or solo==name))

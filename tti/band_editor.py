@@ -7,8 +7,8 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QVBoxLayout, QScrollArea, QSizePolicy, QListWidget, QListWidgetItem, QGridLayout,
 )
 from tti.qol import different, reset_field
-from tti.recap import BAND_NAMES
-from tti.zone_map import ZoneMap, COLORS, IN_RANGE
+from tti.bands import BAND_NAMES, COLORS
+from tti.zone_map import ZoneMap, IN_RANGE
 from tti.band_references import GROUPS, CARRIERS, INTERVAL, REFERENCE_KEYS, selection
 from tti.zones import current
 
@@ -165,15 +165,16 @@ class BandRow(QFrame):
         header.addWidget(title)
         header.setSpacing(6)
         self.count = QLabel('', objectName='muted')
-        header.addWidget(self.count)
-        header.addStretch()
+        self.count.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        header.addWidget(self.count, 1)
         self.any_zone = QCheckBox('Ignore distance band limits')
+        self.any_zone.setStyleSheet('font-size:12px')
         self.any_zone.setAccessibleName(name + ' • Ignore distance band limits')
         self.any_zone.setToolTip('Ignore both limits and keep their values for later.')
         self.any_zone.toggled.connect(self.update_values)
         header.addWidget(self.any_zone)
-        self.solo = QPushButton('Solo', objectName='photoControl')
-        self.solo.setToolTip('Switch between this band and all bands without changing the mission.')
+        self.solo = QPushButton('Focus', objectName='photoControl')
+        self.solo.setToolTip('Focus on this mission type or return to all bands without changing the mission.')
         header.addWidget(self.solo)
         self.reset = QPushButton('Reset', objectName='photoControl')
         self.reset.setToolTip('Restore the imported distances and checkbox state.')
@@ -254,7 +255,7 @@ class BandEditor(QWidget):
         self.restore_refs.clicked.connect(self.reset_refs)
         grid.addWidget(self.restore_refs, 0, 2, Qt.AlignRight)
         self.starts = []
-        for col, (title, prefix) in enumerate(zip(('Easy / Hard / SEAD', 'Helicopter / Infantry'), GROUPS)):
+        for col, (title, prefix) in enumerate(zip(('Easy / Hard / SEAD', 'Helo / Infantry Assault'), GROUPS)):
             box = QComboBox()
             box.setAccessibleName(title + ' reference')
             box.currentIndexChanged.connect(lambda _, k=prefix, b=box: self.set_start(k,b))
@@ -277,8 +278,8 @@ class BandEditor(QWidget):
         self.note.setWordWrap(True)
         grid.addWidget(self.note, 3, 0, 1, 3)
         layout.addWidget(self.refs)
-        for index, (prefix, name) in enumerate(BAND_NAMES):
-            row = BandRow(prefix, name, COLORS[index])
+        for prefix, name in BAND_NAMES:
+            row = BandRow(prefix, name, COLORS[name])
             self.rows[prefix] = row
             row.solo.clicked.connect(lambda _, r=row: self.view.setCurrentIndex(
                 0 if self.view.currentData()==r.name else self.view.findData(r.name)))
@@ -364,7 +365,7 @@ class BandEditor(QWidget):
             self.view.clear()
             self.view.addItem('All bands', None)
             for r in self.active:
-                self.view.addItem('Solo  ·  ' + r.name, r.name)
+                self.view.addItem(r.name, r.name)
             self.view.setCurrentIndex(max(0, self.view.findData(previous)))
         if new:
             with QSignalBlocker(self.zoom):
@@ -475,7 +476,7 @@ class BandEditor(QWidget):
             row.reset.setEnabled(dirty)
             show = search in (row.name.casefold() + ' ' + row.search) and (dirty or not self.owner.modified.isChecked())
             show = show and self.view.currentData() in (None, row.name)
-            row.solo.setText('All bands' if self.view.currentData() else 'Solo')
+            row.solo.setText('All bands' if self.view.currentData() else 'Focus')
             row.setVisible(show)
             visible |= show
         if self.selected and self.selected.isHidden():

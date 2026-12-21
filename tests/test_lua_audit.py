@@ -66,6 +66,7 @@ TTI_AirGroup({units=TTI_AirUnits({callsign={name="Enfield"},
         w.nav.setCurrentRow(5)
         w.advanced.setChecked(False)
         w.section.setCurrentText('Home Airfield Defenses')
+        w.defense_table.click()
         self.assertEqual(len(w.rows),10)
         self.assertFalse(any(w.table.isRowHidden(i) for i in range(10)))
         app.processEvents()

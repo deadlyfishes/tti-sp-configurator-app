@@ -23,7 +23,7 @@ class RecapTests(unittest.TestCase):
         entries,bands,warnings=snapshot(m,p)
         self.assertEqual(before,m.edited())
         self.assertEqual(sum(e.changed for e in entries),3)
-        self.assertEqual(next(b[1] for b in bands if b[0]=='Easy ground'),25)
+        self.assertEqual(next(b[1] for b in bands if b[0]=='A2G Easy'),25)
         self.assertIn('Removed: '+key,report(m,p,True))
         self.assertIn('25 NM',report(m,p,True))
         self.assertEqual(p['units']['MB-339A']['classification'],'Attacker')
