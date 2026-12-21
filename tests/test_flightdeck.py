@@ -83,3 +83,17 @@ class FlightDeckTests(unittest.TestCase):
                 deck.timer.timeout.emit()
             self.assertEqual(len(seen), 5)
             self.assertEqual(deck.index, 0)
+
+    def test_offline_photo_credits_and_cache(self):
+        from tti.core import REF
+        credits = (REF / 'Photo credits.txt').read_text(encoding='utf-8')
+        with tempfile.TemporaryDirectory() as d:
+            deck = FlightDeck(QSettings(str(Path(d)/'deck.ini'), QSettings.IniFormat))
+            self.assertEqual(len(set(p[0] for p in PHOTOS)), len(PHOTOS))
+            self.assertGreaterEqual(len(PHOTOS), 19)
+            for i, (filename, _, title, author) in enumerate(PHOTOS):
+                if filename.endswith('.webp') and not filename.startswith('dcs-'):
+                    self.assertIn(title + '   /   ' + filename, credits)
+                    self.assertIn('Photograph by ' + author, credits)
+                    self.assertGreaterEqual(deck.images[i].width(), 1000)
+            self.assertLessEqual(deck.images.load.cache_info().currsize, 2)

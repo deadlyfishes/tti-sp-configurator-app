@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import re
 
-VERSION = '0.20b'
+VERSION = '0.20c'
 FORMATS = (1,)
 KEYS = ('tti_mission_version','tti_mission_status','tti_mission_revision',
         'tti_configurator_min_version','tti_configurator_format')

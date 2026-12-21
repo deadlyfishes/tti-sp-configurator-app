@@ -12,6 +12,7 @@ class Topic:
     section: str = ''
     report: str = ''
     developer: bool = False
+    links: tuple = ()
 
 
 START = 'Start here'
@@ -30,8 +31,16 @@ def chapters(model):
           'In TTI Single Player you choose how busy the world feels. Start with a short helicopter flight near base, set up a fighter patrol or fly a longer strike from a carrier. Tune the opposition, support flights, weather and distances to suit your time and experience.'),
          ('Your first flight',
           'Try one change first. Open a TTI mission, choose a player aircraft and export a new MIZ. You can come back to the same original to build a completely different flight.')))
+    yield START, Topic('Install & launch on Windows',
+        'If you received the launcher with a TTI mission, run it directly. You only need internet access for the initial download, updates and online features. No Python installation is required.',
+        (('1   Choose where to install', 'Run TTI-Mission-Configurator-Launcher.exe. Program Files needs Windows administrator approval. Choose Just for me for a personal install with easier updates, or Choose folder to select a parent folder. Selecting Desktop creates a dedicated app folder.'),
+         ('2   Install and launch', 'Pick the desktop and Start menu shortcuts you want. Select Install, then Launch. Next time use a shortcut or reopen the launcher. It remembers the installation and can launch it offline.'),
+         ('Prefer the portable ZIP?', 'Open the latest GitHub release and download the asset ending in -Windows.zip. Use Extract All into a new writable folder. Keep README.pdf and tti_configurator_data beside TTI-Mission-Configurator.exe and run that EXE. The Source code archives are for developers.'),
+         ('Repair an installation', 'Close the configurator, reopen the launcher and select Reinstall. Check the destination before confirming. Setup moves the old program files to a dated TTI Backup folder and carries over local icons and custom data.')),
+        links=(('Get the launcher', 'https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe'),
+               ('Windows ZIP on GitHub', 'https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest')))
     yield START, Topic('Getting started',
-        'Open a TTI Single Player .miz file with Open mission. The configurator reads its embedded settings. You can explore Documentation even before loading a mission.',
+        'Select Open mission and choose your TTI Single Player .miz file. Leave the archive intact. The configurator reads its embedded settings. You can explore Documentation even before loading a mission.',
         (('Check the mission header',
           'Confirm the terrain, version and compatibility message. A test revision can differ from a public release. Unverified means the mission lacks a recognized declaration. Check for updates if the required configurator version is newer.'),
          ('Set the era, then pick a workspace',
@@ -40,15 +49,22 @@ def chapters(model):
           'Return to Mission Overview, check Changes and run Validate mission. Export MIZ makes a playable copy. Export Saved Games is for pilots who want shared external Lua settings. See Export & persistence for both workflows.'),
          ('Find help as you edit',
           'Search these guides by feature or setting. Select a screenshot for a larger view. With a mission loaded, Open workspace takes you to the controls described here.')), 0, 'start')
+    yield START, Topic('Photos, community & support',
+        'TTI Mission Configurator is a free community project developed by deadlyfishes as a solo developer. Feedback, testing and sharing your setups help keep it useful for everyone.',
+        (('Browse the backgrounds', 'Use Previous and Next at the bottom to browse. Pause keeps a favorite on screen. Resume rotates every 45 seconds. Hide photos switches to a plain background. Open Photo credits for photographers, sources and licenses. DCS World captions identify simulator captures.'),
+         ('Get help on Discord', 'Include your configurator version, mission name and revision, what you changed and the exact warning. Remove private paths or personal details from screenshots.'),
+         ('Support development', 'All features are free. If you would like to help fund development, Patreon offers monthly support and Ko-fi accepts one-time donations. You can also use Support this project at the bottom of the app.')),
+        links=(('Join Discord', 'https://discord.gg/throughtheinferno'), ('TTI website', 'https://throughtheinferno.com/'),
+               ('Patreon', 'https://www.patreon.com/throughtheinferno'), ('Ko-fi', 'https://ko-fi.com/throughtheinferno')))
     yield START, Topic('Updating the configurator',
         'Select Check for updates under the sidebar version. The Windows app looks for a newer published GitHub release. It sends no mission data.',
         (('Choose when to check', 'Turn startup checks on or off in this window. Remind me later waits until the next launch. Skip version hides that release during startup. You can still check manually.'),
          ('Download and restart', 'Read the release notes, close any other copies and select Download & install. Save your edited mission or data pack when prompted. Cancel keeps your session open. The app checks the ZIP and restarts automatically.'),
-         ('Keep your files', 'The updater carries over custom photos in your saved data pack and keeps your presets and missions. If the replacement fails to launch, the updater restores the previous version. Keep your extracted folder writable.')))
+         ('Keep your files', 'The updater carries over custom photos in your saved data pack and keeps your presets and missions. If the replacement fails to launch, the updater restores the previous version. Updates need write access. For Program Files, close the app and use Reinstall in the launcher to approve the update. If v0.20 reports an is_reserved error, use the launcher or a fresh portable ZIP.')))
 
     yield FLY, Topic('Mission Overview',
         'Use this as your checklist before flying. The summary reflects the mission you opened and the edits you have made in this session.',
-        (('Review the setup', 'Check the active era and playable slots. Performance presets can reduce traffic and automatic activity. Review their changes before exporting. Validate mission checks for problems such as unavailable templates and conflicting settings.'),
+        (('Review the setup', 'Check the active era and playable slots. Validate mission checks for problems such as unavailable templates and conflicting settings.'),
          ('Compare your edits', 'Settings Recap summarizes the configuration. Changes narrows the list to edits. Expand a group, double-click a linked setting to jump to it, or copy the report to share your setup.'),
          ('Reuse a setup', 'Save preset writes a JSON file. Load preset applies matching settings, rosters, slot choices and other supported edits to a compatible mission. Keep an exported MIZ for AI payloads and map zone changes, which presets omit.'),
          ('Start over', 'Reset all edits restores the loaded mission. Unload mission closes it and returns to the welcome screen. If you made changes, Cancel keeps the session open. Discard clears the session and leaves your files on disk.')), 0, 'overview')
@@ -83,7 +99,7 @@ def chapters(model):
     yield FLY, Topic('Ground Mission Zones Settings',
         'Distance Bands opens first. Set how far TTI looks for ground missions or open Zone Validator & Editor to check and repair the numbered zones. All bands shows the five ranges together. Where two rings overlap, the same zone can fall within either range.',
         (('Focus on one mission type', 'Click Focus beside A2G Easy (green), A2G Hard (orange), A2G Helo (purple), A2G Infantry Assault (yellow) or A2G SEAD (light brown). You can also choose one in the All bands menu. The map fits that range. Choose All bands to compare them again. These view controls never change mission settings.'),
-         ('Read the green dots', 'Green dots mark zone centers inside the selected band, including both limits. Gray dots fall outside. Select a zone in the nearest-first list to mark it on the map, or click a dot to find its entry. Hover for distance in nautical miles. Use Fit zones to see the whole area.'),
+         ('Read the green dots', 'Zones in Range counts zone centers within the limits. Green dots mark zone centers inside the selected band, including both limits. Gray dots fall outside. Select a zone in the nearest-first list to mark it on the map, or click a dot to find its entry. Hover for distance in nautical miles. Use Fit zones to see the whole area.'),
          ('Explore the map', 'Drag the map to pan. Use the mouse wheel to zoom around the pointer. Double-click or choose Reset view to return to the selected framing. These controls also work on the full map and in Zone Validator & Editor. They leave the zone coordinates unchanged.'),
          ('Change the range', 'Drag the minimum or maximum handle, move the whole colored bar, or enter a precise distance. Select Ignore distance band limits to allow random selection from any eligible zone. The ring and green highlights disappear. Clear the checkbox to reuse your saved limits. Reset restores one band. Reset section restores all bands and reference settings.'),
          ('Choose starting references', 'Easy, Hard and SEAD share the main airbase. A2G Helo and A2G Infantry Assault share the helicopter start. Each can follow one carrier. Carrier update sets the interval in seconds. These controls use the same values as Carrier Settings. Moving references require carrier operations in the mission.'),

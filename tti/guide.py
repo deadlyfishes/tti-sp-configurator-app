@@ -205,6 +205,15 @@ class Guide(QWidget):
                 title.setStyleSheet('color:#87dcff; font-weight:600; font-size:15px;')
                 body.addWidget(title)
                 body.addWidget(text(content))
+            if topic.links:
+                links = QHBoxLayout()
+                for caption, url in topic.links:
+                    button = QPushButton(caption, objectName='photoControl')
+                    button.setToolTip(url)
+                    button.clicked.connect(lambda checked=False, target=url: self.owner.deck.open_link(target))
+                    links.addWidget(button)
+                links.addStretch()
+                body.addLayout(links)
             if topic.report:
                 report = QPlainTextEdit()
                 report.setReadOnly(True)

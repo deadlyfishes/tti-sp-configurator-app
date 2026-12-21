@@ -1,4 +1,6 @@
 """Offline aircraft backgrounds. Images and credits are independent of mission data."""
+from functools import lru_cache
+
 from PySide6.QtCore import QUrl, Qt, QSettings, QTimer, QVariantAnimation
 from PySide6.QtGui import QDesktopServices, QColor, QLinearGradient, QPainter, QPixmap
 from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QPushButton, QLabel, QSizePolicy
@@ -14,7 +16,33 @@ PHOTOS = (
     ('dcs-warthog.webp', 'DCS World', 'A-10 Thunderbolt II', 'deadlyfishes'),
     ('dcs-overlook.webp', 'DCS World', 'City overlook', 'deadlyfishes'),
     ('dcs-kabul.webp', 'DCS World', 'A-10 over Kabul', 'deadlyfishes'),
+    ('a10c.webp', 'USAF', 'A-10C Thunderbolt II', 'Ryan Callaghan'),
+    ('tomcat.webp', 'USN', 'F-14D Tomcat', 'Scott Timmester'),
+    ('knights.webp', 'Russia', 'Su-27 Russian Knights', 'Yevgeny Pashnin'),
+    ('apache.webp', 'Romania', 'AH-64D Apache', 'U.S. Army'),
+    ('ford.webp', 'USN', 'F/A-18F over USS Gerald R. Ford', 'Erik Hildebrandt'),
+    ('j11.webp', 'China', 'Shenyang J-11', 'U.S. Navy'),
+    ('strike.webp', 'USAF', 'F-15E Strike Eagle', 'Aaron Allmon'),
+    ('flanker.webp', 'Russia', 'Su-33 Flanker', 'Dmitry Terekhov'),
+    ('sunset.webp', 'USAF', 'F-15Es at Mountain Home', 'Debbie Lockhart'),
+    ('fulcrum.webp', 'Russia', 'MiG-29 Fulcrum', 'Vadim Savitsky / Mil.ru'),
 )
+
+
+class WallpaperImages:
+    """Keep only the two decoded frames needed to cross-fade."""
+    def __init__(self):
+        self.load = lru_cache(maxsize=2)(self._read)
+
+    @staticmethod
+    def _read(filename):
+        return QPixmap(str(ROOT / 'assets' / 'wallpapers' / filename))
+
+    def __len__(self):
+        return len(PHOTOS)
+
+    def __getitem__(self, index):
+        return self.load(PHOTOS[index][0])
 
 
 class FlightDeck(QWidget):
@@ -23,9 +51,7 @@ class FlightDeck(QWidget):
         self.settings = settings or QSettings('Through The Inferno', 'Mission Configurator')
         self.index = self.settings.value('photo', 0, type=int) % len(PHOTOS)
         self.mode = self.settings.value('background', 'Rotate')
-        self.images = []
-        for key, *_ in PHOTOS:
-            self.images.append(QPixmap(str(ROOT / 'assets' / 'wallpapers' / key)))
+        self.images = WallpaperImages()
         self.timer = QTimer(self, interval=45000)
         self.timer.timeout.connect(self.advance)
         self.fade = QVariantAnimation(self)

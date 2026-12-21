@@ -1,3 +1,69 @@
+WALLPAPERS   /   Flight photography
+
+These ten photographs are distributed separately from the program code under the terms listed for each image. The files were converted to WebP and resized where needed. The app fits them to your window and applies a dark overlay. Adapted images retain their listed licenses. Use of U.S. Department of Defense imagery does not imply endorsement.
+
+A-10C Thunderbolt II   /   a10c.webp
+Photograph by Ryan Callaghan
+Original file: A-10C_Thunderbolt_II.jpg
+https://commons.wikimedia.org/wiki/File:A-10C_Thunderbolt_II.jpg
+Public domain • U.S. government photograph
+
+F-14D Tomcat   /   tomcat.webp
+Photograph by Scott Timmester
+Original file: US_Navy_051019-N-5088T-002_An_F-14D_Tomcat_banks_over_an_oil_tanker_while_conducting_a_sunset_maritime_security_mission_over_the_Persian_Gulf.jpg
+https://commons.wikimedia.org/wiki/File:US_Navy_051019-N-5088T-002_An_F-14D_Tomcat_banks_over_an_oil_tanker_while_conducting_a_sunset_maritime_security_mission_over_the_Persian_Gulf.jpg
+Public domain • U.S. government photograph
+
+Su-27 Russian Knights   /   knights.webp
+Photograph by Yevgeny Pashnin
+Original file: Sukhoi_Su-27_Russian_Knights.jpg
+https://commons.wikimedia.org/wiki/File:Sukhoi_Su-27_Russian_Knights.jpg
+CC BY-SA 3.0 • https://creativecommons.org/licenses/by-sa/3.0/
+
+AH-64D Apache   /   apache.webp
+Photograph by U.S. Army
+Original file: AH-64D_(u).jpg
+https://commons.wikimedia.org/wiki/File:AH-64D_(u).jpg
+Public domain • U.S. government photograph
+
+F/A-18F over USS Gerald R. Ford   /   ford.webp
+Photograph by Erik Hildebrandt
+Original file: F-A-18F_Super_Hornet_flies_over_the_USS_Gerald_R._Ford.jpg
+https://commons.wikimedia.org/wiki/File:F-A-18F_Super_Hornet_flies_over_the_USS_Gerald_R._Ford.jpg
+Public domain • U.S. government photograph
+
+Shenyang J-11   /   j11.webp
+Photograph by U.S. Navy
+Original file: Chinese-j-11.jpg
+https://commons.wikimedia.org/wiki/File:Chinese-j-11.jpg
+Public domain • U.S. government photograph
+
+F-15E Strike Eagle   /   strike.webp
+Photograph by Aaron Allmon
+Original file: F-15E_on_patrol_over_Afghanistan_-_081107-F-7823A-141.jpg
+https://commons.wikimedia.org/wiki/File:F-15E_on_patrol_over_Afghanistan_-_081107-F-7823A-141.jpg
+Public domain • U.S. government photograph
+
+Su-33 Flanker   /   flanker.webp
+Photograph by Dmitry Terekhov
+Original file: Sukhoi_Su-33_78RED_(29116871233).jpg
+https://commons.wikimedia.org/wiki/File:Sukhoi_Su-33_78RED_(29116871233).jpg
+CC BY-SA 2.0 • https://creativecommons.org/licenses/by-sa/2.0/
+
+F-15Es at Mountain Home   /   sunset.webp
+Photograph by Debbie Lockhart
+Original file: F-15E_Strike_Eagles.jpg
+https://commons.wikimedia.org/wiki/File:F-15E_Strike_Eagles.jpg
+Public domain • U.S. government photograph
+
+MiG-29 Fulcrum   /   fulcrum.webp
+Photograph by Vadim Savitsky / Mil.ru
+Original file: MOD_MiG-29.jpg
+https://commons.wikimedia.org/wiki/File:MOD_MiG-29.jpg
+CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/
+
+OTHER BACKGROUNDS AND UNIT PHOTOS
+
 F-16 Fighting Falcon
 File:A USAF F-16 pilot breaking right on final approach over northern Las Vegas.jpg
 Author: Master Sgt. Benjamin Bloker

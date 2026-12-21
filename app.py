@@ -660,10 +660,9 @@ class Window(QMainWindow):
         info.addWidget(label(summary))
         info.addWidget(label(f'Persistence  {state}     •     Added templates  {added}','muted'))
         row.addLayout(info,1)
-        for title,fn in [('Performance preset',self.performance),('Validate mission',lambda:self.run(self.validate))]:
-            b=QPushButton(title)
-            b.clicked.connect(fn)
-            row.addWidget(b)
+        validate = QPushButton('Validate mission')
+        validate.clicked.connect(lambda: self.run(self.validate))
+        row.addWidget(validate)
         panel.setToolTip('At least one player slot must remain for export. Verify mission behavior in DCS.')
         return panel
     def refresh_recap(self,*args):
@@ -1508,14 +1507,6 @@ class Window(QMainWindow):
             self.model.liveries.changes.clear()
             self.model.ai.changes.clear()
             self.model.changes.clear();self.model.disabled.clear();self.model.additions.clear();self.page(self.nav.currentRow())
-    def performance(self):
-        if not self.model:return
-        for n,s in self.model.scripts.items():
-            for f in fields(s):
-                if f.kind=='bool' and f.key in {'convoy_missions_autostart','ship_convoy_missions_autostart','random_blue_large_civ_air_traffic','random_blue_large_mil_air_traffic','random_blue_fighter_air_traffic','random_red_air_large_civ_traffic','random_red_air_large_mil_traffic','random_red_air_fighter_traffic','airboss_enable','atis_enable','enable_sc_cvn_deck_template_on_start'}:
-                    self.model.changes.setdefault(n,{})[f.line]='false'
-        self.refresh_overview()
-        self.statusBar().showMessage('Performance preset applied to traffic, convoys and support features. Review before export.')
     def save(self):
         if not self.model:return
         p,_=QFileDialog.getSaveFileName(self,'Save preset','','TTI preset (*.json)')
@@ -1616,6 +1607,7 @@ if __name__=='__main__':
         formats = {bytes(f) for f in QImageReader.supportedImageFormats()}
         ok = ({b'jpeg', b'png', b'webp', b'svg', b'bmp'} <= formats and
               QSslSocket.supportsSsl() and ssl.create_default_context().check_hostname and
+              all(not photo.isNull() for photo in w.deck.images) and
               not w.grab().isNull())
         sys.exit(0 if ok else 1)
     from tti.update_ui import startup

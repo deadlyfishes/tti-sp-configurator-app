@@ -123,3 +123,20 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(w.overview_tabs.currentIndex(), 0)
         self.assertFalse(hasattr(w, 'roster_source'))
         self.assertFalse(w.unload_button.isVisible())
+
+    def test_downloads_support_and_overview_controls(self):
+        from PySide6.QtWidgets import QPushButton
+        w = self.w
+        w.nav.setCurrentRow(1)
+        with patch.object(w.deck, 'open_link') as opened:
+            for query, endpoint in [('launcher', 'Launcher.exe'), ('Ko-fi', 'ko-fi.com/throughtheinferno')]:
+                w.doc.search.setText(query)
+                button = next(x for x in w.doc.scroll.widget().findChildren(QPushButton)
+                              if x.toolTip().endswith(endpoint))
+                button.click()
+                opened.assert_called_with(button.toolTip())
+        w.import_path(self.fixture)
+        w.nav.setCurrentRow(0)
+        buttons = {b.text() for b in w.findChildren(QPushButton)}
+        self.assertNotIn('Performance preset', buttons)
+        self.assertTrue({'Validate mission', 'Load preset', 'Save preset'} <= buttons)
