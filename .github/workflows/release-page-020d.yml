@@ -1,0 +1,72 @@
+name: Publish illustrated v0.20d notes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-page-020d.yml']
+permissions:
+  contents: read
+jobs:
+  notes:
+    if: github.repository == 'deadlyfishes/tti-sp-configurator-app' && github.event.before == '556c84eb767dfd21e2ef857d9b26c8d68b0a8c9c' && github.event.head_commit.message == 'Publish illustrated v0.20d release notes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Confirm the published version and original description
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/releases/latest" > before.json
+          jq -e '.tag_name == "v0.20d" and .draft == false and .prerelease == false and (.assets|length)==2 and any(.assets[]; .digest=="sha256:511cc873ddb4e2c8bbd1047207e3788f0fcac89bc843c9831a0bcd3701e98204") and any(.assets[]; .digest=="sha256:ad3b1f2227d116c4d58b827820a484aac610aa597336b7b58b59c90aa6232eed")' before.json
+          python - <<'PY'
+          import json, hashlib
+          body=json.load(open('before.json'))['body'].replace('\r\n','\n').strip()
+          print(body)
+          assert hashlib.sha256(body.encode()).hexdigest() == '420d713bf6b5d77e120d0efe08d59e41697319a616e1e2cc0bc0d87eb0b20681'
+          PY
+      - name: Verify Markdown, screenshots and Windows links
+        run: |
+          set -euo pipefail
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/docs/releases/v0.20d.md?ref=$GITHUB_SHA" > notes.md
+          echo 'fd397405399f85575481e3531f29954b03bcc0452f65de911b7da17db596e349  notes.md' | sha256sum -c
+          gh api "repos/$GH_REPO/contents/README.pdf?ref=v0.20d" --jq '.size' | grep -E '^[1-9][0-9]+$'
+          jq -Rs --arg context "$GH_REPO" '{text:.,context:$context,mode:"gfm"}' notes.md | gh api -X POST markdown --input - > rendered.html
+          python - <<'PY'
+          import json, re, subprocess, pathlib
+          notes=pathlib.Path('notes.md').read_text()
+          html=pathlib.Path('rendered.html').read_text()
+          imgs=re.findall(r'https://raw\.githubusercontent\.com/\S+\.jpg',notes)
+          assert len(set(imgs))==8 and html.count('<img ')==8 and html.count('<table')==3, html[:1800]
+          for asset in json.load(open('before.json'))['assets']:
+              assert asset['browser_download_url'] in html
+          for url in imgs:
+              assert url in html
+              data=subprocess.check_output(['curl','-fsSL','--retry','3',url])
+              assert data.startswith(b'\xff\xd8') and data.endswith(b'\xff\xd9') and len(data)>50000
+              print(url.split('/')[-1],len(data))
+          print('Verified 8 images, 3 gallery tables and 2 direct downloads.')
+          PY
+      - name: Change only the release description and check public downloads
+        run: |
+          set -euo pipefail
+          id=$(jq -r .id before.json)
+          gh api "repos/$GH_REPO/releases/$id" --jq .body > current
+          jq -r .body before.json | cmp - current
+          jq -Rs '{body:.}' notes.md | gh api -X PATCH "repos/$GH_REPO/releases/$id" --input - > result.json
+          gh api "repos/$GH_REPO/releases/latest" > live.json
+          python - <<'PY'
+          import json, pathlib
+          before=json.load(open('before.json'))
+          for file in ['result.json','live.json']:
+              info=json.load(open(file))
+              assert info['body'].replace('\r\n','\n').strip()==pathlib.Path('notes.md').read_text().strip()
+              for key in ['id','name','tag_name','draft','prerelease','published_at','target_commitish']:
+                  assert info[key]==before[key],key
+              def files(r):
+                  return sorted((a['id'],a['browser_download_url'],a['digest'],a['size']) for a in r['assets'])
+              assert files(info)==files(before)
+          print(info['html_url'], 'verified live. Original asset IDs, URLs, sizes and hashes preserved.')
+          PY
