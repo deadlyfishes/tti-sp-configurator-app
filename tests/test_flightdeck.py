@@ -5,7 +5,7 @@ from pathlib import Path
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtCore import QSettings
 from app import QApplication, Window, STYLE
-from tti.flightdeck import FlightDeck, PHOTOS
+from tti.flightdeck import FlightDeck, PHOTOS, wallpaper_frame
 
 class FlightDeckTests(unittest.TestCase):
     @classmethod
@@ -78,10 +78,12 @@ class FlightDeckTests(unittest.TestCase):
                 if source == 'DCS World':
                     self.assertFalse(deck.images[deck.index].isNull())
                     self.assertIn(subject, deck.caption.text())
-                    self.assertTrue(deck.caption.text().endswith('deadlyfishes'))
+                    expected = 'Eagle Dynamics' if filename.startswith('dcs-ed-') else 'deadlyfishes'
+                    self.assertEqual(author, expected)
+                    self.assertTrue(deck.caption.text().endswith(expected))
                     seen.add(filename)
                 deck.timer.timeout.emit()
-            self.assertEqual(len(seen), 5)
+            self.assertEqual(len(seen), 12)
             self.assertEqual(deck.index, 0)
 
     def test_offline_photo_credits_and_cache(self):
@@ -90,10 +92,34 @@ class FlightDeckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             deck = FlightDeck(QSettings(str(Path(d)/'deck.ini'), QSettings.IniFormat))
             self.assertEqual(len(set(p[0] for p in PHOTOS)), len(PHOTOS))
-            self.assertGreaterEqual(len(PHOTOS), 19)
+            self.assertEqual(len(PHOTOS), 22)
             for i, (filename, _, title, author) in enumerate(PHOTOS):
                 if filename.endswith('.webp') and not filename.startswith('dcs-'):
                     self.assertIn(title + '   /   ' + filename, credits)
                     self.assertIn('Photograph by ' + author, credits)
                     self.assertGreaterEqual(deck.images[i].width(), 1000)
             self.assertLessEqual(deck.images.load.cache_info().currsize, 2)
+
+
+    def test_dcs_wallpaper_frames_and_labels(self):
+        from tti.core import REF, ROOT
+        credits = (REF / 'Photo credits.txt').read_text(encoding='utf-8')
+        files = {p.name for p in (ROOT / 'assets' / 'wallpapers').glob('*.webp')}
+        self.assertEqual(files, {p[0] for p in PHOTOS if p[0].endswith('.webp')})
+        self.assertFalse(files & {'knights.webp', 'j11.webp', 'flanker.webp', 'fulcrum.webp'})
+        with tempfile.TemporaryDirectory() as folder:
+            deck = FlightDeck(QSettings(str(Path(folder)/'test.ini'), QSettings.IniFormat))
+            names = set()
+            for i, (filename, source, title, author) in enumerate(PHOTOS):
+                if author != 'Eagle Dynamics':
+                    continue
+                names.add(title)
+                self.assertEqual(source, 'DCS World')
+                self.assertIn(title + '   /   ' + filename, credits)
+                image = deck.images[i]
+                frame = wallpaper_frame(filename, image)
+                self.assertEqual(frame.top(), {1080: 94, 1152: 100}[image.height()])
+                self.assertEqual(frame.bottom(), image.height() - 1)
+                self.assertEqual(frame.width(), image.width())
+            self.assertEqual(names, {'F/A-18C Hornet', 'MiG-29A Fulcrum', 'J-11A Flanker B+',
+                                     'F-16C Viper', 'F-104 Starfighter', 'F-14 Tomcat', 'F-14A Tomcat'})

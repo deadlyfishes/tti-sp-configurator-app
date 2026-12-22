@@ -1,4 +1,4 @@
-# TTI Mission Configurator v0.20c
+# TTI Mission Configurator v0.20d
 
 Customize Through The Inferno Single Player missions for DCS World. This is a free, solo-developed community project by **deadlyfishes**. TTI started in 2016 as a single-player mission and expanded to multiplayer. This editor works with the single-player missions.
 
@@ -63,11 +63,11 @@ Only enable DCS file access for trusted missions and scripts. Read **Documentati
 
 All features are free. Testing, feedback and optional donations help sustain the project. For help include the configurator version, mission revision, steps and exact warning.
 
-## New in v0.20c
+## New in v0.20d
 
 - Mission Overview keeps validation and user presets. Change traffic, convoys and support individually in their workspaces.
 - The quick start and offline guide now cover the launcher, portable ZIP, updates, repairs and support.
-- Ten additional real photographs bring the rotation to 19 backgrounds, including five DCS captures by deadlyfishes. Use **Previous**, **Next**, **Pause** or **Hide photos**. For credits and reuse terms see [Photo credits](reference/Photo%20credits.txt) or **Documentation → Photo credits**.
+- The 22 backgrounds include ten aviation photos, five DCS captures by deadlyfishes and seven DCS World wallpapers from Eagle Dynamics. The app crops the website headers and shows the aircraft name in the footer. Use **Previous**, **Next**, **Pause** or **Hide photos**. For credits and reuse terms see [Photo credits](reference/Photo%20credits.txt) or **Documentation → Photo credits**.
 
 ## Updating and recovery
 
@@ -142,9 +142,9 @@ Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TT
 
 ### Publishing an update
 
-1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20c follows v0.20b.
+1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20d follows v0.20c.
 2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, README and complete data folder together.
-3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20c`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20c-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20d`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20d-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
 4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The workflow cannot publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
 ## Mission compatibility

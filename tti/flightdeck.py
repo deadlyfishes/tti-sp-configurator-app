@@ -18,15 +18,31 @@ PHOTOS = (
     ('dcs-kabul.webp', 'DCS World', 'A-10 over Kabul', 'deadlyfishes'),
     ('a10c.webp', 'USAF', 'A-10C Thunderbolt II', 'Ryan Callaghan'),
     ('tomcat.webp', 'USN', 'F-14D Tomcat', 'Scott Timmester'),
-    ('knights.webp', 'Russia', 'Su-27 Russian Knights', 'Yevgeny Pashnin'),
+    ('dcs-ed-hornet.webp', 'DCS World', 'F/A-18C Hornet', 'Eagle Dynamics'),
     ('apache.webp', 'Romania', 'AH-64D Apache', 'U.S. Army'),
     ('ford.webp', 'USN', 'F/A-18F over USS Gerald R. Ford', 'Erik Hildebrandt'),
-    ('j11.webp', 'China', 'Shenyang J-11', 'U.S. Navy'),
+    ('dcs-ed-j11a.webp', 'DCS World', 'J-11A Flanker B+', 'Eagle Dynamics'),
     ('strike.webp', 'USAF', 'F-15E Strike Eagle', 'Aaron Allmon'),
-    ('flanker.webp', 'Russia', 'Su-33 Flanker', 'Dmitry Terekhov'),
+    ('dcs-ed-starfighter.webp', 'DCS World', 'F-104 Starfighter', 'Eagle Dynamics'),
     ('sunset.webp', 'USAF', 'F-15Es at Mountain Home', 'Debbie Lockhart'),
-    ('fulcrum.webp', 'Russia', 'MiG-29 Fulcrum', 'Vadim Savitsky / Mil.ru'),
+    ('dcs-ed-mig29a.webp', 'DCS World', 'MiG-29A Fulcrum', 'Eagle Dynamics'),
+    ('dcs-ed-viper.webp', 'DCS World', 'F-16C Viper', 'Eagle Dynamics'),
+    ('dcs-ed-tomcat.webp', 'DCS World', 'F-14 Tomcat', 'Eagle Dynamics'),
+    ('dcs-ed-bones.webp', 'DCS World', 'F-14A Tomcat', 'Eagle Dynamics'),
 )
+
+
+def wallpaper_frame(filename, image):
+    """Select the visible area before scaling, including during a cross-fade."""
+    frame = image.rect()
+    if filename.startswith('dcs-ed-'):
+        # The DCS website banner occupies 1/12 of the height. Skip its bright seam too.
+        frame.adjust(0, frame.height() // 12 + 4, 0, 0)
+    elif filename == 'dcs-apache.webp':
+        frame.adjust(0, 0, 0, -26)
+    elif filename == 'dcs-warthog.webp':
+        frame.adjust(0, 34, 0, 0)
+    return frame
 
 
 class WallpaperImages:
@@ -124,8 +140,10 @@ class FlightDeck(QWidget):
         else:
             self.timer.stop()
         _, source, subject, author = PHOTOS[self.index]
-        self.caption.setText(f'{source}  /  {subject}  •  {author}' if active else '')
-        self.caption.setToolTip(self.caption.text())
+        credit = f'{source}  /  {subject}  •  {author}'
+        caption = f'{subject}  •  {author}' if author == 'Eagle Dynamics' else credit
+        self.caption.setText(caption if active else '')
+        self.caption.setToolTip(credit if active else '')
         for b in self.buttons[:3]:
             b.setVisible(active)
         self.buttons[2].setText('Pause' if self.mode == 'Rotate' else 'Resume')
@@ -166,12 +184,7 @@ class FlightDeck(QWidget):
             if image.isNull():
                 return
             area = self.rect().adjusted(220, 0, 0, 0)
-            # Frame the simulator captures above the telemetry strip and below HUD text.
-            source = image.rect()
-            if PHOTOS[i][0] == 'dcs-apache.webp':
-                source.adjust(0, 0, 0, -26)
-            elif PHOTOS[i][0] == 'dcs-warthog.webp':
-                source.adjust(0, 34, 0, 0)
+            source = wallpaper_frame(PHOTOS[i][0], image)
             size = source.size().scaled(area.size(), Qt.KeepAspectRatioByExpanding)
             rect = image.rect()
             rect.setSize(size)
