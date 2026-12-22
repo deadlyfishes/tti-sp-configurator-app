@@ -54,18 +54,17 @@ class FlightDeckTests(unittest.TestCase):
         w.close()
 
     def test_branding_is_visible(self):
-        from PySide6.QtWidgets import QLabel
         w = Window()
         w.setStyleSheet(STYLE)
         w.resize(1280, 720)
         w.show()
         self.app.processEvents()
-        banner = next(x for x in w.overview.findChildren(QLabel)
-                      if '107th' in x.accessibleName())
-        for logo in (banner, w.badge):
-            self.assertTrue(logo.isVisible())
-            self.assertFalse(logo.pixmap().isNull())
-            self.assertGreater(logo.height(), 60)
+        self.assertTrue(w.welcome.brand.isVisible())
+        self.assertFalse(w.welcome.brand.pixmap().isNull())
+        self.assertFalse(w.welcome.poster.isNull())
+        w.welcome.help.click()
+        self.assertTrue(w.badge.isVisible())
+        self.assertFalse(w.badge.pixmap().isNull())
         self.assertFalse(w.windowIcon().pixmap(32, 32).isNull())
         w.close()
 

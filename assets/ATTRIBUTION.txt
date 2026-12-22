@@ -10,3 +10,5 @@ classes/cap.png  https://static.thenounproject.com/png/153344-200.png
 classes/attacker.png  https://thumbs.dreamstime.com/b/print-221135585.jpg
 classes/wwii.png  https://thumbs.dreamstime.com/b/world-war-ii-curtiss-p-warhawk-silhouette-available-format-92392788.jpg
 unit-icons/ship.png  https://thumbs.dreamstime.com/b/frigate-warship-icon-navy-military-ship-symbol-isolated-vector-image-frigate-warship-icon-navy-military-ship-symbol-243657317.jpg
+
+assets/intro/tti.mp4 and tti.jpg: Through The Inferno startup video supplied by deadlyfishes. Offline 720p copy without the silent audio track or the opening flash. The still is taken from the title sequence.

@@ -204,7 +204,12 @@ class Window(QMainWindow):
         self.selected_unit = None
         self.__dict__.pop('roster_source', None)
         self.deck=FlightDeck()
-        self.setCentralWidget(self.deck)
+        from tti.welcome import Welcome
+        self.welcome = Welcome(self)
+        self.screens = QStackedWidget()
+        self.screens.addWidget(self.welcome)
+        self.screens.addWidget(self.deck)
+        self.setCentralWidget(self.screens)
         layout=QHBoxLayout(self.deck)
         layout.setContentsMargins(0,0,0,0)
         layout.setSpacing(0)
@@ -566,6 +571,7 @@ class Window(QMainWindow):
             self.stack.removeWidget(self.livery_panel)
             self.livery_panel.deleteLater()
             self.livery_panel = None
+        self.welcome.release()
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.overview_tabs.setCurrentIndex(0)
         self.nav.setCurrentRow(0); self.page(0)
@@ -584,20 +590,6 @@ class Window(QMainWindow):
         self.ov.setSpacing(12)
         self.ov.addStretch(2)
         if not m:
-            self.ov.addWidget(label('DCS WORLD    /    SINGLE PLAYER','kicker'))
-            self.ov.addWidget(logo('banner.webp', 510, 'Through The Inferno • 107th Joint Aviation Squadron'), 0, Qt.AlignLeft)
-            self.ov.addWidget(label('Choose a TTI mission to configure aircraft, spawn pools and mission settings.'))
-            actions=QWidget(); row=QHBoxLayout(actions); row.setContentsMargins(0,5,0,8)
-            for title,fn in [('Open mission (.miz)',self.open),('Documentation',lambda:self.nav.setCurrentRow(1)),('Check for updates',self.updates)]:
-                b=QPushButton(title)
-                if fn == self.open:
-                    b.setObjectName("primary")
-                    shadow(b, 12)
-                b.clicked.connect(fn)
-                row.addWidget(b)
-            row.addStretch()
-            self.ov.addWidget(actions)
-            self.ov.addStretch(1)
             return
         hero=QFrame()
         hero.setObjectName('panel')
@@ -894,6 +886,12 @@ class Window(QMainWindow):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
         if i<0:return
+        home = i == 0 and self.model is None
+        self.screens.setCurrentWidget(self.welcome if home else self.deck)
+        if home:
+            self.deck.timer.stop()
+        elif self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
+            self.deck.timer.start()
         self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
         self.deck.update()
         self.header.setVisible(bool(self.model))
@@ -1609,6 +1607,18 @@ if __name__=='__main__':
               QSslSocket.supportsSsl() and ssl.create_default_context().check_hostname and
               all(not photo.isNull() for photo in w.deck.images) and
               not w.grab().isNull())
+        # Decode a real frame from the bundled video in the Windows smoke test.
+        from PySide6.QtCore import QElapsedTimer
+        elapsed = QElapsedTimer()
+        elapsed.start()
+        while w.welcome.frame.isNull() and elapsed.elapsed() < 10000:
+            app.processEvents()
+            if not w.welcome.motion.isVisible():
+                break
+            from time import sleep
+            sleep(0.01)
+        ok = ok and not w.welcome.frame.isNull() and not w.welcome.poster.isNull()
+        w.close()
         sys.exit(0 if ok else 1)
     from tti.update_ui import startup
     if len(sys.argv)>1 and sys.argv[1] not in ('--tti-updated', '--tti-restored'):

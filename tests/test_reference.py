@@ -49,6 +49,7 @@ class ReferenceTests(unittest.TestCase):
 
     def test_footer(self):
         w = Window()
+        w.nav.setCurrentRow(1)
         w.show()
         with patch('tti.flightdeck.QDesktopServices.openUrl', return_value=True) as browser:
             for mode in ('Rotate', 'Off', 'Paused'):

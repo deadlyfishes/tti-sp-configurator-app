@@ -51,7 +51,7 @@ def chapters(model):
           r'%USERPROFILE%\Saved Games\DCS\Missions'
           '\n\nCopy the .miz here. If you use another DCS profile, such as DCS.openbeta, use its Missions folder instead.'),
          ('3   Optional • Customize a copy',
-          'In the configurator, choose Open mission and select the .miz. Check compatibility and keep a slot you can fly in Player Aircraft. For a self-contained copy, leave Load mission settings from Saved Games off. Choose Export MIZ and save a new name such as TTI-Dawn.miz in the same Missions folder. Skip Export Saved Games unless you want external Lua settings.'),
+          'Choose Open MIZ in the lower right of the welcome screen or Open mission in the sidebar. Select your .miz. Check compatibility and keep a slot you can fly in Player Aircraft. For a self-contained copy, leave Load mission settings from Saved Games off. Choose Export MIZ and save a new name such as TTI-Dawn.miz in the same Missions folder. Skip Export Saved Games unless you want external Lua settings.'),
          ('4   Open Mission in DCS World',
           'Start DCS and choose Mission on the main menu. You can skip the Mission Editor for a normal flight.'),
          ('5   Choose your file',
@@ -65,7 +65,7 @@ def chapters(model):
                     (7, 'dcs-editor', 'Mission Editor • Flight menu')),
         action=('Download TTI missions', 'https://throughtheinferno.com/single-player-missions/'))
     yield START, Topic('Getting started',
-        'Select Open mission and choose your TTI Single Player .miz file. Leave the archive intact. The configurator reads its embedded settings. You can explore Documentation even before loading a mission.',
+        'Choose Open MIZ in the lower right of the welcome screen, or press Ctrl+O. Select a TTI Single Player .miz file and leave it intact. You can open a mission immediately, pause the intro or replay it when it ends. From Documentation, choose Mission Overview to return to the welcome screen.',
         (('Check the mission header',
           'Confirm the terrain, version and compatibility message. A test revision can differ from a public release. Unverified means the mission lacks a recognized declaration. Check for updates if the required configurator version is newer.'),
          ('Set the era, then pick a workspace',

@@ -28,6 +28,12 @@ def trim_runtime(data):
     )
     if (data/'PySide6/plugins/tls/qschannelbackend.dll').exists() and (data/'libssl-3.dll').exists():
         optional += ('PySide6/plugins/tls/qopensslbackend.dll','libssl-3-x64.dll','libcrypto-3-x64.dll')
+    # Use Qt's Windows Media Foundation backend for the local H.264 intro.
+    # Keep Qt's FFmpeg backend on builds without the Windows plugin.
+    if (data/'PySide6/plugins/multimedia/windowsmediaplugin.dll').exists():
+        optional += ('PySide6/plugins/multimedia/ffmpegmediaplugin.dll',
+                     'PySide6/avcodec-*.dll', 'PySide6/avformat-*.dll', 'PySide6/avutil-*.dll',
+                     'PySide6/swresample-*.dll', 'PySide6/swscale-*.dll')
     removed = 0
     for pattern in optional:
         for path in data.glob(pattern):
