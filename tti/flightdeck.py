@@ -1,7 +1,7 @@
 """Offline aircraft backgrounds. Images and credits are independent of mission data."""
 from functools import lru_cache
 
-from PySide6.QtCore import QUrl, Qt, QSettings, QTimer, QVariantAnimation
+from PySide6.QtCore import QUrl, Qt, QSettings, QTimer, QVariantAnimation, Signal
 from PySide6.QtGui import QDesktopServices, QColor, QLinearGradient, QPainter, QPixmap
 from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QPushButton, QLabel, QSizePolicy
 from tti.core import ROOT
@@ -62,6 +62,9 @@ class WallpaperImages:
 
 
 class FlightDeck(QWidget):
+    changed = Signal()
+
+
     def __init__(self, settings=None):
         super().__init__()
         self.settings = settings or QSettings('Through The Inferno', 'Mission Configurator')
@@ -148,6 +151,7 @@ class FlightDeck(QWidget):
             b.setVisible(active)
         self.buttons[2].setText('Pause' if self.mode == 'Rotate' else 'Resume')
         self.buttons[3].setText('Hide photos' if active else 'Show photos')
+        self.changed.emit()
         self.update()
 
     def advance(self, step=1):
@@ -157,8 +161,8 @@ class FlightDeck(QWidget):
         if self.mode == 'Paused':
             self.settings.setValue('photo', self.index)
         self.sync()
-        if self.isVisible():
-            self.fade.start()
+        # The home screen also paints this rotation while the editor is hidden.
+        self.fade.start()
 
     def toggle(self):
         self.set_mode('Paused' if self.mode == 'Rotate' else 'Rotate')
@@ -175,7 +179,10 @@ class FlightDeck(QWidget):
 
     def paintEvent(self, event):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor('#0c1725'))
+        self.draw_background(p, self.rect(), self.editing)
+
+    def draw_background(self, p, area, editing=False):
+        p.fillRect(area, QColor('#0c1725'))
         if self.mode == 'Off':
             return
         p.setRenderHint(QPainter.SmoothPixmapTransform)
@@ -183,7 +190,6 @@ class FlightDeck(QWidget):
             image = self.images[i]
             if image.isNull():
                 return
-            area = self.rect().adjusted(220, 0, 0, 0)
             source = wallpaper_frame(PHOTOS[i][0], image)
             size = source.size().scaled(area.size(), Qt.KeepAspectRatioByExpanding)
             rect = image.rect()
@@ -195,14 +201,14 @@ class FlightDeck(QWidget):
             p.setOpacity(self.fade.currentValue())
         draw(self.index)
         p.setOpacity(1.)
-        shade = QLinearGradient(0, 0, 0, self.height())
+        shade = QLinearGradient(0, 0, 0, area.height())
         for pos, opacity in [(0, 215), (.42, 85), (.7, 170), (1, 248)]:
-            shade.setColorAt(pos, QColor(4, 15, 30, 210 if self.editing else opacity))
-        p.fillRect(self.rect(), shade)
-        edge = QLinearGradient(220, 0, self.width() * .73, 0)
+            shade.setColorAt(pos, QColor(4, 15, 30, 210 if editing else opacity))
+        p.fillRect(area, shade)
+        edge = QLinearGradient(0, 0, area.width() * .65, 0)
         edge.setColorAt(0, QColor(5, 16, 30, 185))
         edge.setColorAt(1, Qt.transparent)
-        p.fillRect(self.rect(), edge)
+        p.fillRect(area, edge)
 
 THEME = """
 QWidget {background:transparent;color:#e9f1fb;font-family:"Inter","Segoe UI","Arial";font-size:14px;}

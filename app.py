@@ -901,7 +901,8 @@ class Window(QMainWindow):
         self.download.setVisible(self.model is None)
         self.reset_all.setVisible(self.model is not None)
         if self.model is None and i != 1:
-            self.deck.timer.stop()
+            if not self.welcome.finished:
+                self.deck.timer.stop()
             self.welcome.pending.setText(f'Open a MIZ to use {self.nav.item(i).text()}' if i else '')
             self.welcome.pending.setVisible(i != 0)
             self.screens.setCurrentWidget(self.welcome)

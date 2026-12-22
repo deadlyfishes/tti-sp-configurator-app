@@ -1,7 +1,7 @@
-"""Pre-mission home. The editor and its wallpaper rotation stay independent."""
-from PySide6.QtCore import Qt, QTimer, QUrl, QSize, QRect
-from PySide6.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixmap, QShortcut
-from PySide6.QtWidgets import QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout
+"""Play the intro once, then share the editor’s photo rotation."""
+from PySide6.QtCore import Qt, QTimer, QUrl, QSize, QRect, QVariantAnimation, QEasingCurve
+from PySide6.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixmap, QShortcut, QRegion
+from PySide6.QtWidgets import QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout, QSizePolicy
 from tti.compatibility import VERSION
 from tti.core import ROOT
 
@@ -49,6 +49,14 @@ class Welcome(QWidget):
         self.player = None
         self.sink = None
         self.finished = False
+        self.deck = window.deck
+        self.dissolve = QVariantAnimation(self)
+        self.dissolve.setDuration(1500)
+        self.dissolve.setStartValue(1.)
+        self.dissolve.setEndValue(0.)
+        self.dissolve.setEasingCurve(QEasingCurve.InOutSine)
+        self.dissolve.valueChanged.connect(lambda _: self.update())
+        self.dissolve.finished.connect(self.show_photos)
         self.autoplay = QTimer(self, singleShot=True, interval=100)
         self.autoplay.timeout.connect(self.play)
         layout = QVBoxLayout(self)
@@ -56,6 +64,24 @@ class Welcome(QWidget):
         top, bottom = QHBoxLayout(), QHBoxLayout()
         layout.addLayout(top)
         layout.addStretch()
+        self.photos = QWidget()
+        self.photos.hide()
+        photo_bar = QHBoxLayout(self.photos)
+        photo_bar.setContentsMargins(0, 0, 0, 6)
+        self.photo_buttons = []
+        for source in self.deck.buttons:
+            control = QPushButton(objectName='photoControl')
+            control.setCursor(Qt.PointingHandCursor)
+            control.clicked.connect(source.click)
+            photo_bar.addWidget(control)
+            self.photo_buttons.append(control)
+        self.credit = QLabel()
+        self.credit.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.credit.setStyleSheet('color:#dce6ef; font-size:12px;')
+        photo_bar.addWidget(self.credit, 1)
+        layout.addWidget(self.photos)
+        self.deck.changed.connect(self.sync_photos)
+        self.deck.fade.valueChanged.connect(self.repaint_photo)
         layout.addLayout(bottom)
         caption = QLabel('MISSION CONFIGURATOR')
         caption.setStyleSheet('font-weight:700; font-size:13px; letter-spacing:1.1px;')
@@ -109,16 +135,19 @@ class Welcome(QWidget):
     def showEvent(self, event):
         super().showEvent(event)
         self.open_miz.setFocus()
-        if not self.finished and self.player is None:
+        if self.finished:
+            self.show_photos()
+        elif self.player is None:
             self.autoplay.start()
 
     def hideEvent(self, event):
         self.autoplay.stop()
-        if self.player is not None:
-            self.release()
+        self.release()
         super().hideEvent(event)
 
-    def release(self):
+    def release(self, fade=False):
+        self.autoplay.stop()
+        self.dissolve.stop()
         self.finished = True
         if self.player is not None:
             self.sink.videoFrameChanged.disconnect(self.present)
@@ -127,30 +156,60 @@ class Welcome(QWidget):
             self.player.setSource(QUrl())
             self.player.deleteLater()
             self.player = self.sink = None
-        self.frame = QImage()
         self.set_control('replay')
+        if fade and self.isVisible() and not self.frame.isNull():
+            self.dissolve.start()
+        else:
+            self.frame = QImage()
         self.update()
 
+    def repaint_photo(self, _):
+        if self.finished and self.isVisible():
+            self.update()
+
+    def sync_photos(self):
+        for button, source in zip(self.photo_buttons, self.deck.buttons):
+            button.setText(source.text())
+            button.setVisible(not source.isHidden())
+        self.credit.setText(self.deck.caption.text())
+        self.credit.setToolTip(self.deck.caption.toolTip())
+        self.update()
+
+    def show_photos(self):
+        self.frame = QImage()
+        self.finished = True
+        self.sync_photos()
+        self.photos.show()
+        if self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
+            self.deck.timer.start()
+
+    def fallback(self):
+        self.release()
+        self.motion.hide()
+        self.show_photos()
+
     def play(self):
-        if not self.isVisible():
+        if not self.isVisible() or self.player is not None:
             return
+        self.dissolve.stop()
+        self.deck.timer.stop()
+        self.deck.fade.stop()
+        self.photos.hide()
+        self.frame = QImage()
         video = MEDIA / 'tti.mp4'
         try:
             from PySide6.QtMultimedia import QMediaPlayer, QVideoSink
         except ImportError:
-            self.motion.hide()
-            return
+            return self.fallback()
         if not video.is_file():
-            self.motion.hide()
-            return
+            return self.fallback()
         self.finished = False
         self.set_control('pause')
         self.player = QMediaPlayer(self)
         if not self.player.isAvailable():
             self.player.deleteLater()
             self.player = None
-            self.motion.hide()
-            return
+            return self.fallback()
         self.sink = QVideoSink(self.player)
         self.sink.videoFrameChanged.connect(self.present)
         self.player.mediaStatusChanged.connect(self.status, Qt.QueuedConnection)
@@ -163,10 +222,12 @@ class Welcome(QWidget):
         if self.player is None or self.sender() != self.player:
             return
         state = self.player.MediaStatus
-        if status in (state.InvalidMedia, state.EndOfMedia):
-            self.release()
-            if status == state.InvalidMedia:
-                self.motion.hide()
+        if status == state.InvalidMedia:
+            self.fallback()
+        elif status == state.EndOfMedia:
+            self.release(fade=True)
+            if self.frame.isNull():
+                self.show_photos()
 
     def toggle(self):
         if self.player is None:
@@ -188,15 +249,25 @@ class Welcome(QWidget):
 
     def paintEvent(self, event):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor('#09090c'))
+        if self.finished:
+            self.deck.draw_background(p, self.rect())
+            if self.frame.isNull():
+                return
+            p.setOpacity(self.dissolve.currentValue())
         image = self.poster if self.frame.isNull() else self.frame
         if not image.isNull():
             # Preserve the left-aligned title even on narrow windows.
             width = min(self.width(), round(self.height() * 2.5))
             bounds = QRect(0, 0, width, round(width * image.height() / image.width()))
             bounds.moveCenter(self.rect().center())
+            # Fade the letterbox bars with the title, without dimming the photo twice.
+            p.setClipRegion(QRegion(self.rect()).subtracted(QRegion(bounds)))
+            p.fillRect(self.rect(), QColor('#09090c'))
+            p.setClipping(False)
             p.setRenderHint(QPainter.SmoothPixmapTransform)
             p.drawImage(bounds, image)
+        else:
+            p.fillRect(self.rect(), QColor('#09090c'))
         shade = QLinearGradient(0, 0, 0, self.height())
         for stop, alpha in ((0,235),(.13,130),(.27,0),(.71,0),(.9,136),(1,247)):
             shade.setColorAt(stop, QColor(5, 6, 10, alpha))

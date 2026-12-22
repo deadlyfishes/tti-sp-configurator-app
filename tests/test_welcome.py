@@ -56,7 +56,8 @@ class WelcomeTests(unittest.TestCase):
         self.assertTrue(w.nav.view.isVisible() and w.badge.isVisible())
         self.assertTrue(w.download.isVisible() and w.open_button.isVisible())
         self.assertFalse(w.reset_all.isVisible())
-        self.assertTrue(all(b.y() > home.height() // 2 for b in home.findChildren(QPushButton)))
+        self.assertTrue(all(b.mapTo(home, b.rect().center()).y() > home.height() // 2
+                            for b in home.findChildren(QPushButton) if b.isVisible()))
         for page in w.nav.order[2:]:
             w.nav.setCurrentRow(page)
             self.assertTrue(home.isVisible())
@@ -69,6 +70,49 @@ class WelcomeTests(unittest.TestCase):
         self.assertTrue(w.reset_all.isVisible())
         self.assertFalse(w.download.isVisible())
         self.assertEqual(w.nav.currentRow(), 2)
+
+    def test_fade_into_shared_rotation(self):
+        home, w = self.home, self.window
+        w.deck.mode = 'Rotate'
+        home.frame = home.poster
+        home.release(fade=True)
+        self.assertFalse(home.frame.isNull())
+        self.assertFalse(w.deck.timer.isActive())
+        home.dissolve.setCurrentTime(home.dissolve.duration())
+        self.app.processEvents()
+        self.assertTrue(home.frame.isNull())
+        self.assertTrue(home.photos.isVisible() and home.open_miz.isVisible())
+        self.assertTrue(w.deck.timer.isActive())
+        self.assertEqual(w.deck.timer.interval(), 45000)
+        first = w.deck.index
+        w.deck.timer.timeout.emit()
+        self.assertNotEqual(w.deck.index, first)
+        self.assertEqual(home.credit.text(), w.deck.caption.text())
+        w.nav.setCurrentRow(3)
+        self.assertTrue(w.deck.timer.isActive())
+        photo = w.deck.index
+        w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
+        self.assertTrue(w.deck.controls.isVisible())
+        self.assertFalse(home.isVisible())
+        self.assertEqual(w.deck.index, photo)
+
+    def test_photo_preferences_and_cancel_fade(self):
+        home, w = self.home, self.window
+        for mode in ('Paused', 'Off'):
+            w.deck.mode = mode
+            w.deck.sync()
+            home.frame = home.poster
+            home.release(fade=True)
+            home.dissolve.setCurrentTime(home.dissolve.duration())
+            self.assertFalse(w.deck.timer.isActive())
+            self.assertEqual(home.photo_buttons[3].text(), w.deck.buttons[3].text())
+            self.assertEqual(home.photo_buttons[0].isVisible(), mode == 'Paused')
+        home.frame = home.poster
+        home.release(fade=True)
+        w.nav.setCurrentRow(1)
+        self.assertTrue(w.doc.isVisible())
+        self.assertTrue(home.frame.isNull())
+        self.assertEqual(home.dissolve.state().name, 'Stopped')
 
     def test_navigation_and_offline_fallback(self):
         home, w = self.home, self.window
@@ -85,5 +129,6 @@ class WelcomeTests(unittest.TestCase):
             home.autoplay.stop()
             home.play()
         self.assertFalse(home.motion.isVisible())
+        self.assertTrue(home.photos.isVisible())
         self.assertTrue(home.open_miz.isVisible())
         self.assertFalse(home.poster.isNull())
