@@ -65,7 +65,7 @@ def chapters(model):
                     (7, 'dcs-editor', 'Mission Editor • Flight menu')),
         action=('Download TTI missions', 'https://throughtheinferno.com/single-player-missions/'))
     yield START, Topic('Getting started',
-        'Choose Open MIZ in the lower right of the welcome screen, or press Ctrl+O. Select a TTI Single Player .miz file and leave it intact. You can open a mission immediately, pause the intro or replay it when it ends. From Documentation, choose Mission Overview to return to the welcome screen.',
+        'Use Download missions in the sidebar to get a TTI Single Player .miz file. Choose Open MIZ at the lower right, Open mission in the sidebar or Ctrl+O. You can select a workspace before opening the file to go straight there. Documentation works without a mission. Choose Mission Overview to return to the intro.',
         (('Check the mission header',
           'Confirm the terrain, version and compatibility message. A test revision can differ from a public release. Unverified means the mission lacks a recognized declaration. Check for updates if the required configurator version is newer.'),
          ('Set the era, then pick a workspace',

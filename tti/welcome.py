@@ -8,9 +8,6 @@ from tti.core import ROOT
 MEDIA = ROOT / 'assets' / 'intro'
 MISSIONS = 'https://throughtheinferno.com/single-player-missions/'
 ICONS = {
-    'download': 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
-    'guide': 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
-    'update': 'M4 10a8 8 0 0 1 14-3l2 2m0-6v6h-6M20 14a8 8 0 0 1-14 3l-2-2m0 6v-6h6',
     'folder': 'M2 16V5q0-1 1-1h6l3 3h7q1 0 1 1v2M2 19l3-9h17l-3 9Z',
     'pause': 'M8 5v14M16 5v14',
     'play': 'M6 4l13 8-13 8Z',
@@ -38,7 +35,7 @@ class Welcome(QWidget):
         self.setStyleSheet("""
             #welcome QLabel {background:transparent;}
             #welcome QPushButton {background:transparent;color:#eeeef1;font-size:13px;
-                font-weight:600;padding:9px 10px;border:1px solid transparent;border-radius:6px;}
+                font-weight:600;padding:9px 7px;border:1px solid transparent;border-radius:6px;}
             #welcome QPushButton:hover,#welcome QPushButton:focus {background:rgba(255,255,255,27);color:white;border-color:#bb8c52;}
             #welcome QPushButton#motion {border:1px solid #827977;border-radius:19px;padding:0;}
             #welcome QPushButton#motion:hover,#welcome QPushButton#motion:focus {border-color:#ffb443;}
@@ -60,11 +57,6 @@ class Welcome(QWidget):
         layout.addLayout(top)
         layout.addStretch()
         layout.addLayout(bottom)
-        self.brand = QLabel()
-        self.brand.setAccessibleName('Through The Inferno')
-        self.brand.setPixmap(QPixmap(str(ROOT / 'assets/brand/jet.webp')).scaledToWidth(114, Qt.SmoothTransformation))
-        top.addWidget(self.brand)
-        top.addSpacing(10)
         caption = QLabel('MISSION CONFIGURATOR')
         caption.setStyleSheet('font-weight:700; font-size:13px; letter-spacing:1.1px;')
         top.addWidget(caption)
@@ -72,6 +64,9 @@ class Welcome(QWidget):
         version.setStyleSheet('color:#ffbd59; font-size:12px;')
         top.addWidget(version)
         top.addStretch()
+        self.pending = QLabel()
+        self.pending.setStyleSheet('color:#ffcd7c; font-size:13px; font-weight:600;')
+        top.addWidget(self.pending)
 
         def button(row, name, label, action, style=''):
             widget = QPushButton(label, objectName=style)
@@ -83,9 +78,6 @@ class Welcome(QWidget):
             return widget
 
         deck = window.deck
-        self.download = button(top, 'download', 'Download missions', lambda: deck.open_link(MISSIONS))
-        self.help = button(top, 'guide', 'Documentation', lambda: window.nav.setCurrentRow(1))
-        button(top, 'update', 'Check for updates', window.updates)
         self.motion = button(bottom, 'pause', '', self.toggle, 'motion')
         self.motion.setFixedSize(38, 38)
         self.set_control('pause')

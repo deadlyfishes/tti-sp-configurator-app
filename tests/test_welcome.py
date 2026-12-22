@@ -50,12 +50,32 @@ class WelcomeTests(unittest.TestCase):
         self.app.processEvents()
         self.assertTrue(w.welcome.open_miz.isVisible())
 
+    def test_sidebar_before_open(self):
+        from PySide6.QtWidgets import QPushButton
+        home, w = self.home, self.window
+        self.assertTrue(w.nav.view.isVisible() and w.badge.isVisible())
+        self.assertTrue(w.download.isVisible() and w.open_button.isVisible())
+        self.assertFalse(w.reset_all.isVisible())
+        self.assertTrue(all(b.y() > home.height() // 2 for b in home.findChildren(QPushButton)))
+        for page in w.nav.order[2:]:
+            w.nav.setCurrentRow(page)
+            self.assertTrue(home.isVisible())
+            self.assertIn(w.nav.item(page).text(), home.pending.text())
+        w.nav.setCurrentRow(2)
+        miz = next((ROOT / 'tests/fixtures').glob('*.miz'))
+        with patch('app.QFileDialog.getOpenFileName', return_value=(str(miz), '')):
+            w.open_button.click()
+        self.assertTrue(w.table_page.isVisible())
+        self.assertTrue(w.reset_all.isVisible())
+        self.assertFalse(w.download.isVisible())
+        self.assertEqual(w.nav.currentRow(), 2)
+
     def test_navigation_and_offline_fallback(self):
         home, w = self.home, self.window
         with patch.object(w.deck, 'open_link') as browser:
-            home.download.click()
+            w.download.click()
             browser.assert_called_once_with(MISSIONS)
-        home.help.click()
+        w.nav.setCurrentRow(1)
         self.assertTrue(w.doc.isVisible())
         w.nav.setCurrentRow(0)
         with patch('tti.welcome.MEDIA', ROOT/'missing-video'):

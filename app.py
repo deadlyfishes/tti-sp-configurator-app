@@ -204,13 +204,11 @@ class Window(QMainWindow):
         self.selected_unit = None
         self.__dict__.pop('roster_source', None)
         self.deck=FlightDeck()
-        from tti.welcome import Welcome
+        from tti.welcome import Welcome, MISSIONS
         self.welcome = Welcome(self)
-        self.screens = QStackedWidget()
-        self.screens.addWidget(self.welcome)
-        self.screens.addWidget(self.deck)
-        self.setCentralWidget(self.screens)
-        layout=QHBoxLayout(self.deck)
+        shell = QWidget()
+        self.setCentralWidget(shell)
+        layout=QHBoxLayout(shell)
         layout.setContentsMargins(0,0,0,0)
         layout.setSpacing(0)
         rail=QFrame()
@@ -229,10 +227,10 @@ class Window(QMainWindow):
         updates.setObjectName('photoControl')
         updates.clicked.connect(self.updates)
         side.addWidget(updates)
-        launch=QPushButton('Open mission…')
+        self.open_button = launch = QPushButton('Open mission…')
         launch.setObjectName('primary')
         shadow(launch, 12)
-        launch.clicked.connect(self.open)
+        launch.clicked.connect(self.welcome.choose_mission)
         side.addWidget(launch)
         side.addSpacing(10)
         side.addWidget(label('WORKSPACE','kicker'))
@@ -253,11 +251,20 @@ class Window(QMainWindow):
         menu.addAction('Open AI livery Lua…',lambda: self.standalone_liveries(True))
         data.setMenu(menu)
         side.addWidget(data)
-        reset=QPushButton('Reset all edits')
-        reset.clicked.connect(self.reset)
-        side.addWidget(reset)
-        main=QVBoxLayout()
-        layout.addLayout(main,1)
+        self.download = QPushButton('Download missions')
+        self.download.setToolTip(MISSIONS)
+        self.download.clicked.connect(lambda: self.deck.open_link(MISSIONS))
+        side.addWidget(self.download)
+        self.reset_all = QPushButton('Reset all edits')
+        self.reset_all.clicked.connect(self.reset)
+        side.addWidget(self.reset_all)
+
+        # Keep the same navigation rail while switching only the right pane.
+        self.screens = WorkspaceStack()
+        self.screens.addWidget(self.welcome)
+        self.screens.addWidget(self.deck)
+        layout.addWidget(self.screens, 1)
+        main=QVBoxLayout(self.deck)
         main.setContentsMargins(24,18,24,14)
         main.setSpacing(10)
         header=QFrame(); header.setObjectName('missionHeader'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
@@ -563,6 +570,7 @@ class Window(QMainWindow):
         self.statusBar().showMessage('Mission unloaded', 3500)
 
     def import_path(self,p):
+        destination = self.nav.currentRow() if self.model is None and self.nav.currentRow() > 1 else 0
         m=Mission(p)
         if self.ai_panel.reference:
             self.ai_panel.reference.close()
@@ -574,8 +582,12 @@ class Window(QMainWindow):
         self.welcome.release()
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.overview_tabs.setCurrentIndex(0)
-        self.nav.setCurrentRow(0); self.page(0)
-        self.player_types.clear()
+        with QSignalBlocker(self.player_types):
+            self.player_types.clear()
+        if self.nav.currentRow() == destination:
+            self.page(destination)
+        else:
+            self.nav.setCurrentRow(destination)
     def updates(self):
         from tti.update_ui import show_updates
         show_updates(self)
@@ -886,11 +898,17 @@ class Window(QMainWindow):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
         if i<0:return
-        home = i == 0 and self.model is None
-        self.screens.setCurrentWidget(self.welcome if home else self.deck)
-        if home:
+        self.download.setVisible(self.model is None)
+        self.reset_all.setVisible(self.model is not None)
+        if self.model is None and i != 1:
             self.deck.timer.stop()
-        elif self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
+            self.actions_bar.hide()
+            self.welcome.pending.setText(f'Open a MIZ to use {self.nav.item(i).text()}' if i else '')
+            self.welcome.pending.setVisible(i != 0)
+            self.screens.setCurrentWidget(self.welcome)
+            return
+        self.screens.setCurrentWidget(self.deck)
+        if self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
             self.deck.timer.start()
         self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
         self.deck.update()
