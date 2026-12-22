@@ -55,6 +55,8 @@ class TestOptions(unittest.TestCase):
         a=QApplication.instance() or QApplication([])
         a.setStyleSheet(STYLE)
         w=Window()
+        w.deck.mode = 'Rotate'
+        w.deck.sync()
         w.show()
         w.import_path(SAMPLE)
         w.nav.setCurrentRow(11)
@@ -87,6 +89,6 @@ class TestOptions(unittest.TestCase):
         d=BandDialog(w,snapshot(w.model,w.pack)[1])
         d.grab()
         d.close()
-        self.assertLess(w.deck.buttons[0].x(),w.deck.caption.x())
+        self.assertLess(w.deck.caption.geometry().bottom(), w.deck.buttons[0].y())
         self.assertTrue(w.deck.support.isVisible())
         w.close()

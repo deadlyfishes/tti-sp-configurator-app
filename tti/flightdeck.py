@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from PySide6.QtCore import QUrl, Qt, QSettings, QTimer, QVariantAnimation, Signal
 from PySide6.QtGui import QDesktopServices, QColor, QLinearGradient, QPainter, QPixmap
-from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QPushButton, QLabel, QSizePolicy
+from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QSizePolicy
 from tti.core import ROOT
 
 PHOTOS = (
@@ -61,6 +61,46 @@ class WallpaperImages:
         return self.load(PHOTOS[index][0])
 
 
+class PhotoCredit(QLabel):
+    """Keep the full credit available in the tooltip on narrow windows."""
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        text = self.fontMetrics().elidedText(self.text(), Qt.ElideRight, self.width())
+        painter.drawText(self.rect(), Qt.AlignLeft | Qt.AlignVCenter, text)
+
+
+class PhotoStrip(QWidget):
+    """Shared compact photo controls for the home screen and editor."""
+
+    def __init__(self, actions):
+        super().__init__()
+        self.setStyleSheet("""
+            QLabel#credit {color:#c5d7e8; font-size:12px;}
+            QPushButton {background:rgba(10,24,40,145); color:#afc7dc; font-size:11px;
+                font-weight:500; border:1px solid #344c62; border-radius:4px; padding:2px 6px;}
+            QPushButton:hover, QPushButton:focus {background:#213e58; color:white; border-color:#73cfff;}
+            QPushButton:pressed {background:#102337;}
+        """)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(3)
+        self.caption = PhotoCredit(objectName='credit')
+        self.caption.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        layout.addWidget(self.caption)
+        row = QHBoxLayout()
+        row.setSpacing(4)
+        layout.addLayout(row)
+        self.buttons = []
+        for title, callback in actions:
+            button = QPushButton(title)
+            button.setCursor(Qt.PointingHandCursor)
+            button.clicked.connect(lambda _, fn=callback: fn())
+            row.addWidget(button)
+            self.buttons.append(button)
+        row.addStretch()
+
+
 class FlightDeck(QWidget):
     changed = Signal()
 
@@ -82,22 +122,12 @@ class FlightDeck(QWidget):
         self.editing = False
         self.controls = QWidget()
         bar = QHBoxLayout(self.controls)
-        bar.setContentsMargins(0, 4, 0, 0)
-        self.caption = QLabel()
-        self.caption.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        # A wrapped caption changes the height-for-width of the entire window
-        # when a workspace expands or collapses. Keep the photo bar on one line.
-        self.caption.setWordWrap(False)
-        self.caption.setObjectName('credit')
-        for title, callback in [('Previous', lambda: self.advance(-1)), ('Next', self.advance),
-                                ('Pause', self.toggle), ('Hide photos', self.hide_photos)]:
-            button = QPushButton(title)
-            button.setObjectName('photoControl')
-            button.clicked.connect(lambda _, fn=callback: fn())
-            bar.addWidget(button)
-        self.buttons = self.controls.findChildren(QPushButton)
-        bar.addWidget(self.caption, 1)
-        bar.addSpacing(10)
+        bar.setContentsMargins(0, 0, 0, 0)
+        strip = PhotoStrip([('Previous', lambda: self.advance(-1)), ('Next', self.advance),
+                            ('Pause', self.toggle), ('Hide photos', self.hide_photos)])
+        self.buttons, self.caption = strip.buttons, strip.caption
+        strip.setContentsMargins(8, 0, 0, 0)
+        bar.addWidget(strip, 1, Qt.AlignVCenter)
         self.links = []
         for text, url in [('Join Discord', 'https://discord.gg/throughtheinferno'),
                           ('TTI Website', 'https://throughtheinferno.com/')]:
@@ -145,6 +175,7 @@ class FlightDeck(QWidget):
         _, source, subject, author = PHOTOS[self.index]
         credit = f'{source}  /  {subject}  •  {author}'
         caption = f'{subject}  •  {author}' if author == 'Eagle Dynamics' else credit
+        self.caption.setVisible(active)
         self.caption.setText(caption if active else '')
         self.caption.setToolTip(credit if active else '')
         for b in self.buttons[:3]:
@@ -237,6 +268,9 @@ QPushButton#primary:pressed {background:#37abe8;}
 QPushButton#primary:disabled {background:#2a4056;border-color:#42576b;color:#a4b8ce;}
 QPushButton#photoControl {font-size:12px;padding:6px 9px;background:rgba(10,24,40,210);border-color:#3c526a;}
 QPushButton#photoControl:hover {background:#244465;}
+QPushButton#missions {color:#a5e5ff; background:#143954; border-color:#397ea5; font-size:13px; padding:8px 12px;}
+QPushButton#missions:hover,QPushButton#missions:focus {background:#205578; color:white; border-color:#89d9ff;}
+QPushButton#missions:pressed {background:#102f46;}
 QPushButton:disabled,QComboBox:disabled {color:#94a9be;}
 QMenu {border:1px solid #3b536c;padding:4px;}
 QMenu::item {padding:8px 20px;border-radius:4px;}

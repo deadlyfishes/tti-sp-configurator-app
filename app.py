@@ -204,7 +204,7 @@ class Window(QMainWindow):
         self.selected_unit = None
         self.__dict__.pop('roster_source', None)
         self.deck=FlightDeck()
-        from tti.welcome import Welcome, MISSIONS
+        from tti.welcome import Welcome, MISSIONS, symbol
         self.welcome = Welcome(self)
         shell = QWidget()
         self.setCentralWidget(shell)
@@ -251,9 +251,17 @@ class Window(QMainWindow):
         menu.addAction('Open AI livery Lua…',lambda: self.standalone_liveries(True))
         data.setMenu(menu)
         side.addWidget(data)
-        self.download = QPushButton('Download missions')
-        self.download.setToolTip(MISSIONS)
-        self.download.clicked.connect(lambda: self.deck.open_link(MISSIONS))
+
+        def mission_download():
+            button = QPushButton(symbol('download', '#a5e5ff'), 'Download TTI missions', objectName='missions')
+            button.setCursor(Qt.PointingHandCursor)
+            button.setToolTip(MISSIONS)
+            button.clicked.connect(lambda: self.deck.open_link(MISSIONS))
+            return button
+
+        self.download = mission_download()
+        self.footer_download = mission_download()
+        self.deck.controls.layout().insertWidget(0, self.footer_download)
         side.addWidget(self.download)
         self.reset_all = QPushButton('Reset all edits')
         self.reset_all.clicked.connect(self.reset)
@@ -899,6 +907,7 @@ class Window(QMainWindow):
     def page(self,i,reset=True):
         if i<0:return
         self.download.setVisible(self.model is None)
+        self.footer_download.setVisible(self.model is not None)
         self.reset_all.setVisible(self.model is not None)
         if self.model is None and i != 1:
             if not self.welcome.finished:

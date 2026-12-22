@@ -71,6 +71,29 @@ class WelcomeTests(unittest.TestCase):
         self.assertFalse(w.download.isVisible())
         self.assertEqual(w.nav.currentRow(), 2)
 
+    def test_download_available_before_and_after_open(self):
+        w = self.window
+        with patch.object(w.deck, 'open_link') as open_link:
+            w.nav.setCurrentRow(1)
+            self.assertTrue(w.download.isVisible())
+            self.assertFalse(w.footer_download.isVisible())
+            w.download.click()
+            open_link.assert_called_once_with(MISSIONS)
+            open_link.reset_mock()
+            w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
+            w.deck.mode = 'Off'
+            w.deck.sync()
+            self.app.processEvents()
+            self.assertFalse(w.download.isVisible())
+            self.assertTrue(w.footer_download.isVisible())
+            self.assertLess(w.footer_download.geometry().right(), w.deck.caption.parentWidget().x())
+            w.footer_download.click()
+            open_link.assert_called_once_with(MISSIONS)
+            w.unload_mission()
+            self.app.processEvents()
+            self.assertTrue(w.download.isVisible())
+            self.assertFalse(w.footer_download.isVisible())
+
     def test_fade_into_shared_rotation(self):
         home, w = self.home, self.window
         w.deck.mode = 'Rotate'

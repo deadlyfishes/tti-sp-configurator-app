@@ -1,13 +1,15 @@
 """Play the intro once, then share the editor’s photo rotation."""
 from PySide6.QtCore import Qt, QTimer, QUrl, QSize, QRect, QVariantAnimation, QEasingCurve
 from PySide6.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixmap, QShortcut, QRegion
-from PySide6.QtWidgets import QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout, QSizePolicy
+from PySide6.QtWidgets import QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout
 from tti.compatibility import VERSION
 from tti.core import ROOT
+from tti.flightdeck import PhotoStrip
 
 MEDIA = ROOT / 'assets' / 'intro'
 MISSIONS = 'https://throughtheinferno.com/single-player-missions/'
 ICONS = {
+    'download': 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
     'folder': 'M2 16V5q0-1 1-1h6l3 3h7q1 0 1 1v2M2 19l3-9h17l-3 9Z',
     'pause': 'M8 5v14M16 5v14',
     'play': 'M6 4l13 8-13 8Z',
@@ -64,21 +66,9 @@ class Welcome(QWidget):
         top, bottom = QHBoxLayout(), QHBoxLayout()
         layout.addLayout(top)
         layout.addStretch()
-        self.photos = QWidget()
+        self.photos = PhotoStrip((source.text(), source.click) for source in self.deck.buttons)
         self.photos.hide()
-        photo_bar = QHBoxLayout(self.photos)
-        photo_bar.setContentsMargins(0, 0, 0, 6)
-        self.photo_buttons = []
-        for source in self.deck.buttons:
-            control = QPushButton(objectName='photoControl')
-            control.setCursor(Qt.PointingHandCursor)
-            control.clicked.connect(source.click)
-            photo_bar.addWidget(control)
-            self.photo_buttons.append(control)
-        self.credit = QLabel()
-        self.credit.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.credit.setStyleSheet('color:#dce6ef; font-size:12px;')
-        photo_bar.addWidget(self.credit, 1)
+        self.photo_buttons, self.credit = self.photos.buttons, self.photos.caption
         layout.addWidget(self.photos)
         self.deck.changed.connect(self.sync_photos)
         self.deck.fade.valueChanged.connect(self.repaint_photo)
@@ -171,6 +161,7 @@ class Welcome(QWidget):
         for button, source in zip(self.photo_buttons, self.deck.buttons):
             button.setText(source.text())
             button.setVisible(not source.isHidden())
+        self.credit.setVisible(not self.deck.caption.isHidden())
         self.credit.setText(self.deck.caption.text())
         self.credit.setToolTip(self.deck.caption.toolTip())
         self.update()
