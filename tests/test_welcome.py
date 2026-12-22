@@ -75,8 +75,11 @@ class WelcomeTests(unittest.TestCase):
         with patch.object(w.deck, 'open_link') as browser:
             w.download.click()
             browser.assert_called_once_with(MISSIONS)
+        initial_size = w.size()
         w.nav.setCurrentRow(1)
+        self.app.processEvents()
         self.assertTrue(w.doc.isVisible())
+        self.assertEqual(w.size(), initial_size)
         w.nav.setCurrentRow(0)
         with patch('tti.welcome.MEDIA', ROOT/'missing-video'):
             home.autoplay.stop()

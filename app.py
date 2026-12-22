@@ -902,14 +902,16 @@ class Window(QMainWindow):
         self.reset_all.setVisible(self.model is not None)
         if self.model is None and i != 1:
             self.deck.timer.stop()
-            self.actions_bar.hide()
             self.welcome.pending.setText(f'Open a MIZ to use {self.nav.item(i).text()}' if i else '')
             self.welcome.pending.setVisible(i != 0)
             self.screens.setCurrentWidget(self.welcome)
-            return
-        self.screens.setCurrentWidget(self.deck)
-        if self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
-            self.deck.timer.start()
+            # Lay out the hidden editor with only its overview controls.
+            # Showing every toolbar on first use would force a wider window.
+            i = 0
+        else:
+            self.screens.setCurrentWidget(self.deck)
+            if self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
+                self.deck.timer.start()
         self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
         self.deck.update()
         self.header.setVisible(bool(self.model))
