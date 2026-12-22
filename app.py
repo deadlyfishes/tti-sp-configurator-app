@@ -254,8 +254,13 @@ class Window(QMainWindow):
 
         self.download = MissionDownload(self.deck)
         self.footer_download = MissionDownload(self.deck)
+        self.footer_download.setIconSize(QSize(14, 14))
         self.footer_download.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
-        self.deck.controls.layout().insertWidget(0, self.footer_download)
+        footer = self.deck.controls.layout()
+        discord = self.deck.links[0]
+        footer.insertWidget(footer.indexOf(discord), self.footer_download)
+        QWidget.setTabOrder(self.deck.buttons[-1], self.footer_download)
+        QWidget.setTabOrder(self.footer_download, discord)
         side.addWidget(self.download)
         self.reset_all = QPushButton('Reset all edits')
         self.reset_all.clicked.connect(self.reset)

@@ -120,13 +120,13 @@ class FlightDeck(QWidget):
         self.fade.valueChanged.connect(lambda _: self.update())
         self.previous = self.index
         self.editing = False
-        self.controls = QWidget()
+        self.controls = QWidget(objectName='editorFooter')
         bar = QHBoxLayout(self.controls)
         bar.setContentsMargins(0, 0, 0, 0)
         strip = PhotoStrip([('Previous', lambda: self.advance(-1)), ('Next', self.advance),
                             ('Pause', self.toggle), ('Hide photos', self.hide_photos)])
         self.buttons, self.caption = strip.buttons, strip.caption
-        strip.setContentsMargins(8, 0, 0, 0)
+        strip.setContentsMargins(0, 0, 8, 0)
         bar.addWidget(strip, 1, Qt.AlignVCenter)
         self.links = []
         for text, url in [('Join Discord', 'https://discord.gg/throughtheinferno'),
@@ -269,6 +269,7 @@ QPushButton#primary:disabled {background:#2a4056;border-color:#42576b;color:#a4b
 QPushButton#photoControl {font-size:12px;padding:6px 9px;background:rgba(10,24,40,210);border-color:#3c526a;}
 QPushButton#photoControl:hover {background:#244465;}
 QPushButton#missions {color:#a5e5ff; background:#143954; border-color:#397ea5; font-size:13px; padding:8px 6px;}
+#editorFooter QPushButton#missions {font-size:12px; padding:6px 9px;}
 QPushButton#missions:hover,QPushButton#missions:focus {background:#205578; color:white; border-color:#89d9ff;}
 QPushButton#missions:pressed {background:#102f46;}
 QPushButton:disabled,QComboBox:disabled {color:#94a9be;}
