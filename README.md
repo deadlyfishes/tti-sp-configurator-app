@@ -8,6 +8,12 @@
 
 [Join Discord](https://discord.gg/throughtheinferno) · [Ko-fi (one-time support)](https://ko-fi.com/throughtheinferno) · [Patreon (monthly support)](https://www.patreon.com/throughtheinferno) · [Quick start (PDF)](README.pdf)
 
+> **Windows SmartScreen**
+>
+> The launcher and configurator are currently unsigned. If Windows shows **“Windows protected your PC”** for an unrecognized app, select **More info** to check the filename. Choose **Run anyway** only if the option appears and you trust the download from [official TTI releases](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest). If Defender identifies a specific threat, stop and leave the file quarantined.
+>
+> **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
+
 ## Inside the configurator
 
 Select a screenshot to enlarge it, or jump to [installation](#install-and-run), [your first mission](#your-first-mission) or the [workspace guide](#workspace-guide).
@@ -45,7 +51,9 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 
 ### Portable ZIP
 
-Select **Download portable ZIP** in the launcher or open the latest release above. Under **Assets**, download the file ending in `-Windows.zip`. The GitHub source archives are for developers. Right-click the Windows ZIP, select **Extract All** into a fresh writable folder, then run **TTI-Mission-Configurator.exe**. Leave **README.pdf** and **tti_configurator_data** beside the EXE.
+1. Open the [latest GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest). Under **Assets**, download the file ending in `-Windows.zip`. The **Source code** archives are for developers.
+2. Right-click the ZIP and choose **Extract All**. Pick a new folder where you have write access. You can review the extracted files and scan the folder with your antivirus before opening the app.
+3. Run **TTI-Mission-Configurator.exe** directly. Keep **README.pdf** and **tti_configurator_data** beside it.
 
 ## Your first mission
 
