@@ -1,0 +1,41 @@
+name: Update v0.20d community text
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tti-community-020d.yml']
+permissions:
+  contents: read
+jobs:
+  community:
+    if: github.repository == 'deadlyfishes/tti-sp-configurator-app' && github.event.before == '9ba1d3b98edbfe598a837ac4904a0e6dc5fbc7dc' && github.event.head_commit.message == 'Refresh the TTI community introduction and remove the standalone photo credit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check existing release and update its description only
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY"
+          gh api "$endpoint/releases/tags/v0.20d" > before.json
+          gh api -H 'Accept: application/vnd.github.raw+json' "$endpoint/contents/docs/releases/v0.20d.md?ref=$GITHUB_SHA" > notes.md
+          echo 'dce1db96adda84dee42b8915926c0c99f9fbb67834f93c1e789d480f5f3abba3  notes.md' | sha256sum -c
+          gh api -H 'Accept: application/vnd.github.raw+json' "$endpoint/contents/docs/releases/v0.20d.md?ref=9ba1d3b98edbfe598a837ac4904a0e6dc5fbc7dc" > original.md
+          jq -e --rawfile old original.md '.tag_name == "v0.20d" and .draft == false and (.body | gsub("\r";"") | rtrimstr("\n")) == ($old | rtrimstr("\n"))' before.json
+          id=$(jq -r .id before.json)
+          jq -Rs '{body:.}' notes.md | gh api -X PATCH "$endpoint/releases/$id" --input - > updated.json
+          gh api "$endpoint/releases/tags/v0.20d" > live.json
+          python - <<'PY'
+          import json, pathlib
+          old = json.load(open('before.json'))
+          current = json.load(open('live.json'))
+          assert current['body'].replace('\r\n','\n').strip() == pathlib.Path('notes.md').read_text().strip()
+          assert 'screenshots from DCS World by deadlyfishes' not in current['body']
+          assert '][community]' in current['body'] and 'free since day one' in current['body']
+          def assets(r):
+              return sorted((a['id'],a['digest'],a['size'],a['browser_download_url']) for a in r['assets'])
+          assert assets(old) == assets(current) and old['id'] == current['id']
+          print('Verified live community copy, banner, credit removal and unchanged downloads.')
+          PY
