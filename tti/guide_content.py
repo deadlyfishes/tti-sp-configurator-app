@@ -180,7 +180,7 @@ def chapters(model):
         yield 'TTI SP Mission – Features Guide', Topic(
             'Kneeboard Workshop' if chapter.page == 15 else chapter.title,
             chapter.lead, chapter.steps, chapter.page,
-            section='Zone Validator & Editor' if chapter.title == 'Move mission zones' else '',
+            section={'Move mission zones':'Zone Validator & Editor', 'Air defense zones':'Home Airfield Defenses'}.get(chapter.title,''),
             step_shots=((1, chapter.image, chapter.caption),))
     yield SAVE, Topic('Export MIZ',
         'Choose this for a self-contained mission you can fly or share. The original .miz stays intact.',

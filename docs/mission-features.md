@@ -27,8 +27,9 @@ A cockpit and editor reference for Through The Inferno Single Player. These exam
 19. [Move ship convoys](#task-19)
 20. [Move CPS air spawns](#task-20)
 21. [Move support tracks](#task-21)
-22. [Move carrier routes](#task-22)
-23. [Export & troubleshoot](#task-23)
+22. [Air defense zones](#task-22)
+23. [Move carrier routes](#task-23)
+24. [Export & troubleshoot](#task-24)
 
 <a id="task-1"></a>
 
@@ -236,13 +237,13 @@ A Supercarrier layout changes parked aircraft and available deck space.
 
 Ambient flights, mission fighters and friendly reinforcements can all be flying at once. Change one source at a time when troubleshooting traffic or performance.
 
-1. **Request ambient traffic** — Open Misc Mission Tools + Utils → Random Air Traffic In-Game Menu. Choose BLUE or RED Air Traffic Spawns, then a civilian, military or fighter airbase option. Blue carrier choices depend on the ship and mission. Start one type before using a wider request.
+1. **Request ambient traffic** — Open Misc Mission Tools + Utils → Random Air Traffic In-Game Menu. Choose BLUE or RED Air Traffic Spawns, then a civilian, military or fighter airbase option. Blue carrier choices depend on the ship and mission. Each traffic type initializes only once per session. If already started, it will report that instead of adding a duplicate.
 
 2. **Change future traffic** — In Random Air Traffic choose the coalition and era, then adjust its roster and quantities. Test with the same aircraft, time and starting location. Reduce simultaneous automatic missions if the field is still crowded.
 
 3. **Inspect optional tools** — If Mission Enhancer Menu is present, its requests include drone, reconnaissance and support packages. Follow the prompts for the selected tool. Its DISMISS branch manages those requests separately from the TTI reinforcement menu.
 
-4. **Diagnose a missing feature** — Use Display TTI Script and Settings Status under Misc Mission Tools + Utils. DEBUG MENU appears only when allowed. Its removal and reset actions can affect every player. Use an isolated copy for testing.
+4. **Diagnose a missing feature** — Use Display TTI Script and Settings Status under Misc Mission Tools + Utils. DEBUG MENU appears only when allowed. Reset AWACS and Reset Tankers restart support. Remove/Stop Blue RAT + Backup CAP/CAS Planes affects reinforcements too. Use a test copy and restart it to restore traffic.
 
 ![Random Air Traffic has separate Blue and Red branches.](../assets/guide/04image29.jpg)
 
@@ -452,7 +453,27 @@ The paired points define support tracks. Move one pair at a time.
 
 <a id="task-22"></a>
 
-## 22. Move carrier routes
+## 22. Air defense zones
+
+Separate the two home-base positions, random SAM areas and mission-specific defenses. Each uses different settings and different map objects.
+
+1. **Move the friendly groups** — In the DCS Mission Editor, select Trigger Zones. Move airbase_anti_air_spawn_1 and airbase_anti_air_spawn_2 onto suitable land at the new base. Leave room for the entire group. Moving mainBlueAirbase does not move either defensive position.
+
+2. **Choose the units** — In Air-to-Ground Missions → Home Airfield Defenses, enable the desired positions. Pick the mission era and assign a Blue template to each. Export and verify the placements in a test copy. A disabled position will stay empty.
+
+3. **Move random sites** — This mission picks one of SAM1, SAM2 and SAM3 for a random site event. Move those trigger zones individually. Review the random SAM enable switch, amounts and respawn timer. Ground missions also have separate Easy and Hard SAM counts per family.
+
+4. **Check optional systems** — When Skynet IADS and its radio menu are enabled, open Misc Mission Tools + Utils → SKYNET IADS for the relevant coalition. Toggle show IADS Status or show contacts, then hide the display. Splash Damage is a separate mission effect with its own enable switch.
+
+![Assign the two home airfield groups separately from the random SAM areas.](../assets/guide/defenses.jpg)
+
+Assign the two home airfield groups separately from the random SAM areas.
+
+[Back to contents](#contents)
+
+<a id="task-23"></a>
+
+## 23. Move carrier routes
 
 Edit the ship group route to change its starting path. Carrier hold and wind-over-deck logic can change what you observe after the mission starts.
 
@@ -470,9 +491,9 @@ Keep the carrier group, escorts and linked aircraft together when reviewing the 
 
 [Back to contents](#contents)
 
-<a id="task-23"></a>
+<a id="task-24"></a>
 
-## 23. Export & troubleshoot
+## 24. Export & troubleshoot
 
 Keep the original download, a working editor copy and a separate playable export. Use the same revision for your scripts and settings when testing a new layout.
 
