@@ -2,7 +2,7 @@
 from PySide6.QtCore import Qt, QTimer, QUrl, QSize, QRect, QVariantAnimation, QEasingCurve
 from PySide6.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixmap, QShortcut, QRegion
 from PySide6.QtWidgets import (QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout,
-                               QStyle, QStyleOptionButton, QStylePainter)
+                               QStyle, QStyleOptionButton, QStylePainter, QSizePolicy, QBoxLayout)
 from tti.compatibility import VERSION
 from tti.core import ROOT
 from tti.flightdeck import PhotoStrip
@@ -62,6 +62,8 @@ class Welcome(QWidget):
             #welcome QPushButton {background:transparent;color:#eeeef1;font-size:13px;
                 font-weight:600;padding:9px 7px;border:1px solid transparent;border-radius:6px;}
             #welcome QPushButton:hover,#welcome QPushButton:focus {background:rgba(255,255,255,27);color:white;border-color:#bb8c52;}
+            #welcome QPushButton#missions {color:#a5e5ff; border-color:#397ea5; background:#143954;}
+            #welcome QPushButton#missions:hover,#welcome QPushButton#missions:focus {background:#205578; border-color:#89d9ff;}
             #welcome QPushButton#motion {border:1px solid #827977;border-radius:19px;padding:0;}
             #welcome QPushButton#motion:hover,#welcome QPushButton#motion:focus {border-color:#ffb443;}
             #welcome QPushButton#openMiz {background:#ffad24;color:#17110a;font-weight:700;
@@ -95,7 +97,13 @@ class Welcome(QWidget):
         layout.addWidget(self.photos)
         self.deck.changed.connect(self.sync_photos)
         self.deck.fade.valueChanged.connect(self.repaint_photo)
-        layout.addLayout(bottom)
+        self.community_bar = QWidget()
+        self.community_bar.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        self.community_bar.setLayout(bottom)
+        bottom.setContentsMargins(0, 0, 0, 0)
+        self.bottom = QHBoxLayout()
+        self.bottom.addWidget(self.community_bar, 1)
+        layout.addLayout(self.bottom)
         caption = QLabel('MISSION CONFIGURATOR')
         caption.setStyleSheet('font-weight:700; font-size:13px; letter-spacing:1.1px;')
         top.addWidget(caption)
@@ -120,16 +128,25 @@ class Welcome(QWidget):
         self.motion = button(bottom, 'pause', '', self.toggle, 'motion')
         self.motion.setFixedSize(38, 38)
         self.set_control('pause')
-        bottom.addSpacing(12)
+        bottom.addStretch()
         for name, link in zip(('community', 'web'), deck.links):
             button(bottom, name, link.text(), link.click)
-        button(bottom, 'heart', deck.support.text(), deck.support.click)
-        bottom.addStretch()
-        self.open_miz = button(bottom, 'folder', 'OPEN MIZ', self.choose_mission, 'openMiz')
+        self.support = button(bottom, 'heart', deck.support.text(), deck.support.click)
+        self.download = MissionDownload(deck)
+        bottom.addWidget(self.download)
+        self.open_miz = button(self.bottom, 'folder', 'OPEN MIZ', self.choose_mission, 'openMiz')
         self.open_miz.setFixedSize(202, 50)
+        self.bottom.setAlignment(self.open_miz, Qt.AlignRight)
         self.open_miz.setToolTip('Open a TTI mission (.miz)')
         self.open_shortcut = QShortcut('Ctrl+O', self)
         self.open_shortcut.activated.connect(self.choose_mission)
+
+    def resizeEvent(self, event):
+        # Give Open MIZ its own row before any of the community links get clipped.
+        needed = self.community_bar.sizeHint().width() + self.bottom.spacing() + self.open_miz.width()
+        self.bottom.setDirection(QBoxLayout.TopToBottom if self.layout().contentsRect().width() < needed
+                                 else QBoxLayout.LeftToRight)
+        super().resizeEvent(event)
 
     def choose_mission(self):
         playing = self.player is not None and self.player.isPlaying()

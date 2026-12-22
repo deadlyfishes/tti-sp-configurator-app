@@ -54,7 +54,7 @@ class WelcomeTests(unittest.TestCase):
         from PySide6.QtWidgets import QPushButton
         home, w = self.home, self.window
         self.assertTrue(w.nav.view.isVisible() and w.badge.isVisible())
-        self.assertTrue(w.download.isVisible() and w.open_button.isVisible())
+        self.assertTrue(w.welcome.download.isVisible() and w.open_button.isVisible())
         self.assertFalse(w.reset_all.isVisible())
         self.assertTrue(all(b.mapTo(home, b.rect().center()).y() > home.height() // 2
                             for b in home.findChildren(QPushButton) if b.isVisible()))
@@ -68,18 +68,21 @@ class WelcomeTests(unittest.TestCase):
             w.open_button.click()
         self.assertTrue(w.table_page.isVisible())
         self.assertTrue(w.reset_all.isVisible())
-        self.assertFalse(w.download.isVisible())
+        self.assertFalse(w.welcome.download.isVisible())
         self.assertEqual(w.nav.currentRow(), 2)
 
     def test_download_available_before_and_after_open(self):
         w = self.window
         with patch.object(w.deck, 'open_link') as open_link:
-            w.nav.setCurrentRow(1)
-            self.assertTrue(w.download.isVisible())
+            self.assertTrue(w.welcome.download.isVisible())
             self.assertFalse(w.footer_download.isVisible())
-            w.download.click()
+            self.assertLess(w.welcome.support.geometry().right(), w.welcome.download.x())
+            w.welcome.download.click()
             open_link.assert_called_once_with(MISSIONS)
             open_link.reset_mock()
+            w.nav.setCurrentRow(1)
+            self.assertFalse(w.welcome.download.isVisible())
+            self.assertTrue(w.footer_download.isVisible())
             w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
             w.deck.mode = 'Paused'
             w.deck.sync()
@@ -87,26 +90,27 @@ class WelcomeTests(unittest.TestCase):
             w.resize(1024, 720)
             self.app.processEvents()
             self.assertLess(w.footer_download.minimumSizeHint().width(), w.footer_download.sizeHint().width())
-            self.assertEqual(w.download.text(), 'TTI SP Missions')
+            self.assertEqual(w.welcome.download.text(), 'TTI SP Missions')
             self.assertEqual(w.footer_download.text(), 'TTI SP Missions')
             self.assertTrue(w.footer_download.toolTip().startswith('Download TTI SP Missions'))
             w.deck.mode = 'Off'
             w.deck.sync()
             self.app.processEvents()
-            self.assertFalse(w.download.isVisible())
+            self.assertFalse(w.welcome.download.isVisible())
             self.assertTrue(w.footer_download.isVisible())
             strip = w.deck.caption.parentWidget()
             footer = w.deck.controls.layout()
-            discord = w.deck.links[0]
+            support = w.deck.support
             self.assertEqual(strip.x(), 0)
             self.assertLess(strip.geometry().right(), w.footer_download.x())
-            self.assertEqual(footer.indexOf(w.footer_download) + 1, footer.indexOf(discord))
-            self.assertLess(w.footer_download.geometry().right(), discord.x())
+            self.assertEqual(footer.indexOf(support) + 1, footer.indexOf(w.footer_download))
+            self.assertEqual(footer.indexOf(w.footer_download), footer.count() - 1)
+            self.assertLess(support.geometry().right(), w.footer_download.x())
             w.footer_download.click()
             open_link.assert_called_once_with(MISSIONS)
             w.unload_mission()
             self.app.processEvents()
-            self.assertTrue(w.download.isVisible())
+            self.assertTrue(w.welcome.download.isVisible())
             self.assertFalse(w.footer_download.isVisible())
 
     def test_fade_into_shared_rotation(self):
@@ -155,7 +159,7 @@ class WelcomeTests(unittest.TestCase):
     def test_navigation_and_offline_fallback(self):
         home, w = self.home, self.window
         with patch.object(w.deck, 'open_link') as browser:
-            w.download.click()
+            w.welcome.download.click()
             browser.assert_called_once_with(MISSIONS)
         initial_size = w.size()
         w.nav.setCurrentRow(1)

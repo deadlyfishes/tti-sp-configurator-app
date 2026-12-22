@@ -252,16 +252,11 @@ class Window(QMainWindow):
         data.setMenu(menu)
         side.addWidget(data)
 
-        self.download = MissionDownload(self.deck)
         self.footer_download = MissionDownload(self.deck)
         self.footer_download.setIconSize(QSize(14, 14))
         self.footer_download.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
-        footer = self.deck.controls.layout()
-        discord = self.deck.links[0]
-        footer.insertWidget(footer.indexOf(discord), self.footer_download)
-        QWidget.setTabOrder(self.deck.buttons[-1], self.footer_download)
-        QWidget.setTabOrder(self.footer_download, discord)
-        side.addWidget(self.download)
+        self.deck.controls.layout().addWidget(self.footer_download)
+        QWidget.setTabOrder(self.deck.support, self.footer_download)
         self.reset_all = QPushButton('Reset all edits')
         self.reset_all.clicked.connect(self.reset)
         side.addWidget(self.reset_all)
@@ -905,8 +900,6 @@ class Window(QMainWindow):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
         if i<0:return
-        self.download.setVisible(self.model is None)
-        self.footer_download.setVisible(self.model is not None)
         self.reset_all.setVisible(self.model is not None)
         if self.model is None and i != 1:
             if not self.welcome.finished:
