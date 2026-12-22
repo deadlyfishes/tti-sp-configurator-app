@@ -87,7 +87,9 @@ class WelcomeTests(unittest.TestCase):
             w.resize(1024, 720)
             self.app.processEvents()
             self.assertLess(w.footer_download.minimumSizeHint().width(), w.footer_download.sizeHint().width())
-            self.assertTrue(w.footer_download.toolTip().startswith('Download TTI missions'))
+            self.assertEqual(w.download.text(), 'TTI SP Missions')
+            self.assertEqual(w.footer_download.text(), 'TTI SP Missions')
+            self.assertTrue(w.footer_download.toolTip().startswith('Download TTI SP Missions'))
             w.deck.mode = 'Off'
             w.deck.sync()
             self.app.processEvents()

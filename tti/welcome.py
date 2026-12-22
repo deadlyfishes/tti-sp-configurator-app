@@ -32,9 +32,9 @@ def symbol(name, color='#eeeef1'):
 
 class MissionDownload(QPushButton):
     def __init__(self, deck):
-        super().__init__(symbol('download', '#a5e5ff'), 'Download TTI missions', objectName='missions')
+        super().__init__(symbol('download', '#a5e5ff'), 'TTI SP Missions', objectName='missions')
         self.setCursor(Qt.PointingHandCursor)
-        self.setToolTip(f'{self.text()}\n{MISSIONS}')
+        self.setToolTip(f'Download {self.text()}\n{MISSIONS}')
         self.clicked.connect(lambda: deck.open_link(MISSIONS))
 
     def minimumSizeHint(self):
@@ -47,7 +47,7 @@ class MissionDownload(QPushButton):
         self.initStyleOption(option)
         metrics = option.fontMetrics
         space = self.width() - self.sizeHint().width() + metrics.horizontalAdvance(self.text())
-        option.text = next((s for s in (self.text(), 'TTI missions', 'Missions', 'TTI')
+        option.text = next((s for s in (self.text(), 'SP Missions', 'Missions')
                             if metrics.horizontalAdvance(s) <= space), '')
         QStylePainter(self).drawControl(QStyle.CE_PushButton, option)
 

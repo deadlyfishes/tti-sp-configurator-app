@@ -63,7 +63,7 @@ class GuideTests(unittest.TestCase):
         self.assertTrue(all(not shot.image.isNull() for shot in shots))
         self.assertIn('Las Vegas', shots[1].title)
         self.assertNotIn('Georgian Coast', shots[1].title)
-        button = next(x for x in panel.findChildren(QPushButton) if x.text() == 'Download TTI missions')
+        button = next(x for x in panel.findChildren(QPushButton) if x.text() == 'TTI SP Missions')
         with patch.object(self.w.deck, 'open_link') as opened:
             button.click()
             opened.assert_called_once_with('https://throughtheinferno.com/single-player-missions/')
