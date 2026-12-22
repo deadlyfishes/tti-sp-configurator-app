@@ -175,6 +175,13 @@ def chapters(model):
         (('Find a unit', 'Choose a side or category and search by nickname, role or template. Era pool shows units in the current edited rosters. Other database entries depend on which groups the running mission registered.'),
          ('Copy and use', 'Click a row to copy it, or press Enter for the first search match. In DCS, create an F10 marker, paste one command, check the side and position, then remove the marker to run it.'),
          ('Explore map commands', 'Browse mission requests, support, signals and help. Read each command’s requirements. Some commands use mission logic regardless of marker position. Recent keeps your last commands for this mission.')), 12, 'zeus')
+    from tti.mission_guide import GUIDE
+    for chapter in GUIDE:
+        yield 'TTI SP Mission – Features Guide', Topic(
+            'Kneeboard Workshop' if chapter.page == 15 else chapter.title,
+            chapter.lead, chapter.steps, chapter.page,
+            section='Zone Validator & Editor' if chapter.title == 'Move mission zones' else '',
+            step_shots=((1, chapter.image, chapter.caption),))
     yield SAVE, Topic('Export MIZ',
         'Choose this for a self-contained mission you can fly or share. The original .miz stays intact.',
         (('Use embedded settings', 'Open Mission Overview and clear Load mission settings from Saved Games. This keeps the edited Lua settings inside the MIZ. Leave completed-zone persistence off if you want to fly with standard DCS file restrictions.'),

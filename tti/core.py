@@ -111,6 +111,7 @@ def groups(m):
 
 class Mission:
     def __init__(self,path):
+        self.kneeboard=None  # Non-UI exports preserve all original pages by default.
         self.zone_edit=None
         self.zone_backup=None
         self.path=pathlib.Path(path); self.reference={canonical(p):p.read_text(encoding='utf-8-sig') for p in REF.glob('*.lua')}
@@ -293,11 +294,21 @@ class Mission:
             ai_data[self.liveries.path]=self.liveries.render()
         if self.controller=='legacy' and self.wind:
             ai_data[self.boss_path]=(FILES/BOSS).read_bytes()
+        from tti.kneeboard import MODES, PAGE, owns
+        page = None
+        if self.kneeboard is not None and self.kneeboard != MODES[2]:
+            from tti.kneeboard_ui import jpeg
+            page = jpeg(self,self.kneeboard,saved)
         fd,tmp=tempfile.mkstemp(dir=target.parent,suffix='.miz'); os.close(fd)
         try:
             with zipfile.ZipFile(self.path) as src,zipfile.ZipFile(tmp,'w') as dest:
                 dest.comment=src.comment
-                for info in src.infolist(): dest.writestr(info,data if info.filename=='mission' else ai_data.get(info.filename,src.read(info)))
+                for info in src.infolist():
+                    if page and owns(info.filename):
+                        continue
+                    dest.writestr(info,data if info.filename=='mission' else ai_data.get(info.filename,src.read(info)))
+                if page:
+                    dest.writestr(PAGE,page)
             with zipfile.ZipFile(tmp) as check:
                 if check.testzip(): raise ValueError('ZIP integrity failure')
             os.replace(tmp,target)

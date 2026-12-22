@@ -14,6 +14,26 @@
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
 
+## Kneeboard Workshop & mission guide (preview)
+
+**Export a cockpit radio card with your mission.** Open **Kneeboard Workshop** for a preview. **Export MIZ** rebuilds the card from the current settings even if you skip the preview. The release links above still point to the latest published version.
+
+[![Kneeboard Workshop with the Georgian Coast radio sheet](assets/guide/kneeboard.jpg)](assets/guide/kneeboard.jpg)
+
+- **Mission settings** reads supported radio channels, TACAN, ICLS, enabled services, mission time, era, cloud base and QNH. Tanker speeds are true airspeeds when labeled KTAS. Support may wait for a player to spawn.
+- **Standard TTI reference** uses the same multi-map card in every mission. **Save JPG** also works for individual mission packages.
+- **Keep original** preserves your kneeboard. The other two modes replace only the TTI radio sheet at `KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP.jpg` and its matching image variants in the export. Keep your original MIZ.
+- **Saved Games** settings can change after export. Re-export the MIZ with matching settings to refresh the image.
+
+### TTI SP Mission – Features Guide
+
+Open **Documentation** before or after loading a mission. Search for **First sortie**, **JTAC**, **Troops in Contact**, **Zeus**, **Convoy1** or **CPS_HELO**. The illustrated guide walks through the F10 menus and DCS Mission Editor. Examples follow Georgian Coast v2.8.2a TEST v5. Some older screenshots show earlier menu labels. [Original TTI SP tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
+
+| Move a ground convoy | Move enemy air spawns |
+| --- | --- |
+| [![Convoy waypoint settings](assets/guide/06image18.jpg)](assets/guide/06image18.jpg) | [![CPS spawn areas](assets/guide/08image4.jpg)](assets/guide/08image4.jpg) |
+| Edit route groups **Convoy1** through **Convoy10**. Keep their group names intact. | Move **CPS-1** through **CPS-10** for non-WWII fighters. Check **CPS_HELO** separately for WWII and helicopter starts. |
+
 ## Inside the configurator
 
 Select a screenshot to enlarge it, or jump to [installation](#install-and-run), [your first mission](#your-first-mission) or the [workspace guide](#workspace-guide).
@@ -81,6 +101,7 @@ Open **Documentation** before or after loading a mission. Search by feature, cli
 | Weather & Time | Choose cloud presets, preview live or pasted METAR, and set mission time independently. |
 | Standard Mission Options | Enforce selected DCS Mission Editor settings. Leave an option unenforced to allow pilot preferences. |
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
+| Kneeboard Workshop | Preview the radio sheet, choose a fixed reference or preserve the existing mission pages. |
 
 ### Saved Games and persistence
 

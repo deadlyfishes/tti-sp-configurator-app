@@ -1,0 +1,269 @@
+"""Build radio cards from the edited TTI settings and embedded DCS tables, without running Lua."""
+from dataclasses import dataclass
+from pathlib import Path
+import re
+import zipfile
+
+from tti.core import ASSIGN, TOKEN, fields, script_tokens, unquote
+from tti.band_references import CARRIERS
+from tti.zones import tables, VALUE
+from tti.weather import describe
+
+PAGE = 'KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP.jpg'
+MODES = ('Mission settings', 'Standard TTI reference', 'Keep original')
+ERAS = {'modern':'Modern', 'cold_war':'Cold War', 'korean_war':'Korean War', 'ww2':'WWII'}
+
+
+@dataclass(frozen=True)
+class Row:
+    name: str
+    detail: str = ''
+    radio: str = ''
+    nav: str = ''
+
+
+@dataclass(frozen=True)
+class Card:
+    title: str
+    sections: tuple
+    note: str
+    snapshot: tuple = ()
+
+
+def standard():
+    """Transcription of the original INTEL_RADIO_FREQ_SP card, never used as mission defaults."""
+    return Card('Standard reference', (
+        ('Air support', (
+            Row('Focus', 'AWACS', '251.000'),
+            Row('Texaco   /   Boom', 'KC-135   ·   19,000 ft   ·   270 kt', '255.000', '41Y  A/A'),
+            Row('Arco   /   Boom', 'KC-135   ·   15,000 ft   ·   205 kt', '256.000', '39Y  A/A'),
+            Row('Shell   /   Basket', 'KC-135 MPRS   ·   19,000 ft   ·   270 kt', '254.000', '40Y  A/A'),
+            Row('Arco   /   Basket', 'S-3B   ·   AIRBOSS recovery', '253.000', '31Y  A/A'))),
+        ('Carriers', (
+            Row('LHA-1 Tarawa', '', '126.500', '42X'),
+            Row('CVN-7X', '', '225.500', '43X   /   ICLS 5'),
+            Row('Admiral Kuznetsov', '', '127.500'))),
+        ('Airfields', tuple(Row(n, '', f, t) for n, f, t in (
+            ('Gudauta','130.000','Caucasus'), ('Nellis AFB','132.550','NTTR'),
+            ('Bazenville','118.550','Normandy'), ('Sainte-Croix','118.600','Normandy'),
+            ('Bandar Abbas AB','118.100','Persian Gulf'), ('Havadarya AB','123.550','Persian Gulf'),
+            ('Al Minhad AB','121.800','Persian Gulf'))))
+    ), 'Standard reference only. Confirm callsigns, speeds and channels in your mission.')
+
+
+def owns(path):
+    return path.replace('\\','/').lower() in {PAGE[:-3].lower()+ext for ext in ('jpg','jpeg','png')}
+
+
+def literals(text):
+    data = {}
+    for line in text.splitlines():
+        match = ASSIGN.match(line)
+        if match:
+            data[match[2]] = match[4].strip('"')
+    return data
+
+
+def frequency(value):
+    if value and re.fullmatch(r'\d{1,3}(?:\.\d+)?', str(value)):
+        return f'{float(value):.3f}'
+    return ''
+
+
+def direct(source):
+    depth, data = 0, {}
+    for token in TOKEN.finditer(source):
+        if token[0] == '{':
+            depth += 1
+        elif token[0] == '}':
+            depth -= 1
+        elif depth == 1 and token[0].startswith('"'):
+            value = VALUE.match(source, token.end())
+            if value:
+                data[unquote(token[0])] = value[1].strip('"')
+    return data
+
+
+def ships(source):
+    results = {}
+    for path, a, b in tables(source):
+        if path[-3:-1] != ('ship','group'):
+            continue
+        group = source[a:b]
+        name = direct(group).get('name')
+        if name not in CARRIERS.values():
+            continue
+        members = [(p,group[s:e]) for p,s,e in tables(group)]
+        unit = next((direct(body) for p,body in members if p == ('','units','1')), {})
+        hz = unit.get('frequency','')
+        radio = frequency(float(hz)/1e6) if hz.isdigit() and len(hz) <= 9 else ''
+        if radio and unit.get('modulation') == '1':
+            radio += ' FM'
+        tacan = icls = ''
+        for p, body in members:
+            if p[-1] != 'action':
+                continue
+            params = next((direct(body[s:e]) for k,s,e in tables(body) if k == ('','params')), {})
+            if params.get('unitId') != unit.get('unitId'):
+                continue
+            channel = params.get('channel','')
+            action = direct(body).get('id')
+            if action == 'ActivateBeacon' and params.get('modeChannel') in ('X','Y'):
+                tacan = channel + params['modeChannel']
+            if action == 'ActivateICLS':
+                icls = channel
+        results[name] = radio, tacan, icls
+    return results
+
+
+def inputs(model):
+    if not hasattr(model, '_radio_inputs'):
+        with zipfile.ZipFile(model.path) as z:
+            def read(name):
+                path = next((n for n in z.namelist() if Path(n).name.lower()==name.lower()), None)
+                return z.read(path).decode('utf-8-sig','replace') if path else ''
+            trigger = read('Trigger List SP.lua')
+            if not trigger:
+                tokens = script_tokens(model.m, ['TexTankerTacanChannel','main_airbase_name'])
+                trigger = next((item[2] for group in tokens.values() for item in group), '')
+            boss = read('AIRBOSS_TTI_SP.lua')
+            air = '\n'.join(model.ai.sources.values())
+            def clean(text):
+                return re.sub(r'--\[\[.*?\]\]|--[^\n]*', '', text, flags=re.S)
+            flags = {}
+            for token in TOKEN.finditer(model.m):
+                if token[0].startswith('"') and '_map_type' in token[0]:
+                    flags.update(literals(clean(unquote(token[0]))))
+            model._radio_inputs = clean(trigger), clean(boss), clean(air), ships(model.m), flags
+    return model._radio_inputs
+
+
+def airfield(trigger, theatre, settings):
+    branches = re.split(r'(?:else)?if\s+env\.mission\.theatre\s*==\s*"([^"]+)"([^\n]*?)\bthen', trigger)
+    for name, condition, body in zip(branches[1::3], branches[2::3], branches[3::3]):
+        if name != theatre:
+            continue
+        if condition.strip():
+            test = re.fullmatch(r'\s*and\s+(\w+)\s*==\s*"([^"]+)"\s*', condition)
+            if not test or settings.get(test[1]) != test[2]:
+                continue
+        result = literals(body.split('\nend',1)[0])
+        if 'main_airbase_name' in result:
+            return result
+    return {}
+
+
+def altitude(air, settings, weather):
+    if settings.get('allow_tanker_alt_override') == 'true':
+        meters = settings.get('tankerAlt_override','')
+        if 'tankerAlt_override' in air and re.fullmatch(r'\d{1,6}(?:\.\d+)?', meters):
+            return f'{float(meters)/0.3048:,.0f} ft'
+    else:
+        # Only evaluate the known TTI formula. Other releases may use different logic.
+        cfg = literals(air)
+        base, density = weather.get('clouds.base'), weather.get('clouds.density')
+        compact = re.sub(r'\s+', '', air)
+        if (base is not None and density is not None and 'tankerAlt=aboveCloudBase' in compact
+                and 'aboveCloudBase=cloudBase+cloudDensity+cloudBaseIncrease' in compact
+                and 'ifcloudBase<cloudBaseTankerThresholdthenaboveCloudBase=cloudBase+cloudDensity+cloudBaseIncrease+4000' in compact
+                and all(cfg.get(k,'').isdigit() for k in ('cloudBaseIncrease','cloudBaseTankerThreshold'))):
+            meters = base + density + float(cfg['cloudBaseIncrease'])
+            if base < float(cfg['cloudBaseTankerThreshold']):
+                meters += 4000
+            return f'{meters/0.3048:,.0f} ft'
+    return ''
+
+
+def station(air, key, values):
+    # Read the group radio, excluding route beacon frequencies and commented-out actions.
+    end = re.search(r'\["name"\]\s*=\s*'+re.escape(key)+r'\s*,\s*\["communication"\][^{}]{0,350}', air)
+    if not end:
+        return '', ''
+    calls = re.findall(r'\["callsign"\]\s*=\s*\{[^{}]*?\["name"\]\s*=\s*"([^"]+)"', air[:end.start()])
+    freq = re.search(r'\["frequency"\]\s*=\s*([\w.]+)', end[0])
+    radio = frequency(values.get(freq[1],freq[1])) if freq else ''
+    return re.sub(r'(\D)(\d)(\d)$',r'\1 \2-\3',calls[-1]) if calls else '', radio
+
+
+def mission_card(model, saved=None):
+    trigger, boss, air, fleet, flags = inputs(model)
+    settings = {f.key:f.value.strip('"') for text in model.edited().values()
+                for f in fields(text) if f.kind != 'pool'}
+    enabled = lambda key: settings.get(key) == 'true'
+    weather = {**model.weather.original, **model.weather.changes}
+    theatre = model.weather.theatre
+    era = settings.get('mission_era')
+    modern = era in ('modern','cold_war')
+    data, channels = literals(air), literals(trigger)
+    support, carriers, towers = [], [], []
+    if modern:
+        name, radio = station(air, '"USA AWACS"', data)
+        if radio:
+            support.append(Row(name or 'AWACS', 'AWACS', radio))
+        height = altitude(air, settings, weather)
+        for key, prefix, plane, role in (
+                ('boom_fast','Tex','kc135_fast','Boom'), ('boom_slow','Arco','kc135_slow','Boom'),
+                ('basket','Shell','135mprs','Basket')):
+            field = 'tanker_'+key
+            if not enabled(field+'_enable'):
+                continue
+            label = prefix+'TankerTacan'
+            name, radio = station(air, 'tanker_'+plane+'_name', data)
+            radio = radio or frequency(channels.get(label+'Frequency','').split(' ')[0])
+            ch, band = channels.get(label+'Channel'), channels.get(label+'Band')
+            nav = ch+band+'  A/A' if ch and band in ('X','Y') else ''
+            speed = settings.get(field+'_speed_tas_kts')
+            detail = [data.get('tanker_'+plane+'_type'),height,speed and speed+' KTAS']
+            if radio or nav:
+                support.append(Row((name or channels.get(label+'Callsign',prefix))+'   /   '+role,
+                                   '   ·   '.join(filter(None,detail)), radio, nav))
+
+    def call(method):
+        m = re.search(r'(?m)^\s*'+method+r'\s*\(\s*([\d.]+)\s*(?:,\s*"([^"]+)")?', boss)
+        return m.groups() if m else ('', '')
+    for key, name in CARRIERS.items():
+        if (name not in fleet or not enabled('cv_'+key.lower()+'_enable')
+                or theatre in ('Nevada','Afghanistan','GermanyCW','Iraq')
+                or not (era=='ww2' if key=='Essex' else modern)):
+            continue
+        radio, tacan, icls = fleet[name]
+        if key == 'Cvn' and enabled('airboss_enable'):
+            ch, band = call('airbossCVN:SetTACAN')
+            if ch and band in ('X','Y'):
+                tacan = ch + band
+            icls = call('airbossCVN:SetICLS')[0] or icls
+            if enabled('airboss_enable_tanker'):
+                freq = frequency(call('carrierTanker:SetRadio')[0])
+                channel, ident = call('carrierTanker:SetTACAN')
+                speed = call('carrierTanker:SetSpeed')[0]
+                if freq:
+                    support.append(Row('Recovery tanker', 'AIRBOSS'+('   ·   '+speed+' KTAS' if speed else ''),
+                                       freq, ' '.join(filter(None,(channel,ident)))))
+            radios = {}
+            for service in ('Marshal','LSO'):
+                freq = frequency(call('airbossCVN:Set'+service+'Radio')[0])
+                if freq:
+                    radios.setdefault(freq,[]).append(service)
+            carriers.extend(Row(' / '.join(labels), 'AIRBOSS', freq) for freq,labels in radios.items())
+        nav = '   /   '.join(filter(None,(tacan, 'ICLS '+icls if icls else '')))
+        carriers.append(Row(name,'',radio,nav))
+    base = airfield(trigger,theatre,{**flags,**settings})
+    if base:
+        for i in ('1','2'):
+            freq = frequency(base.get('main_airbase_tower_freq_'+i))
+            if freq:
+                towers.append(Row(base['main_airbase_name'],'',freq,'Tower'))
+    if enabled('atis_enable') and theatre not in ('Normandy','MarianaIslandsWWII'):
+        freq = frequency(settings.get('main_airbase_atis_freq'))
+        if freq:
+            towers.append(Row(base.get('main_airbase_name','Home airfield'),'',freq,'ATIS'))
+    sections = tuple((title,rows) for title,rows in (
+        ('Air support',support), ('Carriers',carriers), ('Airfield',towers)) if rows)
+    clock = describe('start_time',weather['start_time']) if 'start_time' in weather else '—'
+    cloud = f"{weather['clouds.base']/0.3048:,.0f} ft" if 'clouds.base' in weather else '—'
+    qnh = f"{weather['qnh']*1.33322:.0f} hPa" if 'qnh' in weather else '—'
+    snapshot = (('START',clock), ('ERA',ERAS.get(era,'—')), ('CLOUD BASE',cloud), ('QNH',qnh))
+    external = model.use_saved if saved is None else saved
+    note = ('Saved Games snapshot. Export again if your external settings change.' if external else
+            'Export snapshot. Support may only spawn when a compatible aircraft joins.')
+    return Card(theatre or 'Mission', sections, note, snapshot)

@@ -150,7 +150,7 @@ class WorkspaceStack(QStackedWidget):
 
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
-    order=(0,1,2,3,4,5,13,6,7,8,9,10,11,14,12)
+    order=(0,1,2,3,4,5,13,6,7,8,9,10,11,14,12,15)
     def __init__(self,view):
         self.view=view
 
@@ -239,7 +239,7 @@ class Window(QMainWindow):
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones Settings','Standard Mission Options'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones Settings','Standard Mission Options','Kneeboard Workshop'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
         data=QPushButton('Data pack')
@@ -443,6 +443,9 @@ class Window(QMainWindow):
         from tti.zeus_ui import ZeusPanel
         self.zeus_panel = ZeusPanel()
         self.stack.addWidget(self.zeus_panel)
+        from tti.kneeboard_ui import Workshop
+        self.kneeboard_panel = Workshop()
+        self.stack.addWidget(self.kneeboard_panel)
         from tti.zone_ui import ZonePanel
         self.zone_panel=ZonePanel()
         self.stack.addWidget(self.zone_panel)
@@ -574,6 +577,9 @@ class Window(QMainWindow):
     def import_path(self,p):
         destination = self.nav.currentRow() if self.model is None and self.nav.currentRow() > 1 else 0
         m=Mission(p)
+        from tti.kneeboard import MODES
+        m.kneeboard = MODES[0]
+        self.kneeboard_panel.model = None
         if self.ai_panel.reference:
             self.ai_panel.reference.close()
         self.weather_panel.cancel()
@@ -928,7 +934,7 @@ class Window(QMainWindow):
         self.zone_tabs.setVisible(i==13 and bool(self.model))
         editing_zones = i==13 and self.zone_tabs.currentIndex()==1
         bands = i==13 and not editing_zones and bool(self.model)
-        self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,14) and not editing_zones)
+        self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,14,15) and not editing_zones)
         self.stack.show()
         self.sync_header()
         if i != 2 or not self.model:
@@ -994,6 +1000,11 @@ class Window(QMainWindow):
                 self.ctld_panel.bind()
                 self.update_collapse()
                 return
+        if i==15:
+            self.subtitle.setText('Preview the flight card for your next MIZ export or save a separate JPG.')
+            self.stack.setCurrentWidget(self.kneeboard_panel)
+            self.kneeboard_panel.bind(self.model)
+            return
         if i==14:
             self.subtitle.setText('Choose which DCS settings to enforce when you export the MIZ.')
             self.stack.setCurrentWidget(self.options_panel)

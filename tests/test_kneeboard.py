@@ -1,0 +1,96 @@
+import os
+import unittest
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from zipfile import ZipFile
+
+os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QImage
+from tti.core import Mission, ROOT, fields
+from tti.kneeboard import PAGE, MODES, mission_card, standard, owns, airfield
+from tti.kneeboard_ui import jpeg
+from tti.mission_guide import GUIDE
+
+
+class KneeboardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        cls.source = next((ROOT/'tests/fixtures').glob('*.miz'))
+        cls.m = Mission(cls.source)
+
+    def setUp(self):
+        self.m.changes.clear()
+        self.m.weather.changes.clear()
+        self.m.kneeboard = MODES[0]
+
+    def setting(self,key,value):
+        for name,s in self.m.scripts.items():
+            for f in fields(s):
+                if f.key == key:
+                    self.m.changes.setdefault(name,{})[f.line] = value
+                    return
+        self.fail(key)
+
+    def test_reference_is_independent(self):
+        self.assertIn('Focus',str(standard()))
+        self.assertIn('132.550',str(standard()))
+        self.assertIn('Overlord',str(mission_card(self.m)))
+        self.assertNotIn('Nellis',str(mission_card(self.m)))
+        self.assertIn('43X',str(mission_card(self.m)))
+        self.assertIn('41Y',str(mission_card(self.m)))
+        self.assertIn('259.000',str(mission_card(self.m)))
+        self.assertIn('Saved Games',mission_card(self.m,True).note)
+        self.assertFalse(owns('KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP-extra.jpg'))
+        self.assertTrue(owns(PAGE.lower().replace('.jpg','.png')))
+
+    def test_edits_and_eras(self):
+        old = jpeg(self.m, MODES[0])
+        self.setting('tanker_boom_fast_speed_tas_kts','388')
+        self.setting('tanker_basket_enable','false')
+        self.setting('cv_lha_enable','false')
+        self.setting('atis_enable','true')
+        self.setting('main_airbase_atis_freq','141.75')
+        self.m.weather.update({'start_time':30000})
+        page = str(mission_card(self.m))
+        self.assertTrue(old != jpeg(self.m, MODES[0]))
+        for item in ('388 KTAS','141.750','08:20:00'):
+            self.assertIn(item,page)
+        self.assertNotIn('Shell',page)
+        self.assertNotIn('Tarawa',page)
+        self.setting('mission_era','"ww2"')
+        page = str(mission_card(self.m))
+        for item in ('Texaco','Overlord','CVN-7X'):
+            self.assertNotIn(item,page)
+        self.assertIn('WWII',page)
+
+    def test_terrain_branch(self):
+        code = 'if env.mission.theatre == "Syria" and syra_map_type == "syr_al" then\nmain_airbase_name = "Aleppo"\nend'
+        self.assertEqual(airfield(code,'Syria',{}),{})
+        self.assertEqual(airfield(code,'Syria',{'syra_map_type':'syr_al'})['main_airbase_name'],'Aleppo')
+
+    def test_archive_modes(self):
+        with TemporaryDirectory() as folder:
+            for i,mode in enumerate(MODES):
+                m = self.m
+                m.kneeboard = mode
+                out = Path(folder)/f'{i}.miz'
+                m.export(out)
+                with ZipFile(out) as result, ZipFile(self.source) as original:
+                    for entry in original.namelist():
+                        if entry.startswith('KNEEBOARD/') and (not owns(entry) or i==2):
+                            self.assertEqual(original.read(entry),result.read(entry))
+                    if i==2:
+                        self.assertEqual(set(original.namelist()),set(result.namelist()))
+                    else:
+                        self.assertEqual([n for n in result.namelist() if owns(n)],[PAGE])
+                        self.assertEqual(result.read(PAGE),jpeg(m,mode))
+                        self.assertEqual(QImage.fromData(result.read(PAGE)).width(),1440)
+
+    def test_handbook(self):
+        self.assertEqual(len(GUIDE),len({g.title for g in GUIDE}))
+        for item in GUIDE:
+            self.assertFalse(QImage(str(ROOT/'assets/guide'/(item.image+'.jpg'))).isNull())
+        for name in ('MissionZone-1','ShipConvoyWpt5','CPS_HELO','Convoy10','mainBlueAirbase_helo'):
+            self.assertIn(name,str(GUIDE))

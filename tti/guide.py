@@ -158,7 +158,7 @@ class Guide(QWidget):
                     continue
                 if group != section:
                     group = section
-                    heading = QListWidgetItem(group.upper(), self.index)
+                    heading = QListWidgetItem(group.upper().replace('MISSION – FEATURES GUIDE','MISSION\nFEATURES GUIDE'), self.index)
                     heading.setFlags(Qt.NoItemFlags)
                 item = QListWidgetItem(topic.title, self.index)
                 if topic.page == 13 and not topic.section:
