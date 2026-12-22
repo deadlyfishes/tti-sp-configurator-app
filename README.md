@@ -27,7 +27,7 @@
 
 ### TTI SP Mission – Features Guide
 
-Open **Documentation** before or after loading a mission. Search for **First sortie**, **JTAC**, **Troops in Contact**, **Zeus**, **Convoy1** or **CPS_HELO**. The illustrated guide walks through the F10 menus and DCS Mission Editor. Examples follow Georgian Coast v2.8.2a TEST v5. Some older screenshots show earlier menu labels. [Original TTI SP tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
+**[Read the illustrated guide on GitHub](docs/mission-features.md)** or open **Documentation** before or after loading a mission. Search for **First sortie**, **JTAC**, **Troops in Contact**, **Zeus**, **Convoy1** or **CPS_HELO**. The illustrated guide walks through the F10 menus and DCS Mission Editor. Examples follow Georgian Coast v2.8.2a TEST v5. Some older screenshots show earlier menu labels. [Original TTI SP tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
 | Move a ground convoy | Move enemy air spawns |
 | --- | --- |
@@ -85,7 +85,7 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 
 ### Workspace guide
 
-Open **Documentation** before or after loading a mission. Search by feature, click a screenshot to enlarge it, or select **Open workspace** with a mission loaded. Controls depend on the scripts in the mission.
+**[Read the illustrated guide on GitHub](docs/mission-features.md)** or open **Documentation** before or after loading a mission. Search by feature, click a screenshot to enlarge it, or select **Open workspace** with a mission loaded. Controls depend on the scripts in the mission.
 
 | Workspace | What to change or check |
 | --- | --- |

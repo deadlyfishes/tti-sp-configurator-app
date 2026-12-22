@@ -136,7 +136,8 @@ class BandTests(unittest.TestCase):
             model.export(path)
             with ZipFile(model.path) as a, ZipFile(path) as b:
                 changed = [name for name in a.namelist() if a.read(name) != b.read(name)]
-                self.assertEqual(len(changed), 1)
+                # Desktop exports also refresh the TTI radio card. No other files change.
+                self.assertCountEqual(changed, ['mission', 'KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP.jpg'])
             other = Mission(path)
             self.assertEqual(snapshot(other, self.w.pack)[1], self.editor.map.bands)
 
