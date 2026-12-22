@@ -1,5 +1,6 @@
 """Offline reference images and supplied aircraft artwork. Never load remote images."""
 import json,pathlib,re
+from zipfile import ZipFile, BadZipFile
 ROOT=pathlib.Path(__file__).resolve().parent.parent/'assets'
 MANIFEST=json.loads((ROOT/'photo_manifest.json').read_text(encoding='utf-8'))
 FAMILIES=[
@@ -34,6 +35,7 @@ def caption(entry):
     return ('Family reference photo (variant may differ)\n'+entry['author']+' • '+entry['license']+'\nSee Photo credits in Documentation.') if entry else 'Generic illustration • no verified photo available'
 
 
+UNIT_PHOTOS = json.loads((ROOT/'unit-photos.json').read_text(encoding='utf-8'))
 PLAYER_PHOTOS = json.loads((ROOT/'player-photos.json').read_text(encoding='utf-8'))
 
 
@@ -44,6 +46,18 @@ def unit_picture(pack, typ, domain, kind, width=224, height=160):
     from tti.datapack import picture
     from tti.unit_icons import unit_pixmap
 
+    # Resolve bundled photos by exact DCS type even for existing data packs.
+    # Explicit catalogue selections and local images still take precedence.
+    if typ in UNIT_PHOTOS and not pack['units'].get(typ, {}).get('photo'):
+        filename, member = UNIT_PHOTOS[typ]
+        try:
+            with ZipFile(ROOT / filename) as archive:
+                image = QPixmap()
+                if image.loadFromData(archive.read(member)):
+                    return (image.scaled(width, height, Qt.KeepAspectRatio, Qt.SmoothTransformation),
+                            'Unit reference • See Photo credits in Documentation.')
+        except (OSError, KeyError, BadZipFile):
+            pass
     path, entry = picture(pack, typ, domain)
     if entry:
         image = QPixmap(str(path))
@@ -54,7 +68,6 @@ def unit_picture(pack, typ, domain, kind, width=224, height=160):
 
 def player_picture(pack, aircraft, kind=None):
     """Return a player thumbnail without changing AI roster or data pack photos."""
-    from zipfile import ZipFile, BadZipFile
     from PySide6.QtGui import QPixmap
     from tti.datapack import picture
 
