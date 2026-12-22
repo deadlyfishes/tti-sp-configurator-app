@@ -38,3 +38,22 @@ class LocalIcons(unittest.TestCase):
         (self.folder/'cap.png').write_bytes(b'broken')
         self.assertFalse(unit_pixmap('CAP').isNull())
         self.assertFalse(unit_pixmap('Ship').isNull())
+
+    def test_ground_icons_at_roster_and_detail_sizes(self):
+        for kind in ('Unarmed', 'Armored', 'MBT', 'AAA', 'SAM', 'Infantry'):
+            for size in (32, 108):
+                with self.subTest(kind=kind, size=size):
+                    pix = unit_pixmap(kind, size)
+                    self.assertEqual(pix.size().toTuple(), (size, size))
+                    self.assertTrue(pix.hasAlphaChannel())
+
+    def test_restored_radar_is_skipped_but_custom_sam_wins(self):
+        default = unit_pixmap('SAM').toImage()
+        custom = QPixmap(80, 40)
+        custom.fill(QColor('white'))
+        self.assertTrue(custom.save(str(self.folder/'sam.png')))
+        unit_pixmap.cache_clear()
+        self.assertEqual(unit_pixmap('SAM').height(), 16)
+        unit_pixmap.cache_clear()
+        with patch('tti.unit_icons._legacy_radar', return_value=True):
+            self.assertEqual(unit_pixmap('SAM').toImage(), default)
