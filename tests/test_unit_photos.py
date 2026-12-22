@@ -20,6 +20,11 @@ class UnitPhotos(unittest.TestCase):
                 self.assertFalse(pixmap.isNull())
                 self.assertIn('Unit reference', credit)
 
+    def test_missing_image_uses_type_icon(self):
+        image, credit = unit_picture(empty(), 'unlisted-unit', 'ground', 'SAM')
+        self.assertFalse(image.isNull())
+        self.assertFalse(credit)
+
     def test_explicit_selection_wins(self):
         pack = empty()
         pack['units']['flak30'] = {'photo': 'BMD-1'}
