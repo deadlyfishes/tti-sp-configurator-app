@@ -1,8 +1,31 @@
+![Through The Inferno Mission Configurator for DCS World Single Player, with an F-16C Viper over the city](docs/releases/v0.20d/hero.jpg)
+
 # TTI Mission Configurator v0.20d
 
-Customize Through The Inferno Single Player missions for DCS World. This is a free, solo-developed community project by **deadlyfishes**. TTI started in 2016 as a single-player mission and expanded to multiplayer. This editor works with the single-player missions.
+**Fly a cold-start Hornet off the carrier at dawn, or take an Apache out for a short mission close to home.** This free Windows app lets you customize **Through The Inferno Single Player** missions for DCS World without editing Lua. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
 
-[Windows quick start (PDF)](README.pdf) · [Download launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe) · [Latest Windows ZIP and release notes](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest)
+**[Download the Windows launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe)** · **[Portable ZIP & release notes](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest)** · **[Download TTI missions](https://throughtheinferno.com/single-player-missions/)**
+
+[Join Discord](https://discord.gg/throughtheinferno) · [Ko-fi (one-time support)](https://ko-fi.com/throughtheinferno) · [Patreon (monthly support)](https://www.patreon.com/throughtheinferno) · [Quick start (PDF)](README.pdf)
+
+## Inside the configurator
+
+Select a screenshot to enlarge it, or jump to [installation](#install-and-run), [your first mission](#your-first-mission) or the [workspace guide](#workspace-guide).
+
+| Player Aircraft | Weather & Time |
+| :--- | :--- |
+| [![F-16C selected in the aircraft roster with start locations and cold or hot start controls](docs/releases/v0.20d/players.jpg)](docs/releases/v0.20d/players.jpg) | [![Cloud preset gallery alongside wind, temperature and mission time controls](docs/releases/v0.20d/weather.jpg)](docs/releases/v0.20d/weather.jpg) |
+| Filter by aircraft type and choose which slots to fly. Set cold or hot starts at the original ramp, ground or carrier locations. | Pick a cloud preset, fetch live airport weather or paste a METAR. Set the time of day independently. |
+
+| Ground Mission Zones Settings | AI Aircraft Loadouts |
+| :--- | :--- |
+| [![Distance bands and ground mission zones around Gudauta](docs/releases/v0.20d/bands.jpg)](docs/releases/v0.20d/bands.jpg) | [![Blue F/A-18C Hornet with nine editable pylon stations](docs/releases/v0.20d/loadouts.jpg)](docs/releases/v0.20d/loadouts.jpg) |
+| Drag the range limits for each mission type. Focus on one type to see which zones fall within range of your starting airfield. | Search for compatible stores by pylon or enter a custom CLSID. Changes apply to Blue and Red AI aircraft only. |
+
+| CTLD & CSAR | Zeus Commands Workshop |
+| :--- | :--- |
+| [![CTLD construction menu with the M1 Abrams selected](docs/releases/v0.20d/logistics.jpg)](docs/releases/v0.20d/logistics.jpg) | [![Zeus unit search with a preview of an A-10A spawn command](docs/releases/v0.20d/zeus.jpg)](docs/releases/v0.20d/zeus.jpg) |
+| Choose up to eight units for the construction menu. Adjust crate weight, quantity and stock, then configure rescue missions. | Find a unit and copy its spawn command. Paste it into a DCS F10 map marker and remove the marker to run it. |
 
 ## Install and run
 
@@ -59,9 +82,17 @@ Only enable DCS file access for trusted missions and scripts. Read **Documentati
 
 ## Community and support
 
-[Join Discord](https://discord.gg/throughtheinferno) · [TTI website](https://throughtheinferno.com/) · [Patreon, monthly](https://www.patreon.com/throughtheinferno) · [Ko-fi, one-time](https://ko-fi.com/throughtheinferno)
+![Through The Inferno since 2016, with an AH-64D Apache at sunset](docs/releases/v0.20d/community.jpg)
 
-All features are free. Testing, feedback and optional donations help sustain the project. For help include the configurator version, mission revision, steps and exact warning.
+I started Through The Inferno in 2016 as a single-player mission and later expanded it to multiplayer servers. I built this configurator for the single-player missions so you can tailor each flight to the time you have and the aircraft you enjoy flying.
+
+The missions, servers and community resources have been free since day one. I develop the configurator solo. Testing, feedback and optional donations all help keep it going.
+
+**[Download TTI missions](https://throughtheinferno.com/single-player-missions/)** · **[Join Discord](https://discord.gg/throughtheinferno)** · [TTI website](https://throughtheinferno.com/) · [Ko-fi (one-time)](https://ko-fi.com/throughtheinferno) · [Patreon (monthly)](https://www.patreon.com/throughtheinferno)
+
+For help on Discord, please include your configurator version, mission revision, steps to reproduce the problem and the exact warning.
+
+— **deadlyfishes**
 
 ## New in v0.20d
 
