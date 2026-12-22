@@ -2,7 +2,8 @@
 
 # TTI Mission Configurator v0.20d
 
-**Fly a cold-start Hornet off the carrier at dawn, or take an Apache out for a short mission close to home.** This free Windows app lets you customize **Through The Inferno Single Player** missions for DCS World without editing Lua. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
+
+**Choose your available aircraft, enable only challenging ground missions, remove certain aircraft from enemy aircraft spawning pools, create your own ground mission layouts, use real-world weather, change many mission related settings and much more!** This free Windows app lets you customize **Through The Inferno Singleplayer** missions for DCS World without editing Lua or opening up the DCS Mission Editor. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
 
 **[Download the Windows launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe)** · **[Portable ZIP & release notes](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest)** · **[Download TTI missions](https://throughtheinferno.com/single-player-missions/)**
 
