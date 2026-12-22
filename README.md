@@ -1,6 +1,6 @@
 ![Through The Inferno Mission Configurator for DCS World Single Player, with an F-16C Viper over the city](docs/releases/v0.20d/hero.jpg)
 
-# TTI Mission Configurator v0.20e
+# TTI Mission Configurator v0.20f
 
 **Fly a cold-start Hornet off the carrier at dawn, or take an Apache out for a short mission close to home.** This free Windows app lets you customize **Through The Inferno Single Player** missions for DCS World without editing Lua. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
 
@@ -102,11 +102,13 @@ For help on Discord, please include your configurator version, mission revision,
 
 — **deadlyfishes**
 
-## New in v0.20e
+## New in v0.20f
 
-- Choose a workspace during the intro, then select **Open MIZ** or press **Ctrl+O** to go straight there. The intro fades into the 22-photo slideshow, which remembers your pause and visibility settings.
-- Open **Documentation → Download & fly in DCS** for illustrated instructions, from the mission download to your first flight.
-- Browse new ground and naval unit reference images in spawn pools and CTLD. Custom photos still take priority. See [Photo credits](reference/Photo%20credits.txt) for sources.
+- Select **TTI SP Missions** just to the right of **Support this project** to open the [single-player mission downloads](https://throughtheinferno.com/single-player-missions/). The link is available at startup and while editing a mission.
+- Watch the updated intro fade into the aircraft slideshow, or press **Ctrl+O** to open a mission immediately.
+- Find the compact slideshow controls below the photo credit on the left. On narrow startup windows, **Open MIZ** moves to a separate row.
+
+![Editor footer with slideshow controls on the left and TTI SP Missions at the far right](docs/releases/v0.20f/footer.png)
 
 ## Updating and recovery
 
@@ -181,9 +183,9 @@ Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TT
 
 ### Publishing an update
 
-1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20e follows v0.20d.
+1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20f follows v0.20e.
 2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, README and complete data folder together.
-3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20e`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20e-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20f`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20f-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
 4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The workflow cannot publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
 ## Mission compatibility
