@@ -1,7 +1,8 @@
 """Play the intro once, then share the editor’s photo rotation."""
 from PySide6.QtCore import Qt, QTimer, QUrl, QSize, QRect, QVariantAnimation, QEasingCurve
 from PySide6.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixmap, QShortcut, QRegion
-from PySide6.QtWidgets import QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout
+from PySide6.QtWidgets import (QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout,
+                               QStyle, QStyleOptionButton, QStylePainter)
 from tti.compatibility import VERSION
 from tti.core import ROOT
 from tti.flightdeck import PhotoStrip
@@ -27,6 +28,28 @@ def symbol(name, color='#eeeef1'):
            'stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>')
     pix.loadFromData(svg.encode(), 'SVG')
     return QIcon(pix)
+
+
+class MissionDownload(QPushButton):
+    def __init__(self, deck):
+        super().__init__(symbol('download', '#a5e5ff'), 'Download TTI missions', objectName='missions')
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip(f'{self.text()}\n{MISSIONS}')
+        self.clicked.connect(lambda: deck.open_link(MISSIONS))
+
+    def minimumSizeHint(self):
+        # Allow the footer to shrink to the icon on small screens.
+        return QSize(self.iconSize().width() + 26, self.sizeHint().height())
+
+    def paintEvent(self, event):
+        # Only change the painted label so layout and accessibility stay stable.
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        metrics = option.fontMetrics
+        space = self.width() - self.sizeHint().width() + metrics.horizontalAdvance(self.text())
+        option.text = next((s for s in (self.text(), 'TTI missions', 'Missions', 'TTI')
+                            if metrics.horizontalAdvance(s) <= space), '')
+        QStylePainter(self).drawControl(QStyle.CE_PushButton, option)
 
 
 class Welcome(QWidget):

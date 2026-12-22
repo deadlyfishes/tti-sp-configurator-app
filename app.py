@@ -204,7 +204,7 @@ class Window(QMainWindow):
         self.selected_unit = None
         self.__dict__.pop('roster_source', None)
         self.deck=FlightDeck()
-        from tti.welcome import Welcome, MISSIONS, symbol
+        from tti.welcome import Welcome, MissionDownload
         self.welcome = Welcome(self)
         shell = QWidget()
         self.setCentralWidget(shell)
@@ -252,15 +252,9 @@ class Window(QMainWindow):
         data.setMenu(menu)
         side.addWidget(data)
 
-        def mission_download():
-            button = QPushButton(symbol('download', '#a5e5ff'), 'Download TTI missions', objectName='missions')
-            button.setCursor(Qt.PointingHandCursor)
-            button.setToolTip(MISSIONS)
-            button.clicked.connect(lambda: self.deck.open_link(MISSIONS))
-            return button
-
-        self.download = mission_download()
-        self.footer_download = mission_download()
+        self.download = MissionDownload(self.deck)
+        self.footer_download = MissionDownload(self.deck)
+        self.footer_download.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.deck.controls.layout().insertWidget(0, self.footer_download)
         side.addWidget(self.download)
         self.reset_all = QPushButton('Reset all edits')

@@ -268,7 +268,7 @@ QPushButton#primary:pressed {background:#37abe8;}
 QPushButton#primary:disabled {background:#2a4056;border-color:#42576b;color:#a4b8ce;}
 QPushButton#photoControl {font-size:12px;padding:6px 9px;background:rgba(10,24,40,210);border-color:#3c526a;}
 QPushButton#photoControl:hover {background:#244465;}
-QPushButton#missions {color:#a5e5ff; background:#143954; border-color:#397ea5; font-size:13px; padding:8px 12px;}
+QPushButton#missions {color:#a5e5ff; background:#143954; border-color:#397ea5; font-size:13px; padding:8px 6px;}
 QPushButton#missions:hover,QPushButton#missions:focus {background:#205578; color:white; border-color:#89d9ff;}
 QPushButton#missions:pressed {background:#102f46;}
 QPushButton:disabled,QComboBox:disabled {color:#94a9be;}

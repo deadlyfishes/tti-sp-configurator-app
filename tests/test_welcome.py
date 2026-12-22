@@ -81,6 +81,13 @@ class WelcomeTests(unittest.TestCase):
             open_link.assert_called_once_with(MISSIONS)
             open_link.reset_mock()
             w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
+            w.deck.mode = 'Paused'
+            w.deck.sync()
+            self.app.processEvents()
+            w.resize(1024, 720)
+            self.app.processEvents()
+            self.assertLess(w.footer_download.minimumSizeHint().width(), w.footer_download.sizeHint().width())
+            self.assertTrue(w.footer_download.toolTip().startswith('Download TTI missions'))
             w.deck.mode = 'Off'
             w.deck.sync()
             self.app.processEvents()
