@@ -13,6 +13,8 @@ class Topic:
     report: str = ''
     developer: bool = False
     links: tuple = ()
+    step_shots: tuple = ()
+    action: tuple = ()
 
 
 START = 'Start here'
@@ -39,6 +41,29 @@ def chapters(model):
          ('Repair an installation', 'Close the configurator, reopen the launcher and select Reinstall. Check the destination before confirming. Setup moves the old program files to a dated TTI Backup folder and carries over local icons and custom data.')),
         links=(('Get the launcher', 'https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe'),
                ('Windows ZIP on GitHub', 'https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest')))
+    yield START, Topic('Download & fly in DCS',
+        'You can fly a TTI Single Player mission as downloaded or customize a copy first. Both launch from Mission → My Missions in DCS World.',
+        (('1   Download a mission for your map',
+          'On the TTI website, find a terrain you have installed and select Download. For example, choose Caucasus for Georgian Coast. On the DCS User Files page, select Download and sign in if prompted.'),
+         ('2   Put the .miz in My Missions',
+          'If you received a .zip, use Extract All and find the .miz inside. If you received a .miz directly, it’s ready. Keep the .miz intact.\n\n'
+          'Paste this folder path into the File Explorer address bar and press Enter.\n'
+          r'%USERPROFILE%\Saved Games\DCS\Missions'
+          '\n\nCopy the .miz here. If you use another DCS profile, such as DCS.openbeta, use its Missions folder instead.'),
+         ('3   Optional • Customize a copy',
+          'In the configurator, choose Open mission and select the .miz. Check compatibility and keep a slot you can fly in Player Aircraft. For a self-contained copy, leave Load mission settings from Saved Games off. Choose Export MIZ and save a new name such as TTI-Dawn.miz in the same Missions folder. Skip Export Saved Games unless you want external Lua settings.'),
+         ('4   Open Mission in DCS World',
+          'Start DCS and choose Mission on the main menu. You can skip the Mission Editor for a normal flight.'),
+         ('5   Choose your file',
+          'Select My Missions at the top of the left column. Select the original mission or your exported copy in the middle column, check the map, then click OK.'),
+         ('6   Pick an aircraft and fly',
+          'When DCS asks you to choose a role, select a pilot slot for an aircraft you have installed and confirm. Read the briefing and select Fly or Start when prompted.'),
+         ('Can’t find the mission?',
+          'Check that the .miz is outside the download ZIP and in the Missions folder for your active profile. If you saved it elsewhere, open Mission Editor → File → Open, browse to the .miz, then choose Flight → Fly Mission. You can fly without saving changes.')),
+        step_shots=((4, 'dcs-menu', 'DCS main menu • Mission'),
+                    (5, 'dcs-missions', 'My Missions • Las Vegas example from an earlier TTI release'),
+                    (7, 'dcs-editor', 'Mission Editor • Flight menu')),
+        action=('Download TTI missions', 'https://throughtheinferno.com/single-player-missions/'))
     yield START, Topic('Getting started',
         'Select Open mission and choose your TTI Single Player .miz file. Leave the archive intact. The configurator reads its embedded settings. You can explore Documentation even before loading a mission.',
         (('Check the mission header',

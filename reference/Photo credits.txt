@@ -422,3 +422,11 @@ TOS-1 — Vitaly V. Kuzmin — CC BY-SA 4.0 — https://commons.wikimedia.org/wi
 2S1 Gvozdika — Andrew Bossi — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:6742_-_Moscow_-_Poklonnaya_Hill_-_Tank.JPG — https://creativecommons.org/licenses/by-sa/2.5
 Type 054A frigate — Took-ranch — Public domain — https://commons.wikimedia.org/wiki/File:Fleet_in_Nan_Hai.jpg
 Oliver Hazard Perry-class frigate — Bath Iron Works / U.S. Navy Naval History and Heritage Command — Public domain — https://commons.wikimedia.org/wiki/File:USS_Oliver_Hazard_Perry_%28FFG-7%29_underway_at_sea_in_late_1977.jpg
+
+DOCUMENTATION   /   Download & fly in DCS
+DCS World by Eagle Dynamics. Screenshots from Through The Inferno's
+“02 - How to install TTI SP Missions” by deadlyfishes, pages 2–4.
+https://docs.google.com/document/d/19LnfozD3A12w4RScG1_KPqkcROPe9n9pNmZqNEpHY7M/preview
+dcs-menu.jpg • Main menu
+dcs-missions.jpg • My Missions with an earlier Las Vegas mission
+dcs-editor.jpg • Mission Editor flight menu

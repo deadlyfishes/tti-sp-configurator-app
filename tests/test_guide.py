@@ -46,6 +46,28 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(guide.active, 'DCS file access')
         self.assertFalse(any('briefing' in topic.title.lower() for _, topic in guide.entries))
 
+    def test_download_and_fly_before_opening_a_mission(self):
+        from PySide6.QtWidgets import QPushButton, QLabel
+        self.w.nav.setCurrentRow(1)
+        guide = self.w.doc
+        guide.search.setText('My Missions')
+        self.app.processEvents()
+        self.assertEqual(guide.active, 'Download & fly in DCS')
+        panel = guide.scroll.widget()
+        body = ' '.join(x.text() for x in panel.findChildren(QLabel))
+        for term in (r'%USERPROFILE%\Saved Games\DCS\Missions', 'Extract All',
+                     'Export MIZ', 'My Missions', 'pilot slot', 'Fly Mission'):
+            self.assertIn(term, body)
+        shots = panel.findChildren(Screenshot)
+        self.assertEqual(len(shots), 3)
+        self.assertTrue(all(not shot.image.isNull() for shot in shots))
+        self.assertIn('Las Vegas', shots[1].title)
+        self.assertNotIn('Georgian Coast', shots[1].title)
+        button = next(x for x in panel.findChildren(QPushButton) if x.text() == 'Download TTI missions')
+        with patch.object(self.w.deck, 'open_link') as opened:
+            button.click()
+            opened.assert_called_once_with('https://throughtheinferno.com/single-player-missions/')
+
     def test_guide_covers_workspaces(self):
         w = self.w
         w.import_path(self.fixture)

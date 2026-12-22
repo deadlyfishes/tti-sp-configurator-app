@@ -59,6 +59,7 @@ class Screenshot(QPushButton):
         self.setAccessibleName('Enlarge screenshot of ' + title)
         self.setCursor(Qt.PointingHandCursor)
         self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        self.setMaximumWidth(image.width())
         self.setFixedHeight(200)
         self.clicked.connect(self.enlarge)
 
@@ -171,6 +172,20 @@ class Guide(QWidget):
             self.index.setCurrentRow(selected if selected >= 0 else first)
         self.render()
 
+    def link_button(self, caption, url):
+        button = QPushButton(caption, objectName='photoControl')
+        button.setToolTip(url)
+        button.clicked.connect(lambda checked=False: self.owner.deck.open_link(url))
+        return button
+
+    @staticmethod
+    def add_shot(body, filename, title, caption):
+        photo = QPixmap(str(SHOTS / (filename + '.jpg')))
+        if photo.isNull():
+            return
+        body.addWidget(Screenshot(title, photo))
+        body.addWidget(text(caption + '   •   Select image to enlarge', 'muted'))
+
     def render(self):
         item = self.index.currentItem()
         topic = item.data(Qt.UserRole) if item else None
@@ -194,24 +209,24 @@ class Guide(QWidget):
             if topic.title == 'TTI Overview':
                 body.addWidget(Cover(QPixmap(str(ROOT / 'assets' / 'wallpapers' / 'dcs-viper.webp'))))
             body.addWidget(text(topic.intro))
+            if topic.action:
+                body.addWidget(self.link_button(*topic.action), 0, Qt.AlignLeft)
             if topic.shot:
-                photo = QPixmap(str(SHOTS / (topic.shot + '.jpg')))
-                if not photo.isNull():
-                    body.addWidget(Screenshot(topic.title, photo))
-                    body.addWidget(QLabel('Select image to enlarge   •   Georgian Coast', objectName='muted'), 0, Qt.AlignRight)
-            for heading, content in topic.steps:
+                self.add_shot(body, topic.shot, topic.title, 'Georgian Coast')
+            shots = {step: (name, caption) for step, name, caption in topic.step_shots}
+            for step, (heading, content) in enumerate(topic.steps, 1):
                 body.addSpacing(5)
                 title = text(heading)
                 title.setStyleSheet('color:#87dcff; font-weight:600; font-size:15px;')
                 body.addWidget(title)
                 body.addWidget(text(content))
+                if step in shots:
+                    filename, caption = shots[step]
+                    self.add_shot(body, filename, caption, caption)
             if topic.links:
                 links = QHBoxLayout()
                 for caption, url in topic.links:
-                    button = QPushButton(caption, objectName='photoControl')
-                    button.setToolTip(url)
-                    button.clicked.connect(lambda checked=False, target=url: self.owner.deck.open_link(target))
-                    links.addWidget(button)
+                    links.addWidget(self.link_button(caption, url))
                 links.addStretch()
                 body.addLayout(links)
             if topic.report:
