@@ -5,7 +5,7 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import Qt, QEvent
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 from app import Window, ROOT
 from tti.guide import SHOTS, Screenshot
 from tti.guide_content import chapters
@@ -27,6 +27,26 @@ class GuideTests(unittest.TestCase):
         self.w.close()
         self.w.deleteLater()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+
+    def test_literal_ampersands_in_guide_buttons(self):
+        self.w.nav.setCurrentRow(1)
+        guide = self.w.doc
+        row = next(i for i in range(guide.index.count())
+                   if guide.index.item(i).text() == 'Weather & Time')
+        guide.index.setCurrentRow(row - 1)
+        button = next(b for b in guide.scroll.widget().findChildren(QPushButton)
+                      if b.text().startswith('Weather'))
+        self.assertEqual(button.text(), 'Weather && Time  →')
+        self.assertTrue(button.shortcut().isEmpty())
+        button.click()
+        self.assertEqual(guide.active, 'Weather & Time')
+
+        url = 'https://example.org/?a=1&b=2'
+        link = guide.link_button('Setup & configuration', url)
+        self.assertEqual(link.text(), 'Setup && configuration')
+        with patch.object(self.w.deck, 'open_link') as open_link:
+            link.click()
+            open_link.assert_called_once_with(url)
 
     def test_offline_guide_and_reports(self):
         w = self.w

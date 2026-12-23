@@ -13,6 +13,11 @@ from tti.guide_content import chapters
 SHOTS = ROOT / 'assets' / 'guide'
 
 
+def button_text(value):
+    """Escape Qt shortcut markers in plain button and menu captions."""
+    return value.replace('&', '&&')
+
+
 def text(value, style=''):
     widget = QLabel(objectName=style)
     widget.setTextFormat(Qt.PlainText)
@@ -119,7 +124,7 @@ class Guide(QWidget):
         self.pdf = QPushButton('PDF guides')
         menu = QMenu(self.pdf)
         for label,name in zip(('Quick Start Guide','TTI SP Mission Features Guide','Setup and Configuration Guide'), MANUALS):
-            menu.addAction(label).triggered.connect(lambda checked=False,n=name: self.open_pdf(n))
+            menu.addAction(button_text(label)).triggered.connect(lambda checked=False,n=name: self.open_pdf(n))
         self.pdf.setMenu(menu)
         top.addWidget(self.pdf)
         self.dev = QCheckBox('Developer mode')
@@ -187,7 +192,7 @@ class Guide(QWidget):
         self.render()
 
     def link_button(self, caption, url):
-        button = QPushButton(caption, objectName='photoControl')
+        button = QPushButton(button_text(caption), objectName='photoControl')
         button.setToolTip(url)
         button.clicked.connect(lambda checked=False: self.owner.deck.open_link(url))
         return button
@@ -254,7 +259,7 @@ class Guide(QWidget):
             else:
                 following = self.index.item(self.index.currentRow()+1)
                 if following and following.data(Qt.UserRole):
-                    more = QPushButton(following.data(Qt.UserRole).title + '  →', objectName='photoControl')
+                    more = QPushButton(button_text(following.data(Qt.UserRole).title) + '  →', objectName='photoControl')
                     more.clicked.connect(lambda: self.index.setCurrentRow(self.index.currentRow()+1))
                     body.addSpacing(6)
                     body.addWidget(more, 0, Qt.AlignLeft)
