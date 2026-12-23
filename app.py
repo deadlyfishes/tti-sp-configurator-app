@@ -444,6 +444,9 @@ class Window(QMainWindow):
         self.zeus_panel = ZeusPanel()
         self.stack.addWidget(self.zeus_panel)
         from tti.kneeboard_ui import Workshop
+        from tti.bullseye_ui import Bullseye
+        self.blue_panel = Bullseye()
+        self.stack.addWidget(self.blue_panel)
         self.kneeboard_panel = Workshop()
         self.stack.addWidget(self.kneeboard_panel)
         from tti.zone_ui import ZonePanel
@@ -730,6 +733,10 @@ class Window(QMainWindow):
             self.collapsed.discard(self.section_key())
             self.refresh_page()
             return
+        if target[0]=='bullseye':
+            self.nav.setCurrentRow(3)
+            self.section.setCurrentText('Blue bullseye')
+            return
         if target[0]=='zones':
             self.nav.setCurrentRow(13)
             self.zone_tabs.setCurrentIndex(1)
@@ -988,6 +995,14 @@ class Window(QMainWindow):
             self.doc.sync()
             return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==3 and self.section.currentText()=='Blue bullseye':
+            self.settings_toolbar.hide()
+            self.search.hide()
+            self.subtitle.setText('Move the Blue coalition reference point for this MIZ. Presets leave map positions alone.')
+            self.stack.setCurrentWidget(self.blue_panel)
+            self.blue_panel.bind(self.model)
+            self.update_collapse()
+            return
         if i==8:
             self.advanced.hide()
             if self.section.currentText()=='CTLD buildables':
@@ -1001,7 +1016,7 @@ class Window(QMainWindow):
                 self.update_collapse()
                 return
         if i==15:
-            self.subtitle.setText('Preview the flight card for your next MIZ export or save a separate JPG.')
+            self.subtitle.setText('Select a page to preview or save as JPG. Export MIZ includes both pages in Mission settings mode.')
             self.stack.setCurrentWidget(self.kneeboard_panel)
             self.kneeboard_panel.bind(self.model)
             return
@@ -1532,6 +1547,7 @@ class Window(QMainWindow):
             self.model.start_changes.clear()
             self.model.options.changes.clear()
             self.model.zone_edit=None
+            self.model.bullseye=None
             self.model.weather.changes.clear()
             self.model.wind.clear()
             self.model.ctld.reset()

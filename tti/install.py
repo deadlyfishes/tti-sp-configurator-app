@@ -15,7 +15,13 @@ EXE = 'TTI-Mission-Configurator.exe'
 DATA = 'tti_configurator_data'
 HELPER = 'TTI-Updater.exe'
 STAMP = 'release.json'
-PARTS = (DATA, 'README.pdf', EXE)
+from tti.manuals import DOCS, MANUALS
+PARTS = (DATA, DOCS, EXE)
+LEGACY = (DATA, 'README.pdf', EXE)
+
+
+def parts(root):
+    return PARTS if (root / DOCS / MANUALS[0]).is_file() else LEGACY
 PACK = 'TTI-data.json'
 PREFIX = '.tti-update-'
 LIMIT = 1024**3
@@ -79,7 +85,9 @@ def extract(archive, dest, tag, digest):
                 continue
             parts = safe_parts(entry.filename[len(prefix):])
             key = '/'.join(parts).casefold()
-            if key in seen or parts[0] not in PARTS or (parts[0] != DATA and len(parts) != 1):
+            doc = (parts[0] == DOCS and (entry.is_dir() and len(parts)==1 or
+                    len(parts)==2 and parts[1] in MANUALS))
+            if key in seen or not (doc or parts[0] == DATA or (len(parts)==1 and parts[0] in LEGACY)):
                 raise ValueError('Duplicate or unexpected file in the update ZIP.')
             seen.add(key)
             if entry.is_dir():
@@ -93,7 +101,9 @@ def extract(archive, dest, tag, digest):
             if f.read(2) != b'MZ':
                 raise ValueError('Invalid Windows executable.')
     info = metadata(dest)
-    if (not (dest / 'README.pdf').is_file() or
+    legacy = (dest / 'README.pdf').is_file()
+    if (legacy == (dest / DOCS).exists() or
+            (not legacy and not all((dest / DOCS / name).is_file() for name in MANUALS)) or
             info['version'].lower() != tag.lstrip('vV').lower() or
             sha(dest / DATA / PACK) != info['default_pack']):
         raise ValueError('The Windows package does not match this release.')
@@ -107,6 +117,10 @@ def preserve(root, new):
     old, target = root / DATA, new / DATA
     info = metadata(root)
     shipped = set(info['files'])
+    docs = root / DOCS
+    if docs.exists() and (not docs.is_dir() or linked(docs) or
+            any(p.name not in MANUALS or linked(p) or not p.is_file() for p in docs.iterdir())):
+        raise ValueError('Move personal files out of Documentation before updating.')
     # Keep local additions, replacement icons and customized photo packs. Never
     # bring obsolete DLLs or Python modules into the new runtime.
     for base, dirs, files in os.walk(old, onerror=raise_io_error):
@@ -175,11 +189,11 @@ def swap(root, work, tag):
     backup.mkdir()
     moved, installed = [], []
     try:
-        for name in reversed(PARTS):
+        for name in reversed(parts(root)):
             if (root / name).exists():
                 move(root / name, backup / name)
                 moved.append(name)
-        for name in PARTS:
+        for name in parts(new):
             move(new / name, root / name)
             installed.append(name)
         restart(root, work, tag)

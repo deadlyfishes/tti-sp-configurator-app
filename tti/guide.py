@@ -1,5 +1,8 @@
 """Searchable, offline Documentation workspace."""
-from PySide6.QtCore import Qt, QSignalBlocker
+from PySide6.QtCore import Qt, QSignalBlocker, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import QMenu, QMessageBox
+from tti.manuals import MANUALS, document
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel,
                                QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit,
@@ -113,6 +116,12 @@ class Guide(QWidget):
         self.search.setAccessibleName('Search documentation')
         self.search.setMinimumWidth(260)
         top.addWidget(self.search, 1)
+        self.pdf = QPushButton('PDF guides')
+        menu = QMenu(self.pdf)
+        for label,name in zip(('Quick Start Guide','TTI SP Mission Features Guide','Setup and Configuration Guide'), MANUALS):
+            menu.addAction(label).triggered.connect(lambda checked=False,n=name: self.open_pdf(n))
+        self.pdf.setMenu(menu)
+        top.addWidget(self.pdf)
         self.dev = QCheckBox('Developer mode')
         self.dev.setToolTip('Include the bundled audit and catalogue snapshots in this guide.')
         top.addWidget(self.dev)
@@ -139,6 +148,11 @@ class Guide(QWidget):
         self.search.textChanged.connect(self.filter)
         self.dev.toggled.connect(self.filter)
         self.index.currentRowChanged.connect(self.render)
+
+    def open_pdf(self,name):
+        path = document(name)
+        if not path.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            QMessageBox.warning(self,'PDF guides',f'Open the PDF with a local viewer or reinstall if missing.\n{path}')
 
     def sync(self):
         self.entries = list(chapters(self.owner.model))

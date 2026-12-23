@@ -6,7 +6,7 @@
 
 **[Download the Windows launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe)** · **[Portable ZIP & release notes](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest)** · **[Download TTI missions](https://throughtheinferno.com/single-player-missions/)**
 
-[Join Discord](https://discord.gg/throughtheinferno) · [Ko-fi (one-time support)](https://ko-fi.com/throughtheinferno) · [Patreon (monthly support)](https://www.patreon.com/throughtheinferno) · [Quick start (PDF)](README.pdf)
+[Join Discord](https://discord.gg/throughtheinferno) · [Ko-fi (one-time support)](https://ko-fi.com/throughtheinferno) · [Patreon (monthly support)](https://www.patreon.com/throughtheinferno) · [Quick start (PDF)](Documentation/Quick%20Start%20Guide.pdf)
 
 > **Windows SmartScreen**
 >
@@ -22,14 +22,28 @@ Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limit
 
 ## Kneeboard Workshop & mission guide
 
-**Export a cockpit radio card with your mission.** Open **Kneeboard Workshop** for a preview. **Export MIZ** rebuilds the card from the current settings even if you skip the preview.
+**Refresh your two kneeboard pages without changing the mission.** Load a MIZ and select **Export MIZ**. Give the copy a new name. In the default **Mission settings** mode, even a zero-edit export updates Radio & TACAN and Weather & navigation. Open **Kneeboard Workshop** to preview either page or save the selected JPG.
+
+Page two shows start time, clouds, temperature, visibility, QNH and three wind layers, plus the home reference and Blue bullseye in DDM, DMS, decimal degrees, MGRS, UTM and DCS X/Y. The start uses the main Blue reference or the selected carrier at mission start. Unsupported projections retain DCS X/Y.
+
+Choose **General Mission Settings → Blue bullseye** to copy a zone, airfield or start position, or enter X/Y in metres. Select **Apply position** and export a MIZ. The reference stays fixed. Presets and external Lua settings omit this map edit.
+
+[![Weather and navigation preview](assets/guide/navigation.jpg)](assets/guide/navigation.jpg)
 
 [![Kneeboard Workshop with the Georgian Coast radio sheet](assets/guide/kneeboard.jpg)](assets/guide/kneeboard.jpg)
 
 - **Mission settings** reads supported radio channels, TACAN, ICLS, enabled services, mission time, era, cloud base and QNH. Tanker speeds are true airspeeds when labeled KTAS. Support may wait for a player to spawn.
 - **Standard TTI reference** uses the same multi-map card in every mission. **Save JPG** also works for individual mission packages.
-- **Keep original** preserves your kneeboard. The other two modes replace only the TTI radio sheet at `KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP.jpg` and its matching image variants in the export. Keep your original MIZ.
+- **Keep original** preserves your kneeboard. Standard mode removes the generated weather page. Both generation modes leave unrelated pages untouched.
 - **Saved Games** settings can change after export. Re-export the MIZ with matching settings to refresh the image.
+
+### Three offline manuals
+
+**Documentation → PDF guides** opens any of the three guides in your PDF viewer before or after loading a mission. The installer and portable ZIP put these files in **Documentation** beside the EXE.
+
+- [Quick Start Guide](Documentation/Quick%20Start%20Guide.pdf) covers installation and your first flight.
+- [TTI SP Mission Features Guide](Documentation/TTI-SP-Mission-Features-Guide.pdf) covers F10 menus, missions and editor tasks.
+- [Setup and Configuration Guide](Documentation/Setup%20and%20Configuration%20Guide.pdf) covers optional file access, persistence, custom units, map edits and workspace settings.
 
 ### TTI SP Mission – Features Guide
 
@@ -71,15 +85,15 @@ Run **TTI-Mission-Configurator-Launcher.exe**. This single file handles both set
 - **Just for me** uses `%LOCALAPPDATA%\Programs\TTI Mission Configurator` for updates without administrator permissions.
 - **Choose folder** lets you select another parent folder. The launcher remembers the installation location for your Windows account.
 
-Choosing Desktop uses a dedicated TTI Mission Configurator subfolder. Empty app folders are reused. When another folder has the same name and contains unrelated files, setup offers a numbered folder instead. Select **Launch** for an installed copy, or **Reinstall** to replace the app after confirmation. Close the app before reinstalling. Setup downloads and verifies the package first, then moves the previous EXE, PDF and data folder to a dated TTI Backup folder inside the installation. Custom data packs and local icons carry over. Other files at the top level stay in place. Shortcuts to other copies are preserved. The portable ZIP is also available from the launcher. To remove a copy, save custom files elsewhere and remove its folder and shortcuts.
+Choosing Desktop uses a dedicated TTI Mission Configurator subfolder. Empty app folders are reused. When another folder has the same name and contains unrelated files, setup offers a numbered folder instead. Select **Launch** for an installed copy, or **Reinstall** to replace the app after confirmation. Close the app before reinstalling. Setup downloads and verifies the package first, then moves the previous EXE, documentation and data folder to a dated TTI Backup folder inside the installation. Custom data packs and local icons carry over. Other files at the top level stay in place. Shortcuts to other copies are preserved. The portable ZIP is also available from the launcher. To remove a copy, save custom files elsewhere and remove its folder and shortcuts.
 
 Select **Install**, approve the Windows prompt if needed, then **Launch**. Once installed, use a shortcut or reopen the launcher to start offline. Online features such as live weather and update checks need a connection.
 
 ### Portable ZIP
 
-1. Open the [latest GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest). Under **Assets**, download the file ending in `-Windows.zip`. The **Source code** archives are for developers.
+1. Open the [latest GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest). Under **Assets**, download the file ending in `-Portable.zip`. The **Source code** archives are for developers.
 2. Right-click the ZIP and choose **Extract All**. Pick a new folder where you have write access. You can review the extracted files and scan the folder with your antivirus before opening the app.
-3. Run **TTI-Mission-Configurator.exe** directly. Keep **README.pdf** and **tti_configurator_data** beside it.
+3. Run **TTI-Mission-Configurator.exe** directly. Keep **Documentation** and **tti_configurator_data** beside it.
 
 ## Your first mission
 
@@ -107,7 +121,7 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 | Weather & Time | Choose cloud presets, preview live or pasted METAR, and set mission time independently. |
 | Standard Mission Options | Enforce selected DCS Mission Editor settings. Leave an option unenforced to allow pilot preferences. |
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
-| Kneeboard Workshop | Preview the radio sheet, choose a fixed reference or preserve the existing mission pages. |
+| Kneeboard Workshop | Preview both pages, choose a fixed radio reference or preserve existing pages. |
 
 ### Saved Games and persistence
 
@@ -133,7 +147,7 @@ For help on Discord, please include your configurator version, mission revision,
 
 - Watch the new **Dynamic Missions for DCS World** intro or press **Ctrl+O** to open a mission immediately.
 - Open **Documentation** before loading a mission to read the illustrated TTI SP Mission Features Guide.
-- Configure wind limits and export a radio card from Kneeboard Workshop.
+- Configure wind limits, move Blue bullseye and export radio and navigation pages from Kneeboard Workshop.
 
 ## Also available since v0.20f
 
@@ -211,13 +225,13 @@ The local override folder is ignored by Git. Windows builds include it, so remov
 
 On Windows with Python 3.12, use `run.bat` for source edits. You only need to rebuild for a standalone package. To run tests, install the requirements and `lupa`, then run `python -m unittest discover -s tests -v`.
 
-Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TTI-Mission-Configurator-Launcher.exe` always installs the latest public GitHub release. Use the ZIP to test unpublished builds. Each successful build creates and verifies **`build/TTI-Mission-Configurator-Windows.zip`**, replacing the previous ZIP. Share that file with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. The ZIP contains one folder with the executable, a one-page `README.pdf` and the `tti_configurator_data` folder. Keep these together. Each build replaces the generated app folder in `build/TTI-Mission-Configurator/`. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
+Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TTI-Mission-Configurator-Launcher.exe` always installs the latest public GitHub release. Use the ZIP to test unpublished builds. Each successful build creates and verifies **`build/TTI-Mission-Configurator-Windows.zip`**, replacing the previous ZIP. Share that file with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. The ZIP contains one folder with the executable, the `Documentation` and `tti_configurator_data` folders. Keep these together. Each build replaces the generated app folder in `build/TTI-Mission-Configurator/`. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
 
 ### Publishing an update
 
 1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20g follows v0.20f.
-2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, README and complete data folder together.
-3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20g`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20g-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, Documentation and complete data folder together.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20g`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and the tested build as `TTI-Mission-Configurator-v0.20g-Portable.zip` (substitute your tag). For updaters through v0.20f, also run `python legacy_package.py TTI-Mission-Configurator-v0.20g-Portable.zip TTI-Mission-Configurator-v0.20g-Windows.zip` and attach the resulting compatibility package. Older installations use README.pdf for the quick start and keep the other two manuals under tti_configurator_data/Documentation. Both layouts support PDF guides. Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
 4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The workflow cannot publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
 ## Mission compatibility

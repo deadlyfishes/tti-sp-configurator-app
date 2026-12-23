@@ -48,9 +48,13 @@ def build():
     freeze(root.name, '--contents-directory', DATA, '--add-data', 'TTI-data.json;.',
            '--add-data', 'store-catalog.json;.', '--add-data', 'reference;reference',
            '--add-data', 'assets;assets', 'app.py')
-    freeze(HELPER[:-4], '--onefile', 'update_helper.py')
+    # Version comparison alone is needed in the updater. Do not bundle the GUI twice.
+    freeze(HELPER[:-4], '--onefile', '--exclude-module', 'tti.core', '--exclude-module', 'PySide6', 'update_helper.py')
     shutil.move(root.parent / HELPER, root / DATA / HELPER)
-    shutil.copy2('README.pdf', root)
+    from tti.manuals import DOCS, MANUALS
+    (root / DOCS).mkdir()
+    for name in MANUALS:
+        shutil.copy2(Path(DOCS) / name, root / DOCS)
     trim_runtime(root / DATA)
     stamp(root, VERSION)
     package = root.with_name(root.name + '-Windows.zip')

@@ -133,6 +133,8 @@ class Tests
             r = json.Deserialize<Package.Release>(json.Serialize(r));
             a = r.assets[0];
             Package.Unpack(zip,app,r,CancellationToken.None);
+            foreach (string manual in new[]{"Quick Start Guide.pdf","TTI-SP-Mission-Features-Guide.pdf","Setup and Configuration Guide.pdf"})
+                if (!File.Exists(Path.Combine(app,"Documentation",manual))) throw new Exception("Missing "+manual);
             CheckLauncher(folder,app,args[1].TrimStart('v','V'));
             TestExistingFolders(folder,app);
             r.draft=true; Reject(()=>Package.Select(r)); r.draft=false;

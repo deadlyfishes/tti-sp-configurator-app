@@ -6,7 +6,7 @@ import sys
 import time
 
 from tti.compatibility import version_key, VERSION
-from tti.install import (DATA, EXE, HELPER, PARTS, PREFIX, extract, launch,
+from tti.install import (DATA, EXE, HELPER, PARTS, LEGACY, PREFIX, extract, launch,
                          linked, metadata, preserve, swap)
 
 
@@ -41,7 +41,7 @@ def main():
         return 2
     pid, tag, digest = sys.argv[1:]
     try:
-        if (any(linked(root / name) for name in PARTS) or
+        if (any(linked(root / name) for name in PARTS + LEGACY) or
                 not (root / EXE).is_file() or not (root / DATA / HELPER).is_file() or
                 metadata(root)['version'] != VERSION or version_key(tag) <= version_key(VERSION)):
             raise ValueError('This installation changed. Restart the configurator and check again.')

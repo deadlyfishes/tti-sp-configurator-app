@@ -35,6 +35,9 @@ def candidate(data, current=VERSION):
     notes = str(data.get('body') or 'No release notes provided.')[:16000]
     names = {'TTI-Mission-Configurator-Windows.zip',
              f'TTI-Mission-Configurator-v{tag.lstrip("vV")}-Windows.zip'}
+    portable = f'TTI-Mission-Configurator-v{tag.lstrip("vV")}-Portable.zip'
+    if any(a.get('name') == portable for a in data.get('assets', [])):
+        names = {portable}
     assets = [a for a in data.get('assets', []) if a.get('name') in names
               and a.get('state') == 'uploaded']
     if len(assets) == 1:

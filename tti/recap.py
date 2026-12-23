@@ -45,6 +45,12 @@ def snapshot(model,pack):
         new=menu.rows[index].summary() if index<len(menu.rows) else 'Empty'
         entries.append(Entry(8,'CTLD buildables',f'F10 slot {index+1}',old,new,
                              'Blue ground construction menu',('ctld',index),old!=new))
+    if model.bullseye is not None:
+        from tti.navigation import original
+        def xy(point):
+            return f'X {point[0]:.1f} / Y {point[1]:.1f} m'
+        entries.append(Entry(3,'Blue bullseye','Blue bullseye',xy(original(model)),xy(model.bullseye),
+                             'Fixed DCS map position. MIZ only.',('bullseye',),True))
     if model.zone_edit:
         from tti.zones import ZoneList
         a,b,body=model.zone_edit

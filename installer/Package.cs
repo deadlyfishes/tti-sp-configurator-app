@@ -15,6 +15,8 @@ internal static class Package
     internal const string Title = "TTI Mission Configurator";
     internal const string Exe = "TTI-Mission-Configurator.exe";
     internal const string Data = "tti_configurator_data";
+    const string Docs = "Documentation";
+    static readonly string[] Manuals = {"Quick Start Guide.pdf", "TTI-SP-Mission-Features-Guide.pdf", "Setup and Configuration Guide.pdf"};
     internal const string Releases = "https://github.com/deadlyfishes/tti-sp-configurator-app/releases";
     const string Api = "https://api.github.com/repos/deadlyfishes/tti-sp-configurator-app/releases/latest";
     const long MaxFile = 512L * 1024 * 1024;
@@ -42,9 +44,11 @@ internal static class Package
             throw new InvalidDataException("No published Windows release is available.");
         string version = r.tag_name.TrimStart('v','V');
         Asset found = null;
+        string portable = "TTI-Mission-Configurator-v" + version + "-Portable.zip";
+        bool modern = Array.Exists(r.assets, a => a != null && a.name == portable);
         foreach (Asset a in r.assets)
         {
-            if (a == null || a.state != "uploaded" || (a.name != "TTI-Mission-Configurator-Windows.zip" &&
+            if (a == null || a.state != "uploaded" || (modern ? a.name != portable : a.name != "TTI-Mission-Configurator-Windows.zip" &&
                 a.name != "TTI-Mission-Configurator-v" + version + "-Windows.zip")) continue;
             if (found != null || a.size <= 0 || a.size > MaxFile ||
                 a.browser_download_url != Releases + "/download/" + r.tag_name + "/" + a.name ||
@@ -128,6 +132,7 @@ internal static class Package
                     @"\A(CON|NUL|PRN|AUX|CONIN\$|CONOUT\$|(?:LPT|COM)[1-9\u00B9\u00B2\u00B3])\z"))
                 throw new InvalidDataException("Unsafe ZIP path.");
         }
+        if (name == Docs || Array.Exists(Manuals, file => name == Docs + "/" + file)) return;
         if (name != Exe && name != "README.pdf" && name != Data && !name.StartsWith(Data + "/", StringComparison.Ordinal))
             throw new InvalidDataException("Unrecognized ZIP layout.");
     }
@@ -176,7 +181,9 @@ internal static class Package
         }
         string data = Path.Combine(folder, Data);
         var stamp = new JavaScriptSerializer().Deserialize<Stamp>(File.ReadAllText(Path.Combine(data,"release.json")));
-        if (stamp.version != r.tag_name.TrimStart('v','V') || !File.Exists(Path.Combine(folder,"README.pdf")) ||
+        bool legacy = File.Exists(Path.Combine(folder,"README.pdf"));
+        if (stamp.version != r.tag_name.TrimStart('v','V') || legacy == Directory.Exists(Path.Combine(folder,Docs)) ||
+            (!legacy && !Array.TrueForAll(Manuals, file => File.Exists(Path.Combine(folder, Docs, file)))) ||
             stamp.default_pack != Hash(Path.Combine(data, "TTI-data.json")))
             throw new InvalidDataException("The package does not match the published version.");
         foreach (string path in new[] {Path.Combine(folder, Exe), Path.Combine(data,"TTI-Updater.exe")})
@@ -203,7 +210,7 @@ internal static class Package
     static void MovePart(string from,string to,string name)
     {
         string source=Path.Combine(from,name), destination=Path.Combine(to,name);
-        if (name==Data) Directory.Move(source,destination);
+        if (name==Data || name==Docs) Directory.Move(source,destination);
         else File.Move(source,destination);
     }
 
@@ -218,13 +225,19 @@ internal static class Package
         if (!Locations.AppFolder(destination) ||
             (replace ? !Locations.Repairable(destination) : !Locations.EmptyOrMissing(destination)))
             throw new IOException("The installation folder changed. Select it again.");
-        string[] parts = {Data,"README.pdf",Exe};
+        string[] parts = {Data,Directory.Exists(Path.Combine(staged,Docs)) ? Docs : "README.pdf",Exe};
+        string[] previous = {Exe,File.Exists(Path.Combine(destination,Docs,Manuals[0])) ? Docs : "README.pdf",Data};
+        string docs = Path.Combine(destination,Docs);
+        if (Directory.Exists(docs) && (Locations.Linked(docs) || previous[1]!=Docs ||
+            Array.Exists(Directory.GetFileSystemEntries(docs), p => Locations.Linked(p) || !File.Exists(p) ||
+                Array.IndexOf(Manuals,Path.GetFileName(p)) < 0)))
+            throw new IOException("Move personal files out of Documentation before reinstalling.");
         var moved = new Stack<string>();
         var placed = new Stack<string>();
         string backup=null;
         if (replace)
         {
-            foreach (string name in parts)
+            foreach (string name in previous)
             {
                 string path=Path.Combine(destination,name);
                 if ((File.Exists(path)||Directory.Exists(path)) && Locations.Linked(path))
@@ -238,7 +251,7 @@ internal static class Package
         {
             if (replace)
             {
-                foreach (string name in new[]{Exe,"README.pdf",Data})
+                foreach (string name in previous)
                 {
                     string path=Path.Combine(destination,name);
                     if (!File.Exists(path) && !Directory.Exists(path)) continue;

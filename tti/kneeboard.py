@@ -267,3 +267,37 @@ def mission_card(model, saved=None):
     note = ('Saved Games snapshot. Export again if your external settings change.' if external else
             'Export snapshot. Support may only spawn when a compatible aircraft joins.')
     return Card(theatre or 'Mission', sections, note, snapshot)
+
+
+NAV_PAGE = 'KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP_2_WEATHER_NAV.jpg'
+
+
+def weather_card(model):
+    from tti.navigation import start, original, formats
+    from tti.weather import PRESET, MPS_PER_KT, WIND_LEVELS
+    w = {**model.weather.original, **model.weather.changes}
+    terrain = model.weather.theatre
+    home, point = start(model)
+    blue = model.bullseye or original(model)
+    def reading(key, fmt):
+        return fmt(w[key]) if w.get(key) is not None else '—'
+    pressure = reading('qnh',lambda v:f'{v*1.33322:.0f} hPa    /    {v/25.4:.2f} inHg    /    {v:g} mmHg')
+    clouds = reading(PRESET,lambda v:describe(PRESET,v)) if w.get(PRESET) else reading('clouds.density',lambda v:f'Density {v:g}/10')
+    winds = []
+    for level,name in WIND_LEVELS.items():
+        key = 'wind.' + level
+        speed, direction = w.get(key+'.speed'), w.get(key+'.dir')
+        value = '—'
+        if speed is not None:
+            bearing = f'{round(direction+180)%360:03}°' if direction is not None else '—'
+            value = 'Calm' if not speed else f'{bearing}   /   {speed/MPS_PER_KT:.1f} kt'
+        winds.append((name,value))
+    snapshot = (('START',reading('start_time',lambda v:describe('start_time',v))),
+                ('TEMP',reading('season.temperature',lambda v:f'{v:g} °C')),
+                ('VISIBILITY',reading('visibility.distance',lambda v:f'{v/1000:g} km')),
+                ('CLOUD BASE',reading('clouds.base',lambda v:f'{v/.3048:,.0f} ft MSL')))
+    return Card(terrain or 'Mission', (
+        ('Weather', [('QNH',pressure),('Clouds',clouds), *winds]),
+        ('Start   /   '+home,formats(terrain,point)),
+        ('Blue bullseye',formats(terrain,blue))),
+        'Mission start only. Wind is FROM. Coordinates are for DCS simulation.', snapshot)

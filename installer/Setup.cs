@@ -219,7 +219,7 @@ internal sealed class Setup : Form
         if (job!=null) return;
         if (download && repair && MessageBox.Show(this,
             "Reinstall "+release.tag_name+" in this folder?\n\n"+path.Text+
-            "\n\nThe existing EXE, README.pdf and tti_configurator_data will be moved to a dated TTI Backup folder here. Other files will stay in place.",
+            "\n\nThe existing EXE, bundled documentation and tti_configurator_data will be moved to a dated TTI Backup folder here. Other files will stay in place.",
             "Confirm reinstall",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
         job = new CancellationTokenSource();

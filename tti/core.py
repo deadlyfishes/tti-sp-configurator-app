@@ -112,6 +112,7 @@ def groups(m):
 class Mission:
     def __init__(self,path):
         self.kneeboard=None  # Non-UI exports preserve all original pages by default.
+        self.bullseye=None
         self.zone_edit=None
         self.zone_backup=None
         self.path=pathlib.Path(path); self.reference={canonical(p):p.read_text(encoding='utf-8-sig') for p in REF.glob('*.lua')}
@@ -231,6 +232,8 @@ class Mission:
             if s.group_id in self.disabled and not s.safe: errors.append(f'Cannot remove {s.name}: {s.reason}')
         from tti.operations import CARRIER,wind_values,validate_wind,start_edits,WIND
         try:
+            from tti.navigation import edits as blue_edits
+            blue_edits(self)
             self.options.validate(self.options.changes)
             self.weather.validate(self.weather.changes)
             list(start_edits(self))
@@ -278,6 +281,8 @@ class Mission:
                 elif t[0]=='}':
                     depth-=1
                     if depth==0: break
+        from tti.navigation import edits as blue_edits
+        edits.extend(blue_edits(self))
         if self.zone_edit:
             edits.append(self.zone_edit)
         return patches(self.m,edits)
@@ -294,21 +299,27 @@ class Mission:
             ai_data[self.liveries.path]=self.liveries.render()
         if self.controller=='legacy' and self.wind:
             ai_data[self.boss_path]=(FILES/BOSS).read_bytes()
-        from tti.kneeboard import MODES, PAGE, owns
-        page = None
+        # A card-only export must never normalize scripts or mission table contents.
+        if not self.edit_count() and saved == self.source.original:
+            data = self.m.encode()
+            ai_data.clear()
+        from tti.kneeboard import MODES, PAGE, NAV_PAGE, owns
+        pages = {}
         if self.kneeboard is not None and self.kneeboard != MODES[2]:
             from tti.kneeboard_ui import jpeg
-            page = jpeg(self,self.kneeboard,saved)
+            pages[PAGE] = jpeg(self,self.kneeboard,saved)
+            if self.kneeboard == MODES[0]:
+                pages[NAV_PAGE] = jpeg(self,self.kneeboard,saved,navigation=True)
         fd,tmp=tempfile.mkstemp(dir=target.parent,suffix='.miz'); os.close(fd)
         try:
             with zipfile.ZipFile(self.path) as src,zipfile.ZipFile(tmp,'w') as dest:
                 dest.comment=src.comment
                 for info in src.infolist():
-                    if page and owns(info.filename):
+                    if pages and (owns(info.filename) or info.filename.replace('\\','/').casefold()==NAV_PAGE.casefold()):
                         continue
                     dest.writestr(info,data if info.filename=='mission' else ai_data.get(info.filename,src.read(info)))
-                if page:
-                    dest.writestr(PAGE,page)
+                for name, image in pages.items():
+                    dest.writestr(name,image)
             with zipfile.ZipFile(tmp) as check:
                 if check.testzip(): raise ValueError('ZIP integrity failure')
             os.replace(tmp,target)
@@ -332,7 +343,7 @@ class Mission:
                        for field in fields(self.scripts[name]))
         added = sum(len(keys) for tables in self.additions.values() for keys in tables.values())
         return (settings + added + self.ctld.changed + int(self.use_saved != self.source.original) +
-                bool(self.zone_edit) + bool(self.wind) + len(self.disabled) +
+                bool(self.zone_edit) + int(self.bullseye is not None) + bool(self.wind) + len(self.disabled) +
                 len(self.options.changes) + len(self.weather.changes) +
                 len(self.ai.changes) + len(self.start_changes) + len(self.liveries.changes))
 

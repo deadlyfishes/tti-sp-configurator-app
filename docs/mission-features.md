@@ -195,15 +195,15 @@ Check the current automatic settings before requesting another mission.
 
 ## 9. Radio card & tankers
 
-Kneeboard Workshop previews a flight card made from the loaded MIZ. Export MIZ rebuilds it using your latest edits even if you never visit the workshop.
+In Mission settings mode, Export MIZ refreshes both pages even without edits. Save JPG writes just the page in the preview.
 
-1. **Choose the page** — Mission settings uses recognized channels and enabled services. Standard TTI reference uses the same multi-map sheet everywhere. Keep original leaves all kneeboard files untouched. Save JPG writes a separate copy.
+1. **Choose the page** — Page one lists radios. Page two shows weather, the mission start and Blue bullseye. Standard TTI reference replaces both with one fixed radio sheet. Keep original leaves every page untouched.
 
 2. **Read the columns** — Radio values are MHz AM unless marked otherwise. TACAN gives channel and band. A/A identifies an air-to-air beacon. ICLS is a separate landing channel. Use the DCS kneeboard page controls to find Radio & TACAN.
 
 3. **Find the right tanker** — Choose boom or basket to match your module. The mission sheet shows configured true airspeed in KTAS when known. The standard sheet carries the earlier reference speeds. A listed tanker can wait for a compatible player unless forced to start.
 
-4. **Check changes** — Return to the workshop after changing era, time, weather or support settings. Export a fresh MIZ. Later edits to external Saved Games files cannot change a JPG already inside a mission. Missing data stays off the dynamic page.
+4. **Check changes** — Use General Mission Settings → Blue bullseye to move the point. Export a fresh MIZ. In-flight movement and later Saved Games edits cannot update a printed position.
 
 ![The preview and Export MIZ use the same radio page renderer.](../assets/guide/kneeboard.jpg)
 

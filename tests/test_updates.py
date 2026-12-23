@@ -91,6 +91,25 @@ class InstallerTests(unittest.TestCase):
                 (path / name).write_bytes(b'MZ' + version.encode())
             i.stamp(path, version)
 
+
+    def test_new_package_and_rollback(self):
+        (self.source/'README.pdf').unlink()
+        (self.source/i.DOCS).mkdir()
+        for name in i.MANUALS:
+            (self.source/i.DOCS/name).write_bytes(b'%PDF-test')
+        self.stage()
+        i.preserve(self.root,self.new)
+        with patch.object(i,'restart',side_effect=RuntimeError),self.assertRaises(RuntimeError):
+            i.swap(self.root,self.work,'v0.20a')
+        self.assertTrue((self.root/'README.pdf').is_file())
+        self.assertFalse((self.root/i.DOCS).exists())
+
+    def test_prefer_portable(self):
+        data=release()
+        name='TTI-Mission-Configurator-v9.12a-Portable.zip'
+        data['assets'].append(dict(data['assets'][0],name=name,browser_download_url=r.RELEASES+'/download/v9.12a/'+name))
+        self.assertTrue(r.candidate(data).url.endswith(name))
+
     def stage(self, prefix='', extra=None):
         with zipfile.ZipFile(self.archive, 'w') as z:
             for f in self.source.rglob('*'):

@@ -5,12 +5,13 @@ from PySide6.QtGui import QPainter, QImage, QColor, QFont, QPixmap, QGuiApplicat
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton,
                                QRadioButton, QScrollArea, QDialog, QFileDialog, QSizePolicy, QMessageBox)
 from tti.core import ROOT
-from tti.kneeboard import PAGE, MODES, mission_card, standard
+from tti.kneeboard import PAGE, NAV_PAGE, MODES, mission_card, standard, weather_card
+from tti.inputs import Choice
 
 INK, BLUE, PINK, TEAL = '#142d43', '#415f70', '#a31256', '#006965'
 
 
-def render(card):
+def render(card, navigation=False):
     if not QGuiApplication.instance():
         raise ValueError('Kneeboard rendering requires a Qt application.')
     page = QImage(1440,2048,QImage.Format_RGB32)
@@ -45,13 +46,13 @@ def render(card):
             box(0,y-4,51,11,'#899ba2')
             box(0,y-3,51,4,'#e4e8e6')
         label(148,53,920,'THROUGH THE INFERNO    /    SINGLE PLAYER',29,TEAL)
-        label(143,145,930,'Radio & TACAN',87)
+        label(143,145,930,'Weather & navigation' if navigation else 'Radio & TACAN',87)
         logo = QImage(str(ROOT/'assets/brand/jet.webp'))
         if not logo.isNull():
             p.drawImage(1380-logo.scaledToHeight(161).width(),25,logo.scaledToHeight(161,Qt.SmoothTransformation))
         box(144,213,1242,4,INK)
         label(151,253,780,card.title.upper(),35)
-        label(949,253,430,'FREQUENCIES   /   MHz AM',29,PINK,right=True)
+        label(949,253,430,'02    /    WGS84' if navigation else 'FREQUENCIES   /   MHz AM',29,PINK,right=True)
         y = 302
         if card.snapshot:
             box(144,y,1242,111,'#e5efed')
@@ -60,6 +61,22 @@ def render(card):
                 label(x,y+30,284,name,24,TEAL)
                 label(x,y+74,284,value,39)
             y += 132
+        if navigation:
+            for index,(heading,rows) in enumerate(card.sections,1):
+                box(144,y,1242,64,INK)
+                box(144,y,9,64,'#ea754c')
+                label(172,y+32,930,f'{index:02}    {heading.upper()}',34,'#ffffff')
+                label(1110,y+32,245,'WIND FROM' if index==1 else 'POSITION',25,'#ffffff',right=True)
+                y += 64
+                for name,value in rows:
+                    label(169,y+36,305,name,33,BLUE)
+                    label(480,y+36,875,value,41,PINK if name in ('DDM','MGRS') else TEAL if index==1 else INK,right=True)
+                    y += 72
+                    box(145,y-1,1240,2,'#a5c4c9')
+                y += 18
+            box(144,1955,1241,3,INK)
+            label(151,1997,1230,card.note,30,BLUE,False)
+            return page
         units = sum(1.52 if r.detail else 1 for _,rows in card.sections for r in rows)
         step = min(128,(1938-y-len(card.sections)*85)/max(1,units))
         for i,(name,rows) in enumerate(card.sections,1):
@@ -90,22 +107,25 @@ def render(card):
     return page
 
 
-def jpeg(model, mode, saved=None):
+def jpeg(model, mode, saved=None, navigation=False):
     if mode not in MODES[:2]:
         raise ValueError('Unknown kneeboard export mode')
-    card = standard() if mode == MODES[1] else mission_card(model, saved)
+    if navigation and mode != MODES[0]:
+        raise ValueError('Page two requires Mission settings.')
+    card = weather_card(model) if navigation else standard() if mode == MODES[1] else mission_card(model, saved)
+    cache = '_last_weather_card' if navigation else '_last_card'
     # Re-read the settings for every export. Reuse the exact preview bytes only
     # when the complete card, including its Saved Games notice, is unchanged.
-    cached, data = getattr(model, '_last_card', (None, None))
+    cached, data = getattr(model, cache, (None, None))
     if cached == card:
         return data
-    image = render(card)
+    image = render(card,navigation)
     buffer = QBuffer()
     if not buffer.open(QIODevice.WriteOnly) or not image.save(buffer,'JPG',94):
-        raise ValueError('Cannot encode the radio page. Choose Keep original or restore JPEG support.')
+        raise ValueError('Cannot encode the kneeboard page. Choose Keep original or restore JPEG support.')
     data = bytes(buffer.data())
     if model is not None:
-        model._last_card = (card, data)
+        setattr(model,cache,(card,data))
     return data
 
 
@@ -114,7 +134,7 @@ class Preview(QPushButton):
         super().__init__()
         self.image = QPixmap()
         self.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Ignored)
-        self.setAccessibleName('Enlarge radio card')
+        self.setAccessibleName('Enlarge kneeboard page')
         self.setCursor(Qt.PointingHandCursor)
         self.clicked.connect(self.zoom)
 
@@ -130,7 +150,7 @@ class Preview(QPushButton):
 
     def zoom(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle('Radio & TACAN')
+        dialog.setWindowTitle('Kneeboard Workshop')
         scroll = QScrollArea()
         full = QLabel()
         full.setPixmap(self.image.scaledToWidth(890,Qt.SmoothTransformation))
@@ -158,12 +178,17 @@ class Workshop(QWidget):
             item.setStyleSheet('color:#b8cedf')
             panel.addWidget(item)
             return item
-        heading = caption('RADIO PAGE   /   EXPORT MIZ')
+        self.pages = Choice()
+        self.pages.setAccessibleName('Preview kneeboard page')
+        self.pages.addItems(['1   Radio & TACAN', '2   Weather & navigation'])
+        self.pages.currentIndexChanged.connect(lambda _: self.bind(self.model))
+        panel.addWidget(self.pages)
+        heading = caption('KNEEBOARD   /   EXPORT MIZ')
         heading.setStyleSheet('font-weight:bold;color:#7bd3ff')
         self.buttons = []
         for mode, description in zip(MODES, (
-                'Rebuild from this mission on every export. Includes supported radios, enabled services, start time and weather.',
-                'Use the same quick reference across maps. Values stay fixed when you edit settings.',
+                'Refresh both pages on export, even without edits. Page two shows weather, the starting reference and Blue bullseye.',
+                'One fixed radio sheet for all maps. Removes the generated weather page.',
                 'Leave every existing kneeboard page unchanged.')):
             button = QRadioButton(mode)
             button.setStyleSheet('font-weight:bold')
@@ -192,6 +217,11 @@ class Workshop(QWidget):
         self.bind(self.model)
 
     def bind(self,model):
+        self.pages.blockSignals(True)
+        if model is not self.model or model.kneeboard != MODES[0]:
+            self.pages.setCurrentIndex(0)
+        self.pages.blockSignals(False)
+        self.pages.setEnabled(model.kneeboard == MODES[0])
         self.model = model
         mode = model.kneeboard
         self.buttons[MODES.index(mode)].setChecked(True)
@@ -201,7 +231,7 @@ class Workshop(QWidget):
             msg = 'No page will be added or replaced.'
         else:
             try:
-                self.data = jpeg(model,mode)
+                self.data = jpeg(model,mode,navigation=self.pages.currentIndex()==1)
                 if mode == MODES[0]:
                     msg = ('Saved Games snapshot. Re-export after changing external files.' if model.use_saved else
                            'Only recognized entries appear. Confirm availability in flight.')
@@ -218,11 +248,12 @@ class Workshop(QWidget):
         self.status.setText(msg)
 
     def save_image(self):
-        path,_ = QFileDialog.getSaveFileName(self,'Save radio page',Path(PAGE).name,'JPEG (*.jpg)')
+        name = NAV_PAGE if self.pages.currentIndex() else PAGE
+        path,_ = QFileDialog.getSaveFileName(self,'Save kneeboard page',Path(name).name,'JPEG (*.jpg)')
         if path:
             if Path(path).suffix.lower() not in ('.jpg','.jpeg'):
-                QMessageBox.warning(self,'Save radio page','Choose a .jpg filename.')
+                QMessageBox.warning(self,'Save kneeboard page','Choose a .jpg filename.')
                 return
             out = QSaveFile(path)
             if not out.open(QIODevice.WriteOnly) or out.write(self.data)!=len(self.data) or not out.commit():
-                QMessageBox.warning(self,'Save radio page',out.errorString())
+                QMessageBox.warning(self,'Save kneeboard page',out.errorString())
