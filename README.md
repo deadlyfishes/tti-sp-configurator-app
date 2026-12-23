@@ -1,6 +1,6 @@
 ![Through The Inferno Mission Configurator for DCS World Single Player, with an F-16C Viper over the city](docs/releases/v0.20d/hero.jpg)
 
-# TTI Mission Configurator v0.20f
+# TTI Mission Configurator v0.20g
 
 **Fly a cold-start Hornet off the carrier at dawn, or take an Apache out for a short mission close to home.** This free Windows app lets you customize **Through The Inferno Single Player** missions for DCS World without editing Lua. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
 
@@ -14,15 +14,15 @@
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
 
-## Wind limits (preview)
+## Wind limits
 
 Under **Weather & Time → Wind limits**, fetched and pasted METARs use **50%** of the reported surface wind by default, then cap it at **25 kt**. An 18 kt report gives 9 kt. For unadjusted reports, set 100% and clear the Surface checkbox. A 25 kt surface wind is already strong. DCS calculates the 1,600 ft layer, which can exceed 50 kt in those conditions. The preview shows a rough estimate.
 
 Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limits start off. Manual speeds use m/s and skip the multiplier. **Apply limits to current winds** caps existing values. Opening a MIZ or loading a preset preserves its winds. Preferences are local and only the resulting speeds go into the mission.
 
-## Kneeboard Workshop & mission guide (preview)
+## Kneeboard Workshop & mission guide
 
-**Export a cockpit radio card with your mission.** Open **Kneeboard Workshop** for a preview. **Export MIZ** rebuilds the card from the current settings even if you skip the preview. The release links above still point to the latest published version.
+**Export a cockpit radio card with your mission.** Open **Kneeboard Workshop** for a preview. **Export MIZ** rebuilds the card from the current settings even if you skip the preview.
 
 [![Kneeboard Workshop with the Georgian Coast radio sheet](assets/guide/kneeboard.jpg)](assets/guide/kneeboard.jpg)
 
@@ -129,10 +129,15 @@ For help on Discord, please include your configurator version, mission revision,
 
 — **deadlyfishes**
 
-## New in v0.20f
+## New in v0.20g
+
+- Watch the new **Dynamic Missions for DCS World** intro or press **Ctrl+O** to open a mission immediately.
+- Open **Documentation** before loading a mission to read the illustrated TTI SP Mission Features Guide.
+- Configure wind limits and export a radio card from Kneeboard Workshop.
+
+## Also available since v0.20f
 
 - Select **TTI SP Missions** just to the right of **Support this project** to open the [single-player mission downloads](https://throughtheinferno.com/single-player-missions/). The link is available at startup and while editing a mission.
-- Watch the updated intro fade into the aircraft slideshow, or press **Ctrl+O** to open a mission immediately.
 - Find the compact slideshow controls below the photo credit on the left. On narrow startup windows, **Open MIZ** moves to a separate row.
 
 ![Editor footer with slideshow controls on the left and TTI SP Missions at the far right](docs/releases/v0.20f/footer.png)
@@ -210,9 +215,9 @@ Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TT
 
 ### Publishing an update
 
-1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20f follows v0.20e.
+1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20g follows v0.20f.
 2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, README and complete data folder together.
-3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20f`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20f-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20g`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and **one** Windows ZIP named `TTI-Mission-Configurator-Windows.zip` or `TTI-Mission-Configurator-v0.20g-Windows.zip` (substitute your tag). Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
 4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The workflow cannot publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
 ## Mission compatibility
