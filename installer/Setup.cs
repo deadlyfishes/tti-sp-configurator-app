@@ -15,7 +15,6 @@ internal sealed class Setup : Form
     readonly Button browse = new Button(), personal = new Button(), standard = new Button();
     readonly Button action = new Button(), close = new Button(), reinstall = new Button();
     readonly CheckBox desktop = new CheckBox(), menu = new CheckBox();
-    readonly LinkLabel portable = new LinkLabel();
     readonly bool installOnly;
     Package.Release release;
     CancellationTokenSource job;
@@ -28,6 +27,18 @@ internal sealed class Setup : Form
         control.SetBounds(x,y,w,h);
         Controls.Add(control);
         return control;
+    }
+
+    void AddLink(string caption, int x, int y, int width, Func<string> getUrl)
+    {
+        var link = Put(new LinkLabel(),caption,x,y,width,26);
+        link.LinkColor = link.VisitedLinkColor = version.ForeColor;
+        link.ActiveLinkColor = Color.White;
+        link.LinkClicked += delegate {
+            string url = getUrl();
+            try { Process.Start(new ProcessStartInfo(url){UseShellExecute=true}); }
+            catch { MessageBox.Show(this,url,caption); }
+        };
     }
 
     internal Setup(string protectedFolder, bool protectedRepair=false)
@@ -44,7 +55,7 @@ internal sealed class Setup : Form
         Font = new Font("Segoe UI",10);
         BackColor = Color.FromArgb(15,29,46);
         ForeColor = Color.White;
-        ClientSize = new Size(552,434);
+        ClientSize = new Size(552,installOnly ? 434 : 466);
         var title = Put(new Label(),Package.Title,22,17,508,37);
         title.Font = new Font("Segoe UI",17,FontStyle.Bold);
         Put(version,"Windows",24,57,507,24);
@@ -70,15 +81,9 @@ internal sealed class Setup : Form
         };
         Put(bar,"",24,248,503,7);
         Put(status,"",24,269,503,66);
-        Put(portable,"Download portable ZIP",24,369,230,35);
-        portable.LinkColor = version.ForeColor;
-        portable.ActiveLinkColor = Color.White;
-        portable.VisitedLinkColor = version.ForeColor;
-        portable.LinkClicked += delegate {
-            string url = release == null ? Package.Releases+"/latest" : Package.Select(release).browser_download_url;
-            try { Process.Start(new ProcessStartInfo(url){UseShellExecute=true}); }
-            catch { MessageBox.Show(this,url,"Portable download"); }
-        };
+        if (!installOnly)
+            AddLink("Download portable ZIP",24,369,230,
+                () => release == null ? Package.Releases+"/latest" : Package.Select(release).browser_download_url);
         Put(close,"Cancel",267,359,105,39);
         Put(action,"Install",382,359,145,39);
         foreach (Button b in new[] {reinstall,standard, personal, browse, close, action})
@@ -93,8 +98,14 @@ internal sealed class Setup : Form
         CancelButton = close;
         if (installOnly)
         {
-            standard.Visible = personal.Visible = browse.Visible = desktop.Visible = menu.Visible = portable.Visible = false;
+            standard.Visible = personal.Visible = browse.Visible = desktop.Visible = menu.Visible = false;
             Put(new Label(),"Windows administrator approval applies to this install only.\nShortcuts and launch are handled by your original window.",24,167,502,70);
+        }
+        else
+        {
+            Put(new Panel(),"",24,413,503,1).BackColor = close.BackColor;
+            AddLink("GitHub Releases",24,427,155,() => Package.Releases);
+            AddLink("Download TTI SP Missions",188,427,339,() => "https://throughtheinferno.com/single-player-missions/");
         }
         close.Click += delegate { Close(); };
         FormClosing += delegate(object sender, FormClosingEventArgs e) {

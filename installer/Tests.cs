@@ -42,10 +42,19 @@ class Tests
         using (var form=new Setup(null))
         {
             int options=0;
+            var links=new System.Collections.Generic.HashSet<string>();
             foreach (System.Windows.Forms.Control c in form.Controls)
+            {
                 if (c is System.Windows.Forms.CheckBox && ((System.Windows.Forms.CheckBox)c).Checked) options++;
+                if (c is System.Windows.Forms.LinkLabel) links.Add(c.Text);
+            }
             if (options!=2) throw new Exception("Expected two independent shortcut options");
+            if (!links.SetEquals(new[]{"Download portable ZIP","GitHub Releases","Download TTI SP Missions"}))
+                throw new Exception("Missing launcher download links");
         }
+        using (var elevated=new Setup(app))
+            foreach (System.Windows.Forms.Control c in elevated.Controls)
+                if (c is System.Windows.Forms.LinkLabel) throw new Exception("Unexpected link in administrator window");
         Console.WriteLine("Program Files default, launcher detection and all four shortcut combinations passed.");
     }
 
