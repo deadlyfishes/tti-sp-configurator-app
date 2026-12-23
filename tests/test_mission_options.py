@@ -60,7 +60,9 @@ class TestOptions(unittest.TestCase):
         w.show()
         w.import_path(SAMPLE)
         w.nav.setCurrentRow(11)
-        self.assertEqual(w.weather_panel.tabs.count(),2)
+        tabs=w.weather_panel.tabs
+        self.assertEqual([tabs.tabText(i) for i in range(tabs.count())],
+                         ['Cloud presets','Live weather / METAR','Wind limits'])
         nav=w.nav.view
         nav.setCurrentRow(nav.currentRow()+1)
         self.assertEqual(w.title.text(),'Standard Mission Options')

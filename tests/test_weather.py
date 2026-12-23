@@ -6,18 +6,89 @@ from pathlib import Path
 from zipfile import ZipFile
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtNetwork import QNetworkReply
+from PySide6.QtCore import QSettings
 from app import QApplication, Window, STYLE
 from tti.core import Mission, ROOT, patches
-from tti.weather import Weather, PRESET, CLOUDS, decode, start_fields
+from tti.weather import Weather, PRESET, CLOUDS, decode, start_fields, SURFACE, MPS_PER_KT
+from tti.weather_ui import WeatherPanel
 from tti.operations import DEFAULTS, CATALOG
 
 MISSION = next((ROOT/'tests/fixtures').glob('*.miz'))
 REPORT = 'METAR KLSV 191755Z 22012G19KT 10SM FEW035 BKN070 18/06 A2992 RMK AO2'
+BATUMI = 'METAR UGSB 211900Z 13018KT CAVOK 11/00 Q1024 NOSIG'
 BLUE = 'blue_FA_18C_hornet_livery_id'
 RED = 'red_FA_18C_hornet_livery_id'
 
 
 class WeatherTests(unittest.TestCase):
+    def test_surface_scale_then_limit(self):
+        raw,_ = decode(BATUMI)
+        self.assertEqual(raw[SURFACE],9.26)
+        for wind,expected in [('13018KT',9),('13040G65KT',20),('13050KT',25),
+                              ('13070KT',25),('VRB10MPS',5/MPS_PER_KT),('13036KMH',5/MPS_PER_KT),
+                              ('00000KT',0)]:
+            fields,note = decode(BATUMI.replace('13018KT',wind),wind_percent=50,max_surface_kt=25)
+            self.assertAlmostEqual(fields[SURFACE]/MPS_PER_KT,expected,delta=.01)
+            self.assertLessEqual(fields[SURFACE],25*MPS_PER_KT)
+            self.assertEqual(fields.get('wind.atGround.dir'),310 if wind.startswith('130') else None)
+            self.assertIn('estimate',note)
+            self.assertFalse(any(k.startswith(('wind.at2000','wind.at8000')) for k in fields))
+        self.assertNotIn(SURFACE,decode('UGSB 211900Z CAVOK',wind_percent=50,max_surface_kt=25)[0])
+
+    def test_limits_and_preview(self):
+        app=QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            settings=QSettings(str(Path(folder)/'wind.ini'),QSettings.IniFormat)
+            p=WeatherPanel(settings)
+            m=Mission(MISSION)
+            middle,high='wind.at2000.speed','wind.at8000.speed'
+            m.weather.update({middle:22,high:20})
+            before=m.preset()
+            p.bind(m)
+            p.raw.setPlainText(BATUMI)
+            p.preview()
+            self.assertEqual(p.pending[SURFACE],4.63)
+            self.assertEqual(p.limits(),{SURFACE:25,middle:None,high:None})
+            self.assertIn('18.0 kt',p.summary.toPlainText())
+            self.assertIn('9.0 kt',p.summary.toPlainText())
+            p.percent.setValue(100)
+            self.assertEqual(p.pending[SURFACE],9.26)
+            p.raw.setPlainText(BATUMI.replace('18KT','60KT'))
+            self.assertFalse(p.apply_btn.isEnabled())
+            p.preview()
+            self.assertIn('capped',p.summary.toPlainText())
+            self.assertFalse(p.report_warning.isHidden())
+            p.caps[SURFACE][0].setChecked(False)
+            self.assertAlmostEqual(p.pending[SURFACE]/MPS_PER_KT,60,delta=.01)
+            p.caps[SURFACE][0].setChecked(True)
+            self.assertEqual(m.preset(),before)
+            p.apply_btn.click()
+            self.assertLessEqual(m.weather.changes[SURFACE],25*MPS_PER_KT)
+            self.assertEqual(m.weather.changes[middle],22)
+            p.percent.setValue(50)
+            p.inputs[SURFACE].setValue(5)
+            self.assertEqual(m.weather.changes[SURFACE],5)
+            p.caps[middle][0].setChecked(True)
+            p.caps[middle][1].setValue(15)
+            self.assertEqual(m.weather.changes[middle],22)
+            p.apply_limits.click()
+            self.assertEqual(m.weather.changes[middle],15*MPS_PER_KT)
+            self.assertEqual(m.weather.changes[high],20)
+            p.inputs[middle].setValue(24)
+            self.assertEqual(m.weather.changes[middle],15*MPS_PER_KT)
+            self.assertFalse(p.apply_limits.isEnabled())
+            p.caps[high][0].setChecked(True)
+            p.caps[high][1].setValue(0)
+            p.apply_limits.click()
+            self.assertEqual((m.weather.original|m.weather.changes)[high],0)
+            self.assertEqual(WeatherPanel(settings).limits(),p.limits())
+            path=Path(folder)/'wind.miz'
+            m.export(path)
+            self.assertEqual(Mission(path).weather.original,m.weather.original|m.weather.changes)
+            p.restore()
+            self.assertFalse(m.weather.changes)
+            p.close()
+
     def test_report(self):
         fields,note = decode(REPORT,570)
         self.assertEqual(fields['wind.atGround.dir'],40)
@@ -118,6 +189,7 @@ class WeatherTests(unittest.TestCase):
                 return json.dumps([dict(icaoId='KLSV',elev=570,rawOb=REPORT)]).encode()
         p.reply=Reply()
         p.receive(p.reply,'KLSV')
+        self.assertEqual(p.pending[SURFACE],3.09)
         self.assertFalse(w.model.weather.changes)
         self.assertTrue(p.apply_btn.isEnabled())
         p.apply_btn.click()

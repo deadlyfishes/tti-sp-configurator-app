@@ -25,10 +25,32 @@ LIMITS = {
     'visibility.distance': ('Visibility (m)', 0, 100000),
     'groundTurbulence': ('Turbulence', 0, 60),
 }
-for level, label in [('atGround','Surface'),('at2000','2,000 m'),('at8000','8,000 m')]:
+WIND_LEVELS = {'atGround':'Surface', 'at2000':'2,000 m', 'at8000':'8,000 m'}
+MPS_PER_KT = 1852 / 3600
+SURFACE = 'wind.atGround.speed'
+HIGH_SURFACE_KT = 25
+for level, label in WIND_LEVELS.items():
     LIMITS['wind.'+level+'.speed'] = (label+' speed (m/s)', 0, 100)
     LIMITS['wind.'+level+'.dir'] = (label+' toward (°)', 0, 360)
 PRESET = 'clouds.preset'
+
+
+def limit_speed(mps, max_kt):
+    """Only cap the given layer. None means unlimited, zero means calm."""
+    if max_kt is None:
+        return mps
+    return min(mps, max_kt * MPS_PER_KT)
+
+
+def limited_winds(values, limits):
+    """Return only actual reductions, preserving missing and unedited fields."""
+    changes = {}
+    for key, cap in limits.items():
+        if key in values:
+            limited = limit_speed(values[key], cap)
+            if limited < values[key]:
+                changes[key] = limited
+    return changes
 
 
 def describe(key, value):
@@ -137,7 +159,7 @@ def start_fields(model):
     return result
 
 
-def decode(report, elevation=0):
+def decode(report, elevation=0, *, wind_percent=100, max_surface_kt=None):
     """Return a partial update. Never import observation time, date or unreported layers."""
     body = re.split(r'\s+(?:RMK|TEMPO|BECMG|NOSIG)\b',report.strip().upper().rstrip('='))[0]
     head = re.match(r'(?:(?:METAR|SPECI)\s+)?(?:COR\s+)?([A-Z][A-Z0-9]{3})\s+(\d{6}Z)\b',body)
@@ -153,7 +175,15 @@ def decode(report, elevation=0):
     if w:
         if w[1]!='VRB' and int(w[1])>360:
             raise ValueError('Invalid wind direction.')
-        changes['wind.atGround.speed'] = round(int(w[2])*{'KT':0.514444,'MPS':1,'KMH':1/3.6}[w[4]],2)
+        raw = int(w[2])*{'KT':MPS_PER_KT,'MPS':1,'KMH':1/3.6}[w[4]]
+        scaled = raw * wind_percent / 100
+        speed = limit_speed(round(scaled, 2), max_surface_kt)
+        changes[SURFACE] = speed
+        wind_note = f'Surface   {raw/MPS_PER_KT:.1f} kt × {wind_percent}%   →   {speed/MPS_PER_KT:.1f} kt'
+        if max_surface_kt is not None and scaled/MPS_PER_KT > max_surface_kt + 1e-8:
+            wind_note += f' (capped at {max_surface_kt} kt)'
+        notes.append(wind_note)
+        notes.append(f'DCS at 1,600 ft   ≈ {speed/MPS_PER_KT*2.1:.0f} kt (estimate only)')
         if w[1]!='VRB' and int(w[2]) and int(w[1])<=360:
             changes['wind.atGround.dir'] = (int(w[1])+180)%360
         if w[1]=='VRB' or w[3]:
@@ -199,5 +229,5 @@ def decode(report, elevation=0):
         notes.append('Special weather omitted')
     if not changes:
         raise ValueError('No supported observations found.')
-    return changes, '  •  '.join(notes)
+    return changes, '\n'.join(notes)
 

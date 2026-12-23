@@ -165,6 +165,8 @@ def chapters(model):
         'Choose a cloud preset or bring in an aviation weather report. Set the mission clock separately.',
         (('Start from a preset', 'Choose a cloud layer and check its base altitude. Adjust mission time for the light you want. Restore weather & time returns to the imported conditions.'),
          ('Use a METAR', 'In Live weather / METAR, enter an airport ICAO code and fetch a report, or paste one yourself. Preview the report and check the station, wind, visibility and any warnings before applying it.'),
+         ('Adjust reported wind', 'Wind limits starts at 50% of reported surface speed, then caps the result at 25 kt. An 18 kt report gives 9 kt. To match the report exactly, set 100% and uncheck Surface. DCS calculates the wind at 1,600 ft. The preview gives a rough estimate because DCS can more than double surface speeds there.'),
+         ('Limit each layer', 'Set separate maximum speeds in knots for the surface, 2,000 m and 8,000 m. Only the surface limit starts enabled. Manual entries use m/s and skip the multiplier. Apply limits to current winds reduces existing speeds above the selected limits. Opening a mission or loading a preset preserves its values. Preferences stay on this computer.'),
          ('Save your conditions', 'Apply the preview to the mission and export a MIZ. The report does not change the mission date or time. Conditions are a snapshot taken when you applied them.')), 11, 'weather')
     yield FLY, Topic('Standard Mission Options',
         'These are the DCS Mission Editor options that travel with your exported MIZ. Use them for external views, labels, assists, realism, map permissions and other pilot preferences.',

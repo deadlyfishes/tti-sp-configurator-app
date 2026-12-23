@@ -14,6 +14,12 @@
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
 
+## Wind limits (preview)
+
+Under **Weather & Time → Wind limits**, fetched and pasted METARs use **50%** of the reported surface wind by default, then cap it at **25 kt**. An 18 kt report gives 9 kt. For unadjusted reports, set 100% and clear the Surface checkbox. A 25 kt surface wind is already strong. DCS calculates the 1,600 ft layer, which can exceed 50 kt in those conditions. The preview shows a rough estimate.
+
+Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limits start off. Manual speeds use m/s and skip the multiplier. **Apply limits to current winds** caps existing values. Opening a MIZ or loading a preset preserves its winds. Preferences are local and only the resulting speeds go into the mission.
+
 ## Kneeboard Workshop & mission guide (preview)
 
 **Export a cockpit radio card with your mission.** Open **Kneeboard Workshop** for a preview. **Export MIZ** rebuilds the card from the current settings even if you skip the preview. The release links above still point to the latest published version.
