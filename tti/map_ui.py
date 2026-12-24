@@ -1,7 +1,7 @@
 """Mission map panel for the TTI Configurator."""
 import math
-from PySide6.QtCore import Qt, QPointF, QSignalBlocker
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import Qt, QPointF, QRectF, QSignalBlocker
+from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout, QPushButton,
                                QScrollArea, QComboBox, QMessageBox)
 from tti.bullseye_ui import BullseyeMap
@@ -45,9 +45,110 @@ class Canvas(BullseyeMap):
         self.show_home_line = False
         self.extra = []
         self.focus = None
+        self.spawns = {}
+        self.destinations = {}
+        self.selected_airport = None
+        self.setMouseTracking(True)
 
     def frame_points(self):
-        return super().frame_points()+self.extra
+        return super().frame_points()+self.extra+list(self.spawns.values())+[xy for _,xy in self.destinations.values()]
+
+    def hit(self,pos):
+        # A spawn is a warning, even when a destination is close by.
+        def distance(xy):
+            offset=self.screen(xy)-pos
+            return math.hypot(offset.x(),offset.y())
+        for key,xy in self.spawns.items():
+            if distance(xy)<=10:
+                return key,None
+        if self.destinations:
+            distances=[(distance(xy),i) for i,(_,xy) in self.destinations.items()]
+            nearest,i=min(distances)
+            if nearest<=14:
+                return None,i
+        return None,None
+
+    def near_target(self,pos):
+        return self.show_crosshair and super().near_target(pos)
+
+    def mouseMoveEvent(self,event):
+        super().mouseMoveEvent(event)
+        if self.drag:
+            return
+        spawn,airport=self.hit(event.position())
+        if self.destinations:
+            self.setCursor(Qt.PointingHandCursor if airport is not None else Qt.OpenHandCursor)
+        self.setToolTip('Enemy Air Spawn • '+spawn if spawn else
+                        self.destinations[airport][0] if airport is not None else '')
+
+    def draw_context(self,p,used):
+        if not self.spawns and not self.destinations:
+            return
+        visible=lambda pt:self.rect().contains(pt.toPoint())
+        red=QColor('#ff7979')
+        sky=QColor('#69d7ff')
+        gold=QColor('#ffcf68')
+        ink=QColor('#081d30')
+        labels=[]
+        def reserve(pt,r):
+            used.append(QRectF(pt.x()-r,pt.y()-r,r*2,r*2))
+        if self.origin:
+            pt=self.screen(self.origin)
+            used.append(QRectF(pt.x()-10,pt.y()-11,108,24))
+        for key in self.markers:
+            reserve(self.screen(self.position(key)),10)
+        for key,xy in self.spawns.items():
+            pt=self.screen(xy)
+            if not visible(pt):
+                continue
+            reserve(pt,10)
+            p.setPen(QPen(red,2))
+            p.setBrush(QColor(57,18,28,215))
+            p.drawEllipse(pt,8,8)
+            p.setBrush(red)
+            p.setPen(Qt.NoPen)
+            p.drawEllipse(pt,3,3)
+            labels.append((pt,'Enemy Air Spawn',red))
+        for i,(title,xy) in sorted(self.destinations.items(),key=lambda pair:pair[0]==self.selected_airport):
+            pt=self.screen(xy)
+            if not visible(pt):
+                continue
+            reserve(pt,13)
+            color=gold if i==self.selected_airport else sky
+            p.setBrush(ink)
+            p.setPen(QPen(color,2))
+            p.drawRoundedRect(QRectF(pt.x()-10,pt.y()-10,20,20),4,4)
+            p.setBrush(color)
+            p.setPen(Qt.NoPen)
+            p.drawPolygon(QPolygonF([pt+QPointF(x,y) for x,y in
+                [(0,-8),(2,-3),(8,1),(8,3),(2,1),(1,5),(4,7),(-4,7),(-1,5),(-2,1),(-8,3),(-8,1),(-2,-3)]]))
+            labels.insert(0,(pt,title,color))
+        if self.destinations and self.target and self.selected_airport in self.destinations:
+            center=self.screen(self.destinations[self.selected_airport][1])
+            pt=self.screen(self.target)
+            if (pt-center).manhattanLength()>24:
+                p.setPen(QPen(ink,2))
+                p.setBrush(gold)
+                p.drawEllipse(pt,5,5)
+                reserve(pt,6)
+        p.save()
+        font=p.font()
+        font.setPixelSize(12)
+        p.setFont(font)
+        h=p.fontMetrics().height()+3
+        for pt,title,color in labels:
+            w=p.fontMetrics().horizontalAdvance(title)+8
+            r=11 if color==red else 14
+            for dx,dy in [(r,-h/2),(-r-w,-h/2),(-w/2,r),(-w/2,-r-h),(r,-h-r),(-w-r,r)]:
+                box=QRectF(pt.x()+dx,pt.y()+dy,w,h)
+                if not QRectF(self.rect()).contains(box) or any(box.intersects(b) for b in used):
+                    continue
+                used.append(box)
+                p.fillRect(box,QColor(7,21,34,225))
+                p.setPen(color)
+                p.drawText(box,Qt.AlignCenter,title)
+                break
+        p.restore()
 
     def position(self,key):
         return self.target if key==self.focus and self.target else self.markers[key]
@@ -66,6 +167,8 @@ class Canvas(BullseyeMap):
                 p.drawLine(start,end)
                 p.setPen(QPen(QColor(color),2.5 if active else 1.8,style))
                 p.drawLine(start,end)
+        used=[QRectF(self.screen(xy)-QPointF(10,10),self.screen(xy)+QPointF(10,10))
+              for xy in self.spawns.values()]
         for key,pos in self.markers.items():
             point = self.screen(self.position(key))
             if not self.rect().contains(point.toPoint()):
@@ -93,9 +196,16 @@ class Canvas(BullseyeMap):
             if (prefer_left and point.x()>width+10) or left+width+2>self.width():
                 left=point.x()-width-8
             top=point.y()-6 if point.y()>22 else point.y()+18
+            for offset in ((0,-18,18,-36,36) if self.spawns else (0,)):
+                box=QRectF(left-2,top+offset-p.fontMetrics().ascent(),width+4,p.fontMetrics().height())
+                if QRectF(self.rect()).contains(box) and not any(box.intersects(b) for b in used):
+                    top+=offset
+                    used.append(box)
+                    break
             p.fillRect(int(left)-2,int(top)-p.fontMetrics().ascent(),width+4,p.fontMetrics().height(),QColor(7,21,34,215))
             p.setPen(QColor(color))
             p.drawText(QPointF(left,top),label)
+        self.draw_context(p,used)
         p.end()
 
 
@@ -228,7 +338,15 @@ class MapEditor(QScrollArea):
         key=self.item.currentData()
         view=self.view
         view.terrain=p.terrain
-        view.fields=airfields_for(p)
+        view.show_crosshair=name!=AIR
+        view.destinations={}
+        view.selected_airport=None
+        view.setToolTip('')
+        view.fields=[] if name==AIR else airfields_for(p)
+        view.spawns={}
+        if name in (AIR,'Tankers',TYPES):
+            view.spawns={k:p.position(k) for k in p.zones if k.startswith('CPS') and
+                         (name==AIR or k in p.layers.get('Enemy CAP',[]))}
         view.origin=p.position(MAIN) if MAIN in p.zones else None
         view.base='Main Blue'
         view.show_home_line=isinstance(key,str) and key.startswith('CPS')
@@ -258,10 +376,10 @@ class MapEditor(QScrollArea):
             view.reset_view()
             return
         if name==AIR:
-            self.status.setText('Choose a stand or click near an eligible airfield. Check for conflicts with scenery and other aircraft.')
+            self.status.setText('Click a plane icon to select an airfield. Zoom in to separate nearby icons. Check for conflicts with scenery and other aircraft.')
             self.apply.setText('Move aircraft to airbase…')
-            self.hint.setText('Choose a Blue or neutral field and a free ramp stand. Red dots mark enemy spawns. Confirm parking in DCS.')
-            view.markers={k:p.position(k) for k in p.zones if k.startswith('CPS')}
+            self.hint.setText('Plane icons mark Blue or neutral airfields. Gold marks your selection. Red rings mark Enemy Air Spawn points. Choose a free ramp stand before applying.')
+            view.destinations={i:p.fields[i] for i in p.owners}
             view.extra=[p.groups[key].xy()]
             view.markers['Current slot']=tuple(p.aircraft[key][1][2:4]) if key in p.aircraft else p.groups[key].xy()
         elif name in p.carriers:
@@ -293,7 +411,7 @@ class MapEditor(QScrollArea):
             elif name in ('Tankers','AWACS'):
                 view.lines=track_paths(view.markers)
                 if name=='Tankers':
-                    self.hint.setText('All tanker tracks are visible. Cyan dots mark ground mission zones. The gold diamond marks Main Blue.')
+                    self.hint.setText('All tanker tracks are visible. Cyan dots mark ground mission zones. The gold diamond marks Main Blue. Red rings mark Enemy Air Spawn points.')
             elif name=='Enemy bombers':
                 view.lines,view.attacks=bomber_paths(view.markers)
                 self.hint.setText('Each possible spawn leads to waypoint 1. The dashed orange line links its bombing task to the target. The flight continues to waypoint 2.')
@@ -315,6 +433,7 @@ class MapEditor(QScrollArea):
     def select_airport(self,*args):
         p=self.plan
         airport=self.airport.currentData()
+        self.view.selected_airport=airport
         if airport is None:
             self.info.setText('No eligible airfields found in this mission’s warehouses.')
             self.apply.setEnabled(False)
@@ -340,7 +459,7 @@ class MapEditor(QScrollArea):
                 self.view.target=self.plan.fields[self.airport.currentData()][1]
         else:
             self.set_pos(tuple(stand[2:4]))
-        self.view.reset_view()
+        self.view.update()
 
     def set_pos(self,pos):
         self.pending=pos
@@ -369,7 +488,16 @@ class MapEditor(QScrollArea):
     def place(self,x,y):
         if self.item.currentData() is None:
             return
-        if self.layer.currentText()==AIR or self.item.currentData()==MAIN:
+        if self.layer.currentText()==AIR:
+            spawn,airport=self.view.hit(self.view.screen((x,y)))
+            if airport is not None:
+                self.airport.setCurrentIndex(self.airport.findData(airport))
+                self.status.setText('Selected '+self.airport.currentText()+'. Check the stand before applying.')
+            elif spawn:
+                self.status.setText('Enemy Air Spawn • '+spawn+'. Select a plane icon to choose an airfield.')
+            else:
+                self.status.setText('Click a plane icon or choose an airfield from the list.')
+        elif self.item.currentData()==MAIN:
             if self.airport.count():
                 i=min(range(self.airport.count()),key=lambda j:math.dist((x,y),self.plan.fields[self.airport.itemData(j)][1]))
                 self.airport.setCurrentIndex(i)

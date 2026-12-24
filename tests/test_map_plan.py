@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from PySide6.QtCore import Qt, QPoint
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QMessageBox
 from tti.core import Mission, ROOT
 from tti.map_plan import MapPlan, HELO, MAIN
@@ -114,6 +116,47 @@ class MapAndAircraftTests(unittest.TestCase):
             self.assertIn('enemy aircraft spawn zones',ask.call_args.args[2])
         self.assertFalse(p.aircraft)
         panel.close()
+
+    def test_spawn_and_airfield_clicks(self):
+        panel=MapEditor()
+        panel.resize(1120,620)
+        panel.bind(self.m)
+        panel.show()
+        self.addCleanup(panel.close)
+        v=panel.view
+        x,y=self.plan.position('CPS-1')
+        self.plan.move('CPS-1',(x+5000,y+5000))
+        for name in ('Tankers',TYPES):
+            panel.layer.setCurrentText(name)
+            self.assertEqual(v.spawns['CPS-1'],(x+5000,y+5000))
+            self.assertNotIn('CPS_bomb1',v.spawns)
+            self.assertTrue(v.points)
+            self.assertFalse(v.destinations)
+            self.assertTrue(all(k not in v.markers for k in v.spawns))
+        panel.layer.setCurrentText(AIR)
+        panel.item.setCurrentIndex(panel.item.findData(self.slot.group_id))
+        self.app.processEvents()
+        self.assertEqual(set(v.destinations),set(self.plan.owners))
+        self.assertIn('CPS_bomb1',v.spawns)
+        original=panel.airport.currentData()
+        for xy in v.spawns.values():
+            QTest.mouseClick(v,Qt.LeftButton,pos=v.screen(xy).toPoint())
+            self.assertEqual(panel.airport.currentData(),original)
+            self.assertIn('Enemy Air Spawn',panel.status.text())
+        QTest.mouseClick(v,Qt.LeftButton,pos=QPoint(5,5))
+        self.assertEqual(panel.airport.currentData(),original)
+        other=next(i for i,(_,xy) in v.destinations.items()
+                   if i!=original and v.hit(v.screen(xy))==(None,i))
+        v.zoom_factor=2
+        v.view_center=v.destinations[other][1]
+        QTest.mouseClick(v,Qt.LeftButton,pos=v.screen(v.view_center).toPoint())
+        self.assertEqual(panel.airport.currentData(),other)
+        self.assertEqual(v.selected_airport,other)
+        self.assertEqual(v.zoom_factor,2)
+        self.assertFalse(self.plan.aircraft)
+        panel.layer.setCurrentText('AWACS')
+        self.assertFalse(v.spawns or v.destinations)
+        self.assertTrue(v.show_crosshair)
 
     def test_combined_map_export(self):
         m,p=self.m,self.plan

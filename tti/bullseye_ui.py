@@ -16,6 +16,7 @@ class BullseyeMap(ZoneMap):
     def __init__(self):
         super().__init__()
         self.show_home_line = True
+        self.show_crosshair = True
         self.target = None
         self.fitted = None
         self.moving = False
@@ -46,7 +47,7 @@ class BullseyeMap(ZoneMap):
     def paintEvent(self, event):
         super().paintEvent(event)
         self.paint_tracks()
-        if not self.target:
+        if not self.target or not self.show_crosshair:
             return
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
