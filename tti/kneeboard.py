@@ -138,7 +138,53 @@ def inputs(model):
     return model._radio_inputs
 
 
-def airfield(trigger, theatre, settings):
+def airfield(trigger, theatre, settings, model=None, anchor=None, owners=None):
+    # TTI 2.9.1a dynamic ATIS: resolve from the current (possibly relocated) mainBlueAirbase.
+    if 'local tti_airfield_tower_data = {' in trigger:
+        import json
+        import math
+        from tti.weather import AIRFIELDS
+        if model is not None:
+            plan = getattr(model, 'map_plan', None)
+            if anchor is None:
+                if plan is not None and 'mainBlueAirbase' in plan.zones:
+                    anchor = plan.position('mainBlueAirbase')
+                else:
+                    from tti.zones import zone_span, ZoneList
+                    a, b = zone_span(model.m)
+                    anchor = next((z.xy() for z in ZoneList(model.m[a:b]).all
+                                   if z.name == 'mainBlueAirbase'), None)
+            if owners is None and plan is not None:
+                owners = plan.owners
+            if owners is None:
+                with zipfile.ZipFile(model.path) as archive:
+                    if 'warehouses' not in archive.namelist():
+                        return {}
+                    raw = archive.read('warehouses').decode('utf-8-sig')
+                owners = {}
+                for path, a, b in tables(raw):
+                    if len(path) == 3 and path[1] == 'airports' and path[2].isdigit():
+                        owners[int(path[2])] = direct(raw[a:b]).get('coalition', '')
+        if anchor is None or owners is None:
+            return {}
+        block = re.search(r'(?ms)^    \["' + re.escape(theatre) + r'"\] = \{\s*(.*?)^    \},', trigger)
+        if not block:
+            return {}
+        refs = {}
+        for ident, name, plane, freqs in re.findall(
+                r'\[(\d+)\] = \{name=("(?:[^"\\]|\\.)*"),plane=(true|false),freqs=\{([^}]*)\}\}', block[1]):
+            refs[int(ident)] = (json.loads(name), plane == 'true', freqs.split(',') if freqs else [])
+        choices = [(math.dist(anchor, (x, y)), ident, name)
+                   for ident, name, x, y, _ in AIRFIELDS.get(theatre, [])
+                   if str(owners.get(ident, '')).upper() == 'BLUE'
+                   and ident in refs and refs[ident][1]]
+        if not choices:
+            return {}
+        _, ident, name = min(choices)
+        result = {'main_airbase_name': name}
+        result.update({'main_airbase_tower_freq_' + str(i): freq
+                       for i, freq in enumerate(refs[ident][2], 1)})
+        return result
     branches = re.split(r'(?:else)?if\s+env\.mission\.theatre\s*==\s*"([^"]+)"([^\n]*?)\bthen', trigger)
     for name, condition, body in zip(branches[1::3], branches[2::3], branches[3::3]):
         if name != theatre:
@@ -258,7 +304,7 @@ def mission_card(model, saved=None):
             carriers.extend(Row(' / '.join(labels), 'AIRBOSS', freq) for freq,labels in radios.items())
         nav = '   /   '.join(filter(None,(tacan, 'ICLS '+icls if icls else '')))
         carriers.append(Row(name,'',radio,nav))
-    base = airfield(trigger,theatre,{**flags,**settings})
+    base = airfield(trigger,theatre,{**flags,**settings},model=model)
     if base:
         for i in ('1','2'):
             freq = frequency(base.get('main_airbase_tower_freq_'+i))

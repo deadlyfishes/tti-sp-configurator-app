@@ -202,7 +202,7 @@ class MapPlan:
         flags.update({f.key:f.value.strip('"') for text in model.edited().values() for f in fields(text)
                       if f.key.endswith('_map_type')})
         self.map_flags = flags
-        self.station = airfield(trigger,self.terrain,flags).get('main_airbase_name','Unknown')
+        self.dynamic_atis = 'local tti_airfield_tower_data = {' in trigger
         self.source = next((k for k in model.ai.sources if k.endswith('/TTI_DatabaseSpawning_Red_Air_SP.lua')),None)
         script = model.ai.sources.get(self.source,'')
         self.types = {}
@@ -379,10 +379,23 @@ class MapPlan:
         enabled = {f.key for f in fields(settings) if f.value=='true'}
         return [ship for tag,ship in CARRIERS.items() if ship in self.carriers and 'cv_'+tag.lower()+'_enable' in enabled]
 
-    def atis_note(self,xy):
+    def station_at(self,anchor):
+        trigger = inputs(self.model)[0]
+        return airfield(trigger,self.terrain,self.map_flags,anchor=anchor,
+                        owners=self.owners).get('main_airbase_name','Unknown')
+
+    @property
+    def station(self):
+        return self.station_at(self.positions.get(MAIN,self.zones.get(MAIN)))
+
+    def atis_note(self,xy,preview_main=False):
         if not self.relay or not self.fields or self.terrain in ('Normandy','MarianaIslandsWWII'):
             return 'Main ATIS relay or station unavailable. Moving a reference does not create ATIS.'
         nearest = min(self.fields.values(),key=lambda field:math.dist(field[1],self.relay))
         distance = math.dist(self.relay,xy)/1852
+        if self.dynamic_atis:
+            name = self.station_at(xy) if preview_main else self.station
+            return (f'Dynamic ATIS: {name}. Radio Relay Main stays near {nearest[0]}, '
+                    f'{distance:.1f} NM from this point.')
         return (f'ATIS station: {self.station}. Radio Relay Main stays near {nearest[0]}, '
                 f'{distance:.1f} NM from this point. ATIS only serves its configured airfield.')

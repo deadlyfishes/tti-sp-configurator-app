@@ -126,6 +126,30 @@ class MapAndAircraftTests(unittest.TestCase):
         panel.layer.setCurrentText('Tankers')
         self.assertTrue(panel.layout_note.isHidden())
 
+    def test_dynamic_atis_preview_move_and_undo(self):
+        from tti.kneeboard import inputs
+        model,p=self.m,self.plan
+        fields=[i for i,side in p.owners.items() if side=='Blue']
+        a,b=sorted(fields,key=lambda i:math.dist(p.position(MAIN),p.fields[i][1]))[:2]
+        start,dest=p.fields[a][0],p.fields[b][0]
+        xy=p.fields[b][1]
+        table=('local tti_airfield_tower_data = {\n    ["'+p.terrain+'"] = {\n'
+               '        ['+str(a)+'] = {name="First",plane=true,freqs={121,250}},\n'
+               '        ['+str(b)+'] = {name="Second",plane=true,freqs={127,256}},\n    },\n}')
+        data=(table,)+inputs(model)[1:]
+        with patch.object(model,'_radio_inputs',data),patch.object(p,'dynamic_atis',True):
+            self.assertEqual(p.station,start)
+            self.assertIn('Dynamic ATIS: '+dest,p.atis_note(xy,preview_main=True))
+            self.assertIn('Dynamic ATIS: '+start,p.atis_note(xy))
+            p.move(MAIN,xy)
+            self.assertEqual(p.station,dest)
+            towers=dict(mission_card(model).sections)['Airfield']
+            self.assertIn((dest,'127.000'),[(r.name,r.radio) for r in towers])
+            p.undo()
+            self.assertEqual(p.station,start)
+            with patch.dict(p.owners,{b:'Neutral'}):
+                self.assertEqual(p.station_at(xy),start)
+
     def test_track_order(self):
         self.assertEqual(track_paths(['awacs_01_wpt10','awacs_01_wpt2','awacs_01_init']),
                          [['awacs_01_init','awacs_01_wpt2','awacs_01_wpt10']])

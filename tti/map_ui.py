@@ -437,7 +437,7 @@ class MapEditor(QScrollArea):
             fill(self.airport,choices,default)
             self.select_airport()
             if key==MAIN and self.airport.currentData() is not None:
-                self.status.setText('Preview of the selected field center. Apply moves the reference only. ATIS and player slots stay in place.')
+                self.status.setText('Preview of the selected field center. Apply moves the reference only. The radio relay and player slots stay in place.')
         else:
             self.set_pos(view.markers[key])
         view.reset_view()
@@ -489,7 +489,7 @@ class MapEditor(QScrollArea):
         if self.view.origin:
             lines.append(f'{math.dist(pos,self.view.origin)/1852:.1f} NM from main Blue')
         if self.layer.currentText()=='Blue bases':
-            lines.append(p.atis_note(pos))
+            lines.append(p.atis_note(pos,preview_main=self.item.currentData()==MAIN))
             if p.pad=='farpNoFarp-1':
                 lines.append('Legacy farpNoFarp-1 name preserved. Verify CTLD support in DCS.')
         self.info.setText('\n'.join(lines))
