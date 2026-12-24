@@ -154,6 +154,16 @@ class MapAndAircraftTests(unittest.TestCase):
         self.assertEqual(track_paths(['awacs_01_wpt10','awacs_01_wpt2','awacs_01_init']),
                          [['awacs_01_init','awacs_01_wpt2','awacs_01_wpt10']])
 
+    def test_relay_prefers_original_unit_over_copy(self):
+        original=self.plan.relay_group.gid
+        text=self.m.m.replace('"CVN7X Relay"', '"Radio Relay Main"').replace(
+            '"CVN7X Relay-1"', '"Radio Relay Main-1"')
+        self.assertIn('"Radio Relay Main-1"',text)
+        with patch.object(self.m,'m',text):
+            plan=MapPlan(self.m)
+            self.assertEqual(plan.relay_group.gid,original)
+            self.assertEqual(plan.relay_group.units[1].data['name'],'Radio Relay Main')
+
     def test_relay_auto_manual_conflict_and_undo(self):
         p=self.plan
         original=(p.position(MAIN),p.relay,p.position(HELO),p.position(p.pad))

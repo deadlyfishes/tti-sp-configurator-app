@@ -177,7 +177,7 @@ class MapPlan:
         self.carriers = {}
         self.occupied = []
         self.claimed = {}
-        relays = []
+        relays, copies = [], []
         for path,a,b in tables(model.m):
             if len(path)!=8 or path[1]!='coalition' or path[-2]!='group':
                 continue
@@ -200,10 +200,14 @@ class MapPlan:
             if kind=='ship' and g.name in CARRIERS.values() and g.first and g.units:
                 self.carriers[g.name] = g
             # DCS appended a suffix to the relay unit on NTTR and Syria-Cyprus.
-            if kind=='helicopter' and any(u.data.get('name')==RELAY or
-                    (g.name==RELAY and u.data.get('name') in (RELAY+'-1',RELAY+'-1-1'))
-                    for u in g.units.values()):
-                relays.append(g)
+            if kind=='helicopter':
+                if any(u.data.get('name')==RELAY for u in g.units.values()):
+                    relays.append(g)
+                elif g.name==RELAY and any(u.data.get('name') in (RELAY+'-1',RELAY+'-1-1')
+                                           for u in g.units.values()):
+                    copies.append(g)
+        # An existing named unit takes precedence over all copies.
+        relays = relays or copies
         self.relay_group = relays[0] if len(relays)==1 else None
         trigger,_,_,_,flags = inputs(model)
         from tti.core import fields
