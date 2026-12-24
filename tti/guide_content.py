@@ -112,7 +112,7 @@ def chapters(model):
          ('Edit aircraft spawn pools', 'Choose an era and pool, then move aircraft between the available and included lists. Check the coalition and keep eligible entries for each enabled role. CAP here refers to combat air patrol.')), 4, 'air')
     yield FLY, Topic('Air-to-Ground Missions',
         'Set the objectives, timing and ground units you want to encounter. Use the section menu to switch between mission systems.',
-        (('Choose missions', 'Automatic starts controls timing and sequencing. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Zones Settings workspace to choose how far you want to fly.'),
+        (('Choose missions', 'Use Automatic starts to set timing. Mission Sequence mode and its limits are hidden. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Zones Settings workspace to choose how far you want to fly.'),
          ('Set up Troops in Contact', 'Choose Troops in Contact for the enable switch and automatic start timing. The F10 menu can remain available for manual requests when automatic starts are off. Check whether the reference is the player, a point or a named zone such as TroopsInContactZone-1.'),
          ('Choose ground forces', 'Set convoy behavior and rosters separately from reinforcement settings. In Ground unit spawn pools pick an era and role before moving units. Open Home Airfield Defenses to change the anti-air units at your starting base.')), 5, 'ground')
     yield FLY, Topic('Home Airfield Defenses',

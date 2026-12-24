@@ -1,6 +1,6 @@
 # TTI SP Mission – Features Guide
 
-A cockpit and editor reference for Through The Inferno Single Player. These examples follow Georgian Coast v2.8.2a TEST v5. The version you fly determines which features and menu labels you see.
+A cockpit and editor reference for Through The Inferno Single Player. The version you fly determines which features and menu labels you see.
 
 [Download TTI SP missions](https://throughtheinferno.com/single-player-missions/) · [Join Discord](https://discord.gg/throughtheinferno) · [Original illustrated tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
@@ -35,7 +35,7 @@ A cockpit and editor reference for Through The Inferno Single Player. These exam
 
 ## 1. First sortie & F10
 
-Start with one ground mission. These paths follow Georgian Coast v2.8.2a TEST v5. Aircraft, terrain, mission era and settings change which commands appear. Older screenshots show the layout. Follow the menu names in the text.
+Start with one ground mission. Aircraft, terrain, mission era and settings change which commands appear. Older screenshots show the layout. Follow the menu names in the text.
 
 1. **Enter the mission** — Extract the downloaded ZIP. Put the .miz in the Missions folder of your active DCS Saved Games profile. In DCS choose Mission → My Missions, open the file, select a playable slot and click Fly Mission. Unpause and let the scripts initialize.
 
@@ -81,7 +81,7 @@ In MISSION SPAWNING MENU → Air-to-Ground Missions, open one mission family and
 
 2. **Read the objective** — Check Detailed intel for the active type. When mission objectives are enabled, the settings can specify vehicles, structures or a random choice and an objective size. A cluster can contain several required objects.
 
-3. **Check progress** — Use the mission messages to confirm the objective is complete. Remaining defenders and the named objective are different things. If another request is refused, look for an active mission, an acceptance prompt or a completed sequence.
+3. **Check progress** — Use the mission messages to confirm the objective is complete. Remaining defenders and the named objective are different things. If another request is refused, look for an active mission or a pending acceptance prompt.
 
 4. **Clear a test scenario** — The FORCE REMOVE Ground Missions Menu removes an active task of the chosen type. Use it deliberately when testing. It is separate from completing the objective or stopping future auto-starts.
 
@@ -181,7 +181,7 @@ Decide whether the mission should generate work continuously, wait for acceptanc
 
 2. **Accept the next task** — If the mission requires acceptance, open MISSION ACCEPT LIST MENU and select the offered task. A separate option can require acceptance of the first automatic mission. Single random mode can hide the normal ground family menus.
 
-3. **Review the sequence** — If enabled, open MISSION SEQUENCE STATUS MENU or MISSION SEQUENCE/POINTS STATUS MENU. Choose Display Mission Completion Sequence Status or Display Mission Points Status. A completed sequence can explain why the next task never arrives.
+3. **Check automatic starts** — In Air-to-Ground Missions, open Automatic starts to choose which tasks start on their own. The configurator hides Mission Sequence mode and its limits. Older presets skip those settings.
 
 4. **Keep or reset progress** — Completed-zone persistence can exclude a zone on a later launch. Preserve your existing save before testing a rebuilt layout. For a clean test, turn persistence off in a separate mission copy and restart it.
 
@@ -395,7 +395,7 @@ Waypoint type and speed belong to the route. Keep the Convoy group name intact.
 
 ## 19. Move ship convoys
 
-First identify the routing method in the MIZ you are editing. Georgian Coast TEST v5 samples start and destination zones independently. Other revisions may instead spawn a named group with its editor route.
+First identify the routing method in the MIZ you are editing. Some missions sample start and destination zones independently. Other revisions may instead spawn a named group with its editor route.
 
 1. **Find the start zones** — For the zone-based version, use Trigger Zones to locate ShipConvoyInit1 through ShipConvoyInit5. Move their centers and keep the full spawn footprint in navigable water. These are separate from the static anti-ship mission.
 

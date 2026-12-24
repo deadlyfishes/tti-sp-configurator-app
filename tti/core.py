@@ -25,6 +25,11 @@ def patches(s, edits):
 @dataclass
 class Field:
     line:int; key:str; value:str; context:str; kind:str; table:str=''
+# Keep legacy settings in the mission source, outside the editable field list.
+SEQUENCE_KEYS = frozenset({'enableMissionsSequence'} | {
+    role + 'MaxMissionA2gSequence' for role in ('mr', 'ag', 'agh', 'inf', 'as', 'sead')
+})
+
 def fields(s):
     table=''; comments=[]; block=False
     for i,line in enumerate(s.splitlines()):
@@ -42,7 +47,7 @@ def fields(s):
             if p: yield Field(i,unquote(p[3]),'false' if p[2] else 'true',' '.join(comments[-3:]),'pool',table); continue
         else:
             a=ASSIGN.match(line)
-            if a and a[2] not in KEYS: yield Field(i,a[2],a[4],' '.join(comments[-3:]),'bool' if a[4] in ('true','false') else 'string' if a[4].startswith('"') else 'number'); continue
+            if a and a[2] not in KEYS and a[2] not in SEQUENCE_KEYS: yield Field(i,a[2],a[4],' '.join(comments[-3:]),'bool' if a[4] in ('true','false') else 'string' if a[4].startswith('"') else 'number'); continue
         if line.strip().startswith('--'): comments.append(line.strip().lstrip('-').strip())
         elif not line.strip(): comments=[]
 def edit_script(s, changes):
@@ -355,6 +360,8 @@ class Mission:
             if n not in self.scripts: raise ValueError(n)
             fs={(f.line,f.key,f.table):f for f in fields(self.scripts[n])}
             for i in items:
+                if n == SETTINGS and not i['table'] and i['key'] in SEQUENCE_KEYS:
+                    continue
                 k=(i['line'],i['key'],i['table'])
                 if k not in fs: raise ValueError('Preset differs from mission: '+i['key'])
                 changes.setdefault(n,{})[i['line']]=i['value']

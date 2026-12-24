@@ -1,6 +1,6 @@
 ![Through The Inferno Mission Configurator for DCS World Single Player, with an F-16C Viper over the city](docs/releases/v0.20d/hero.jpg)
 
-# TTI Mission Configurator v0.20g
+# TTI Mission Configurator v0.20h
 
 **Fly a cold-start Hornet off the carrier at dawn, or take an Apache out for a short mission close to home.** This free Windows app lets you customize **Through The Inferno Single Player** missions for DCS World without editing Lua. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
 
@@ -13,6 +13,12 @@
 > The launcher and configurator are currently unsigned. If Windows shows **“Windows protected your PC”** for an unrecognized app, select **More info** to check the filename. Choose **Run anyway** only if the option appears and you trust the download from [official TTI releases](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest). If Defender identifies a specific threat, stop and leave the file quarantined.
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
+
+## Launcher links and automatic starts
+
+Use **GitHub Releases** in the launcher for release notes and downloads. **Download TTI SP Missions** opens the [mission downloads](https://throughtheinferno.com/single-player-missions/). Choose a map, extract the download and open the .miz in the configurator.
+
+Under **Air-to-Ground Missions → Automatic starts**, choose which tasks start automatically. Mission Sequence mode and its six limits are hidden. Loading an older preset skips those settings and keeps the other supported edits. Exporting preserves any legacy sequence values in the source mission.
 
 ## Wind limits
 

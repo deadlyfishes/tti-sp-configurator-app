@@ -2,6 +2,11 @@ import unittest, pathlib, tempfile, zipfile, os, hashlib
 from tti.core import Mission, fields, edit_script, quote, unquote, REF
 FIXTURE=os.environ.get('TTI_TEST_MIZ') or next(iter((pathlib.Path(__file__).parent/'fixtures').glob('*.miz')),None)
 class UnitTests(unittest.TestCase):
+    def test_sequence_settings_are_preserved_but_not_editable(self):
+        source = 'enableMissionsSequence = true\nagMaxMissionA2gSequence = 4\nenableAcceptNextMissionMenu = false'
+        self.assertEqual([f.key for f in fields(source)], ['enableAcceptNextMissionMenu'])
+        self.assertEqual(edit_script(source, {0:'false', 1:'9', 2:'true'}), source.replace('false','true'))
+
     def test_quotes(self):
         s='some "quotes" \\ path\nnext\tline'
         self.assertEqual(unquote(quote(s)),s)
@@ -18,6 +23,18 @@ class Integration(unittest.TestCase):
     @classmethod
     def setUpClass(cls): cls.m=Mission(FIXTURE)
     def setUp(self): self.m.changes={}; self.m.disabled=set(); self.m.additions={}
+    def test_old_sequence_preset(self):
+        m = Mission(FIXTURE)
+        p = m.preset()
+        name = 'Mission Settings.lua'
+        field = next(f for f in fields(m.scripts[name]) if f.key == 'enableAcceptNextMissionMenu')
+        value = 'false' if field.value == 'true' else 'true'
+        p['settings'][name] = [
+            dict(key='enableMissionsSequence', table='', line=29, value='true'),
+            dict(key=field.key, table='', line=field.line, value=value)]
+        m.load_preset(p)
+        self.assertEqual(m.changes[name], {field.line: value})
+
     def test_import(self):
         self.assertEqual(len(self.m.scripts),13)
         self.assertEqual(sum(s.count for s in self.m.slots),70)
