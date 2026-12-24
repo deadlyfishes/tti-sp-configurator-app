@@ -94,6 +94,23 @@ class MapAndAircraftTests(unittest.TestCase):
         self.assertFalse(v.show_home_line)
         panel.close()
 
+    def test_carrier_variants_on_map_and_kneeboard(self):
+        from tti.kneeboard import inputs
+        flags=inputs(self.m)[-1]
+        for terrain,variant,expected in [
+                ('GermanyCW',{'germanycw_map_type':'Hannover'},True),
+                ('GermanyCW',{'germanycw_map_type':'Ramstein'},False),
+                ('GermanyCW',{},False),
+                ('Iraq',{'iraq_map_type':'iraq_baghdad'},False),
+                ('Iraq',{'iraq_map_type':'iraq_kurdistan'},False),
+                ('Nevada',{},False),('Afghanistan',{},False)]:
+            with self.subTest(terrain=terrain,variant=variant), patch.object(self.plan,'terrain',terrain), \
+                    patch.object(self.m.weather,'theatre',terrain), patch.dict(flags,variant,clear=True), \
+                    patch.dict(self.plan.map_flags,variant,clear=True):
+                self.assertEqual('CVN-7X' in self.plan.carrier_names(),expected)
+                ships=dict(mission_card(self.m).sections).get('Carriers',[])
+                self.assertEqual(any(row.name=='CVN-7X' for row in ships),expected)
+
     def test_track_order(self):
         self.assertEqual(track_paths(['awacs_01_wpt10','awacs_01_wpt2','awacs_01_init']),
                          [['awacs_01_init','awacs_01_wpt2','awacs_01_wpt10']])

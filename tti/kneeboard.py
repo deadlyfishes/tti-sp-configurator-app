@@ -185,6 +185,15 @@ def station(air, key, values):
     return re.sub(r'(\D)(\d)(\d)$',r'\1 \2-\3',calls[-1]) if calls else '', radio
 
 
+def carrier_theatre(theatre, flags):
+    """Mirror carrierOpsTheatre in TTI Global Functions SP.lua."""
+    if theatre in ('Nevada','Afghanistan'):
+        return False
+    if theatre == 'GermanyCW' and flags.get('germanycw_map_type') != 'Hannover':
+        return False
+    return flags.get('iraq_map_type') not in ('iraq_baghdad','iraq_kurdistan')
+
+
 def mission_card(model, saved=None):
     trigger, boss, air, fleet, flags = inputs(model)
     settings = {f.key:f.value.strip('"') for text in model.edited().values()
@@ -225,7 +234,7 @@ def mission_card(model, saved=None):
         return m.groups() if m else ('', '')
     for key, name in CARRIERS.items():
         if (name not in fleet or not enabled('cv_'+key.lower()+'_enable')
-                or theatre in ('Nevada','Afghanistan','GermanyCW','Iraq')
+                or not carrier_theatre(theatre,{**flags,**settings})
                 or not (era=='ww2' if key=='Essex' else modern)):
             continue
         radio, tacan, icls = fleet[name]

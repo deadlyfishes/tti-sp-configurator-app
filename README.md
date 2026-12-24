@@ -23,7 +23,7 @@ Open **General Mission Settings → Mission map**. Select a layer and an object,
 * **Tankers and AWACS** show connected tracks as you drag. On the tanker map, cyan dots show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker aircraft types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
 * **Enemy bombers** shows the possible approaches to waypoint 1. The dashed orange line links the bombing task to its target. The flight continues to waypoint 2. Only CPS selections show a dashed line home.
 * **Blue bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. The ATIS relay stays at its original field.
-* **Carrier tracks** appear for supported missions. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
+* **Carrier tracks** appear for supported missions. Cold War Germany supports carrier operations in Hannover. Ramstein is inland and excludes them. The mission map and kneeboard use the embedded map variant. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
 
 ### Move a player aircraft
 

@@ -9,7 +9,7 @@ from tti.core import ROOT, TOKEN, patches, quote, unquote
 from tti.zones import tables, VALUE, zone_span, ZoneList, Zone
 from tti.weather import AIRFIELDS
 from tti.band_references import CARRIERS
-from tti.kneeboard import direct, inputs, airfield
+from tti.kneeboard import direct, inputs, airfield, carrier_theatre
 
 MAIN = 'mainBlueAirbase'
 HELO = MAIN + '_helo'
@@ -198,6 +198,7 @@ class MapPlan:
                 self.relay = g.xy()
         trigger,_,_,_,flags = inputs(model)
         from tti.core import fields
+        flags = flags.copy()
         flags.update({f.key:f.value.strip('"') for text in model.edited().values() for f in fields(text)
                       if f.key.endswith('_map_type')})
         self.map_flags = flags
@@ -372,7 +373,7 @@ class MapPlan:
     def carrier_names(self):
         from tti.core import fields
         # TTI Global Functions SP.lua gates carrierOpsTheatre before spawning.
-        if self.terrain in ('Nevada','Afghanistan','GermanyCW') or self.map_flags.get('iraq_map_type') in ('iraq_baghdad','iraq_kurdistan'):
+        if not carrier_theatre(self.terrain,self.map_flags):
             return []
         settings = self.model.edited().get('Carrier and Airboss Settings.lua','')
         enabled = {f.key for f in fields(settings) if f.value=='true'}
