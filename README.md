@@ -18,7 +18,7 @@
 
 Release missions can now open with an empty revision field. Test missions still require a positive revision number.
 
-Use **GitHub Releases** in the launcher for release notes and downloads. **Download TTI SP Missions** opens the [mission downloads](https://throughtheinferno.com/single-player-missions/). Choose a map, extract the download and open the .miz in the configurator.
+[Download the latest launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe) to get both new links, even if you already updated the app. Use **GitHub Releases** in the launcher for release notes and downloads. **Download TTI SP Missions** opens the [mission downloads](https://throughtheinferno.com/single-player-missions/). Choose a map, extract the download and open the .miz in the configurator.
 
 Under **Air-to-Ground Missions → Automatic starts**, choose which tasks start automatically. Mission Sequence mode and its six limits are hidden. Loading an older preset skips those settings and keeps the other supported edits. Exporting preserves any legacy sequence values in the source mission.
 
@@ -239,10 +239,10 @@ Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TT
 
 ### Publishing an update
 
-1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20g follows v0.20f.
+1. Set the same numeric version in `tti/compatibility.py` and `versions.json`. Optional trailing letters are ordered, so v0.20h follows v0.20g.
 2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, Documentation and complete data folder together.
-3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20g`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and the tested build as `TTI-Mission-Configurator-v0.20g-Portable.zip` (substitute your tag). For updaters through v0.20f, also run `python legacy_package.py TTI-Mission-Configurator-v0.20g-Portable.zip TTI-Mission-Configurator-v0.20g-Windows.zip` and attach the resulting compatibility package. Older installations use README.pdf for the quick start and keep the other two manuals under tti_configurator_data/Documentation. Both layouts support PDF guides. Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
-4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The workflow cannot publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20h`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and the tested build as `TTI-Mission-Configurator-v0.20h-Portable.zip` (substitute your tag). For updaters through v0.20f, also run `python legacy_package.py TTI-Mission-Configurator-v0.20h-Portable.zip TTI-Mission-Configurator-v0.20h-Windows.zip` and attach the resulting compatibility package. Older installations use README.pdf for the quick start and keep the other two manuals under tti_configurator_data/Documentation. Both layouts support PDF guides. Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The regular Windows build does not publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
 ## Mission compatibility
 
@@ -259,7 +259,7 @@ tti_configurator_min_version = "0.18"
 tti_configurator_format = 1
 ```
 
-1. For each TEST build, match the revision to the filename. Use RELEASE and revision 0 for the final build. Keep the version at 2.8.2a for this cycle.
+1. For each TEST build, match the revision to the filename. For the final build, set the status to `"RELEASE"` and use `tti_mission_revision = 0` or `tti_mission_revision = ""`. Set the mission version to match the release.
 2. Raise the minimum only when a mission needs a newer configurator. Bump the format only for incompatible changes to how settings are read or written. Add support for a new format in the app before shipping it.
 3. Update `versions.json` on main when publishing builds. Set `mission_test` to the latest test version and revision, or null. Set `mission_release` to the public version string once confirmed. Set `configurator` to the latest source version.
 4. Mission compatibility is checked locally. The configurator updater never reads a development branch and sends no MIZ data.
