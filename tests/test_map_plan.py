@@ -111,6 +111,21 @@ class MapAndAircraftTests(unittest.TestCase):
                 ships=dict(mission_card(self.m).sections).get('Carriers',[])
                 self.assertEqual(any(row.name=='CVN-7X' for row in ships),expected)
 
+    def test_mission_flow_notes(self):
+        panel=MapEditor()
+        self.addCleanup(panel.close)
+        panel.bind(self.m)
+        panel.layer.setCurrentText(AIR)
+        self.assertFalse(panel.layout_note.isHidden())
+        self.assertIn('original Blue',panel.layout_note.text())
+        panel.layer.setCurrentText('Blue bases')
+        for key in (MAIN,HELO):
+            panel.item.setCurrentText(key)
+            self.assertFalse(panel.layout_note.isHidden())
+            self.assertIn('which zones qualify',panel.layout_note.text())
+        panel.layer.setCurrentText('Tankers')
+        self.assertTrue(panel.layout_note.isHidden())
+
     def test_track_order(self):
         self.assertEqual(track_paths(['awacs_01_wpt10','awacs_01_wpt2','awacs_01_init']),
                          [['awacs_01_init','awacs_01_wpt2','awacs_01_wpt10']])

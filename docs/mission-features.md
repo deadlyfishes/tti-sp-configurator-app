@@ -4,11 +4,15 @@ A cockpit and editor reference for Through The Inferno Single Player. The versio
 
 [Download TTI SP missions](https://throughtheinferno.com/single-player-missions/) · [Join Discord](https://discord.gg/throughtheinferno) · [Original illustrated tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
-## Plan a flight in v0.20j
+## Moving aircraft, bases and mission objects
 
-[Illustrated mission map and aircraft guide](../README.md#mission-map-and-aircraft-profiles) · [Offline guide, pages 27–29](../Documentation/TTI-SP-Mission-Features-Guide.pdf)
+**Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export MIZ**.
 
-Use the tanker overlay to compare CAP spawns with ground objectives. Choose a Blue or neutral ramp near Main Blue for mission distance bands. Moving the helo reference keeps the FARP offset and leaves the ATIS relay at its original airfield. Review your flight in the exported MIZ.
+**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones Settings → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP. The ATIS relay stays at the original field.
+
+**When to use the DCS Mission Editor.** Use it if you prefer, or when adding new slots, reshaping numbered ground zones or rebuilding convoy routes. Open a copy and save it under a new name. Reopen that MIZ in the Configurator to review your changes.
+
+**Multiple slots of the same aircraft.** For two F-16 slots, create two separate groups in the DCS Mission Editor with one Client aircraft in each. Give each group its own name and parking spot. Reopen the MIZ in the Configurator to adjust each slot independently. If you use channel linking, link up during play.
 
 ## Contents
 
@@ -321,7 +325,7 @@ Select an appropriate slot before looking for aircraft-specific menus.
 
 ## 15. Move mission zones
 
-Use the DCS Mission Editor for geography. Use Ground Mission Zones Settings to check naming, coverage and ranges. Always work on a copy of the original MIZ.
+Start in Ground Mission Zones Settings to check coverage. Use the DCS Mission Editor to place or reshape individual numbered ground zones.
 
 1. **Find the right object** — In the DCS Mission Editor, open your copy and select the Trigger Zones tool. Find an existing MissionZone-1 or another numbered MissionZone. Confirm the exact name in the zone panel. Leave support, convoy and CPS objects alone.
 
@@ -361,9 +365,9 @@ Check the highlighted range and zone count after moving or rebuilding the layout
 
 ## 17. Move reference points
 
-The reference determines where a distance band starts. Moving it changes the pool of eligible zones without moving the zones themselves.
+Missions are designed around the original Blue base. Moving the reference can change which zones qualify. Player slots, objectives and support tracks stay in place.
 
-1. **Find both anchors** — In DCS Trigger Zones, find mainBlueAirbase for Easy, Hard and SEAD. Find mainBlueAirbase_helo for Helo and Infantry Assault. Move the appropriate center and keep the names unchanged. These anchors do not relocate player slots or retune a tower.
+1. **Find both anchors** — In General Mission Settings → Mission map → Blue bases, choose a Blue field for mainBlueAirbase or drag mainBlueAirbase_helo. Apply each move. The helo FARP follows. ATIS stays at its original field.
 
 2. **Try it without editing** — In flight use MISSION SPAWNING MENU → Ground Mission Spawn Reference Point Settings. Choose the regular or HELOS MY CURRENT POS. command. Request a new ground task and compare its bearing and range.
 
@@ -371,7 +375,7 @@ The reference determines where a distance band starts. Moving it changes the poo
 
 4. **Cross-check** — For a permanent configuration set the carrier references and refresh interval in the configurator. The preview uses starting positions. Once the ship moves, the eligible set can change. Test with a fresh request, not an existing assignment.
 
-![Check the fixed-wing and helicopter origins independently.](../assets/guide/bands.jpg)
+![Check the fixed-wing and helicopter origins independently.](../assets/guide/bluebases.jpg)
 
 Check the fixed-wing and helicopter origins independently.
 
@@ -423,7 +427,7 @@ Example crossing between independently selected ship start and destination zones
 
 CPS zones determine where air groups can appear. Waypoint zones influence the route after spawning. Move both sets if you want the whole encounter in a different part of the map.
 
-1. **Move the fighter pool** — Find CPS-1 through CPS-10 in DCS Trigger Zones. Drag their centers and adjust radii. Normal non-WWII fighter requests pick a numbered zone at random. Keep the separate CPS zone and preserve all ten names. Moving just one changes only part of the pool.
+1. **Move the fighter pool** — In General Mission Settings → Mission map → Enemy CAP, drag each CPS point and select Apply position. Check CPS-1 through CPS-10 and the separate CPS zone. Use the DCS Mission Editor to change radii.
 
 2. **Check the exceptions** — CPS_HELO is used for helicopter spawns and for the WWII fighter pool in this build. CPS_bomb1, CPS_bomb2 and CPS_bomb3 serve bomber and anti-ship air spawns. Review a2a_bombing_target_1 separately. Preserve underscores and hyphens.
 
@@ -431,9 +435,9 @@ CPS zones determine where air groups can appear. Waypoint zones influence the ro
 
 4. **Test multiple requests** — Start with automatic fighters off. Request an Easy flight and check the initial position, then the subsequent path. Repeat across several spawns. Test a bomber and a helicopter separately. A random air traffic flight is not a CPS test.
 
-![The circled regions are separate candidate spawn areas in the editor.](../assets/guide/08image4.jpg)
+![Select a CPS point to see its distance from Main Blue.](../assets/guide/08image4.jpg)
 
-The circled regions are separate candidate spawn areas in the editor.
+Select a CPS point to see its distance from Main Blue.
 
 [Back to contents](#contents)
 
@@ -441,7 +445,7 @@ The circled regions are separate candidate spawn areas in the editor.
 
 ## 21. Move support tracks
 
-Each support track uses a pair of trigger zones. Moving both endpoints preserves the intended orientation more reliably than moving only the first point.
+In the Configurator, open General Mission Settings → Mission map. Choose Tankers or AWACS. Drag each endpoint and select Apply position after each move.
 
 1. **Move a boom track** — Select tanker_boom_fast_01_init and tanker_boom_fast_01_wpt. Move both centers into the desired area. The slower boom track uses tanker_boom_slow_01_init and tanker_boom_slow_01_wpt.
 
@@ -481,11 +485,11 @@ Assign the two home airfield groups separately from the random SAM areas.
 
 ## 23. Move carrier routes
 
-Edit the ship group route to change its starting path. Carrier hold and wind-over-deck logic can change what you observe after the mission starts.
+In General Mission Settings → Mission map, select an enabled carrier. Hannover supports carriers. Ramstein excludes them.
 
-1. **Locate the carrier** — Find the appropriate group in the ship list. This sample uses CVN-7X, LHA-1 Tarawa, CV Kuznetsov and Essex CV. Record its route, starting heading, radio and beacon actions before moving anything.
+1. **Locate the carrier** — Choose Ship position and drag the start in the Configurator. Select Apply position. The escorts and linked deck starts move with the ship.
 
-2. **Reposition the formation** — Move the start and edit the following waypoints. Keep the carrier and escorts in deep water through every turn. Preserve group and unit names, IDs, task actions and links to player parking. Check the first waypoint for TACAN and ICLS actions where present.
+2. **Reposition the formation** — Select and apply each waypoint separately. Keep the formation in deep water. Use the DCS Mission Editor if you prefer it or need to change tasks or beacon actions.
 
 3. **Isolate scripted behavior** — First test the route in a copy with hold and wind-over-deck control off. Then restore the desired options and repeat. A 25 kt wind-over-deck target is relative airflow, not a fixed ship speed. Course, wind, speed limits and player proximity matter.
 
@@ -501,9 +505,9 @@ Keep the carrier group, escorts and linked aircraft together when reviewing the 
 
 ## 24. Export & troubleshoot
 
-Keep the original download, a working editor copy and a separate playable export. Use the same revision for your scripts and settings when testing a new layout.
+Start in the Configurator and export a new MIZ. Use the DCS Mission Editor if you prefer it or need to add aircraft groups or edit unsupported objects.
 
-1. **Choose the correct tool** — Use DCS Mission Editor for map objects, player parking and group routes. Use the configurator for settings, rosters, weather and the radio sheet. Current MIZ files can carry Lua files inside the archive. Older screenshots showing only DO SCRIPT text may not match your copy.
+1. **Choose the correct tool** — Use General Mission Settings → Mission map for bases, spawns and support routes. Use Player Aircraft → Move to airbase for an existing land slot. Apply each move and review the distance bands.
 
 2. **Save the right files** — For a self-contained copy turn off loading settings from Saved Games, validate and export a new MIZ. With external loading enabled, export the matching Lua set to the exact folder shown in the app. External files alone cannot move an editor object or refresh a kneeboard image.
 

@@ -392,6 +392,7 @@ class Window(QMainWindow):
             b.clicked.connect(lambda _,value=mode:self.bulk_temperature(value))
             bl.addWidget(b)
         move_aircraft = QPushButton('Move to airbase…')
+        move_aircraft.setToolTip('Mission zones and assets are placed around the original Blue base. Moving a slot can change flight times and exposure to enemy spawns.')
         move_aircraft.clicked.connect(self.open_airbase_map)
         bl.addWidget(move_aircraft)
         self.class_filter=MenuCombo(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()

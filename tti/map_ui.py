@@ -11,8 +11,10 @@ from tti.navigation import formats, zone_points
 
 AIR = 'Move aircraft to airbase'
 TYPES = 'Tanker aircraft types'
-WARNING = ('For mission distance band spawning, it is best to spawn near the main Blue airbase. '
-           'Check enemy aircraft spawn zones before choosing a parking position.')
+LAYOUT_NOTE = ('The mission designer placed zones and support assets around the original Blue airbase. '
+               'Moving your start can change flight times and bring you closer to enemy spawns.')
+WARNING = (LAYOUT_NOTE + '\n\nMoving this slot leaves Main Blue and its distance bands in place. '
+           'Stay near Main Blue for the intended mission distances. Check enemy aircraft spawn zones before moving.')
 
 
 def track_paths(markers):
@@ -258,6 +260,10 @@ class MapEditor(QScrollArea):
         self.hint=QLabel()
         self.hint.setWordWrap(True)
         side.addWidget(self.hint)
+        self.layout_note=QLabel()
+        self.layout_note.setWordWrap(True)
+        self.layout_note.setStyleSheet('color:#ffcf78;font-size:13px')
+        side.addWidget(self.layout_note)
         self.airport=combo()
         self.airport.setAccessibleName('Airfield')
         self.stand=combo()
@@ -361,6 +367,12 @@ class MapEditor(QScrollArea):
         self.undo.setEnabled(bool(p.undo_stack))
         self.status.setText(f'{p.count()} map edits staged. Click or drag the target. Drag the background to pan and scroll to zoom.')
         self.info.clear()
+        self.layout_note.setVisible(key is not None and (name==AIR or key in (MAIN,HELO)))
+        if name==AIR:
+            self.layout_note.setText(LAYOUT_NOTE+' Moving a slot leaves the distance reference in place.')
+        elif key in (MAIN,HELO):
+            self.layout_note.setText('Mission zones and assets are placed around the original Blue base. Moving this reference '
+                                     'can change which zones qualify by distance. Slots stay put. Check flight times and enemy spawns.')
         self.airport.setVisible(key==MAIN or name==AIR)
         self.stand.setVisible(name==AIR)
         self.plane.setVisible(name==TYPES)

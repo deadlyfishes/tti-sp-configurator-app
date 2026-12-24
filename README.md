@@ -1,6 +1,6 @@
 ![Through The Inferno Mission Configurator for DCS World Single Player, with an F-16C Viper over the city](docs/releases/v0.20d/hero.jpg)
 
-# TTI Mission Configurator v0.20j
+# TTI Mission Configurator v0.20k
 
 **Fly a cold-start Hornet off the carrier at dawn, or take an Apache out for a short mission close to home.** This free Windows app lets you customize **Through The Inferno Single Player** missions for DCS World without editing Lua. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
 
@@ -14,11 +14,21 @@
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
 
+## Moving aircraft, bases and mission objects
+
+**Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export MIZ**.
+
+**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones Settings → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP. The ATIS relay stays at the original field.
+
+**When to use the DCS Mission Editor.** Use it if you prefer, or when adding new slots, reshaping numbered ground zones or rebuilding convoy routes. Open a copy and save it under a new name. Reopen that MIZ in the Configurator to review your changes.
+
+**Multiple slots of the same aircraft.** For two F-16 slots, create two separate groups in the DCS Mission Editor with one Client aircraft in each. Give each group its own name and parking spot. Reopen the MIZ in the Configurator to adjust each slot independently. If you use channel linking, link up during play.
+
 ## Mission map and aircraft profiles
 
 Open **General Mission Settings → Mission map**. Select a layer and an object, then drag the orange target or enter coordinates. **Apply position** stages that change. **Undo** steps back through map edits. Use **Export MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
 
-![All tanker legs with CAP spawns, ground zones and Main Blue](docs/releases/v0.20j/tankers.png)
+![All tanker legs with CAP spawns, ground zones and Main Blue](docs/releases/v0.20k/tankers.png)
 
 * **Tankers and AWACS** show connected tracks as you drag. On the tanker map, cyan dots show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker aircraft types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
 * **Enemy bombers** shows the possible approaches to waypoint 1. The dashed orange line links the bombing task to its target. The flight continues to waypoint 2. Only CPS selections show a dashed line home.
@@ -29,7 +39,7 @@ Open **General Mission Settings → Mission map**. Select a layer and an object,
 
 In **Player Aircraft**, choose an eligible single-aircraft land slot and select **Move to airbase**. Click a plane icon or choose a Blue or neutral field from the list. The selected icon turns gold. Choose a compatible free ramp stand and confirm. Red rings mark enemy spawns. Stay near Main Blue for predictable distance bands and check parking clearance in DCS.
 
-![Airfield icons and enemy air spawns](docs/releases/v0.20j/airfields.png)
+![Airfield icons and enemy air spawns](docs/releases/v0.20k/airfields.png)
 
 ### Reuse your aircraft settings
 
@@ -278,9 +288,9 @@ Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TT
 
 Source data packs, the store catalogue and the version manifest live in `data/`. Build and update tools live in `scripts/`. The app uses `assets/` for runtime images. Archived screenshots live in `docs/assets/screenshots/`. Use `run.bat` or `build.bat` from the root as before. Installed data packs keep their existing paths.
 
-1. Set the same numeric version in `tti/compatibility.py` and `data/versions.json`. Optional trailing letters are ordered, so v0.20j follows v0.20i.
+1. Set the same numeric version in `tti/compatibility.py` and `data/versions.json`. Optional trailing letters are ordered, so v0.20k follows v0.20j.
 2. Build with `build.bat` or download the successful Windows workflow artifact. Test the ZIP. Keep the executable, Documentation and complete data folder together.
-3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20j`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and the tested build as `TTI-Mission-Configurator-v0.20j-Portable.zip` (substitute your tag). For updaters through v0.20f, also run `python -m scripts.legacy_package TTI-Mission-Configurator-v0.20j-Portable.zip TTI-Mission-Configurator-v0.20j-Windows.zip` and attach the resulting compatibility package. Older installations use README.pdf for the quick start and keep the other two manuals under tti_configurator_data/Documentation. Both layouts support PDF guides. Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
+3. [Create a GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/new) in this repository with the matching tag such as `v0.20k`. Attach the generated `TTI-Mission-Configurator-Launcher.exe` and the tested build as `TTI-Mission-Configurator-v0.20k-Portable.zip` (substitute your tag). For updaters through v0.20f, also run `python -m scripts.legacy_package TTI-Mission-Configurator-v0.20k-Portable.zip TTI-Mission-Configurator-v0.20k-Windows.zip` and attach the resulting compatibility package. Older installations use README.pdf for the quick start and keep the other two manuals under tti_configurator_data/Documentation. Both layouts support PDF guides. Both the flat workflow ZIP and the single-folder local ZIP are supported. Add release notes, mark it latest and publish as a full release.
 4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The regular Windows build does not publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
 ## Mission compatibility
