@@ -7,7 +7,11 @@ class RecapTests(unittest.TestCase):
         m=Mission(next((ROOT/'tests/fixtures').glob('*.miz')))
         p=load(ROOT/'TTI-data.json')
         entries,bands,warnings=snapshot(m,p)
-        self.assertEqual(sum(e.target[0]=='setting' for e in entries),353)
+        settings = [e.target[2] for e in entries if e.target[0] == 'setting']
+        self.assertEqual(len(settings), 346)
+        self.assertNotIn('enableMissionsSequence', settings)
+        self.assertFalse(any(key.endswith('MaxMissionA2gSequence') for key in settings))
+        self.assertIn('enableAcceptNextMissionMenu', settings)
         self.assertEqual(len(bands),5)
         self.assertFalse(any(e.changed for e in entries))
         self.assertIn('No modifications',report(m,p,True))
