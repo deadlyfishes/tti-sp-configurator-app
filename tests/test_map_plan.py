@@ -1,5 +1,6 @@
 import os
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+import json
 import math
 import unittest
 from pathlib import Path
@@ -10,7 +11,9 @@ from tti.core import Mission, ROOT
 from tti.map_plan import MapPlan, HELO, MAIN
 from tti.map_ui import MapEditor, AIR
 from tti.player_options import options
-from tti.player_ui import PlayerOptions
+from tti.player_ui import PlayerOptions, ReviewProfile
+from tti.aircraft_profile import differences,profile
+from PySide6.QtWidgets import QFileDialog
 from tti.modules_ui import Modules, matches, scan
 from tti.mission_save import MissionSave, suggest
 from tti.navigation import zone_points
@@ -113,6 +116,57 @@ class MapAndAircraftTests(unittest.TestCase):
         self.m.disabled.add(self.slot.group_id)
         self.assertNotIn('["onboard_num"] = "018"',self.m.render()[self.slot.start:self.slot.start+120])
         d.close()
+
+    def test_aircraft_profile_review(self):
+        source=PlayerOptions(None,self.m,self.slot)
+        target=PlayerOptions(None,self.m,self.slot)
+        for i,o in enumerate(source.options):
+            if o.key=='onboard_num':
+                source.put(i,'036')
+            if o.key=='chaff':
+                source.put(i,'32')
+        source.only_edits.setChecked(True)
+        with TemporaryDirectory() as folder:
+            file=Path(folder)/'profile.json'
+            with patch.object(QFileDialog,'getSaveFileName',return_value=(str(file),'')):
+                source.save_profile()
+            doc=json.loads(file.read_text())
+            self.assertEqual(len(doc['fields']),2)
+            with self.assertRaisesRegex(ValueError,'Aircraft options'):
+                self.m.load_preset(doc)
+            with patch.object(QFileDialog,'getOpenFileName',return_value=(str(file),'')):
+                with patch.object(ReviewProfile,'exec',return_value=0):
+                    target.load_profile()
+                    self.assertEqual(target.validated(),[o.value() for o in target.options])
+                with patch.object(ReviewProfile,'exec',return_value=1):
+                    target.load_profile()
+                    self.assertFalse(self.m.player_options)
+                    target.apply()
+            self.assertEqual([(o.key,v) for o,v in self.m.player_options[self.slot.group_id]],[('chaff','32')])
+        source.close()
+
+    def test_profile_compatibility(self):
+        ops=options(self.m,self.slot)
+        values=[o.value() for o in ops]
+        aircraft=self.slot.aircraft
+        doc=profile(aircraft,ops,values)
+        self.assertEqual(len(set(o.path for o in ops)),len(ops))
+        with TemporaryDirectory() as folder:
+            file=Path(folder)/'profile.json'
+            file.write_text(json.dumps(doc))
+            with self.assertRaises(ValueError):
+                differences(file,'other',ops,values)
+            self.assertEqual(differences(file,aircraft,ops[::-1],values[::-1]),([],[]))
+            next(f for f in doc['fields'] if f['path'][-1]=='chaff')['value']='-1'
+            doc['fields'].append(dict(path=['missing'],kind='text',value='test'))
+            file.write_text(json.dumps(doc))
+            changes,skipped=differences(file,aircraft,ops,values)
+            self.assertFalse(changes)
+            self.assertEqual(len(skipped),2)
+            doc['fields'].append(doc['fields'][0])
+            file.write_text(json.dumps(doc))
+            with self.assertRaisesRegex(ValueError,'Duplicate'):
+                differences(file,aircraft,ops,values)
 
     def test_module_detection(self):
         with TemporaryDirectory() as tmp:

@@ -375,6 +375,8 @@ class Mission:
     def preset(self):
         return {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):
+        if isinstance(p,dict) and p.get("format")=="tti-aircraft":
+            raise ValueError("Select a matching slot under Player Aircraft, then use Aircraft options > Load aircraft profile.")
         changes={}
         for n, items in p['settings'].items():
             if n not in self.scripts: raise ValueError(n)

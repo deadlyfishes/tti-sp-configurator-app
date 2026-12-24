@@ -58,6 +58,7 @@ class Option:
     choices:dict|None=None
     station:int=0
     span:tuple|None=None
+    path:tuple=()
 
     def value(self):
         return unquote(self.raw) if self.raw.startswith('"') else self.raw
@@ -142,7 +143,7 @@ def options(model,slot):
                 choices=dict(CATALOG.get(slot.aircraft,{}))
                 choices[unquote(raw)]=choices.get(unquote(raw),unquote(raw))
             left,right=hit.span(1)
-            result.append(Option(section,title,slot.start+left,slot.start+right,raw,key,choices))
+            result.append(Option(section,title,slot.start+left,slot.start+right,raw,key,choices,path=path+(key,)))
     base=('units','1','payload','pylons')
     if base in records:
         catalogue=model.ai.catalog
@@ -169,7 +170,7 @@ def options(model,slot):
                 choices[clsid]=label(clsid,catalogue)
             if unquote(raw):
                 choices[unquote(raw)]=label(unquote(raw),catalogue)
-            result.append(Option('Pylons','Station '+number,left,right,raw,'CLSID',choices,int(number),span))
+            result.append(Option('Pylons','Station '+number,left,right,raw,'CLSID',choices,int(number),span,base+(number,'CLSID')))
     return sorted(result,key=lambda o:(o.section, re.sub(r'\d+',lambda m:m[0].zfill(6),o.name)))
 
 

@@ -1,10 +1,58 @@
 """Mission Editor properties for the selected player slot."""
+import json
+import re
+from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,
     QTableWidget,QTableWidgetItem,QHeaderView,QPushButton,QMessageBox,QAbstractItemView,
-    QDialogButtonBox,QComboBox)
+    QDialogButtonBox,QComboBox,QFileDialog,QCheckBox)
+from tti.aircraft_profile import profile,differences,preselect
 from tti.inputs import Choice
 from tti.player_options import options
+
+
+class ReviewProfile(QDialog):
+    def __init__(self,parent,changes,skipped):
+        super().__init__(parent)
+        self.setWindowTitle('Review aircraft profile')
+        self.resize(820,540)
+        layout=QVBoxLayout(self)
+        hint=QLabel(f'{len(changes)} differences for {parent.slot.aircraft}. Select the values to copy. '
+                    'Check mission-specific IDs, flight settings and radio channels before applying.')
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        if skipped:
+            note=QLabel(f'Skipped {len(skipped)} missing or incompatible fields. Hover for details.')
+            note.setToolTip('\n'.join(skipped))
+            layout.addWidget(note)
+        t=self.table=QTableWidget(len(changes),4)
+        t.setHorizontalHeaderLabels(['Copy section / field','Property','Current','Profile'])
+        t.verticalHeader().hide()
+        t.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        t.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        for row,(i,value) in enumerate(changes):
+            o=parent.options[i]
+            choices=o.choices or {}
+            current=parent.value(i)
+            for col,text in enumerate((o.section,o.name,choices.get(current,current),choices.get(value,value))):
+                item=QTableWidgetItem(text)
+                item.setToolTip(text)
+                if col==0:
+                    item.setCheckState(Qt.Checked if preselect(o) else Qt.Unchecked)
+                t.setItem(row,col,item)
+        layout.addWidget(t)
+        buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText('Copy selected values')
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        for title,state in [('Select all',Qt.Checked),('Clear selection',Qt.Unchecked)]:
+            button=buttons.addButton(title,QDialogButtonBox.ActionRole)
+            button.clicked.connect(lambda _,state=state:self.select_all(state))
+        layout.addWidget(buttons)
+
+    def select_all(self,state):
+        for row in range(self.table.rowCount()):
+            self.table.item(row,0).setCheckState(state)
 
 
 class PlayerOptions(QDialog):
@@ -20,6 +68,15 @@ class PlayerOptions(QDialog):
                     'Check callsign IDs against the display name, radio bands, store compatibility and payload limits in DCS.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
+        profiles=QHBoxLayout()
+        layout.addLayout(profiles)
+        for title,action in [('Load aircraft profile…',self.load_profile),('Save aircraft profile…',self.save_profile)]:
+            button=QPushButton(title)
+            button.clicked.connect(action)
+            profiles.addWidget(button)
+        self.only_edits=QCheckBox('Save only edited values')
+        profiles.addWidget(self.only_edits)
+        profiles.addStretch()
         bar=QHBoxLayout()
         layout.addLayout(bar)
         self.search=QLineEdit()
@@ -76,6 +133,43 @@ class PlayerOptions(QDialog):
         restore.clicked.connect(self.restore)
         layout.addWidget(buttons)
 
+    def save_profile(self):
+        values=self.validated()
+        if values is None:
+            return
+        doc=profile(self.slot.aircraft,self.options,values,self.only_edits.isChecked())
+        if not doc['fields']:
+            QMessageBox.information(self,'Aircraft profile','No values to save. Uncheck Save only edited values to save the full setup.')
+            return
+        name=re.sub(r'[^A-Za-z0-9_.-]','_',self.slot.aircraft)+'-aircraft.json'
+        path,_=QFileDialog.getSaveFileName(self,'Save aircraft profile',name,'Aircraft profile (*.json)')
+        if path:
+            try:
+                Path(path).write_text(json.dumps(doc,indent=2),encoding='utf8')
+            except OSError as exc:
+                QMessageBox.warning(self,'Aircraft profile',str(exc))
+
+    def load_profile(self):
+        path,_=QFileDialog.getOpenFileName(self,'Load aircraft profile','','Aircraft profile (*.json)')
+        if not path:
+            return
+        try:
+            changes,skipped=differences(path,self.slot.aircraft,self.options,
+                                        [self.value(i) for i in range(len(self.options))])
+        except (ValueError,OSError,RecursionError) as exc:
+            QMessageBox.warning(self,'Aircraft profile',str(exc))
+            return
+        if not changes:
+            QMessageBox.information(self,'Aircraft profile',f'No compatible differences. Skipped {len(skipped)} missing or incompatible fields.')
+            return
+        review=ReviewProfile(self,changes,skipped)
+        if review.exec():
+            self.section.setCurrentIndex(0)
+            self.search.clear()
+            for row,(i,value) in enumerate(changes):
+                if review.table.item(row,0).checkState()==Qt.Checked:
+                    self.put(i,value)
+
     def put(self,i,value):
         widget=self.widgets[i]
         if isinstance(widget,Choice):
@@ -104,8 +198,8 @@ class PlayerOptions(QDialog):
             match=query in ' '.join([o.name,o.section,o.key,o.value()]).casefold()
             self.table.setRowHidden(i,not match or bool(self.section.currentIndex() and o.section!=self.section.currentText()))
 
-    def apply(self):
-        changes=[]
+    def validated(self):
+        values=[]
         for i,o in enumerate(self.options):
             value=self.value(i)
             if value!=o.value():
@@ -118,7 +212,14 @@ class PlayerOptions(QDialog):
                     self.widgets[i].setFocus()
                     QMessageBox.warning(self,o.name,str(exc))
                     return
-                changes.append((o,value))
+            values.append(value)
+        return values
+
+    def apply(self):
+        values=self.validated()
+        if values is None:
+            return
+        changes=[(o,v) for o,v in zip(self.options,values) if v!=o.value()]
         if changes:
             self.model.player_options[self.slot.group_id]=changes
         else:
