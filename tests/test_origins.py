@@ -33,7 +33,7 @@ class OriginTests(unittest.TestCase):
         for typ in ('OH58D', 'OH-58D'):
             self.assertEqual(origin(typ), 'United States')
             for name in ('TTI-data.json', 'TTI-data.example.json'):
-                units = json.loads((ROOT / name).read_text(encoding='utf-8'))['units']
+                units = json.loads((ROOT / 'data' / name).read_text(encoding='utf-8'))['units']
                 self.assertEqual(units[typ]['origin'], 'United States')
         with tempfile.TemporaryDirectory() as folder:
             pack = empty()

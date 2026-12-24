@@ -18,5 +18,5 @@ class IdentityTest(unittest.TestCase):
   self.assertTrue(all(p.exists() for p in flag_paths('United States / United Kingdom')))
   self.assertEqual(flag_paths('Not catalogued'),[])
  def test_pack(self):
-  pack=load(ROOT/'TTI-data.json')
+  pack=load(ROOT/'data'/'TTI-data.json')
   self.assertEqual(pack['units']['F-104G']['name'],'F-104 Starfighter');self.assertEqual(len(pack['units']),402);self.assertEqual(len(pack['settings']),353)

@@ -74,7 +74,7 @@ GUIDE = (
         (('Choose the page', 'Page one lists radios. Page two shows weather, the mission start and Blue bullseye. Standard TTI reference replaces both with one fixed radio sheet. Keep original leaves every page untouched.'),
          ('Read the columns', 'Radio values are MHz AM unless marked otherwise. TACAN gives channel and band. A/A identifies an air-to-air beacon. ICLS is a separate landing channel. Use the DCS kneeboard page controls to find Radio & TACAN.'),
          ('Find the right tanker', 'Choose boom or basket to match your module. The mission sheet shows configured true airspeed in KTAS when known. The standard sheet carries the earlier reference speeds. A listed tanker can wait for a compatible player unless forced to start.'),
-         ('Check changes', 'Use General Mission Settings → Blue bullseye to move the point. Export a fresh MIZ. In-flight movement and later Saved Games edits cannot update a printed position.')),
+         ('Check changes', 'Open General Mission Settings → Blue bullseye. Click the map or drag the orange target. Select Apply position and use Export MIZ in Mission settings mode to refresh the second kneeboard page.')),
         15, 'kneeboard', 'The preview and Export MIZ use the same radio page renderer.'),
     Lesson('Carrier ops & ATIS',
         'A carrier group, AIRBOSS, the recovery tanker and ambient deck traffic have separate controls. Check the terrain and era before requesting a service.',

@@ -138,7 +138,8 @@ def data_pack_path():
         legacy = pathlib.Path(sys.executable).with_name('TTI-data.json')
         if legacy.is_file():
             return legacy
-    return ROOT / 'TTI-data.json'
+        return ROOT / 'TTI-data.json'
+    return ROOT / 'data' / 'TTI-data.json'
 
 
 class WorkspaceStack(QStackedWidget):

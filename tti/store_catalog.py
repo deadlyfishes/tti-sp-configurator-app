@@ -1,10 +1,12 @@
 """Local simulator store catalogue; exact identifiers are never normalized."""
 import json,re
 from pathlib import Path
-PATH=Path(__file__).resolve().parent.parent/'store-catalog.json'
+import sys
+ROOT = Path(__file__).resolve().parent.parent
+PATH = (ROOT if getattr(sys, 'frozen', False) else ROOT/'data') / 'store-catalog.json'
 def load():
     catalog = json.loads(PATH.read_text(encoding='utf-8'))
-    reference = PATH.parent / 'assets' / 'reference' / 'stores.json'
+    reference = ROOT / 'assets' / 'reference' / 'stores.json'
     if reference.is_file():
         names = json.loads(reference.read_text(encoding='utf-8'))
         catalog['names'] = {**names, **catalog['names']}

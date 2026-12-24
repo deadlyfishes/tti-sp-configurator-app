@@ -24,7 +24,7 @@ class IconClassesTest(unittest.TestCase):
         self.assertEqual(len(CLASSES),14)
         for cls in CLASSES:
             self.assertFalse(QIcon(str(icon_path(cls))).pixmap(32,32).isNull(),cls)
-        pack=load(ROOT/'TTI-data.json')['units']
+        pack=load(ROOT/'data'/'TTI-data.json')['units']
         for typ,expected in [('B-17G','Bomber'),('Su-24MR','Attacker'),('B-52H','Bomber'),('Bf-109K-4','WWII'),
                              ('F-16C_50','CAP'),('M-1 Abrams','MBT'),('BMP-2','Armored')]:
             self.assertEqual(pack[typ]['classification'],expected)

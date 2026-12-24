@@ -203,7 +203,7 @@ In Mission settings mode, Export MIZ refreshes both pages even without edits. Sa
 
 3. **Find the right tanker** — Choose boom or basket to match your module. The mission sheet shows configured true airspeed in KTAS when known. The standard sheet carries the earlier reference speeds. A listed tanker can wait for a compatible player unless forced to start.
 
-4. **Check changes** — Use General Mission Settings → Blue bullseye to move the point. Export a fresh MIZ. In-flight movement and later Saved Games edits cannot update a printed position.
+4. **Check changes** — Open General Mission Settings → Blue bullseye. Click the map or drag the orange target. Select Apply position and use Export MIZ in Mission settings mode to refresh the second kneeboard page.
 
 ![The preview and Export MIZ use the same radio page renderer.](../assets/guide/kneeboard.jpg)
 

@@ -26,9 +26,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python windows_build.py
+      - run: python -m scripts.windows_build
       - name: Test packaged Windows update and rollback
-        run: python windows_update_smoke.py
+        run: python -m scripts.windows_update_smoke
         env:
           QT_QPA_PLATFORM: offscreen
       - uses: actions/upload-artifact@v4

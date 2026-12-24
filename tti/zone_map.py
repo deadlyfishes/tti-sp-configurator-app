@@ -162,8 +162,11 @@ class ZoneMap(QWidget):
         return [name for name,lo,hi,random in self.bands if name in self.visible_bands
                 and not random and self.anchor(name) and 0<=lo<=math.dist(self.anchor(name),xy)/NM<=hi]
 
+    def frame_points(self):
+        return list(self.points.values())
+
     def frame(self):
-        coords=list(self.points.values())
+        coords=self.frame_points()
         origin = self.center()
         if origin:
             coords.append(origin)
@@ -301,7 +304,7 @@ class ZoneMap(QWidget):
 
     def wheelEvent(self,event):
         delta=event.angleDelta().y() or event.pixelDelta().y()*2
-        if not delta or self.drag or not (self.points or self.center()):
+        if not delta or self.drag or not (self.center() or self.frame_points()):
             return
         # X is north, Y is east. Keep the world point below the cursor fixed.
         (x,y),scale=self.frame()

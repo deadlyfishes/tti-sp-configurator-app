@@ -45,11 +45,11 @@ def trim_runtime(data):
 def build():
     setup_tests = build_setup()
     root = Path('build') / EXE[:-4]
-    freeze(root.name, '--contents-directory', DATA, '--add-data', 'TTI-data.json;.',
-           '--add-data', 'store-catalog.json;.', '--add-data', 'reference;reference',
+    freeze(root.name, '--contents-directory', DATA, '--add-data', 'data/TTI-data.json;.',
+           '--add-data', 'data/store-catalog.json;.', '--add-data', 'reference;reference',
            '--add-data', 'assets;assets', 'app.py')
     # Version comparison alone is needed in the updater. Do not bundle the GUI twice.
-    freeze(HELPER[:-4], '--onefile', '--exclude-module', 'tti.core', '--exclude-module', 'PySide6', 'update_helper.py')
+    freeze(HELPER[:-4], '--onefile', '--exclude-module', 'tti.core', '--exclude-module', 'PySide6', '--paths', '.', 'scripts/update_helper.py')
     shutil.move(root.parent / HELPER, root / DATA / HELPER)
     from tti.manuals import DOCS, MANUALS
     (root / DOCS).mkdir()

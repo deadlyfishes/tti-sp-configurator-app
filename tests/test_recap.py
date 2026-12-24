@@ -5,7 +5,7 @@ from tti.recap import snapshot,report
 class RecapTests(unittest.TestCase):
     def test_live_and_changes(self):
         m=Mission(next((ROOT/'tests/fixtures').glob('*.miz')))
-        p=load(ROOT/'TTI-data.json')
+        p=load(ROOT/'data'/'TTI-data.json')
         entries,bands,warnings=snapshot(m,p)
         settings = [e.target[2] for e in entries if e.target[0] == 'setting']
         self.assertEqual(len(settings), 346)

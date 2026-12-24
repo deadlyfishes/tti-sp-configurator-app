@@ -21,7 +21,7 @@ class QolTests(unittest.TestCase):
   self.m.changes[n][f.line]='23';self.assertTrue(different(self.m,n,f));reset_field(self.m,n,f);self.assertFalse(different(self.m,n,f))
   self.assertEqual(dependencies(f.key),[('randomAnyZone_MR','false')])
  def test_data_pack(self):
-  pack=load(ROOT/'TTI-data.json')
+  pack=load(ROOT/'data'/'TTI-data.json')
   self.assertEqual(pack['units']['F-104G']['name'],'F-104 Starfighter');self.assertEqual(len(pack['units']),402)
   for n,s in self.m.scripts.items():
    for f in fields(s):

@@ -238,8 +238,8 @@ def chapters(model):
          ('Verify both stages', 'Reopen the MIZ. Check that the new template appears in a compatible pool. Add it and validate. Fly a test and examine the DCS log. A listed template alone cannot confirm that DCS has the mod or can spawn it.')),5,'ground')
     yield 'Optional setup', Topic('Blue bullseye',
         'Bullseye is a shared reference point for Blue. Moving it changes the origin for Blue bullseye calls. It leaves the home field, distance bands, Red bullseye and aircraft starts in place.',
-        (('Select a reference', 'Go to General Mission Settings → Blue bullseye. Choose the start, a known airfield or a numbered mission zone. The selection copies a position once. It will stay fixed if a carrier or zone moves.'),
-         ('Enter a custom position', 'Use the DCS map coordinates in metres. X increases northward and Y eastward. Keep negative signs. Do not paste latitude and longitude into these boxes. Compare the geographic preview with the intended location.'),
+        (('Place the target on the map', 'Open General Mission Settings → Blue bullseye. Click the map to place the orange target or drag it to adjust. Drag the background to pan, scroll to zoom and use Reset view to fit the start, zones and target.'),
+         ('Check the range and coordinates', 'The yellow diamond marks the start. Distance in nautical miles and coordinates update as you drag. For precise placement, select the start, an airfield or a mission zone, or enter DCS X (north) and Y (east) in metres. The point stays fixed if a carrier moves.'),
          ('Apply and verify', 'Choose Apply position before leaving the section. Review Mission Overview → Changes and the second kneeboard page. Choose Restore original to cancel. Export MIZ and check the Blue point in the DCS Mission Editor.'),
          ('Keep map edits local', 'Presets and the external Lua folder omit bullseye edits. If the control is unavailable, check the Blue coalition point in the editor. The configurator only modifies an existing unambiguous position.')),3,'bullseye','Blue bullseye')
     yield 'Optional setup', Topic('Weather & navigation',

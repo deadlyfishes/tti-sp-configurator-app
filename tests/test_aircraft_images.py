@@ -26,7 +26,7 @@ class PlayerPhotoTests(unittest.TestCase):
         from tti.core import ROOT, Mission
         from tti.photos import PLAYER_PHOTOS, player_picture
         from tti.datapack import load
-        pack = load(ROOT/'TTI-data.json')
+        pack = load(ROOT/'data'/'TTI-data.json')
         mission = Mission(next((ROOT/'tests/fixtures').glob('*.miz')))
         self.assertEqual(len({row[0] for row in PLAYER_PHOTOS.values()}),52)
         self.assertEqual(len(PLAYER_PHOTOS.keys() & {s.aircraft for s in mission.slots}),58)
