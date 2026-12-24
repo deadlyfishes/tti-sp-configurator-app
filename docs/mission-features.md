@@ -8,7 +8,11 @@ A cockpit and editor reference for Through The Inferno Single Player. The versio
 
 **Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export MIZ**.
 
-**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones Settings → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP. The ATIS relay stays at the original field.
+**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones Settings → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
+
+**Move the ATIS relay with Main Blue.** In **General Mission Settings → Mission map → Blue bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply position** and **Undo** affect the base and relay together. If no stand is available, free one or choose another field.
+
+Use **Export MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
 **When to use the DCS Mission Editor.** Use it if you prefer, or when adding new slots, reshaping numbered ground zones or rebuilding convoy routes. Open a copy and save it under a new name. Reopen that MIZ in the Configurator to review your changes.
 
@@ -367,7 +371,7 @@ Check the highlighted range and zone count after moving or rebuilding the layout
 
 Missions are designed around the original Blue base. Moving the reference can change which zones qualify. Player slots, objectives and support tracks stay in place.
 
-1. **Find both anchors** — In General Mission Settings → Mission map → Blue bases, choose a Blue field for mainBlueAirbase or drag mainBlueAirbase_helo. Apply each move. The helo FARP follows. ATIS stays at its original field.
+1. **Find both anchors** — In General Mission Settings → Mission map → Blue bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.
 
 2. **Try it without editing** — In flight use MISSION SPAWNING MENU → Ground Mission Spawn Reference Point Settings. Choose the regular or HELOS MY CURRENT POS. command. Request a new ground task and compare its bearing and range.
 

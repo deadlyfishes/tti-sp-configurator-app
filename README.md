@@ -18,7 +18,11 @@
 
 **Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export MIZ**.
 
-**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones Settings → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP. The ATIS relay stays at the original field.
+**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones Settings → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
+
+**Move the ATIS relay with Main Blue.** In **General Mission Settings → Mission map → Blue bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply position** and **Undo** affect the base and relay together. If no stand is available, free one or choose another field.
+
+Use **Export MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
 **When to use the DCS Mission Editor.** Use it if you prefer, or when adding new slots, reshaping numbered ground zones or rebuilding convoy routes. Open a copy and save it under a new name. Reopen that MIZ in the Configurator to review your changes.
 
@@ -32,7 +36,7 @@ Open **General Mission Settings → Mission map**. Select a layer and an object,
 
 * **Tankers and AWACS** show connected tracks as you drag. On the tanker map, cyan dots show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker aircraft types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
 * **Enemy bombers** shows the possible approaches to waypoint 1. The dashed orange line links the bombing task to its target. The flight continues to waypoint 2. Only CPS selections show a dashed line home.
-* **Blue bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. The ATIS relay stays at its original field.
+* **Blue bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. In Dynamic ATIS missions the main radio relay follows Main Blue.
 * **Carrier tracks** appear for supported missions. Cold War Germany supports carrier operations in Hannover. Ramstein is inland and excludes them. The mission map and kneeboard use the embedded map variant. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
 
 ### Move a player aircraft

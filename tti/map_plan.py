@@ -13,6 +13,7 @@ from tti.kneeboard import direct, inputs, airfield, carrier_theatre
 
 MAIN = 'mainBlueAirbase'
 HELO = MAIN + '_helo'
+RELAY = 'Radio Relay Main'
 PADS = ('farpNoPad-1', 'noFarp-1', 'farpNoFarp-1')
 TANKERS = {'tanker_kc135_fast_type':'Boom • fast', 'tanker_kc135_slow_type':'Boom • slow',
            'tanker_135mprs_type':'Drogue • basket'}
@@ -175,7 +176,8 @@ class MapPlan:
         self.groups = {}
         self.carriers = {}
         self.occupied = []
-        self.relay = None
+        self.claimed = {}
+        relays = []
         for path,a,b in tables(model.m):
             if len(path)!=8 or path[1]!='coalition' or path[-2]!='group':
                 continue
@@ -187,6 +189,9 @@ class MapPlan:
                 for u in g.units.values():
                     if {'x','y'}<=u.data.keys():
                         self.occupied.append((g.gid,u.xy()))
+                    if g.first and 'airdromeId' in g.first.data and 'parking' in u.data:
+                        spot=(g.first.data['airdromeId'],u.data['parking'])
+                        self.claimed.setdefault(spot,set()).add(g.gid)
             if path[2]!='blue':
                 continue
             if g.gid in self.groups:
@@ -194,8 +199,12 @@ class MapPlan:
             self.groups[g.gid] = g
             if kind=='ship' and g.name in CARRIERS.values() and g.first and g.units:
                 self.carriers[g.name] = g
-            if g.name=='Radio Relay Main' and kind=='helicopter':
-                self.relay = g.xy()
+            # DCS appended a suffix to the relay unit on NTTR and Syria-Cyprus.
+            if kind=='helicopter' and any(u.data.get('name')==RELAY or
+                    (g.name==RELAY and u.data.get('name') in (RELAY+'-1',RELAY+'-1-1'))
+                    for u in g.units.values()):
+                relays.append(g)
+        self.relay_group = relays[0] if len(relays)==1 else None
         trigger,_,_,_,flags = inputs(model)
         from tti.core import fields
         flags = flags.copy()
@@ -203,6 +212,7 @@ class MapPlan:
                       if f.key.endswith('_map_type')})
         self.map_flags = flags
         self.dynamic_atis = 'local tti_airfield_tower_data = {' in trigger
+        self.named_relay = bool(re.search(r'atisTTI_Main:SetRadioRelayUnitName\(\s*"Radio Relay Main"\s*\)',trigger))
         self.source = next((k for k in model.ai.sources if k.endswith('/TTI_DatabaseSpawning_Red_Air_SP.lua')),None)
         script = model.ai.sources.get(self.source,'')
         self.types = {}
@@ -236,7 +246,34 @@ class MapPlan:
     def route(self,name,index):
         return self.routes.get((name,index),self.carriers[name].route[index].xy())
 
-    def move(self,key,xy):
+    @property
+    def relay(self):
+        g=self.relay_group
+        if g is None:
+            return None
+        if g.gid in self.aircraft:
+            return tuple(self.aircraft[g.gid][1][2:4])
+        return g.xy()
+
+    def has_mobile_relay(self):
+        g=self.relay_group
+        return bool(self.dynamic_atis and self.terrain not in ('Normandy','MarianaIslandsWWII')
+                    and g and set(g.units)=={1} and g.first and not g.link
+                    and (g.units[1].data.get('name')==RELAY or self.named_relay)
+                    and 'helipadId' not in g.first.data
+                    and g.first.data.get('type') in ('TakeOffGround','TakeOffParking')
+                    and g.units[1].data.get('skill') not in ('Player','Client'))
+
+    def relay_stands(self,airport):
+        if not self.has_mobile_relay() or self.owners.get(airport)!='Blue':
+            return []
+        if self.station_at(self.fields[airport][1])!=self.fields[airport][0]:
+            return []
+        free=self.free_stands(self.relay_group.gid,airport)
+        # Prefer dedicated helicopter pads over shared ramps.
+        return sorted(free,key=lambda row:(row[5],math.dist(row[2:4],self.fields[airport][1]),row[0]))
+
+    def move(self,key,xy,relay_stand=None):
         if len(xy)!=2 or not all(math.isfinite(x) and abs(x)<=5000000 for x in xy):
             raise ValueError('Position outside the supported DCS coordinate range.')
         if isinstance(key,tuple):
@@ -249,14 +286,26 @@ class MapPlan:
             else:
                 self.routes[key]=xy
             return
-        if key==MAIN and not any(side=='Blue' and self.fields[i][1]==xy for i,side in self.owners.items()):
-            raise ValueError('Choose a Blue airfield for the main base.')
+        parking=None
+        if key==MAIN:
+            airport=next((i for i,side in self.owners.items() if side=='Blue' and self.fields[i][1]==xy),None)
+            if airport is None:
+                raise ValueError('Choose a Blue airfield for the main base.')
+            if self.has_mobile_relay():
+                free=self.relay_stands(airport)
+                if not free:
+                    raise ValueError('No compatible free relay stand at this Blue ATIS field. Choose another field or free a stand first.')
+                if relay_stand is not None and relay_stand not in free:
+                    raise ValueError('Relay stand unavailable. Select another free stand.')
+                parking=(airport,relay_stand or free[0])
         if key==HELO and not self.pad:
             raise ValueError('No paired farpNoPad-1 zone found. Check this mission in DCS.')
         changes = {key:xy}
         if key==HELO:
             changes[self.pad] = tuple(v+d for v,d in zip(self.position(self.pad),delta(xy,self.position(key))))
         self.save()
+        if parking:
+            self.aircraft[self.relay_group.gid]=parking
         for name,pos in changes.items():
             if math.dist(pos,self.zones[name])<.00001:
                 self.positions.pop(name,None)
@@ -297,7 +346,10 @@ class MapPlan:
                 yield g
 
     def free_stands(self,gid,airport):
-        if airport not in self.owners or gid not in {g.gid for g in self.eligible()}:
+        relay=self.has_mobile_relay() and self.relay_group.gid==gid
+        if airport not in self.owners or (relay and self.owners[airport]!='Blue'):
+            return []
+        if not relay and gid not in {g.gid for g in self.eligible()}:
             return []
         g = self.groups[gid]
         stands,sizes = catalogue()
@@ -308,6 +360,8 @@ class MapPlan:
         occupied += [stand[2:4] for group,(_,stand) in self.aircraft.items() if group!=gid]
         result = []
         for row in stands.get(self.terrain,{}).get(str(airport),[]):
+            if self.claimed.get((str(airport),str(row[0])),set()).difference(self.aircraft,{gid}):
+                continue
             if not row[4 if g.kind=='helicopter' else 5]:
                 continue
             if any(limit is not None and dim>limit for dim,limit in zip(dims,row[6:])):
@@ -348,12 +402,14 @@ class MapPlan:
                 raise ValueError('Parking conflict for '+self.groups[gid].name)
             g = self.groups[gid]
             idx,label,x,y = row[:4]
-            hot = self.model.start_changes.get(gid,self.model.starts[gid].mode)=='Hot'
+            hot = g is not self.relay_group and self.model.start_changes.get(gid,self.model.starts[gid].mode)=='Hot'
             yield from g.changes(x=x,y=y)
             yield from g.first.changes(x=x,y=y,airdromeId=airport,
                 type=quote('TakeOffParkingHot' if hot else 'TakeOffParking'),
                 action=quote('From Parking Area Hot' if hot else 'From Parking Area'))
             yield from g.units[1].changes(x=x,y=y,parking=quote(str(idx)),parking_id=quote(label))
+            if g is self.relay_group and g.units[1].data['name']!=RELAY:
+                yield from g.units[1].changes(name=quote(RELAY))
 
 
     def summary(self):
@@ -388,14 +444,15 @@ class MapPlan:
     def station(self):
         return self.station_at(self.positions.get(MAIN,self.zones.get(MAIN)))
 
-    def atis_note(self,xy,preview_main=False):
+    def atis_note(self,xy,preview_main=False,stand=None):
         if not self.relay or not self.fields or self.terrain in ('Normandy','MarianaIslandsWWII'):
             return 'Main ATIS relay or station unavailable. Moving a reference does not create ATIS.'
         nearest = min(self.fields.values(),key=lambda field:math.dist(field[1],self.relay))
         distance = math.dist(self.relay,xy)/1852
         if self.dynamic_atis:
             name = self.station_at(xy) if preview_main else self.station
-            return (f'Dynamic ATIS: {name}. Radio Relay Main stays near {nearest[0]}, '
-                    f'{distance:.1f} NM from this point.')
+            if stand:
+                return f'Dynamic ATIS: {name}. Purple marker previews Radio Relay Main at stand {stand[1]}.'
+            return f'Dynamic ATIS: {name}. Relay near {nearest[0]}, {distance:.1f} NM from this point.'
         return (f'ATIS station: {self.station}. Radio Relay Main stays near {nearest[0]}, '
                 f'{distance:.1f} NM from this point. ATIS only serves its configured airfield.')

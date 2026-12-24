@@ -183,6 +183,11 @@ class Canvas(BullseyeMap):
             p.setBrush(QColor(color))
             p.setPen(QPen(QColor('#081929'),1))
             p.drawEllipse(point,4,4)
+            if key=='ATIS relay':
+                p.setBrush(Qt.NoBrush)
+                p.setPen(QPen(QColor(color),2))
+                # Keep the relay visible beneath the Main Blue crosshair at wide zoom.
+                p.drawEllipse(point,23,23)
             if key==MAIN or key=='Current slot' and pos==self.target:
                 continue
             label = str(key) if not isinstance(key,tuple) else 'WP '+str(key[1])
@@ -194,7 +199,7 @@ class Canvas(BullseyeMap):
             prefer_left=any(key in path and len(path)>1 and
                             self.screen(self.position(path[-1] if key==path[0] else path[0])).x()>point.x()
                             for path in self.lines) if str(key).startswith(('tanker_', 'awacs_')) else False
-            left=point.x()+8
+            left=point.x()+(26 if key=='ATIS relay' else 8)
             if (prefer_left and point.x()>width+10) or left+width+2>self.width():
                 left=point.x()-width-8
             top=point.y()-6 if point.y()>22 else point.y()+18
@@ -268,10 +273,12 @@ class MapEditor(QScrollArea):
         self.airport.setAccessibleName('Airfield')
         self.stand=combo()
         self.stand.setAccessibleName('Parking stand')
+        self.relay_stand=combo()
+        self.relay_stand.setAccessibleName('ATIS relay parking stand')
         self.plane=combo()
         self.plane.setEditable(True)
         self.plane.setAccessibleName('DCS tanker type ID')
-        for widget in (self.airport,self.stand,self.plane):
+        for widget in (self.airport,self.stand,self.relay_stand,self.plane):
             side.addWidget(widget)
         self.axes=[]
         for label in ('X north','Y east'):
@@ -298,6 +305,7 @@ class MapEditor(QScrollArea):
         self.item.currentIndexChanged.connect(self.select_item)
         self.airport.currentIndexChanged.connect(self.select_airport)
         self.stand.currentIndexChanged.connect(self.select_stand)
+        self.relay_stand.currentIndexChanged.connect(self.preview_relay)
         self.view.placed.connect(self.place)
         self.apply.clicked.connect(self.commit)
         self.undo.clicked.connect(self.revert)
@@ -375,6 +383,8 @@ class MapEditor(QScrollArea):
                                      'can change which zones qualify by distance. Slots stay put. Check flight times and enemy spawns.')
         self.airport.setVisible(key==MAIN or name==AIR)
         self.stand.setVisible(name==AIR)
+        self.relay_stand.setVisible(key==MAIN and p.has_mobile_relay())
+        self.relay_preview=None
         self.plane.setVisible(name==TYPES)
         for field in self.axes:
             field.setVisible(name not in (AIR,TYPES) and key!=MAIN)
@@ -420,6 +430,8 @@ class MapEditor(QScrollArea):
                 if p.relay:
                     view.markers['ATIS relay']=p.relay
                 self.hint.setText('The main base snaps to Blue airfields. Moving the helo reference carries its FARP offset. Select the FARP to fine-tune it. Carrier references can override land starts.')
+                if key==MAIN and p.has_mobile_relay():
+                    self.hint.setText('Apply moves Main Blue and its ATIS relay together. Use Auto or pick a free helicopter stand. The helo base and FARP stay separate.')
             elif name in ('Tankers','AWACS'):
                 view.lines=track_paths(view.markers)
                 if name=='Tankers':
@@ -436,8 +448,6 @@ class MapEditor(QScrollArea):
                 default=p.aircraft[key][0]
             fill(self.airport,choices,default)
             self.select_airport()
-            if key==MAIN and self.airport.currentData() is not None:
-                self.status.setText('Preview of the selected field center. Apply moves the reference only. The radio relay and player slots stay in place.')
         else:
             self.set_pos(view.markers[key])
         view.reset_view()
@@ -447,6 +457,7 @@ class MapEditor(QScrollArea):
         airport=self.airport.currentData()
         self.view.selected_airport=airport
         if airport is None:
+            self.relay_stand.clear()
             self.info.setText('No eligible airfields found in this mission’s warehouses.')
             self.apply.setEnabled(False)
             self.view.target=None
@@ -458,9 +469,33 @@ class MapEditor(QScrollArea):
             options=[('Stand '+s[1]+'  /  #'+str(s[0]),s) for s in free]
             fill(self.stand,options,p.aircraft.get(gid,(None,None))[1])
             self.select_stand()
+        elif p.has_mobile_relay():
+            self.relay_free=p.relay_stands(airport)
+            staged=p.aircraft.get(p.relay_group.gid)
+            labels=[('ATIS relay • Auto • '+self.relay_free[0][1],None)] if self.relay_free else []
+            labels.extend(('Relay stand '+s[1]+'  /  #'+str(s[0]),s) for s in self.relay_free)
+            previous=staged[1] if staged and staged[0]==airport and staged[1] in self.relay_free[1:] else None
+            fill(self.relay_stand,labels,previous)
+            self.preview_relay()
+            self.view.reset_view()
         else:
+            self.status.setText('The ATIS relay stays in place. Automatic relocation requires a supported Dynamic ATIS mission and a single main relay helicopter.')
             self.set_pos(p.fields[airport][1])
             self.view.reset_view()
+
+    def preview_relay(self,*args):
+        airport=self.airport.currentData()
+        if airport is None or self.item.currentData()!=MAIN:
+            return
+        self.apply.setEnabled(bool(self.relay_free))
+        self.relay_preview=self.relay_stand.currentData() or (self.relay_free[0] if self.relay_free else None)
+        if self.relay_preview:
+            self.view.markers['ATIS relay']=tuple(self.relay_preview[2:4])
+            self.status.setText('Purple ring = relay stand. Apply position saves both moves together. Check clearance in DCS.')
+        else:
+            self.view.markers['ATIS relay']=self.plan.relay
+            self.status.setText('No compatible free relay stand at this Blue ATIS field. Choose another field or free a stand first.')
+        self.set_pos(self.plan.fields[airport][1])
 
     def select_stand(self,*args):
         stand=self.stand.currentData()
@@ -489,7 +524,7 @@ class MapEditor(QScrollArea):
         if self.view.origin:
             lines.append(f'{math.dist(pos,self.view.origin)/1852:.1f} NM from main Blue')
         if self.layer.currentText()=='Blue bases':
-            lines.append(p.atis_note(pos,preview_main=self.item.currentData()==MAIN))
+            lines.append(p.atis_note(pos,preview_main=self.item.currentData()==MAIN,stand=self.relay_preview))
             if p.pad=='farpNoFarp-1':
                 lines.append('Legacy farpNoFarp-1 name preserved. Verify CTLD support in DCS.')
         self.info.setText('\n'.join(lines))
@@ -530,7 +565,7 @@ class MapEditor(QScrollArea):
             elif name==TYPES:
                 p.set_type(key,self.plane.currentText().strip())
             else:
-                p.move(key,self.pending)
+                p.move(key,self.pending,relay_stand=self.relay_preview)
             self.select_item()
             self.status.setText('Applied to this mission. Export MIZ saves a new copy. Undo reverses the last map edit.')
         except ValueError as exc:

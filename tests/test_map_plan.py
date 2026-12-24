@@ -154,6 +154,61 @@ class MapAndAircraftTests(unittest.TestCase):
         self.assertEqual(track_paths(['awacs_01_wpt10','awacs_01_wpt2','awacs_01_init']),
                          [['awacs_01_init','awacs_01_wpt2','awacs_01_wpt10']])
 
+    def test_relay_auto_manual_conflict_and_undo(self):
+        p=self.plan
+        original=(p.position(MAIN),p.relay,p.position(HELO),p.position(p.pad))
+        airport=next(i for i,side in p.owners.items() if side=='Blue' and
+                     p.fields[i][0]=='Sochi-Adler')
+        title,xy=p.fields[airport]
+        with patch.object(p,'dynamic_atis',True),patch.object(p,'station_at',return_value=title):
+            free=p.relay_stands(airport)
+            self.assertGreater(len(free),1)
+            panel=MapEditor()
+            self.addCleanup(panel.close)
+            panel.bind(self.m)
+            panel.layer.setCurrentText('Blue bases')
+            panel.item.setCurrentText(MAIN)
+            panel.airport.setCurrentIndex(panel.airport.findData(airport))
+            self.assertEqual(panel.relay_preview,free[0])
+            self.assertEqual(p.relay,original[1])
+            panel.relay_stand.setCurrentIndex(2)
+            self.assertEqual(panel.view.markers['ATIS relay'],tuple(free[1][2:4]))
+            panel.commit()
+            self.assertEqual(p.relay,tuple(free[1][2:4]))
+            self.assertEqual((p.position(HELO),p.position(p.pad)),original[2:])
+            self.assertNotIn(free[1],p.free_stands(self.slot.group_id,airport))
+            with TemporaryDirectory() as tmp:
+                file=Path(tmp)/'relay.miz'
+                self.m.export(file)
+                saved=MapPlan(Mission(file))
+                g=saved.relay_group
+                self.assertEqual(g.first.data['airdromeId'],str(airport))
+                self.assertEqual(g.units[1].data['parking'],str(free[1][0]))
+                self.assertEqual(g.units[1].data['parking_id'],free[1][1])
+                self.assertEqual(g.units[1].data['unitId'],p.relay_group.units[1].data['unitId'])
+                self.assertEqual(g.xy(),g.first.xy())
+                self.assertEqual(g.xy(),g.units[1].xy())
+                self.assertEqual(g.xy(),p.relay)
+            p.undo()
+            self.assertEqual((p.position(MAIN),p.relay),original[:2])
+            self.assertEqual(p.count(),0)
+            with patch.dict(p.claimed,{(str(airport),str(free[0][0])):{-1}}):
+                with self.assertRaises(ValueError):
+                    p.move(MAIN,xy,relay_stand=free[0])
+                p.move(MAIN,xy)
+                self.assertEqual(p.relay,tuple(free[1][2:4]))
+                p.undo()
+            with patch.object(p,'free_stands',return_value=[]):
+                panel.select_airport()
+                self.assertFalse(panel.apply.isEnabled())
+                self.assertIn('No compatible',panel.status.text())
+                with self.assertRaises(ValueError):
+                    p.move(MAIN,xy)
+                self.assertFalse(p.undo_stack)
+            with patch.object(p,'dynamic_atis',False):
+                p.move(MAIN,xy)
+                self.assertEqual(p.relay,original[1])
+
     def test_destinations_and_cancel(self):
         p=self.plan
         airport=next(iter(p.owners))

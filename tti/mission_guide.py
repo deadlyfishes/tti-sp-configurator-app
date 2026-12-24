@@ -127,7 +127,7 @@ GUIDE = (
         13, 'bands', 'Check the highlighted range and zone count after moving or rebuilding the layout.'),
     Lesson('Move reference points',
         'Missions are designed around the original Blue base. Moving the reference can change which zones qualify. Player slots, objectives and support tracks stay in place.',
-        (('Find both anchors', 'In General Mission Settings → Mission map → Blue bases, choose a Blue field for mainBlueAirbase or drag mainBlueAirbase_helo. Apply each move. The helo FARP follows. ATIS stays at its original field.'),
+        (('Find both anchors', 'In General Mission Settings → Mission map → Blue bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.'),
          ('Try it without editing', 'In flight use MISSION SPAWNING MENU → Ground Mission Spawn Reference Point Settings. Choose the regular or HELOS MY CURRENT POS. command. Request a new ground task and compare its bearing and range.'),
          ('Follow a carrier', 'In the same branch choose TO MOVING CARRIER POS. and an available ship for the desired reference. The STOP update commands stop following the ship. Use MY CURRENT POS. again to establish a particular fixed reference.'),
          ('Cross-check', 'For a permanent configuration set the carrier references and refresh interval in the configurator. The preview uses starting positions. Once the ship moves, the eligible set can change. Test with a fresh request, not an existing assignment.')),
