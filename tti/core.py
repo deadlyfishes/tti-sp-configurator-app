@@ -117,6 +117,8 @@ def groups(m):
 class Mission:
     def __init__(self,path):
         self.kneeboard=None  # Non-UI exports preserve all original pages by default.
+        self.map_plan=None
+        self.player_options={}
         self.bullseye=None
         self.zone_edit=None
         self.zone_backup=None
@@ -239,6 +241,10 @@ class Mission:
         try:
             from tti.navigation import edits as blue_edits
             blue_edits(self)
+            from tti.player_options import edits as player_edits
+            list(player_edits(self))
+            if self.map_plan and self.map_plan.count():
+                list(self.map_plan.edits())
             self.options.validate(self.options.changes)
             self.weather.validate(self.weather.changes)
             list(start_edits(self))
@@ -288,7 +294,15 @@ class Mission:
                     if depth==0: break
         from tti.navigation import edits as blue_edits
         edits.extend(blue_edits(self))
-        if self.zone_edit:
+        from tti.player_options import edits as player_edits
+        edits.extend(player_edits(self))
+        if self.map_plan:
+            edits.extend(self.map_plan.edits())
+        if self.map_plan and self.map_plan.positions:
+            a,b = self.map_plan.zone_span
+            body = self.zone_edit[2] if self.zone_edit else self.m[a:b]
+            edits.append((a,b,self.map_plan.zone_body(body)))
+        elif self.zone_edit:
             edits.append(self.zone_edit)
         return patches(self.m,edits)
     def export(self,target,saved=None):
@@ -296,6 +310,11 @@ class Mission:
         target=pathlib.Path(target)
         if target.resolve()==self.path.resolve() or target.exists(): raise ValueError('Choose a new output filename; originals are never overwritten.')
         data=self.render(saved).encode(); ai_data=self.ai.rendered()
+        if self.map_plan and self.map_plan.tankers:
+            from tti.map_plan import tanker_source
+            key = self.map_plan.source
+            script = ai_data[key].decode('utf8') if key in ai_data else self.ai.sources[key]
+            ai_data[key] = tanker_source(script,self.map_plan.tankers).encode('utf8')
         ai_data.update(self.source.replacements(self.edited(),saved))
         from tti.operations import FILES,BOSS
         if self.liveries.changes:
@@ -347,7 +366,8 @@ class Mission:
         settings = sum(different(self, name, field) for name in self.changes
                        for field in fields(self.scripts[name]))
         added = sum(len(keys) for tables in self.additions.values() for keys in tables.values())
-        return (settings + added + self.ctld.changed + int(self.use_saved != self.source.original) +
+        slot_edits = sum(len(items) for gid,items in self.player_options.items() if gid not in self.disabled)
+        return (slot_edits + (self.map_plan.count() if self.map_plan else 0) + settings + added + self.ctld.changed + int(self.use_saved != self.source.original) +
                 bool(self.zone_edit) + int(self.bullseye is not None) + bool(self.wind) + len(self.disabled) +
                 len(self.options.changes) + len(self.weather.changes) +
                 len(self.ai.changes) + len(self.start_changes) + len(self.liveries.changes))

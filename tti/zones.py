@@ -192,18 +192,18 @@ class ZoneList:
 
 
 def current(model):
-    if model.zone_edit:
-        return ZoneList(model.zone_edit[2])
-    a,b=zone_span(model.m)
-    return ZoneList(model.m[a:b])
+    plan = getattr(model,'map_plan',None)
+    a,b = plan.zone_span if plan else zone_span(model.m)
+    body = model.zone_edit[2] if model.zone_edit else model.m[a:b]
+    return ZoneList(plan.zone_body(body) if plan else body)
 
 
 def apply(model,before,count=None,folder=None):
     """Stage only after a complete pre-change MIZ has been saved and CRC checked."""
     a,b=zone_span(model.m)
-    if before.body!=(model.zone_edit[2] if model.zone_edit else model.m[a:b]):
+    if before.body!=current(model).body:
         raise ValueError('Zones changed. Verify them again before continuing.')
-    body=before.changed(count)
+    body=ZoneList(model.zone_edit[2] if model.zone_edit else model.m[a:b]).changed(count)
     directory=Path(folder) if folder else model.path.parent/'TTI Zone Backups'
     directory.mkdir(parents=True,exist_ok=True)
     backup=directory/(model.path.stem+datetime.now().strftime('_before_zones_%Y%m%d_%H%M%S_%f.miz'))

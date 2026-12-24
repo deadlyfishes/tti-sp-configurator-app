@@ -3,7 +3,7 @@ from tti import tic
 from tti.categories import category
 from tti.band_references import REFERENCE_KEYS
 from tti.core import fields
-SECTIONS={3:['Mission settings','Support & notifications','Blue bullseye'],4:['Automatic starts','Mission settings','Aircraft spawn pools'],13:['Distance bands'],5:['Automatic starts','Objectives',tic.SECTION,'Home Airfield Defenses','Mission settings','Convoy settings & rosters','Reinforcement settings','Ground unit spawn pools'],6:['Traffic settings','Traffic spawn pools'],7:['Carrier settings'],8:['Logistics settings','CTLD buildables','FARP, FOB & repair','CSAR settings','CSAR hostile spawn pools']}
+SECTIONS={3:['Mission settings','Support & notifications','Blue bullseye','Mission map'],4:['Automatic starts','Mission settings','Aircraft spawn pools'],13:['Distance bands'],5:['Automatic starts','Objectives',tic.SECTION,'Home Airfield Defenses','Mission settings','Convoy settings & rosters','Reinforcement settings','Ground unit spawn pools'],6:['Traffic settings','Traffic spawn pools'],7:['Carrier settings'],8:['Logistics settings','CTLD buildables','FARP, FOB & repair','CSAR settings','CSAR hostile spawn pools']}
 PAGES={'General':3,'Air':4,'Ground':5,'Distance bands':13,'Objectives':5,'Traffic':6,'Carrier':7,'Logistics':8}
 def location(source,key):
     if source=='CTLD and CSAR Settings.lua':

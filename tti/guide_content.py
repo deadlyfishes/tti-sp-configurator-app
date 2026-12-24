@@ -71,7 +71,7 @@ def chapters(model):
          ('Set the era, then pick a workspace',
           'Current mission era changes which era the mission uses. A pool’s era dropdown only changes which list you are editing. Pick Player Aircraft to choose slots or Weather & Time to change the conditions.'),
          ('Review and save',
-          'Return to Mission Overview, check Changes and run Validate mission. Export MIZ makes a playable copy. Export Saved Games is for pilots who want shared external Lua settings. See Export & persistence for both workflows.'),
+          'Return to Mission Overview, check Changes and run Validate mission. Export MIZ makes a playable copy. Enter an export label and choose date and time, export number, random ID or label only. The filename remains editable. Export Saved Games is for pilots who want shared external Lua settings. See Export & persistence for both workflows.'),
          ('Find help as you edit',
           'Search these guides by feature or setting. Select a screenshot for a larger view. With a mission loaded, Open workspace takes you to the controls described here.')), 0, 'start')
     yield START, Topic('Photos, community & support',
@@ -93,11 +93,19 @@ def chapters(model):
          ('Compare your edits', 'Settings Recap summarizes the configuration. Changes narrows the list to edits. Expand a group, double-click a linked setting to jump to it, or copy the report to share your setup.'),
          ('Reuse a setup', 'Save preset writes a JSON file. Load preset applies matching settings, rosters, slot choices and other supported edits to a compatible mission. Keep an exported MIZ for AI payloads and map zone changes, which presets omit.'),
          ('Start over', 'Reset all edits restores the loaded mission. Unload mission closes it and returns to the welcome screen. If you made changes, Cancel keeps the session open. Discard clears the session and leaves your files on disk.')), 0, 'overview')
+    yield FLY, Topic('Mission map',
+        'Use General Mission Settings → Mission map to move trigger zones, support routes, ships and player starts. These edits stay in the exported MIZ.',
+        (('Move a point', 'Pick a layer and a point. Click the map, drag the orange target, or enter X and Y in metres. Scroll to zoom and drag the background to pan. Apply each point. Undo steps back through map changes.'),
+         ('Move a base', 'The main Blue reference snaps to Blue airfields. Moving the helo reference preserves the offset of the first no-pad FARP. Select the FARP separately to fine-tune it. The ATIS relay remains at its configured airfield. Moving a reference does not retune it or relocate aircraft.'),
+         ('Move aircraft to airbase', 'Select a player slot in Player Aircraft and choose Move to airbase. Choose a Blue or neutral field and stand. Check enemy spawns and the distance to the main Blue base. Confirm ground clearance in DCS.'),
+         ('Move support flights and ships', 'Use the AWACS or Tankers layer to move either end of a track. Tanker aircraft types edits only dedicated support spawns. A ship start moves its escorts and linked deck aircraft. Verify the route in DCS before flying.')),3,'','Mission map')
     yield FLY, Topic('Player Aircraft',
         'Choose which aircraft players can fly and how each slot starts. Slots on a carrier and on land can have separate settings.',
         (('Find a type', 'Combine Fighter, Attacker, Transport, Helicopter and WWII checkboxes to show any mix. All types clears this filter. Click Type once to sort A–Z, twice for Z–A and a third time for mission order.'),
          ('Choose playable slots', 'Use Available to enable or disable a slot. Filtering changes Select All and Select None to Enable visible and Disable visible. Hidden rows keep their current state. Leave at least one playable slot. Select a row for its photo and details.'),
          ('Start cold or hot', 'Cold starts with engines off. Hot starts ready to go. The original ground, ramp or carrier location stays the same. The visible buttons apply the choice to the filtered list. Original restores the mission’s start state.'),
+         ('My modules', 'Use Find DCS, choose a folder or read autoupdate.cfg. Installed modules may be trials. Review the aircraft you fly and save your list. My aircraft only filters the view. Enable only checked aircraft updates the mission after confirmation.'),
+         ('Aircraft options', 'Select a single-aircraft slot and open Aircraft options. Edit available module properties, payload, radios, callsign and livery. These values stay with the exported MIZ. Verify numeric module codes, station limits and radio frequencies in DCS.'),
          ('How eras work', 'TTI era labels approximate the aircraft offered in DCS. Cold War focuses mainly on the early period, although the historical Cold War continued into the 1990s. Use these labels as a guide when choosing slots.')), 2, 'players')
     yield FLY, Topic('General Mission Settings',
         'Adjust mission-wide behavior here. Each mission supplies its own settings, so the controls can vary between releases.',

@@ -114,6 +114,8 @@ def start_of(m, slot):
 
 def start_edits(model):
     for gid,mode in model.start_changes.items():
+        if getattr(model,'map_plan',None) and gid in model.map_plan.aircraft:
+            continue
         if mode not in ('Hot','Cold') or gid not in model.starts:
             raise ValueError('Unsupported player start')
         if gid not in model.disabled:

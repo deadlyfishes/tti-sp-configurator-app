@@ -45,6 +45,9 @@ def snapshot(model,pack):
         new=menu.rows[index].summary() if index<len(menu.rows) else 'Empty'
         entries.append(Entry(8,'CTLD buildables',f'F10 slot {index+1}',old,new,
                              'Blue ground construction menu',('ctld',index),old!=new))
+    if model.map_plan:
+        for label,old,new in model.map_plan.summary():
+            entries.append(Entry(3,'Mission map',label,old,new,'MIZ only',('map',),True))
     if model.bullseye is not None:
         from tti.navigation import original
         def xy(point):
@@ -90,6 +93,10 @@ def snapshot(model,pack):
         note=('Inactive under current configuration: '+', '.join(inactive)+'. ' if inactive else '')+desc
         entries.append(Entry(p,sec,name,pretty(f,f.value),pretty(f,v),note,('setting',n,f.key),different(model,n,f)))
     for s in model.slots:
+        if s.group_id not in model.disabled:
+            for option,value in model.player_options.get(s.group_id,[]):
+                entries.append(Entry(2,'Aircraft options',s.name+' / '+option.name,option.value() or 'Empty',value or 'Empty',
+                                     option.section,('slot',s.group_id),True))
         if s.group_id in model.start_changes:
             start=model.starts[s.group_id]
             entries.append(Entry(2,'Player starts',s.name,start.mode,model.start_changes[s.group_id],

@@ -195,6 +195,8 @@ def mission_card(model, saved=None):
     era = settings.get('mission_era')
     modern = era in ('modern','cold_war')
     data, channels = literals(air), literals(trigger)
+    if getattr(model,'map_plan',None):
+        data.update(model.map_plan.tankers)
     support, carriers, towers = [], [], []
     if modern:
         name, radio = station(air, '"USA AWACS"', data)

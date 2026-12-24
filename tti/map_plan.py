@@ -1,0 +1,387 @@
+"""Non-executing, MIZ-only map edits. All source spans refer to the original mission."""
+import gzip
+import json
+import math
+import re
+from functools import lru_cache
+from zipfile import ZipFile
+from tti.core import ROOT, TOKEN, patches, quote, unquote
+from tti.zones import tables, VALUE, zone_span, ZoneList, Zone
+from tti.weather import AIRFIELDS
+from tti.band_references import CARRIERS
+from tti.kneeboard import direct, inputs, airfield
+
+MAIN = 'mainBlueAirbase'
+HELO = MAIN + '_helo'
+PADS = ('farpNoPad-1', 'noFarp-1', 'farpNoFarp-1')
+TANKERS = {'tanker_kc135_fast_type':'Boom • fast', 'tanker_kc135_slow_type':'Boom • slow',
+           'tanker_135mprs_type':'Drogue • basket'}
+FUEL = {'KC-135':90700, 'KC135MPRS':90700, 'KC130':30000, 'IL-78M':112000, 'S-3B Tanker':6887}
+CATEGORIES = {
+    'Enemy CAP':r'CPS(?:-\d+)?|a2a_wpt_(?:init|\d+)',
+    'Enemy helicopters':r'CPS_HELO|a2a_helo_wpt_\d+',
+    'Enemy bombers':r'CPS_bomb\d+|a2a_bombing_(?:target|wpt)_\d+',
+    'AWACS':r'awacs_\d+_(?:init|wpt\d*)',
+    'Tankers':r'tanker_(?:basket|boom_fast|boom_slow)_\d+_(?:init|wpt\d*)',
+    'Blue bases':r'mainBlueAirbase(?:_helo)?|(?:farpNoPad|noFarp|farpNoFarp)-1',
+}
+
+
+@lru_cache(maxsize=1)
+def catalogue():
+    with gzip.open(ROOT/'assets/reference/parking.json.gz', 'rt', encoding='utf8') as f:
+        return json.load(f)
+
+
+def fields_at(source, a, b):
+    fields = {}
+    depth = 0
+    for token in TOKEN.finditer(source, a, b):
+        if token[0] == '{':
+            depth += 1
+        elif token[0] == '}':
+            depth -= 1
+        elif depth == 1 and token[0].startswith('"'):
+            match = VALUE.match(source, token.end())
+            if match:
+                key = unquote(token[0])
+                if key in fields:
+                    raise ValueError('Ambiguous group field '+key)
+                fields[key] = match
+    return fields
+
+
+class Record:
+    def __init__(self, source, a, b):
+        self.at = a+1
+        self.fields = fields_at(source, a, b)
+        self.data = {k:m[1].strip('"') for k,m in self.fields.items()}
+
+    def xy(self):
+        return tuple(float(self.data[k]) for k in ('x','y'))
+
+    def changes(self, **values):
+        extra = ''
+        for k,v in values.items():
+            if k in self.fields:
+                yield (*self.fields[k].span(1), str(v))
+            else:
+                extra += f'["{k}"] = {v}, '
+        if extra:
+            yield self.at,self.at,extra
+
+    def translate(self, delta):
+        x,y = self.xy()
+        return self.changes(x=x+delta[0], y=y+delta[1])
+
+
+class Group(Record):
+    def __init__(self, source, a, b, kind):
+        super().__init__(source,a,b)
+        self.gid = int(self.data['groupId'])
+        self.name = self.data.get('name','')
+        self.kind = kind
+        self.units, self.route = {}, {}
+        for path,i,j in tables(source[a:b]):
+            if path[1:-1] in (('units',), ('route','points')) and path[-1].isdigit():
+                index = int(path[-1])
+                group = self.units if path[1]=='units' else self.route
+                if index in group:
+                    raise ValueError('Duplicate unit or waypoint in '+self.name)
+                group[index] = Record(source,a+i,a+j)
+        self.first = self.route.get(1)
+        self.link = self.first and self.first.data.get('linkUnit')
+
+
+def delta(xy, old):
+    return tuple(a-b for a,b in zip(xy,old))
+
+
+def moved(zone, xy):
+    dx,dy = delta(xy, zone.xy())
+    edits = []
+    for point in [zone.fields,*zone.points]:
+        for key,offset in [('x',dx),('y',dy)]:
+            edits.append((*point[key].span(1), str(float(point[key][1])+offset)))
+    return patches(zone.raw, edits)
+
+
+def tanker_source(source, changes):
+    for key,typ in changes.items():
+        if key not in TANKERS or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_ .+()/-]{0,79}',typ):
+            raise ValueError('Enter a DCS aircraft type ID, not a Lua expression.')
+
+        pattern = re.compile(r'(?m)^([ \t]*'+key+r'[ \t]*=[ \t]*)"([^"\r\n]+)"')
+        matches = list(pattern.finditer(source))
+        if len(matches)!=1:
+            raise ValueError('Missing or ambiguous tanker type '+key)
+        if matches[0][2]==typ:
+            continue
+        if typ in FUEL and (typ=='KC-135') != ('boom' in TANKERS[key].lower()):
+            raise ValueError('This tanker uses the other refuelling system.')
+        source = pattern.sub(lambda m:m[1]+quote(typ),source)
+        # Change only the dedicated tanker spawn. Never replace a database template.
+        unit = re.compile(r'\["type"\]\s*=\s*'+key+r'\s*,')
+        uses = list(unit.finditer(source))
+        if len(uses)!=1:
+            raise ValueError('Unrecognized tanker spawn. Check the air script.')
+        at = uses[0].start()
+        start = source.rfind('["livery_id"]',max(0,at-480),at)
+        end = source.find('["heading"]',at,at+1800)
+        if start<0 or end<0:
+            raise ValueError('Unrecognized tanker loadout. Original script retained.')
+        block = source[start:end]
+        block,n = re.subn(r'(\["livery_id"\]\s*=\s*)\w+\s*,',r'\g<1>nil,',block,count=1)
+        if not n:
+            raise ValueError('Cannot safely clear the old tanker livery.')
+        if typ in FUEL:
+            block,n = re.subn(r'(\["fuel"\]\s*=\s*)\d+\s*,',lambda m:m[1]+str(FUEL[typ])+',',block,count=1)
+            if not n:
+                raise ValueError('Cannot identify the tanker fuel field.')
+        source = source[:start]+block+source[end:]
+    return source
+
+
+class MapPlan:
+    def __init__(self, model):
+        self.model = model
+        self.terrain = model.weather.theatre
+        self.zone_span = zone_span(model.m)
+        a,b = self.zone_span
+        original = ZoneList(model.m[a:b])
+        self.zones = {}
+        self.layers = {}
+        for name,pattern in CATEGORIES.items():
+            keys = []
+            for z in original.all:
+                if re.fullmatch(pattern,z.name,re.I):
+                    if z.name in self.zones:
+                        raise ValueError('Duplicate map zone '+z.name)
+                    self.zones[z.name] = z.xy()
+                    keys.append(z.name)
+            if keys:
+                self.layers[name] = keys
+        self.pad = next((k for k in self.zones if k.casefold() in {v.casefold() for v in PADS}),None)
+        self.fields = {i:(n,(x,y)) for i,n,x,y,_ in AIRFIELDS.get(self.terrain,[])}
+        with ZipFile(model.path) as archive:
+            text = archive.read('warehouses').decode('utf-8-sig') if 'warehouses' in archive.namelist() else ''
+        self.owners = {}
+        for path,a,b in tables(text):
+            if len(path)==3 and path[1]=='airports' and path[2].isdigit():
+                ident = int(path[2])
+                side = direct(text[a:b]).get('coalition','').upper()
+                if ident in self.fields and side in ('BLUE','NEUTRAL','NEUTRALS'):
+                    self.owners[ident] = 'Blue' if side=='BLUE' else 'Neutral'
+        self.groups = {}
+        self.carriers = {}
+        self.occupied = []
+        self.relay = None
+        for path,a,b in tables(model.m):
+            if len(path)!=8 or path[1]!='coalition' or path[-2]!='group':
+                continue
+            kind = path[-3]
+            if kind not in ('plane','helicopter','ship','static'):
+                continue
+            g = Group(model.m,a,b,kind)
+            if kind!='ship':
+                for u in g.units.values():
+                    if {'x','y'}<=u.data.keys():
+                        self.occupied.append((g.gid,u.xy()))
+            if path[2]!='blue':
+                continue
+            if g.gid in self.groups:
+                raise ValueError('Duplicate group ID in the Blue coalition')
+            self.groups[g.gid] = g
+            if kind=='ship' and g.name in CARRIERS.values() and g.first and g.units:
+                self.carriers[g.name] = g
+            if g.name=='Radio Relay Main' and kind=='helicopter':
+                self.relay = g.xy()
+        trigger,_,_,_,flags = inputs(model)
+        from tti.core import fields
+        flags.update({f.key:f.value.strip('"') for text in model.edited().values() for f in fields(text)
+                      if f.key.endswith('_map_type')})
+        self.map_flags = flags
+        self.station = airfield(trigger,self.terrain,flags).get('main_airbase_name','Unknown')
+        self.source = next((k for k in model.ai.sources if k.endswith('/TTI_DatabaseSpawning_Red_Air_SP.lua')),None)
+        script = model.ai.sources.get(self.source,'')
+        self.types = {}
+        for key in TANKERS:
+            matches = re.findall(r'(?m)^[ \t]*'+key+r'[ \t]*=[ \t]*"([^"\r\n]+)"',script)
+            if len(matches)==1:
+                self.types[key]=matches[0]
+        self.reset()
+
+    def reset(self):
+        self.positions = {}
+        self.routes = {}
+        self.aircraft = {}
+        self.tankers = {}
+        self.undo_stack = []
+
+    def save(self):
+        self.undo_stack.append(tuple(d.copy() for d in (self.positions,self.routes,self.aircraft,self.tankers)))
+        self.undo_stack = self.undo_stack[-100:]
+
+    def undo(self):
+        if self.undo_stack:
+            self.positions,self.routes,self.aircraft,self.tankers = self.undo_stack.pop()
+
+    def count(self):
+        return len(self.positions)+len(self.routes)+len(self.aircraft)+len(self.tankers)
+
+    def position(self,key):
+        return self.positions.get(key,self.zones[key])
+
+    def route(self,name,index):
+        return self.routes.get((name,index),self.carriers[name].route[index].xy())
+
+    def move(self,key,xy):
+        if len(xy)!=2 or not all(math.isfinite(x) and abs(x)<=5000000 for x in xy):
+            raise ValueError('Position outside the supported DCS coordinate range.')
+        if isinstance(key,tuple):
+            if key[0] not in self.carrier_names():
+                raise ValueError('Carrier unavailable for this mission or disabled in Lua.')
+            original = self.carriers[key[0]].route[key[1]].xy()
+            self.save()
+            if xy==original:
+                self.routes.pop(key,None)
+            else:
+                self.routes[key]=xy
+            return
+        if key==MAIN and not any(side=='Blue' and self.fields[i][1]==xy for i,side in self.owners.items()):
+            raise ValueError('Choose a Blue airfield for the main base.')
+        if key==HELO and not self.pad:
+            raise ValueError('No paired farpNoPad-1 zone found. Check this mission in DCS.')
+        changes = {key:xy}
+        if key==HELO:
+            changes[self.pad] = tuple(v+d for v,d in zip(self.position(self.pad),delta(xy,self.position(key))))
+        self.save()
+        for name,pos in changes.items():
+            if math.dist(pos,self.zones[name])<.00001:
+                self.positions.pop(name,None)
+            else:
+                self.positions[name]=pos
+
+    def zone_body(self,body):
+        if not self.positions:
+            return body
+        edits = []
+        for path,a,b in tables(body):
+            if len(path)==2:
+                z = Zone.read(body[a:b])
+                if z.name in self.positions:
+                    edits.append((a,b,moved(z,self.positions[z.name])))
+        if len(edits)!=len(self.positions):
+            raise ValueError('Map zone list changed. Review the mission before export.')
+        return patches(body,edits)
+
+    def set_type(self,key,typ):
+        if key not in self.types:
+            raise ValueError('No dedicated tanker setting in this MIZ.')
+        staged = self.tankers.copy()
+        if self.types[key]==typ:
+            staged.pop(key,None)
+        else:
+            staged[key]=typ
+        tanker_source(self.model.ai.sources[self.source],staged)
+        self.save()
+        self.tankers = staged
+
+    def eligible(self):
+        for slot in self.model.slots:
+            g = self.groups.get(slot.group_id)
+            if (slot.safe and g and g.gid in self.model.starts and g.gid not in self.model.disabled
+                and len(g.units)==1 and 1 in g.units and g.first and not g.link
+                and 'helipadId' not in g.first.data and g.kind in ('plane','helicopter')):
+                yield g
+
+    def free_stands(self,gid,airport):
+        if airport not in self.owners or gid not in {g.gid for g in self.eligible()}:
+            return []
+        g = self.groups[gid]
+        stands,sizes = catalogue()
+        dims = sizes.get(g.units[1].data['type'])
+        if not dims:
+            return []
+        occupied = [xy for group,xy in self.occupied if group!=gid and group not in self.aircraft]
+        occupied += [stand[2:4] for group,(_,stand) in self.aircraft.items() if group!=gid]
+        result = []
+        for row in stands.get(self.terrain,{}).get(str(airport),[]):
+            if not row[4 if g.kind=='helicopter' else 5]:
+                continue
+            if any(limit is not None and dim>limit for dim,limit in zip(dims,row[6:])):
+                continue
+            if any(math.dist(xy,row[2:4])<max(16,dims[1]+3) for xy in occupied):
+                continue
+            result.append(row)
+        return result
+
+    def park(self,gid,airport,stand):
+        if stand not in self.free_stands(gid,airport):
+            raise ValueError('Select a compatible free stand at a Blue or neutral field.')
+        self.save()
+        self.aircraft[gid]=(airport,stand)
+
+    def edits(self):
+        links = {}
+        for name,g in self.carriers.items():
+            for i,point in g.route.items():
+                if (name,i) not in self.routes:
+                    continue
+                xy = self.routes[name,i]
+                yield from point.changes(x=xy[0],y=xy[1])
+                if i==1:
+                    shift = delta(xy,point.xy())
+                    yield from g.translate(shift)
+                    for unit in g.units.values():
+                        yield from unit.translate(shift)
+                        links[unit.data['unitId']]=shift
+        for g in self.groups.values():
+            if g.link in links and g.gid not in self.model.disabled:
+                for record in (g,g.first,*g.units.values()):
+                    yield from record.translate(links[g.link])
+        for gid,(airport,row) in self.aircraft.items():
+            if gid in self.model.disabled:
+                continue
+            if row not in self.free_stands(gid,airport):
+                raise ValueError('Parking conflict for '+self.groups[gid].name)
+            g = self.groups[gid]
+            idx,label,x,y = row[:4]
+            hot = self.model.start_changes.get(gid,self.model.starts[gid].mode)=='Hot'
+            yield from g.changes(x=x,y=y)
+            yield from g.first.changes(x=x,y=y,airdromeId=airport,
+                type=quote('TakeOffParkingHot' if hot else 'TakeOffParking'),
+                action=quote('From Parking Area Hot' if hot else 'From Parking Area'))
+            yield from g.units[1].changes(x=x,y=y,parking=quote(str(idx)),parking_id=quote(label))
+
+
+    def summary(self):
+        def xy(pos):
+            return 'X %.1f  Y %.1f m' % tuple(pos)
+        for name,pos in self.positions.items():
+            yield name,xy(self.zones[name]),xy(pos)
+        for (name,index),pos in self.routes.items():
+            yield f'{name} • point {index}',xy(self.carriers[name].route[index].xy()),xy(pos)
+        for gid,(airport,stand) in self.aircraft.items():
+            g=self.groups[gid]
+            if gid not in self.model.disabled:
+                yield g.name,xy(g.xy()),self.fields[airport][0]+' • stand '+stand[1]
+        for key,typ in self.tankers.items():
+            yield TANKERS[key],self.types[key],typ
+
+    def carrier_names(self):
+        from tti.core import fields
+        # TTI Global Functions SP.lua gates carrierOpsTheatre before spawning.
+        if self.terrain in ('Nevada','Afghanistan','GermanyCW') or self.map_flags.get('iraq_map_type') in ('iraq_baghdad','iraq_kurdistan'):
+            return []
+        settings = self.model.edited().get('Carrier and Airboss Settings.lua','')
+        enabled = {f.key for f in fields(settings) if f.value=='true'}
+        return [ship for tag,ship in CARRIERS.items() if ship in self.carriers and 'cv_'+tag.lower()+'_enable' in enabled]
+
+    def atis_note(self,xy):
+        if not self.relay or not self.fields or self.terrain in ('Normandy','MarianaIslandsWWII'):
+            return 'Main ATIS relay or station unavailable. Moving a reference does not create ATIS.'
+        nearest = min(self.fields.values(),key=lambda field:math.dist(field[1],self.relay))
+        distance = math.dist(self.relay,xy)/1852
+        return (f'ATIS station: {self.station}. Radio Relay Main stays near {nearest[0]}, '
+                f'{distance:.1f} NM from this point. ATIS only serves its configured airfield.')

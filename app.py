@@ -183,7 +183,7 @@ class DefenseCombo(MenuCombo):
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
+        self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}  •  Mission map preview')
         self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.pack = empty()
@@ -221,7 +221,7 @@ class Window(QMainWindow):
         side.setSpacing(8)
         self.badge = logo('jet.webp', 146, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label(f'Mission Configurator    v{VERSION}', 'muted')
+        version = label(f'v{VERSION}  •  Mission map preview', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         updates = QPushButton('Check for updates')
@@ -326,6 +326,12 @@ class Window(QMainWindow):
         for name,fn in [('Global search…',self.global_search),('Reset selected',self.reset_selected),('Reset section',self.reset_section)]:
             b=QPushButton(name); b.clicked.connect(fn); toolbar.addWidget(b)
             if name=='Reset selected':self.reset_selected_button=b
+        self.my_modules=QPushButton('My modules…')
+        self.my_modules.clicked.connect(self.choose_modules)
+        toolbar.addWidget(self.my_modules)
+        self.my_only=QCheckBox('My aircraft only')
+        self.my_only.toggled.connect(lambda _:self.filter(self.search.text()))
+        toolbar.addWidget(self.my_only)
         self.main_layout = main
         self.search_index = main.indexOf(self.search)
         toolbar.addStretch()
@@ -385,6 +391,9 @@ class Window(QMainWindow):
             b.setToolTip('Apply to visible player starts only. Locations stay unchanged.')
             b.clicked.connect(lambda _,value=mode:self.bulk_temperature(value))
             bl.addWidget(b)
+        move_aircraft = QPushButton('Move to airbase…')
+        move_aircraft.clicked.connect(self.open_airbase_map)
+        bl.addWidget(move_aircraft)
         self.class_filter=MenuCombo(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
         self.stack=WorkspaceStack(); self.stack.currentChanged.connect(lambda _: self.stack.updateGeometry()); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
@@ -411,6 +420,10 @@ class Window(QMainWindow):
         self.table.horizontalHeader().setSectionsClickable(True)
         self.table.horizontalHeader().sectionClicked.connect(self.sort_column)
         self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
+        self.slot_options=QPushButton('Aircraft options…')
+        self.slot_options.setEnabled(False)
+        self.slot_options.clicked.connect(self.open_slot_options)
+        dl.insertWidget(2,self.slot_options)
         from tti.guide import Guide
         self.doc = Guide(self)
         self.stack.addWidget(self.doc)
@@ -448,6 +461,9 @@ class Window(QMainWindow):
         from tti.bullseye_ui import Bullseye
         self.blue_panel = Bullseye()
         self.stack.addWidget(self.blue_panel)
+        from tti.map_ui import MapEditor
+        self.map_panel = MapEditor()
+        self.stack.addWidget(self.map_panel)
         self.kneeboard_panel = Workshop()
         self.stack.addWidget(self.kneeboard_panel)
         from tti.zone_ui import ZonePanel
@@ -734,6 +750,10 @@ class Window(QMainWindow):
             self.collapsed.discard(self.section_key())
             self.refresh_page()
             return
+        if target[0]=='map':
+            self.nav.setCurrentRow(3)
+            self.section.setCurrentText('Mission map')
+            return
         if target[0]=='bullseye':
             self.nav.setCurrentRow(3)
             self.section.setCurrentText('Blue bullseye')
@@ -769,6 +789,7 @@ class Window(QMainWindow):
         self.search.clear();self.advanced.setChecked(True);self.modified.setChecked(False)
         if target[0]=='slot':
             self.nav.setCurrentRow(2)
+            self.my_only.setChecked(False)
             self.player_types.clear()
             for r,(f,_,_) in enumerate(self.rows):
                 if f.group_id==target[1]:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
@@ -890,6 +911,28 @@ class Window(QMainWindow):
         else:
             self.model.start_changes[gid]=mode
 
+    def choose_modules(self):
+        from tti.modules_ui import Modules
+        if self.model and Modules(self,self.model).exec():
+            self.refresh_page()
+
+    def open_slot_options(self):
+        from tti.player_ui import PlayerOptions
+        r=self.table.currentRow()
+        if self.model and self.nav.currentRow()==2 and 0<=r<len(self.rows):
+            slot=self.rows[r][0]
+            self.run(lambda:PlayerOptions(self,self.model,slot).exec())
+            self.detail_update()
+
+    def open_airbase_map(self):
+        r=self.table.currentRow()
+        gid=self.rows[r][0].group_id if 0<=r<len(self.rows) else None
+        self.nav.setCurrentRow(3)
+        self.section.setCurrentText('Mission map')
+        self.map_panel.layer.setCurrentText('Move aircraft to airbase')
+        if gid is not None:
+            self.map_panel.item.setCurrentIndex(self.map_panel.item.findData(gid))
+
     def bulk_temperature(self, mode):
         if not self.model or self.nav.currentRow()!=2:
             return
@@ -900,7 +943,7 @@ class Window(QMainWindow):
 
     def change_temperature(self, row, gid, mode):
         self.temperature(gid,mode)
-        text=self.model.starts[gid].location+' · '+mode
+        text=('Ramp' if self.model.map_plan and gid in self.model.map_plan.aircraft else self.model.starts[gid].location)+' · '+mode
         self.rows[row][1][2]=text
         self.table.item(row,3).setText(text)
         self.filter(self.search.text())
@@ -947,6 +990,8 @@ class Window(QMainWindow):
         self.sync_header()
         if i != 2 or not self.model:
             self.player_types.hide()
+        self.my_modules.setVisible(i==2)
+        self.my_only.setVisible(i==2)
         self.advanced.setVisible(i not in (2,13))
         if reset:
             self.class_filter.blockSignals(True); self.class_filter.setCurrentIndex(0); self.class_filter.blockSignals(False)
@@ -973,6 +1018,7 @@ class Window(QMainWindow):
             self.search.setPlaceholderText('Search by setting, template, aircraft, or description…')
         if bands:self.search.setPlaceholderText('Find a band or reference…')
         if pool:self.search.setPlaceholderText('Find a unit, origin or template ID…')
+        self.collapse.setVisible(True)
         self.section.setVisible(i!=13)
         self.band_view.setVisible(bands and not self.band_table.isChecked())
         self.band_button.setVisible(bands)
@@ -996,6 +1042,15 @@ class Window(QMainWindow):
             self.doc.sync()
             return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==3 and self.section.currentText()=='Mission map':
+            self.settings_toolbar.hide()
+            self.search.hide()
+            self.collapse.hide()
+            self.stack.show()
+            self.subtitle.setText('Stage positions in this mission. Export MIZ saves a new copy. Presets and Saved Games omit these edits.')
+            self.stack.setCurrentWidget(self.map_panel)
+            self.map_panel.bind(self.model)
+            return
         if i==3 and self.section.currentText()=='Blue bullseye':
             self.settings_toolbar.hide()
             self.search.hide()
@@ -1065,6 +1120,8 @@ class Window(QMainWindow):
                 name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era)
                 start=self.model.starts.get(slot.group_id)
                 start_location=(start.location+' · '+self.model.start_changes.get(slot.group_id,start.mode)) if start else 'As authored'
+                if self.model.map_plan and slot.group_id in self.model.map_plan.aircraft:
+                    start_location='Ramp · '+self.model.start_changes.get(slot.group_id,start.mode)
                 category = player_type(self.player_class(slot))
                 self.rows.append((slot,[name,era,start_location,country,category],None))
             self.player_types.bind(self.rows)
@@ -1303,6 +1360,7 @@ class Window(QMainWindow):
     def clear_player_detail(self):
         self.table.clearSelection()
         self.table.setCurrentCell(-1, -1)
+        self.slot_options.setEnabled(False)
         self.air_photo.setEnabled(False)
         self.detail_image.clear()
         self.detail_flags.clear()
@@ -1314,6 +1372,8 @@ class Window(QMainWindow):
         r=self.table.currentRow()
         if self.nav.currentRow()!=2 or not 0<=r<len(self.rows) or self.table.isRowHidden(r):return
         self.air_photo.setEnabled(True); slot=self.rows[r][0]; name,role,country=player_info(slot)
+        self.slot_options.setEnabled(slot.safe and slot.count==1)
+        self.slot_options.setText('Aircraft options…' + (' • edited' if self.model.player_options.get(slot.group_id) else ''))
         name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,player_era(self.model,slot,self.era_index))
         image, credit = player_picture(self.pack, slot.aircraft, self.player_class(slot))
         image.setDevicePixelRatio(self.devicePixelRatioF())
@@ -1358,12 +1418,16 @@ class Window(QMainWindow):
         if self.stack.currentWidget() != self.table_page:
             return
         players = self.nav.currentRow() == 2
+        from tti.modules_ui import favorites
+        user_types = favorites() if players and self.my_only.isChecked() else None
         selected = self.player_types.selected() if players else set()
         for r,(obj,cols,n) in enumerate(self.rows):
             wrong_type = bool(selected) and cols[-1] not in selected
+            if user_types is not None and obj.aircraft not in user_types:
+                wrong_type=True
             match = s.casefold() in (' '.join(cols)+' '+getattr(obj,'key','')).casefold()
             advanced_only = n and self.nav.currentRow()!=8 and not self.advanced.isChecked() and advanced(obj.key)
-            unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes)
+            unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes or obj.group_id in self.model.player_options or (self.model.map_plan and obj.group_id in self.model.map_plan.aircraft))
             self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))
         self.table_resize.start()
         if players:
@@ -1547,7 +1611,9 @@ class Window(QMainWindow):
             self.model.use_saved = self.model.source.original
             self.model.start_changes.clear()
             self.model.options.changes.clear()
+            self.model.player_options.clear()
             self.model.zone_edit=None
+            if self.model.map_plan:self.model.map_plan.reset()
             self.model.bullseye=None
             self.model.weather.changes.clear()
             self.model.wind.clear()
@@ -1617,7 +1683,8 @@ class Window(QMainWindow):
 
     def export(self):
         if not self.model:return
-        p,_=QFileDialog.getSaveFileName(self,'Export new mission',str(self.model.path.with_name(self.model.path.stem+'_custom.miz')),'DCS mission (*.miz)')
+        from tti.mission_save import MissionSave
+        p=MissionSave(self,self.model.path).choose()
         if p:
             def work():
                 self.model.export(p)
@@ -1643,7 +1710,8 @@ class Window(QMainWindow):
                     +self.model.source.directory+'\\\n\nUse your active profile. DCS must allow the file access used by persistence. '
                     'Only load trusted Lua files.')
                 if companion:
-                    target,_=QFileDialog.getSaveFileName(self,'Export companion mission configured for Saved Games',str(self.model.path.with_name(self.model.path.stem+'_savedgames.miz')),'DCS mission (*.miz)')
+                    from tti.mission_save import MissionSave
+                    target=MissionSave(self,self.model.path,True).choose()
                     if target:self.model.export(target,saved=True)
             self.run(work)
 if __name__=='__main__':

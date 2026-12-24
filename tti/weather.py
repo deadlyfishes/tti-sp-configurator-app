@@ -142,6 +142,13 @@ def start_fields(model):
         start = model.starts.get(slot.group_id)
         if not fields or not start or start.location=='Carrier' or slot.group_id in model.disabled:
             continue
+        plan = getattr(model,'map_plan',None)
+        if plan and slot.group_id in plan.aircraft:
+            airport = plan.aircraft[slot.group_id][0]
+            for i,name,_,_,icao in fields:
+                if i==airport:
+                    result[name]=icao
+            continue
         body = model.m[slot.start:slot.end]
         coord = {}
         for k,v in re.findall(r'\["(x|y|airdromeId)"\]\s*=\s*(-?[\d.]+)',body):

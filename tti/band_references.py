@@ -16,7 +16,7 @@ def ship_positions(model):
     from tti.core import TOKEN, unquote
     from tti.zones import tables, VALUE
     if hasattr(model, '_band_ships'):
-        return model._band_ships
+        return staged_ships(model, model._band_ships)
     positions = {}
     for path, a, b in tables(model.m):
         if path[-3:-1] != ('ship', 'group'):
@@ -43,4 +43,11 @@ def ship_positions(model):
             if all(map(math.isfinite, xy)):
                 positions[name] = xy
     model._band_ships = positions
+    return staged_ships(model, positions)
+
+
+def staged_ships(model, positions):
+    plan = getattr(model, 'map_plan', None)
+    if plan and plan.routes:
+        return {**positions, **{name:xy for (name,i),xy in plan.routes.items() if i==1}}
     return positions
