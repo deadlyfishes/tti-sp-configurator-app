@@ -183,7 +183,7 @@ class DefenseCombo(MenuCombo):
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}  •  Mission map preview')
+        self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
         self.resize(1350,820)
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.pack = empty()
@@ -221,7 +221,7 @@ class Window(QMainWindow):
         side.setSpacing(8)
         self.badge = logo('jet.webp', 146, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
-        version = label(f'v{VERSION}  •  Mission map preview', 'muted')
+        version = label(f'v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         updates = QPushButton('Check for updates')

@@ -4,6 +4,12 @@ A cockpit and editor reference for Through The Inferno Single Player. The versio
 
 [Download TTI SP missions](https://throughtheinferno.com/single-player-missions/) · [Join Discord](https://discord.gg/throughtheinferno) · [Original illustrated tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
+## Plan a flight in v0.20j
+
+[Illustrated mission map and aircraft guide](../README.md#mission-map-and-aircraft-profiles) · [Offline guide, pages 27–29](../Documentation/TTI-SP-Mission-Features-Guide.pdf)
+
+Use the tanker overlay to compare CAP spawns with ground objectives. Choose a Blue or neutral ramp near Main Blue for mission distance bands. Moving the helo reference keeps the FARP offset and leaves the ATIS relay at its original airfield. Review your flight in the exported MIZ.
+
 ## Contents
 
 1. [First sortie & F10](#task-1)
