@@ -9,7 +9,7 @@ from unittest.mock import patch
 from PySide6.QtWidgets import QApplication, QMessageBox
 from tti.core import Mission, ROOT
 from tti.map_plan import MapPlan, HELO, MAIN
-from tti.map_ui import MapEditor, AIR
+from tti.map_ui import MapEditor, AIR, TYPES, track_paths
 from tti.player_options import options
 from tti.player_ui import PlayerOptions, ReviewProfile
 from tti.aircraft_profile import differences,profile
@@ -50,6 +50,51 @@ class MapAndAircraftTests(unittest.TestCase):
         p.undo()
         p.undo()
         self.assertEqual(self.m.render(),self.m.m)
+
+    def test_tracks_before_during_and_after_placement(self):
+        panel=MapEditor()
+        panel.bind(self.m)
+        v=panel.view
+        panel.layer.setCurrentText('Tankers')
+        self.assertEqual(len(v.lines),3)
+        self.assertEqual(set(v.points.values()),{xy for k,xy in zone_points(self.m).items() if k.startswith('MissionZone-')})
+        self.assertTrue(v.points)
+        self.assertEqual(v.origin,self.plan.position(MAIN))
+        for layer in ('Tankers','AWACS','Enemy bombers'):
+            panel.layer.setCurrentText(layer)
+            paths=v.lines+v.attacks
+            self.assertEqual(set(v.markers),{k for path in paths for k in path})
+            for i in range(panel.item.count()):
+                panel.item.setCurrentIndex(i)
+                key=v.focus
+                self.assertEqual(v.show_home_line,key.startswith('CPS'))
+                before=dict(v.markers)
+                x,y=before[key]
+                panel.place(x+150,y-100)
+                self.assertEqual(v.lines+v.attacks,paths)
+                self.assertEqual(self.plan.position(key),before[key])
+                self.assertAlmostEqual(v.position(key)[0],x+150,places=2)
+                self.assertTrue(all(v.position(k)==xy for k,xy in before.items() if k!=key))
+                panel.commit()
+                self.assertEqual(v.lines+v.attacks,paths)
+                self.assertAlmostEqual(v.markers[key][0],x+150,places=2)
+                panel.revert()
+                self.assertEqual(v.markers,before)
+        self.assertEqual(v.attacks,[['a2a_bombing_wpt_1','a2a_bombing_target_1']])
+        self.assertEqual(len([path for path in v.lines if path[0].startswith('CPS_bomb')]),3)
+        self.assertFalse(v.points)
+        panel.layer.setCurrentText(TYPES)
+        self.assertTrue(v.points)
+        self.assertFalse(v.show_home_line)
+        panel.layer.setCurrentText('Enemy CAP')
+        self.assertTrue(v.show_home_line)
+        panel.item.setCurrentText('a2a_wpt_1')
+        self.assertFalse(v.show_home_line)
+        panel.close()
+
+    def test_track_order(self):
+        self.assertEqual(track_paths(['awacs_01_wpt10','awacs_01_wpt2','awacs_01_init']),
+                         [['awacs_01_init','awacs_01_wpt2','awacs_01_wpt10']])
 
     def test_destinations_and_cancel(self):
         p=self.plan

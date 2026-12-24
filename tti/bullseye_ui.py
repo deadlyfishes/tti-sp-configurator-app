@@ -15,6 +15,7 @@ class BullseyeMap(ZoneMap):
 
     def __init__(self):
         super().__init__()
+        self.show_home_line = True
         self.target = None
         self.fitted = None
         self.moving = False
@@ -44,12 +45,13 @@ class BullseyeMap(ZoneMap):
 
     def paintEvent(self, event):
         super().paintEvent(event)
+        self.paint_tracks()
         if not self.target:
             return
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         point = self.screen(self.target)
-        if self.origin:
+        if self.origin and self.show_home_line:
             p.setPen(QPen(QColor('#ffcf78'), 1.5, Qt.DashLine))
             p.drawLine(self.screen(self.origin), point)
         p.setBrush(QColor('#112337'))
@@ -62,6 +64,9 @@ class BullseyeMap(ZoneMap):
         p.setBrush(QColor('#ff9850'))
         p.drawEllipse(point, 5, 5)
         p.end()
+
+    def paint_tracks(self):
+        pass
 
     def near_target(self, pos):
         return self.target and (self.screen(self.target)-pos).manhattanLength() <= 22

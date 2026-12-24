@@ -7,12 +7,32 @@ from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout, QPushB
 from tti.bullseye_ui import BullseyeMap
 from tti.inputs import Choice, DecimalField
 from tti.map_plan import MapPlan, TANKERS, MAIN, HELO
-from tti.navigation import formats
+from tti.navigation import formats, zone_points
 
 AIR = 'Move aircraft to airbase'
 TYPES = 'Tanker aircraft types'
 WARNING = ('For mission distance band spawning, it is best to spawn near the main Blue airbase. '
            'Check enemy aircraft spawn zones before choosing a parking position.')
+
+
+def track_paths(markers):
+    groups={}
+    for key in markers:
+        prefix,part=key.rsplit('_',1)
+        order=-1 if part=='init' else int(part[3:] or 0)
+        groups.setdefault(prefix,[]).append((order,key))
+    return [[key for _,key in sorted(group)] for group in groups.values()]
+
+
+def bomber_paths(markers):
+    # The Lua bombing task is attached to WP1. The target is not a third waypoint.
+    waypoints=sorted((k for k in markers if k.startswith('a2a_bombing_wpt_')),
+                     key=lambda k:int(k.rsplit('_',1)[1]))
+    if not waypoints:
+        return [],[]
+    paths=[[k,waypoints[0]] for k in markers if k.startswith('CPS_bomb')]
+    targets=[[waypoints[0],k] for k in markers if k.startswith('a2a_bombing_target_')]
+    return paths+[waypoints],targets
 
 
 class Canvas(BullseyeMap):
@@ -21,41 +41,61 @@ class Canvas(BullseyeMap):
         self.setAccessibleName('Mission objects and routes')
         self.markers = {}
         self.lines = []
+        self.attacks = []
+        self.show_home_line = False
         self.extra = []
         self.focus = None
 
     def frame_points(self):
         return super().frame_points()+self.extra
 
-    def paintEvent(self,event):
-        super().paintEvent(event)
+    def position(self,key):
+        return self.target if key==self.focus and self.target else self.markers[key]
+
+    def paint_tracks(self):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        for path in self.lines:
-            p.setPen(QPen(QColor('#74d5ff'),2,Qt.DashLine))
+        for path in self.lines+self.attacks:
+            attack=path in self.attacks
+            active=self.focus in path or self.focus not in self.markers
+            color='#ffb36c' if attack else '#89ecff' if active else '#4cb6d3'
             for a,b in zip(path,path[1:]):
-                def drawn(xy):
-                    if self.target and self.markers.get(self.focus)==xy:
-                        return self.screen(self.target)
-                    return self.screen(xy)
-                p.drawLine(drawn(a),drawn(b))
+                start,end=self.screen(self.position(a)),self.screen(self.position(b))
+                style=Qt.DashLine if attack else Qt.SolidLine
+                p.setPen(QPen(QColor('#0b2031'),4,style))
+                p.drawLine(start,end)
+                p.setPen(QPen(QColor(color),2.5 if active else 1.8,style))
+                p.drawLine(start,end)
         for key,pos in self.markers.items():
-            point = self.screen(pos)
+            point = self.screen(self.position(key))
             if not self.rect().contains(point.toPoint()):
                 continue
             color = '#ff7979' if str(key).startswith(('CPS','a2a_')) else '#8deaff'
             if key=='ATIS relay':
                 color = '#c697ff'
+            if key==self.focus:
+                continue
             p.setBrush(QColor(color))
             p.setPen(QPen(QColor('#081929'),1))
             p.drawEllipse(point,4,4)
-            if key==self.focus or key==MAIN or key=='Current slot' and pos==self.target:
+            if key==MAIN or key=='Current slot' and pos==self.target:
                 continue
             label = str(key) if not isinstance(key,tuple) else 'WP '+str(key[1])
             if len(self.markers)>10 and label.startswith('CPS'):
                 continue
+            label=label.replace('tanker_','').replace('a2a_bombing_','').replace('_',' ')
+            width=p.fontMetrics().horizontalAdvance(label)
+            # Put labels outside the track, especially for parallel tanker legs.
+            prefer_left=any(key in path and len(path)>1 and
+                            self.screen(self.position(path[-1] if key==path[0] else path[0])).x()>point.x()
+                            for path in self.lines) if str(key).startswith(('tanker_', 'awacs_')) else False
+            left=point.x()+8
+            if (prefer_left and point.x()>width+10) or left+width+2>self.width():
+                left=point.x()-width-8
+            top=point.y()-6 if point.y()>22 else point.y()+18
+            p.fillRect(int(left)-2,int(top)-p.fontMetrics().ascent(),width+4,p.fontMetrics().height(),QColor(7,21,34,215))
             p.setPen(QColor(color))
-            p.drawText(point+QPointF(7,-6),label.replace('tanker_','').replace('a2a_bombing_',''))
+            p.drawText(QPointF(left,top),label)
         p.end()
 
 
@@ -191,7 +231,11 @@ class MapEditor(QScrollArea):
         view.fields=airfields_for(p)
         view.origin=p.position(MAIN) if MAIN in p.zones else None
         view.base='Main Blue'
+        view.show_home_line=isinstance(key,str) and key.startswith('CPS')
         view.points={}
+        if name in ('Tankers',TYPES):
+            view.points={i:xy for i,(k,xy) in enumerate(zone_points(p.model).items()) if k.startswith('MissionZone-')}
+        view.attacks=[]
         view.markers={}
         view.extra=[]
         view.lines=[]
@@ -223,7 +267,7 @@ class MapEditor(QScrollArea):
         elif name in p.carriers:
             group=p.carriers[name]
             view.markers={(name,i):p.route(name,i) for i in sorted(group.route)}
-            view.lines=[list(view.markers.values())]
+            view.lines=[list(view.markers)]
             self.hint.setText('The first point moves the ship, escorts and linked deck starts. Other waypoints stay fixed. Check water depth, land and wind-over-deck routing in DCS.')
         elif name==TYPES:
             self.status.setText('The track is shown for reference. Use the Tankers layer to move the route.')
@@ -235,7 +279,7 @@ class MapEditor(QScrollArea):
             self.info.setText('Original type: '+p.types[key]+'\nDatabase aircraft and carrier recovery tanker stay unchanged.')
             route={'tanker_kc135_fast_type':'tanker_boom_fast','tanker_kc135_slow_type':'tanker_boom_slow','tanker_135mprs_type':'tanker_basket'}[key]
             view.markers={k:p.position(k) for k in p.zones if k.startswith(route)}
-            view.lines=[list(view.markers.values())]
+            view.lines=track_paths(view.markers)
             view.extra.extend(view.markers.values())
             view.reset_view()
             return
@@ -247,10 +291,12 @@ class MapEditor(QScrollArea):
                     view.markers['ATIS relay']=p.relay
                 self.hint.setText('The main base snaps to Blue airfields. Moving the helo reference carries its FARP offset. Select the FARP to fine-tune it. Carrier references can override land starts.')
             elif name in ('Tankers','AWACS'):
-                prefix=key.rsplit('_',1)[0]
-                view.lines=[[p.position(k) for k in sorted(view.markers) if k.startswith(prefix+'_')]]
+                view.lines=track_paths(view.markers)
+                if name=='Tankers':
+                    self.hint.setText('All tanker tracks are visible. Cyan dots mark ground mission zones. The gold diamond marks Main Blue.')
             elif name=='Enemy bombers':
-                view.lines=[[p.position(k) for k in sorted(view.markers,key=lambda k:('target' in k,k)) if k.startswith('a2a_')]]
+                view.lines,view.attacks=bomber_paths(view.markers)
+                self.hint.setText('Each possible spawn leads to waypoint 1. The dashed orange line links its bombing task to the target. The flight continues to waypoint 2.')
         view.extra.extend(view.markers.values())
         if key==MAIN or name==AIR:
             choices=sorted([(p.fields[i][0]+' • '+side,i) for i,side in p.owners.items() if name==AIR or side=='Blue'])
