@@ -40,3 +40,24 @@ class RecapTests(unittest.TestCase):
         w.copy_recap();self.assertIn('Caucasus',app.clipboard().text())
         w.overview_tabs.setCurrentIndex(2);self.assertIn('No changes',w.recap_trees[1].topLevelItem(0).text(0))
         w.close()
+
+    def test_pack_search_omits_legacy_labels_but_preserves_them(self):
+        from app import QApplication
+        from tti.pack_editor import PackEditor
+        from tti.datapack import empty
+        from tti.core import SEQUENCE_KEYS
+        from unittest.mock import patch
+        app = QApplication.instance() or QApplication([])
+        pack = empty()
+        for key in [*SEQUENCE_KEYS, 'enableAcceptNextMissionMenu']:
+            pack['settings']['Mission Settings.lua::'+key] = {'name':key, 'description':''}
+        with patch('tti.pack_editor.defaults', return_value=empty()):
+            editor = PackEditor(None, None, None, pack)
+        editor.search.setText('sequence')
+        table = editor.tables['settings']
+        self.assertEqual(table.rowCount(), 1)
+        self.assertTrue(table.isRowHidden(0))
+        editor.search.clear()
+        self.assertFalse(table.isRowHidden(0))
+        self.assertEqual(editor.collect(), pack)
+        editor.close()

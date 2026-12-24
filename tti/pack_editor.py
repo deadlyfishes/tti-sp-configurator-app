@@ -1,6 +1,7 @@
 from tti.dropdowns import MenuCombo
 from PySide6.QtWidgets import *
 from PySide6.QtCore import Qt
+from tti.core import SEQUENCE_KEYS
 from tti.datapack import COLS,defaults,merge,load,save,validate
 from tti.photos import MANIFEST
 from tti.classification import CLASSES
@@ -22,8 +23,11 @@ class PackEditor(QDialog):
             b=QPushButton(title);b.clicked.connect(fn);row.addWidget(b)
     def populate(self):
         for section,cols in COLS.items():
-            t=self.tables[section];t.setRowCount(len(self.pack[section]))
-            for i,(key,r) in enumerate(sorted(self.pack[section].items())):
+            # Preserve custom labels in older packs without exposing retired controls in search.
+            rows = [(key, row) for key, row in sorted(self.pack[section].items())
+                    if section != 'settings' or key.partition('::')[2] not in SEQUENCE_KEYS]
+            t=self.tables[section];t.setRowCount(len(rows))
+            for i,(key,r) in enumerate(rows):
                 item=QTableWidgetItem(key);item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable);t.setItem(i,0,item)
                 for j,c in enumerate(cols,1):
                     if c=='classification':
