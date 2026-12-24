@@ -22,6 +22,14 @@ class CompatibilityTest(unittest.TestCase):
         self.assertTrue(inspect(BLOCK.replace('TEST','XX')).blocked)
         self.assertFalse(list(fields(BLOCK)))
 
+    def test_blank_release_revision(self):
+        blank = BLOCK.replace('revision = 2', 'revision = ""')
+        release = blank.replace('TEST', 'RELEASE')
+        self.assertEqual(inspect(release).state, 'Compatible')
+        self.assertTrue(inspect(blank).blocked)
+        self.assertTrue(inspect(release.replace('""', '[[text]]')).blocked)
+        self.assertTrue(inspect(release.replace('format = 1', 'format = ""')).blocked)
+
     def test_numeric_versions(self):
         self.assertGreater(version_key('v0.18a'),version_key('0.18'))
         self.assertGreater(version_key('2.10.1'),version_key('2.9.9a'))

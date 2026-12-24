@@ -43,7 +43,7 @@ def inspect(source):
     # Only read simple top-level assignments. Ignore comments and quoted Lua chunks.
     from tti.core import TOKEN
     clean=TOKEN.sub(lambda m: ('\n'*m[0].count('\n') if m[0].startswith('--') else
-                    '""' if '\n' in m[0] or m[0].startswith('[[') else m[0]),source)
+                    '<chunk>' if '\n' in m[0] or m[0].startswith('[[') else m[0]),source)
     values={}
     invalid=Compatibility('Invalid metadata','Check the five TTI version fields in Mission Settings.lua.')
     for line in clean.splitlines():
@@ -53,7 +53,11 @@ def inspect(source):
         k,v=match.groups()
         if k in values:
             return invalid
-        if k in (KEYS[2],KEYS[4]):
+        # Release missions may omit the revision number with an empty string.
+        # TEST builds still require a positive revision below.
+        if k == KEYS[2] and v == '""':
+            values[k] = 0
+        elif k in (KEYS[2],KEYS[4]):
             if not re.fullmatch('[0-9]{1,8}',v):
                 return invalid
             values[k]=int(v)

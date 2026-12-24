@@ -14,7 +14,9 @@
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
 
-## Launcher links and automatic starts
+## New in v0.20h
+
+Release missions can now open with an empty revision field. Test missions still require a positive revision number.
 
 Use **GitHub Releases** in the launcher for release notes and downloads. **Download TTI SP Missions** opens the [mission downloads](https://throughtheinferno.com/single-player-missions/). Choose a map, extract the download and open the .miz in the configurator.
 
@@ -53,7 +55,7 @@ Choose **General Mission Settings → Blue bullseye** to copy a zone, airfield o
 
 ### TTI SP Mission – Features Guide
 
-**[Read the illustrated guide on GitHub](docs/mission-features.md)** or open **Documentation** before or after loading a mission. Search for **First sortie**, **JTAC**, **Troops in Contact**, **Zeus**, **Convoy1** or **CPS_HELO**. The illustrated guide walks through the F10 menus and DCS Mission Editor. Examples follow Georgian Coast v2.8.2a TEST v5. Some older screenshots show earlier menu labels. [Original TTI SP tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
+**[Read the illustrated guide on GitHub](docs/mission-features.md)** or open **Documentation** before or after loading a mission. Search for **First sortie**, **JTAC**, **Troops in Contact**, **Zeus**, **Convoy1** or **CPS_HELO**. The illustrated guide walks through the F10 menus and DCS Mission Editor. Some older screenshots show earlier menu labels. [Original TTI SP tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
 | Move a ground convoy | Move enemy air spawns |
 | --- | --- |
@@ -151,7 +153,7 @@ For help on Discord, please include your configurator version, mission revision,
 
 — **deadlyfishes**
 
-## New in v0.20g
+## Also available since v0.20g
 
 - Watch the new **Dynamic Missions for DCS World** intro or press **Ctrl+O** to open a mission immediately.
 - Open **Documentation** before loading a mission to read the illustrated TTI SP Mission Features Guide.
@@ -188,7 +190,7 @@ The same list is used for MIZ export, Saved Games and presets. Reset section res
 
 Open **Air-to-Ground Missions → Troops in Contact** in TEST v3 and later. Automatic events and the F10 force-start menu work independently. Set the time between attempts, simultaneous event limit, aircraft distances, infantry counts, squad separation and smoke markers. Equal minimum and maximum values give a fixed interval, distance or count.
 
-Select at least one spawn reference. Each event picks a reference. **PLAYER** uses an active Blue player’s current position. **POINT** uses the first Blue player’s spawn. **ZONE** ignores distance limits and requires a trigger zone such as `TroopsInContactZone-1`. Ordinary `MissionZone-#` triggers do not count. The supplied Georgian Coast TEST v3 mission defaults to PLAYER and has no TIC zones.
+Select at least one spawn reference. Each event picks a reference. **PLAYER** uses an active Blue player’s current position. **POINT** uses the first Blue player’s spawn. **ZONE** ignores distance limits and requires a trigger zone such as `TroopsInContactZone-1`. Ordinary `MissionZone-#` triggers do not count. Check the zones in your mission before choosing ZONE.
 
 The editor changes only settings present in the mission. Older missions need the corresponding TTI scripts and settings to support these features.
 
