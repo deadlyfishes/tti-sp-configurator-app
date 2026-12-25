@@ -1,12 +1,25 @@
-![Through The Inferno Mission Configurator for DCS World Single Player, with an F-16C Viper over the city](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/hero.jpg)
+![TTI SP - Mission Configurator • Dynamic Mission Editor App](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@1159ee05fd3a787ad2d9e173dd949074e5d267cb/hero.jpg)
 
-# TTI Mission Configurator
+# TTI SP - Mission Configurator
 
 Take control of your DCS World experience with the Through The Inferno Single Player Mission Configurator. Customize aircraft, AI loadouts, liveries, enemy forces, dynamic missions, real-world weather, carrier operations and more. Free, community-driven and built for pilots of all skill levels. No Lua editing required.
 
 **[Download the Windows launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe)** · **[Portable ZIP](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest)** · **[Download TTI missions](https://throughtheinferno.com/single-player-missions/)**
 
 [Quick Start PDF](Documentation/Quick%20Start%20Guide.pdf) · [Mission guide](docs/mission-features.md) · [Discord](https://discord.gg/throughtheinferno)
+
+## Set up your flight without opening the DCS Mission Editor
+
+For everyday edits, you can go straight from a TTI mission to a playable copy in the Configurator. Try setting up an F-16 flight with no labels, an allies-only F10 map and the helmet-mounted display disabled.
+
+| Standard Mission Options | Player Aircraft → Aircraft options → Module options |
+| --- | --- |
+| ![Enforce Allies only on the F10 map and No labels](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@1159ee05fd3a787ad2d9e173dd949074e5d267cb/mission-rules.jpg) | ![F-16C Module options showing Allow JHMCS changed from On to Off](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@1159ee05fd3a787ad2d9e173dd949074e5d267cb/f16-options.jpg) |
+| Check **Enforce** beside **F10 view options** and choose **Allies only**. Set **Labels** to **No labels** and check **Enforce** there too. Leave the rest unchecked to keep your pilot preferences. | Select your F-16C slot and change **Allow JHMCS** from **On** to **Off**. Choose **Apply to aircraft**. The change applies only to that slot. Available properties depend on the aircraft and mission. |
+
+In **Aircraft options**, you can also adjust fuel, weapons, radio presets and countermeasures. Choose **Export new MIZ** to save the mission and aircraft edits together, then open the copy in DCS.
+
+If DCS ignores the mission rules, check whether **No force from mission, use mine** is selected in DCS. You can still use the DCS Mission Editor for structural changes such as adding new player slots or rebuilding convoy routes.
 
 ## Plan your flight
 
