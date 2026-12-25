@@ -68,12 +68,14 @@ class WorkflowTests(unittest.TestCase):
         w = self.w
         m = w.model
         self.assertEqual(w.edit_status.text(), 'Review changes')
+        self.assertFalse(w.edit_status.styleSheet())
         self.assertIn('imported mission — None', export_summary(m))
         self.assertIn('Requires matching Lua files', export_summary(m, companion=True))
         w.nav.setCurrentRow(15)
         w.kneeboard_panel.buttons[2].click()
         QTest.qWait(550)
         self.assertIn('Pending edits', w.edit_status.text())
+        self.assertIn('#ffb052', w.edit_status.styleSheet())
         self.assertEqual(w.edit_status.shortcut().toString(), 'Ctrl+Shift+R')
         self.assertIn('Kneeboard (1)', export_summary(m))
         self.assertIn(MODES[2], export_summary(m))
@@ -85,11 +87,13 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(w.nav.currentRow(), 15)
         w.mark_exported('flight.miz')
         self.assertIn('MIZ exported', w.edit_status.text())
+        self.assertIn('#71e6a0', w.edit_status.styleSheet())
         self.assertIn('flight.miz', w.edit_status.toolTip())
         self.assertIn('Kneeboard (1)', export_summary(m))
         w.kneeboard_panel.buttons[1].click()
         w.sync_edit_status()
         self.assertIn('Pending edits', w.edit_status.text())
+        self.assertIn('#ffb052', w.edit_status.styleSheet())
 
     def test_navigation_and_zone_preview(self):
         w = self.w

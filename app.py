@@ -697,16 +697,28 @@ class Window(QMainWindow):
         self.capture_edits()
         if self.has_pending_edits():
             title = '● Pending edits'
+            colors = ('#ffb052', '#422711', '#593411')
             hint = 'Your latest changes have not been exported to a MIZ.'
         elif self.last_export:
             title = '✓ MIZ exported'
+            colors = ('#71e6a0', '#103526', '#174a33')
             hint = f'Current edits match {self.last_export}.'
         else:
             title = 'Review changes'
+            colors = None
             hint = 'No changes from the imported mission.'
         tip = hint + '\nReview differences from the imported mission (Ctrl+Shift+R).'
         if self.edit_status.text() != title or self.edit_status.toolTip() != tip:
             self.edit_status.setText(title)
+            # Keep status colors independent of theme accents. Inherit the neutral button.
+            style = ''
+            if colors:
+                ink, fill, hover = colors
+                style = (f'QPushButton {{color:{ink}; background:{fill}; border:1px solid {ink};}}'
+                         f'QPushButton:hover {{background:{hover};}}'
+                         'QPushButton:focus {border-color:white;}'
+                         f'QPushButton:pressed {{color:{fill}; background:{ink};}}')
+            self.edit_status.setStyleSheet(style)
             # QPushButton.setText resets the shortcut.
             self.edit_status.setShortcut('Ctrl+Shift+R')
             self.edit_status.setToolTip(tip)
