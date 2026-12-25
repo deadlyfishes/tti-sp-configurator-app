@@ -44,9 +44,11 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 
 ### Quickstart Config Wizard
 
-> I prefer to avoid one-size-fits-all presets. Every pilot has a different setup, different hardware and a different idea of a great flight. This simple wizard is just a starting point while you get familiar with TTI and the settings you can change. — deadlyfishes
+**Recommended Experience**
 
-The mission designer’s setup is the recommended first flight. **Quickstart Config Wizard** is an optional shortcut to the ordinary editor settings. It does not switch you into a different mode. The wizard starts off on every mission. Choose **Use Quickstart Wizard** to enable the questions. **Keep Defaults or Customize Manually** greys out the form and clears its answers without reverting your edits.
+Try the TTI mission defaults first for a balanced, immersive flight. No single preset fits every pilot’s hardware, flying style and preferences. This optional wizard gives you a starting point as you learn TTI. You can review and customize every suggestion before exporting your mission.
+
+The indicator beside the buttons reads **Wizard off** when you open a mission. Choose **Use Quickstart Wizard** to enable the questions. **Keep Defaults or Customize Manually** greys out the form and clears its answers without reverting your edits.
 
 Open a TTI MIZ, pick only the preferences you care about and jump to **Review** at any time.
 

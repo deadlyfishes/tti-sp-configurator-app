@@ -61,6 +61,25 @@ class Quickstart(QWidget):
         self.inputs={}
         root=QVBoxLayout(self)
         root.setContentsMargins(0,0,0,0)
+        info=QFrame(objectName='panel')
+        guidance=QHBoxLayout(info)
+        guidance.setContentsMargins(12,8,12,8)
+        guidance.setSpacing(10)
+        icon=QLabel('i',objectName='kicker')
+        icon.setAlignment(Qt.AlignCenter)
+        icon.setFixedSize(18,18)
+        icon.setStyleSheet('font-size:13px; font-weight:700; letter-spacing:0; border:1px solid; border-radius:9px; padding:0;')
+        guidance.addWidget(icon,0,Qt.AlignTop)
+        copy=QVBoxLayout()
+        copy.setSpacing(3)
+        copy.addWidget(QLabel('Recommended Experience',objectName='kicker'))
+        copy.addWidget(label(
+            'Try the TTI mission defaults first for a balanced, immersive flight. '
+            'No single preset fits every pilot’s hardware, flying style and preferences. '
+            'This optional wizard gives you a starting point as you learn TTI. '
+            'You can review and customize every suggestion before exporting your mission.'))
+        guidance.addLayout(copy,1)
+        root.addWidget(info)
         choice=QHBoxLayout()
         root.addLayout(choice)
         self.manual=QPushButton('Keep Defaults or Customize Manually')
@@ -68,12 +87,12 @@ class Quickstart(QWidget):
         for button,enabled in ((self.manual,False),(self.opt_in,True)):
             button.setCheckable(True)
             button.clicked.connect(lambda _,active=enabled:self.set_active(active))
-            choice.addWidget(button)
-        self.manual.setToolTip('Turn off the questionnaire. Applied mission edits and your own changes stay in the editor.')
+            choice.addWidget(button,1)
+        self.manual.setToolTip('Turn off the wizard and clear its answers. All edits already in the editor stay in place.')
         self.opt_in.setToolTip('Preview a few suggested edits before applying them to the regular workspaces.')
-        root.addWidget(label('“I prefer to avoid one-size-fits-all presets. Every pilot has a different setup, different hardware and a different idea of a great flight. This simple wizard is just a starting point while you get familiar with TTI and the settings you can change.”  — deadlyfishes'))
-        self.explanation=label('')
-        root.addWidget(self.explanation)
+        self.status=QLabel(objectName='kicker')
+        choice.addSpacing(6)
+        choice.addWidget(self.status)
         self.form=QWidget()
         root.addWidget(self.form,1)
         self.fade=QGraphicsOpacityEffect(self.form)
@@ -164,11 +183,10 @@ class Quickstart(QWidget):
         self.form.setEnabled(active)
         self.fade.setOpacity(1.0 if active else 0.55)
         self.fade.setEnabled(not active)
-        if active:
-            self.explanation.setText('Pick only what matters. Review your changes before applying them to the regular editor. Turning this off clears answers only.')
-        else:
+        self.status.setText('Wizard on' if active else 'Wizard off')
+        self.status.setToolTip('Turning the wizard off clears your answers. All edits already in the editor stay in place.')
+        if not active:
             self.reset()
-            self.explanation.setText('Wizard off • Start with the recommended mission defaults or customize any workspace directly. Existing edits stay in place.')
         for b in (self.manual,self.opt_in):
             b.setStyleSheet('font-weight:700; border:2px solid #67c9ef;' if b.isChecked() else '')
 
