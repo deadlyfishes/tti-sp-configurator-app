@@ -30,6 +30,31 @@ class ThemeTests(unittest.TestCase):
             self.assertIn(author,credits)
             self.assertFalse(QPixmap(str(folder/file)).isNull(),file)
 
+    def test_legacy_and_shortcuts(self):
+        from PySide6.QtWidgets import QPushButton
+        w = Window()
+        self.addCleanup(w.close)
+        self.addCleanup(self.app.setStyleSheet,self.app.styleSheet())
+        w.deck.settings = self.settings
+        self.settings.setValue(themes.KEY,'gun')
+        themes.refresh(w,themes.saved(self.settings))
+        gallery = themes.Gallery(w,STYLE)
+        self.assertTrue(gallery.tiles['gun'].isChecked())
+        gallery.tiles['bms'].click()
+        self.assertTrue(w.quick_bar.isHidden())
+        w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+        self.assertFalse(w.quick_bar.isHidden())
+        buttons = w.quick_bar.findChildren(QPushButton)
+        self.assertEqual(len(buttons),6)
+        for button in buttons:
+            button.click()
+            button.click()
+            self.assertEqual(w.nav.currentRow(),button.property('page'))
+            self.assertTrue(button.isChecked())
+        gallery.reject()
+        self.assertEqual(w.theme_key,'gun')
+        self.assertTrue(w.quick_bar.isHidden())
+
     def test_unknown_preference_falls_back_to_original(self):
         self.settings.setValue(themes.KEY,'removed')
         self.assertEqual(themes.saved(self.settings),'original')
@@ -54,7 +79,8 @@ class ThemeTests(unittest.TestCase):
         gallery = themes.Gallery(w,STYLE)
         gallery.show()
         before = w.theme_key
-        self.assertEqual(len(gallery.tiles),22)
+        self.assertEqual(set(gallery.tiles),set(themes.THEMES)-({'gun'} if before!='gun' else set()))
+        self.assertEqual(sum(len(keys) for _,keys in themes.GROUPS),29)
         for key,tile in gallery.tiles.items():
             with self.subTest(theme=key):
                 tile.click()

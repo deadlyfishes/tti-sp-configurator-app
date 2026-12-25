@@ -18,6 +18,8 @@
 
 Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. Choose **Original** to return to the default. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art credits** lists the [artists, sources and licenses](assets/themes/CREDITS.txt) for the special editions.
 
+The gallery includes **Red & Black** in Original. Falcon BMS 4.37, Assetto Corsa · CM, War Thunder, ARC Raiders and League of Legends include a shortcut bar when a mission is open. The Games section also includes Fortnite, Skyrim and Overwatch. Gun Nut remains available under Legacy while it is your saved selection. Applying another theme retires it from your picker.
+
 ## Moving aircraft, bases and mission objects
 
 **Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export MIZ**.
@@ -320,4 +322,3 @@ tti_configurator_format = 1
 2. Raise the minimum only when a mission needs a newer configurator. Bump the format only for incompatible changes to how settings are read or written. Add support for a new format in the app before shipping it.
 3. Update `data/versions.json` on main when publishing builds. Set `mission_test` to the latest test version and revision, or null. Set `mission_release` to the public version string once confirmed. Set `configurator` to the latest source version.
 4. Mission compatibility is checked locally. The configurator updater never reads a development branch and sends no MIZ data.
-

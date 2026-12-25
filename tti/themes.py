@@ -32,6 +32,7 @@ THEMES = {
     'dark': Theme('Dark', '#070709', '#232429', '#d5d9e1', '#a1b5cc'),
     'bright': Theme('Bright', '#14263e', '#284767', '#72cbff', '#ffc458', paper='#f3f8ff'),
     'red': Theme('Red', '#190c11', '#43212b', '#ff8282', '#ffc399'),
+    'redblack': Theme('Red & Black', '#050505', '#241113', '#ff5259', '#ff8b82'),
     'green': Theme('Green', '#061913', '#164134', '#6de6ac', '#caf691'),
     'blue': Theme('Blue', '#060f2b', '#143773', '#7aaaff', '#66ecff'),
     'yellow': Theme('Yellow', '#191709', '#3a341c', '#ffdb40', '#ffa442'),
@@ -40,7 +41,7 @@ THEMES = {
     'dcs': Theme('DCS Launcher', '#0e1218', '#30363f', '#f7b234', '#ffda85', 'Bahnschrift', 2, 'DCS   /   OPS'),
     'steam': Theme('Steam', '#171a21', '#203e57', '#66c0f4', '#b5e25c', 'Segoe UI', 3, 'LIBRARY'),
     'msfs': Theme('MSFS 2024', '#05263f', '#105278', '#41e4ff', '#faffff', 'Segoe UI', 1, 'FLIGHT   /   24', '#e6f7ff'),
-    'bms': Theme('Falcon BMS', '#090f0a', '#253520', '#94ed6f', '#f7c771', 'Consolas', 0, '[ DED  01 ]'),
+    'bms': Theme('Falcon BMS 4.37', '#293741', '#425461', '#8efa82', '#c9e8ff', 'Tahoma', 0, '4.37   /   TE'),
     'janes': Theme("Jane’s Fighters Anthology", '#17181c', '#404552', '#ffca55', '#94e9e4', 'Tahoma', 0, 'FIGHTERS  /  97'),
     'arma': Theme('Arma 3', '#141611', '#35392e', '#c3ce7c', '#f0e9bf', 'Bahnschrift', 0, '///   NATO'),
     'lomac': Theme('Lock On · LOMAC', '#091424', '#294669', '#99d8ff', '#ffac4c', 'Verdana', 1, 'LOCK  ON'),
@@ -49,8 +50,23 @@ THEMES = {
     'blizzard': Theme('Blizzard Launcher', '#101521', '#202d48', '#38acff', '#86e4ff', 'Segoe UI', 8, 'BATTLE   /   NET'),
     'ru': Theme('Russian Fighter', '#080505', '#311013', '#ff5353', '#ffb2a1', 'Bahnschrift', 2, 'БОРТ  27'),
     'edge': Theme('Edgelord', '#070709', '#222128', '#eeeef2', '#b99af3', 'Impact', 0, 'BLACKOUT'),
+    'cm': Theme('Assetto Corsa · CM', '#121214', '#252529', '#ff6255', '#ff8b64', 'Segoe UI', 0, 'DRIVE'),
+    'wt': Theme('War Thunder', '#141d23', '#32404b', '#ff734f', '#ffce82', 'Arial Narrow', 1, 'HANGAR'),
+    'fort': Theme('Fortnite', '#072883', '#104bb6', '#ffdf32', '#fff172', 'Impact', 13, 'LOBBY'),
+    'arc': Theme('ARC Raiders', '#151b1c', '#323932', '#ffdb57', '#ff764b', 'Bahnschrift', 3, 'EXPEDITION'),
+    'sky': Theme('Skyrim', '#101415', '#282e31', '#e6eaee', '#c0d4dc', 'Georgia', 0, 'NORTH'),
+    'lol': Theme('League of Legends', '#031220', '#092338', '#dfbf78', '#66e5ec', 'Georgia', 0, 'RIFT'),
+    'ow': Theme('Overwatch', '#1b3351', '#345271', '#ffab45', '#ffd093', 'Arial Narrow', 3, 'STRIKE', '#e4ecf5'),
     'gun': Theme('Gun Nut', '#171710', '#383529', '#edc184', '#ff9232', 'Consolas', 2, 'ARMORY'),
 }
+
+
+GROUPS = (
+    ('ORIGINAL', ('original','dark','bright','red','redblack','green','blue','yellow','brown','pink')),
+    ('SIMULATORS & LAUNCHERS', ('dcs','steam','msfs','bms','janes','arma','lomac','blizzard','cm')),
+    ('GAMES', ('wt','fort','arc','sky','lol','ow')),
+    ('SPECIAL EDITIONS', ('candy','anime','ru','edge')),
+)
 
 
 def saved(settings=None):
@@ -163,7 +179,7 @@ def refresh(window, key):
     skins.layout(window,key,t)
     nav = window.nav.view
     normal = t.base if t.paper else mix(t.accent,'#ffffff',.5)
-    selected = t.base if key in ('arma','bms','msfs','candy','edge') else t.accent
+    selected = t.base if key in ('arma','msfs','candy','edge','fort','arc','ow') else t.accent
     if extra:
         decorate_navigation(nav, window.nav.order, normal, selected)
     else:
@@ -250,17 +266,20 @@ class Gallery(QDialog):
         scroll.setWidget(body)
         self.group = QButtonGroup(self)
         self.tiles = {}
+        columns = 4 if window.screen().availableGeometry().width() >= 1120 else 3
         row = 0
-        entries = list(THEMES)
-        for title, keys in [('ORIGINAL',entries[:9]),('SIMULATORS & LAUNCHERS',entries[9:16]+['blizzard']),('SPECIAL EDITIONS',['candy','anime','ru','edge','gun'])]:
-            grid.addWidget(QLabel(title,objectName='kicker'),row,0,1,3)
+        groups = list(GROUPS)
+        if self.before == 'gun':
+            groups.append(('LEGACY', ('gun',)))
+        for title, keys in groups:
+            grid.addWidget(QLabel(title,objectName='kicker'),row,0,1,columns)
             row += 1
             for i,key in enumerate(keys):
                 tile = self.tiles[key] = Tile(key)
                 self.group.addButton(tile)
-                grid.addWidget(tile,row+i//3,i%3)
+                grid.addWidget(tile,row+i//columns,i%columns)
                 tile.clicked.connect(lambda checked,k=key:self.preview(k))
-            row += (len(keys)+2)//3
+            row += (len(keys)+columns-1)//columns
         self.tiles[self.before].setChecked(True)
         self.tiles[self.before].setFocus()
         footer = QHBoxLayout()
@@ -277,7 +296,7 @@ class Gallery(QDialog):
             footer.addWidget(button)
         button.setObjectName('primary')
         button.setDefault(True)
-        self.resize(690,min(910,window.screen().availableGeometry().height()-90))
+        self.resize(690+209*(columns-3),min(950,window.screen().availableGeometry().height()-90))
 
     def art_credits(self):
         from PySide6.QtWidgets import QPlainTextEdit

@@ -343,6 +343,19 @@ class Window(QMainWindow):
         self.my_only=QCheckBox('My aircraft only')
         self.my_only.toggled.connect(lambda _:self.filter(self.search.text()))
         toolbar.addWidget(self.my_only)
+        self.quick_bar = QFrame(objectName='quickBar')
+        quick = QHBoxLayout(self.quick_bar)
+        quick.setContentsMargins(0,0,0,0)
+        quick.setSpacing(0)
+        for page,caption in [(0,'OVERVIEW'),(2,'AIRCRAFT'),(3,'MISSION'),(11,'WEATHER'),(13,'ZONES'),(15,'KNEEBOARD')]:
+            shortcut = QPushButton(caption)
+            shortcut.setCheckable(True)
+            shortcut.setProperty('page',page)
+            shortcut.clicked.connect(lambda checked,p=page:self.nav.setCurrentRow(p))
+            shortcut.clicked.connect(lambda:themes.skins.update_shortcuts(self))
+            quick.addWidget(shortcut)
+        main.insertWidget(0,self.quick_bar)
+        self.quick_bar.hide()
         self.main_layout = main
         self.search_index = main.indexOf(self.search)
         toolbar.addStretch()
@@ -995,6 +1008,8 @@ class Window(QMainWindow):
         self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
         self.deck.update()
         self.header.setVisible(bool(self.model))
+        if hasattr(self,'quick_bar'):
+            themes.skins.update_shortcuts(self)
         self.sync_source(i)
         for action in self.mission_actions:
             action.setVisible(bool(self.model) and i != 1)

@@ -9,7 +9,14 @@ FACES = {
     'dcs': ('Bahnschrift', 27, 'Segoe UI', 'MISSION PLANNING'),
     'steam': ('Segoe UI Light', 28, 'Segoe UI', 'LIBRARY'),
     'msfs': ('Arial Narrow', 30, 'Segoe UI', 'FLIGHT PLANNING'),
-    'bms': ('Consolas', 24, 'Consolas', 'ICP    /    MASTER MENU'),
+    'bms': ('Bahnschrift', 22, 'Tahoma', 'MISSION SCHEDULE'),
+    'cm': ('Segoe UI Light', 27, 'Segoe UI', 'CONTENT'),
+    'wt': ('Arial Narrow', 26, 'Tahoma', 'HANGAR'),
+    'fort': ('Impact', 29, 'Segoe UI', 'LOBBY'),
+    'arc': ('Bahnschrift', 26, 'Segoe UI', 'EXPEDITION'),
+    'sky': ('Georgia', 24, 'Segoe UI', 'JOURNAL'),
+    'lol': ('Georgia', 23, 'Segoe UI', 'COLLECTION'),
+    'ow': ('Arial Narrow', 31, 'Segoe UI', 'HERO SELECT'),
     'janes': ('Georgia', 23, 'Tahoma', 'MISSION BUILDER'),
     'arma': ('Arial Narrow', 29, 'Arial Narrow', 'OPERATIONS'),
     'lomac': ('Agency FB', 30, 'Verdana', 'MISSION EDITOR'),
@@ -39,6 +46,9 @@ def rules(key, t):
     QPushButton {{padding:7px 10px;}}
     QPushButton#primary {{font-size:{16 if narrow else 14}px;}}
     """
+    if key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
+        from tti.interface_styles import style
+        return css + style(key,t)
     if key == 'dcs':
         css += f"""
         QFrame#rail {{background:#15181d;border-right:1px solid #52555a;}}
@@ -69,17 +79,6 @@ def rules(key, t):
         QListWidget#navigation::item {{padding:7px 6px;border-bottom:1px solid #c5dfe9;}}
         QTabBar::tab {{padding:9px 24px;font-weight:700;}}
         QPushButton#primary {{padding:8px 19px;border:none;background:{a};}}
-        """
-    elif key == 'bms':
-        css += f"""
-        QWidget {{font-size:13px;}}
-        QListWidget#navigation {{font-size:12px;}}
-        QFrame#rail,QFrame#panel,QFrame#missionHeader {{background:#0a120b;border:1px solid #668651;}}
-        QLabel#heading,QLabel#missionHeading,QLabel#metricLabel,QLabel#muted,QListWidget#navigation {{color:{a};}}
-        QListWidget#navigation::item {{padding:4px 9px;border:1px solid #374432;}}
-        QPushButton,QTabBar::tab {{border:2px outset #4b5845;background:#252e23;color:{s};padding:5px 9px;}}
-        QPushButton:pressed {{border-style:inset;}}
-        QLineEdit,QComboBox {{background:#070d08;color:{a};border:1px solid #61734f;}}
         """
     elif key == 'janes':
         css += f"""
@@ -187,7 +186,10 @@ def masthead(key, t):
         painter.setPen(QPen(QColor(ink),width))
         painter.drawLine(x,y,u,v)
 
-    if key == 'dcs':
+    if key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
+        from tti.interface_styles import title_art
+        title_art(painter,key,t,face)
+    elif key == 'dcs':
         for i in range(3):
             line(4+i*9,49,18+i*9,13,color,5)
         text(43,38,'TTI  /  SP',face,31,'white')
@@ -203,12 +205,6 @@ def masthead(key, t):
         line(3,53,211,53,'#04bad5',4)
         text(3,39,'FLIGHT',face,34,color)
         text(111,39,'PLANNER',face,23,'#006996')
-    elif key == 'bms':
-        for i in range(25):
-            x=6+i*8
-            line(x,8,x,14 if i%4==0 else 11,color)
-        text(7,36,'TTI   /   DED',face,22,color)
-        text(8,55,'CNI   1     •     MISSION',body,13,t.secondary)
     elif key == 'janes':
         line(2,8,210,8,t.secondary)
         line(2,57,210,57,t.secondary)
@@ -252,6 +248,15 @@ def masthead(key, t):
     return pix
 
 
+def update_shortcuts(window):
+    from PySide6.QtWidgets import QPushButton
+    visible = getattr(window,'theme_key','') in ('bms','cm','wt','arc','lol') and window.model is not None
+    window.quick_bar.setVisible(visible)
+    if visible:
+        for button in window.quick_bar.findChildren(QPushButton):
+            button.setChecked(window.nav.currentRow()==button.property('page'))
+
+
 def layout(window, key, t):
     named = key in FACES
     window.section.update_height()
@@ -264,7 +269,7 @@ def layout(window, key, t):
         window.skin_logo.setPixmap(masthead(key,t))
     if named:
         window.workspace_title.setText(FACES[key][3])
-    tight = key in ('janes','bms','arma','ru','lomac','gun')
+    tight = key in ('janes','bms','arma','ru','lomac','gun','cm','wt')
     pad = 10 if tight else 18 if named else 24
     window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
     window.main_layout.setSpacing(6 if tight else 10)
@@ -274,15 +279,18 @@ def layout(window, key, t):
     # Only move the launch control. Navigation row IDs and tab order stay stable.
     side.removeWidget(window.open_button)
     pos = side.indexOf(window.workspace_title)-1
-    if key in ('steam','blizzard','msfs'):
+    if key in ('steam','blizzard','msfs','fort','arc','lol'):
         pos = side.indexOf(window.nav.view)+1
     side.insertWidget(pos,window.open_button)
-    window.open_button.setMinimumHeight(47 if key in ('steam','blizzard','msfs') else 0)
+    window.open_button.setMinimumHeight(47 if key in ('steam','blizzard','msfs','fort','arc','lol') else 0)
     # Compact instrument layouts place the title bar above the mission strip.
     main = window.main_layout
     main.removeWidget(window.actions_bar)
+    main.removeWidget(window.quick_bar)
     main.insertWidget(0 if key in ('arma','bms','ru','lomac','gun') else 1,window.actions_bar)
-    window.header.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','anime') else QBoxLayout.LeftToRight)
+    main.insertWidget(0,window.quick_bar)
+    update_shortcuts(window)
+    window.header.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','anime','wt','fort') else QBoxLayout.LeftToRight)
     for widget in (window.header,window.open_button,window.mission_actions[-1]):
         widget.graphicsEffect().setEnabled(not tight)
     overview(window,key)
@@ -291,9 +299,9 @@ def layout(window, key, t):
 def overview(window,key):
     if not window.ov.count():
         return
-    compact = key in ('bms','arma','steam','ru','lomac','gun')
+    compact = key in ('bms','arma','steam','ru','lomac','gun','cm','arc','wt')
     window.ov.setSpacing(5 if compact else 12)
-    bottom = key in ('bms','janes','ru')
+    bottom = key in ('janes','ru','cm','ow')
     for index in range(window.ov.count()):
         if window.ov.itemAt(index).spacerItem():
             spacer = window.ov.takeAt(index)
@@ -310,9 +318,9 @@ def overview(window,key):
             for frame in widget.findChildren(QFrame,'panel'):
                 frame.layout().setDirection(QBoxLayout.LeftToRight if compact else QBoxLayout.TopToBottom)
                 for label in frame.findChildren(QLabel):
-                    label.setAlignment(Qt.AlignCenter if key in ('msfs','anime','candy','blizzard') else Qt.AlignLeft|Qt.AlignVCenter)
+                    label.setAlignment(Qt.AlignCenter if key in ('msfs','anime','candy','blizzard','sky','fort','lol') else Qt.AlignLeft|Qt.AlignVCenter)
         elif widget.property('hero'):
-            widget.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','anime') else QBoxLayout.LeftToRight)
+            widget.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','anime','wt','fort') else QBoxLayout.LeftToRight)
 
 
 def overlay(painter, area, key):
@@ -324,19 +332,23 @@ def overlay(painter, area, key):
                            QPixmap(str(ROOT/'assets'/'themes'/'death-skull.svg')))
         painter.restore()
         return
-    if key not in ('bms','ru','arma','anime','candy','lomac'):
+    if key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
+        from tti.interface_styles import backdrop
+        backdrop(painter,area,key)
+        return
+    if key not in ('ru','arma','anime','candy','lomac'):
         return
     painter.save()
-    if key in ('bms','ru','arma','lomac'):
-        color = QColor({'bms':'#9ef082','ru':'#ff3434','arma':'#dbe5ac','lomac':'#b4e7ff'}[key])
+    if key in ('ru','arma','lomac'):
+        color = QColor({'ru':'#ff3434','arma':'#dbe5ac','lomac':'#b4e7ff'}[key])
         color.setAlpha(28)
         painter.setPen(color)
-        step = 44 if key in ('ru','bms') else 76
+        step = 44 if key in ('ru',) else 76
         for x in range(0,area.width(),step):
             painter.drawLine(x,0,x,area.height())
         for y in range(0,area.height(),step):
             painter.drawLine(0,y,area.width(),y)
-        if key in ('bms','ru'):
+        if key in ('ru',):
             color.setAlpha(72)
             painter.setPen(color)
             painter.translate(area.center())
