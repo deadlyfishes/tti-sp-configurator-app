@@ -49,7 +49,7 @@ def choices(k):
     if k.endswith('_ObjectiveType'):return ['vehicle','structure','random']
     if k.endswith('_ObjectiveSize'):return ['small','medium','large','random']
     return OPTIONS.get(k,[])
-DISPLAY={'ww2':'World War II','cold_war':'Cold War','korean_war':'Korean War','modern':'Modern','ui_sounds':'UI sounds only','enabled':'Voice and UI sounds','silent':'Silent','onHeloSpawn':'When helicopter is occupied','onMissionStart':'At mission start','kill':'When destroyed','time':'Timed respawn','free':'Weapons free','hold':'Weapons hold','return':'Return fire'}
+DISPLAY={'ww2':'World War II','cold_war':'Cold War','korean_war':'Korean War','modern':'Modern','ui_sounds':'UI sounds only','enabled':'Voice and UI sounds','silent':'Silent','onHeloSpawn':'On helicopter entry','onMissionStart':'At mission start','kill':'When destroyed','time':'Timed respawn','free':'Weapons free','hold':'Weapons hold','return':'Return fire'}
 def display(v):return DISPLAY.get(v,v.replace('_',' ').capitalize())
 AIRCRAFT={
 'F-104G':('F-104 Starfighter','Cold War','Supersonic fighter / interceptor'),

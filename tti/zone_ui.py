@@ -16,7 +16,7 @@ For a complete overhaul, keep MissionZone-1 and remove the rest. Move that zone 
 
 Repair fills internal gaps through the highest existing number. It copies the nearest numbered zone, preferring the lower number on ties. Check every new position in DCS. The preview cannot check roads, water, slopes or custom trigger references.
 
-Map edits cannot be undone individually. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
+Map edits cannot be undone individually. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export new MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
 
 
 class ZonePanel(QWidget):
@@ -81,10 +81,11 @@ class ZonePanel(QWidget):
         tools.addWidget(self.repair)
         tools.addStretch()
         self.count=IntegerField()
-        self.count.setAccessibleName('Number of highest zones to delete')
         self.count.setMinimumWidth(85)
         self.count.setWrapping(False)
-        tools.addWidget(QLabel('Delete highest'))
+        tools.addWidget(QLabel('Zones to delete'))
+        self.count.setAccessibleName('Number of zones to delete')
+        self.count.valueChanged.connect(self.preview_deletion)
         tools.addWidget(self.count)
         self.delete=QPushButton('Delete zones…')
         self.delete.clicked.connect(lambda:self.confirm(self.count.value()))
@@ -92,7 +93,10 @@ class ZonePanel(QWidget):
         self.keep=QPushButton('Delete all except MissionZone-1…')
         self.keep.clicked.connect(lambda:self.confirm(len(self.zones.by_number)-1))
         tools.addWidget(self.keep)
-        warning=QLabel('Map edits cannot be undone. A backup MIZ is saved before each change. Use Export MIZ to save a new copy.')
+        self.deletion=QLabel()
+        self.deletion.setWordWrap(True)
+        layout.addWidget(self.deletion)
+        warning=QLabel('You can’t undo ground zone changes here. A backup MIZ is saved before each change.')
         warning.setStyleSheet('color:#ffcb8a')
         warning.setWordWrap(True)
         layout.addWidget(warning)
@@ -139,6 +143,7 @@ class ZonePanel(QWidget):
         self.map_title.setText('Zone centers')
         self.preview.update()
         self.detail.clear()
+        self.deletion.clear()
         for b in (self.delete,self.keep,self.count,self.repair):
             b.setEnabled(False)
         try:
@@ -164,6 +169,7 @@ class ZonePanel(QWidget):
         self.count.setValue(1 if can_delete else 0)
         for b in (self.delete,self.keep,self.count):
             b.setEnabled(can_delete)
+        self.preview_deletion()
         rows=sorted([*z.by_number,*z.missing])
         self.table.setRowCount(len(rows))
         for row,i in enumerate(rows):
@@ -224,6 +230,16 @@ class ZonePanel(QWidget):
                 self.detail.setText(f'Repair places {PREFIX}{i} near {PREFIX}{nearest}. Review terrain in DCS.')
         self.preview.update()
 
+    def preview_deletion(self):
+        self.deletion.clear()
+        if not self.count.isEnabled() or not self.count.value():
+            return
+        numbers = sorted(self.zones.by_number)[-self.count.value():]
+        names = [f'{PREFIX}{i}' for i in numbers]
+        preview = ', '.join(names) if len(names)<=3 else f'{names[0]} … {names[-1]} ({len(names)} zones)'
+        self.deletion.setText('Will delete ' + preview)
+        self.deletion.setToolTip(', '.join(names))
+
     def confirm(self,count):
         try:
             plan=self.zones.plan(count)
@@ -234,7 +250,7 @@ class ZonePanel(QWidget):
             advice=('Check the new locations in DCS before flying.' if count is None else
                     'Check custom trigger references and saved progress before flying.')
             box=QMessageBox(QMessageBox.Warning,'Confirm map edit',info,parent=self)
-            box.setInformativeText(f'{detail}\n\nThis map edit cannot be undone. {advice}\n\nA backup MIZ will be saved in\n{self.folder}')
+            box.setInformativeText(f'{detail}\n\nYou can’t undo this ground zone change here. {advice}\n\nA backup MIZ will be saved in\n{self.folder}')
             box.setDetailedText('\n'.join(lines))
             proceed=box.addButton('Back up and '+action.lower(),QMessageBox.AcceptRole)
             cancel=box.addButton(QMessageBox.Cancel)

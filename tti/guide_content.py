@@ -51,7 +51,7 @@ def chapters(model):
           r'%USERPROFILE%\Saved Games\DCS\Missions'
           '\n\nCopy the .miz here. If you use another DCS profile, such as DCS.openbeta, use its Missions folder instead.'),
          ('3   Optional • Customize a copy',
-          'Choose Open MIZ in the lower right of the welcome screen or Open mission in the sidebar. Select your .miz. Check compatibility and keep a slot you can fly in Player Aircraft. For a self-contained copy, leave Load mission settings from Saved Games off. Choose Export MIZ and save a new name such as TTI-Dawn.miz in the same Missions folder. Skip Export Saved Games unless you want external Lua settings.'),
+          'Choose Open MIZ in the lower right of the welcome screen or Open mission in the sidebar. Select your .miz. Check compatibility and keep a slot you can fly in Player Aircraft. For a self-contained copy, leave Use external Lua settings in DCS off. Choose Export new MIZ and save a new name such as TTI-Dawn.miz in the same Missions folder. Skip Export Lua to Saved Games unless you want external Lua settings.'),
          ('4   Open Mission in DCS World',
           'Start DCS and choose Mission on the main menu. You can skip the Mission Editor for a normal flight.'),
          ('5   Choose your file',
@@ -71,7 +71,7 @@ def chapters(model):
          ('Set the era, then pick a workspace',
           'Current mission era changes which era the mission uses. A pool’s era dropdown only changes which list you are editing. Pick Player Aircraft to choose slots or Weather & Time to change the conditions.'),
          ('Review and save',
-          'Return to Mission Overview, check Changes and run Validate mission. Export MIZ makes a playable copy. Enter an export label and choose date and time, export number, random ID or label only. The filename remains editable. Export Saved Games is for pilots who want shared external Lua settings. See Export & persistence for both workflows.'),
+          'Return to Mission Overview, check Changes and run Validate mission. Export new MIZ makes a playable copy. Enter an export label and choose date and time, export number, random ID or label only. The filename remains editable. Export Lua to Saved Games is for pilots who want shared external Lua settings. See Export & persistence for both workflows.'),
          ('Find help as you edit',
           'Search these guides by feature or setting. Select a screenshot for a larger view. With a mission loaded, Open workspace takes you to the controls described here.')), 0, 'start')
     yield START, Topic('Photos, community & support',
@@ -91,23 +91,23 @@ def chapters(model):
         'Use this as your checklist before flying. The summary reflects the mission you opened and the edits you have made in this session.',
         (('Review the setup', 'Check the active era and playable slots. Validate mission checks for problems such as unavailable templates and conflicting settings.'),
          ('Compare your edits', 'Settings Recap summarizes the configuration. Changes narrows the list to edits. Expand a group, double-click a linked setting to jump to it, or copy the report to share your setup.'),
-         ('Reuse a setup', 'Save preset writes a JSON file. Load preset applies matching settings, rosters, slot choices and other supported edits to a compatible mission. Keep an exported MIZ for AI payloads and map zone changes, which presets omit.'),
-         ('Start over', 'Reset all edits restores the loaded mission. Unload mission closes it and returns to the welcome screen. If you made changes, Cancel keeps the session open. Discard clears the session and leaves your files on disk.')), 0, 'overview')
+         ('Reuse a setup', 'Save settings preset writes a JSON file. Load preset applies matching settings, rosters, slot choices and other supported edits to a compatible mission. For aircraft options, select a slot and use Aircraft options → Save aircraft profile. Use Export new MIZ for AI payloads, map edits and kneeboard choices.'),
+         ('Start over', 'Reset all edits restores the loaded mission. Unload mission closes it and returns to the welcome screen. When you open another mission, unload or quit with pending edits, choose Export new MIZ to keep them, Discard changes to continue, or Cancel to stay.')), 0, 'overview')
     yield FLY, Topic('Mission map',
-        'Start in the Configurator. Open General Mission Settings → Mission map, select a layer and point, then choose Apply position after each move. Use Export MIZ to save a copy. Use the DCS Mission Editor if you prefer it or need a tool the Configurator does not offer.',
-        (('Before you move', 'The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. Review Ground Mission Zones Settings → Distance bands and nearby enemy spawns.'),
+        'Start in the Configurator. Open General Mission Settings → Mission map, select a layer and point, then choose Apply position after each move. Use Export new MIZ to save a copy. Use the DCS Mission Editor if you prefer it or need a tool the Configurator does not offer.',
+        (('Before you move', 'The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. Review Ground Mission Zones → Distance bands and nearby enemy spawns.'),
          ('Move a point', 'Pick a layer and a point. Click the map, drag the orange target, or enter X and Y in metres. Scroll to zoom and drag the background to pan. Apply each point. Undo steps back through map changes. Only CPS points show the dashed line home. Solid lines follow the route while you drag. The orange dashed line connects the bombing task to its target.'),
          ('Move a base', 'The main Blue reference snaps to Blue airfields. Moving the helo reference preserves the offset of the first no-pad FARP. Select the FARP separately to fine-tune it. Player slots stay put.'),
-         ('Park the ATIS relay', 'On a Dynamic ATIS mission, select mainBlueAirbase and a Blue field. Auto prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. Apply position and Undo affect the base and relay together. If no stand is free, free one or choose another field. Export MIZ, then check clearance and radio reception in DCS. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.'),
+         ('Park the ATIS relay', 'On a Dynamic ATIS mission, select mainBlueAirbase and a Blue field. Auto prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. Apply position and Undo affect the base and relay together. If no stand is free, free one or choose another field. Export new MIZ, then check clearance and radio reception in DCS. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.'),
          ('Move aircraft to airbase', 'Select a player slot in Player Aircraft and choose Move to airbase. Click a plane icon or choose a Blue or neutral airfield from the list. The selected icon turns gold. Pick a free stand. Red rings mark Enemy Air Spawn points and cannot select an airfield. Check enemy spawns and the distance to the main Blue base. Confirm ground clearance in DCS.'),
          ('Move support flights and ships', 'Use the AWACS or Tankers layer to move either end of a track. Tankers shows all tracks, ground mission zones (cyan dots), enemy CAP spawns (red rings) and Main Blue (gold diamond). Tanker aircraft types edits only dedicated support spawns. Hannover supports carriers. Ramstein excludes them. A ship start moves its escorts and linked deck aircraft. Verify the route in DCS before flying.')),3,'','Mission map')
     yield FLY, Topic('Player Aircraft',
         'Choose which aircraft players can fly and how each slot starts. Slots on a carrier and on land can have separate settings.',
         (('Find a type', 'Combine Fighter, Attacker, Transport, Helicopter and WWII checkboxes to show any mix. All types clears this filter. Click Type once to sort A–Z, twice for Z–A and a third time for mission order.'),
-         ('Choose playable slots', 'Use Available to enable or disable a slot. Filtering changes Select All and Select None to Enable visible and Disable visible. Hidden rows keep their current state. Leave at least one playable slot. Select a row for its photo and details.'),
+         ('Choose playable slots', 'Use Available to enable or disable a slot. Enable visible slots and Disable visible slots affect only editable rows shown by the current filters. Hidden rows keep their current state. Leave at least one playable slot. Select a row for its photo and details.'),
          ('Move to airbase', 'Select a single-aircraft land slot and choose Move to airbase. Click a plane icon and choose a compatible free stand. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were.'),
          ('Add more slots of the same type', 'For two F-16 slots, create two separate groups in the DCS Mission Editor with one Client aircraft in each. Give each group its own name and parking spot. Reopen the MIZ in the Configurator to adjust each slot independently. If you use channel linking, link up during play.'),
-         ('Start cold or hot', 'Cold starts with engines off. Hot starts ready to go. The original ground, ramp or carrier location stays the same. The visible buttons apply the choice to the filtered list. Original restores the mission’s start state.'),
+         ('Start cold or hot', 'Cold starts with engines off. Hot starts ready to go. The original ground, ramp or carrier location stays the same. These buttons affect visible slots. Restore original returns their start types to the mission defaults.'),
          ('My modules', 'Use Find DCS, choose a folder or read autoupdate.cfg. Installed modules may be trials. Review the aircraft you fly and save your list. My aircraft only filters the view. Enable only checked aircraft updates the mission after confirmation.'),
          ('Aircraft options', 'Select a single-aircraft slot and open Aircraft options. Edit available module properties, payload, radios, callsign and livery. Use Save aircraft profile for all values or just your edits. In another MIZ, select the same aircraft type, open Aircraft options and choose Load aircraft profile. Review the checked differences, then apply and export the MIZ. Callsigns, tail numbers and datalink IDs may need to stay unique. Ordinary mission presets omit aircraft options. Verify numeric module codes, station limits and radio frequencies in DCS.'),
          ('How eras work', 'TTI era labels approximate the aircraft offered in DCS. Cold War focuses mainly on the early period, although the historical Cold War continued into the 1990s. Use these labels as a guide when choosing slots.')), 2, 'players')
@@ -124,7 +124,7 @@ def chapters(model):
          ('Edit aircraft spawn pools', 'Choose an era and pool, then move aircraft between the available and included lists. Check the coalition and keep eligible entries for each enabled role. CAP here refers to combat air patrol.')), 4, 'air')
     yield FLY, Topic('Air-to-Ground Missions',
         'Set the objectives, timing and ground units you want to encounter. Use the section menu to switch between mission systems.',
-        (('Choose missions', 'Use Automatic starts to set timing. Mission Sequence mode and its limits are hidden. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Zones Settings workspace to choose how far you want to fly.'),
+        (('Choose missions', 'Use Automatic starts to set timing. Mission Sequence mode and its limits are hidden. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Zones workspace to choose how far you want to fly.'),
          ('Set up Troops in Contact', 'Choose Troops in Contact for the enable switch and automatic start timing. The F10 menu can remain available for manual requests when automatic starts are off. Check whether the reference is the player, a point or a named zone such as TroopsInContactZone-1.'),
          ('Choose ground forces', 'Set convoy behavior and rosters separately from reinforcement settings. In Ground unit spawn pools pick an era and role before moving units. Open Home Airfield Defenses to change the anti-air units at your starting base.')), 5, 'ground')
     yield FLY, Topic('Home Airfield Defenses',
@@ -132,30 +132,30 @@ def chapters(model):
         (('Enable a position', 'Each switch controls one group across all eras. Turn it on to allow assignments. Both groups can be active at once.'),
          ('Choose a group', 'Choose the era to edit. Filter the Blue defense pool by AAA, SAM or EWR, or search for a unit, country or template ID. Select a row and click Assign to 1 or Assign to 2. The ID below the table is the group TTI will use. Browsing eras leaves the mission era unchanged.'),
          ('Review assignments', 'Restore returns one unit to its imported value for this era. Settings table shows both positions across all four eras, including the original dropdowns. Reset section restores every assignment and switch.'),
-         ('Save the settings', 'Export MIZ saves your choices in Mission Settings.lua. If the mission loads settings from Saved Games, export the settings there too.')), 5, 'defenses', 'Home Airfield Defenses')
-    yield FLY, Topic('Ground Mission Zones Settings',
-        'Distance Bands opens first. Set how far TTI looks for ground missions or open Zone Validator & Editor to check and repair the numbered zones. All bands shows the five ranges together. Where two rings overlap, the same zone can fall within either range.',
+         ('Save the settings', 'Export new MIZ saves your choices in Mission Settings.lua. If the mission loads settings from Saved Games, export the settings there too.')), 5, 'defenses', 'Home Airfield Defenses')
+    yield FLY, Topic('Ground Mission Zones',
+        'Distance Bands opens first. Set how far TTI looks for ground missions or open Check and manage zones to check and repair the numbered zones. All bands shows the five ranges together. Where two rings overlap, the same zone can fall within either range.',
         (('Focus on one mission type', 'Click Focus beside A2G Easy (green), A2G Hard (orange), A2G Helo (purple), A2G Infantry Assault (yellow) or A2G SEAD (light brown). You can also choose one in the All bands menu. The map fits that range. Choose All bands to compare them again. These view controls never change mission settings.'),
          ('Read the green dots', 'Zones in Range counts zone centers within the limits. Green dots mark zone centers inside the selected band, including both limits. Gray dots fall outside. Select a zone in the nearest-first list to mark it on the map, or click a dot to find its entry. Hover for distance in nautical miles. Use Fit zones to see the whole area.'),
-         ('Explore the map', 'Drag the map to pan. Use the mouse wheel to zoom around the pointer. Double-click or choose Reset view to return to the selected framing. These controls also work on the full map and in Zone Validator & Editor. They leave the zone coordinates unchanged.'),
+         ('Explore the map', 'Drag the map to pan. Use the mouse wheel to zoom around the pointer. Double-click or choose Reset view to return to the selected framing. These controls also work on the full map and in Check and manage zones. They leave the zone coordinates unchanged.'),
          ('Change the range', 'Drag the minimum or maximum handle, move the whole colored bar, or enter a precise distance. Select Ignore distance band limits to allow random selection from any eligible zone. The ring and green highlights disappear. Clear the checkbox to reuse your saved limits. Reset restores one band. Reset section restores all bands and reference settings.'),
          ('Choose starting references', 'Easy, Hard and SEAD share the main airbase. A2G Helo and A2G Infantry Assault share the helicopter start. Each can follow one carrier. Carrier update sets the interval in seconds. These controls use the same values as Carrier Settings. Moving references require carrier operations in the mission.'),
          ('Check the preview', 'The map uses starting coordinates. Carriers move in flight. Green dots include zones that may already be active or completed. When no unused zone qualifies, the TEST v5 script can fall back to another unused zone.'),
-         ('Compare or export', 'Open full map starts with your current selection. Check multiple ranges to compare them or leave one checked for green dots. Settings table exposes individual Lua settings. Export MIZ or Export Saved Games saves the ranges, limit switches and starting references.')), 13, 'bands')
-    yield FLY, Topic('Zone Validator & Editor',
-        'Open Ground Mission Zones Settings and select Zone Validator & Editor. Use the Distance Bands tab to review how your edits affect each range. Changes affect map elements and cannot be undone individually. Keep the backup and export to a new MIZ.',
+         ('Compare or export', 'Open full map starts with your current selection. Check multiple ranges to compare them or leave one checked for green dots. Settings table exposes individual Lua settings. Export new MIZ or Export Lua to Saved Games saves the ranges, limit switches and starting references.')), 13, 'bands')
+    yield FLY, Topic('Check and manage zones',
+        'Open Ground Mission Zones and select Check and manage zones. Use the Distance Bands tab to review how your edits affect each range. Changes affect map elements and cannot be undone individually. Keep the backup and export to a new MIZ.',
         (('Check the sequence', 'Run Verify numbering. MissionZone-1 through the last number must be consecutive. For example, MissionZone-64 followed by MissionZone-66 leaves a gap at 65.'),
          ('Repair or trim', 'Add missing zones places each new zone near a close numbered neighbor. Delete zones removes the highest numbers first. For a rebuild, keep MissionZone-1 with Delete all except MissionZone-1. Check the backup location before confirming.'),
-         ('Place numbered zones in the DCS Mission Editor', 'Open the exported copy and move, resize or reshape zones to suit the terrain. Copy and paste MissionZone-1 to create more. Confirm the new names, avoid unsuitable terrain and verify the saved copy again here.')), 13, 'zones', 'Zone Validator & Editor')
+         ('Place numbered zones in the DCS Mission Editor', 'Open the exported copy and move, resize or reshape zones to suit the terrain. Copy and paste MissionZone-1 to create more. Confirm the new names, avoid unsuitable terrain and verify the saved copy again here.')), 13, 'zones', 'Check and manage zones')
     yield FLY, Topic('Random Air Traffic',
         'RAT adds background flights. Use it to make the airspace busier or free up performance for the missions you fly.',
         (('Control activity', 'Start in Traffic settings to adjust the traffic that runs in your mission. Try fewer active flights if the mission slows down.'),
          ('Choose the aircraft', 'Open Traffic spawn pools, choose the coalition and era, then check the pool name. Add aircraft to the included list or remove entries. Carrier pools are shared across eras and appear under Blue.')), 6, 'traffic', 'Traffic spawn pools')
     yield FLY, Topic('Carrier Settings',
         'Configure carrier operations, recovery support and AIRBOSS behavior for the ships your mission includes.',
-        (('Choose your ship', 'Search for the carrier or service you use. Check the recovery case, tanker and support settings for that ship. Confirm the corresponding service is enabled. The moving reference switches are also available in Ground Mission Zones Settings.'),
+        (('Choose your ship', 'Search for the carrier or service you use. Check the recovery case, tanker and support settings for that ship. Confirm the corresponding service is enabled. The moving reference switches are also available in Ground Mission Zones.'),
          ('Review wind over deck', 'Open Wind over deck to review the installed controller and its wind target. Automatic turns can depend on nearby players and the carrier’s current state. If the controller is unavailable, use a mission with a compatible AIRBOSS script.'),
-         ('Save the route behavior', 'Check surface winds under Weather & Time. Export MIZ to carry changes to the embedded wind controller into DCS.')), 7, 'carrier')
+         ('Save the route behavior', 'Check surface winds under Weather & Time. Export new MIZ to carry changes to the embedded wind controller into DCS.')), 7, 'carrier')
     yield FLY, Topic('CTLD & CSAR',
         'CTLD handles transport and logistics. CSAR covers combat search and rescue.',
         (('Plan a transport flight', 'Review Logistics settings for troop transport, cargo and sling loading. Compare pickup and delivery requirements with the helicopter you intend to fly.'),
@@ -167,12 +167,12 @@ def chapters(model):
         'Edit Blue and Red AI templates. Player aircraft payloads stay unchanged.',
         (('Find the template', 'Filter by side, aircraft or role. Select the group you want and check the unit. Review fuel, gun ammunition and countermeasures alongside its pylons.'),
          ('Choose a store', 'Search the compatible choices for a station or choose Empty to clear it. For a custom store, copy the exact ID from the CLSID reference and choose manual entry. Keep the braces and capitalization. Manual IDs can be incompatible with a pylon.'),
-         ('Review the result', 'Copy a compatible loadout or restore defaults if needed. Export MIZ and check custom stores in the DCS Mission Editor before flying.')), 9, 'loadouts')
+         ('Review the result', 'Copy a compatible loadout or restore defaults if needed. Export new MIZ and check custom stores in the DCS Mission Editor before flying.')), 9, 'loadouts')
     yield FLY, Topic('Aircraft Liveries',
         'Change Blue or Red AI paint schemes. TTI uses CJTF, so country labels are for reference and do not limit the choices.',
         (('Select a livery', 'Pick the side and aircraft, search the list and choose Apply livery. Check which AI entries use the assignment.'),
          ('Find a downloaded skin', r'Open the skin folder under Saved Games\DCS\Liveries\<aircraft>. Look in description.lua for the name value. If there is no name, use the folder containing description.lua. Paste that exact text into the custom livery field.'),
-         ('Check the installation', 'Export MIZ to include the assignment. The skin files must already be installed on the computer running DCS. The external mission settings folder does not include the skin textures.')), 10, 'liveries')
+         ('Check the installation', 'Export new MIZ to include the assignment. The skin files must already be installed on the computer running DCS. The external mission settings folder does not include the skin textures.')), 10, 'liveries')
     yield FLY, Topic('Weather & Time',
         'Choose a cloud preset or bring in an aviation weather report. Set the mission clock separately.',
         (('Start from a preset', 'Choose a cloud layer and check its base altitude. Adjust mission time for the light you want. Restore weather & time returns to the imported conditions.'),
@@ -194,29 +194,29 @@ def chapters(model):
         yield 'TTI SP Mission – Features Guide', Topic(
             'Kneeboard Workshop' if chapter.page == 15 else chapter.title,
             chapter.lead, chapter.steps, chapter.page,
-            section={'Move mission zones':'Zone Validator & Editor', 'Air defense zones':'Home Airfield Defenses'}.get(chapter.title,''),
+            section={'Move mission zones':'Check and manage zones', 'Air defense zones':'Home Airfield Defenses'}.get(chapter.title,''),
             step_shots=((1, chapter.image, chapter.caption),))
-    yield SAVE, Topic('Export MIZ',
+    yield SAVE, Topic('Export new MIZ',
         'Choose this for a self-contained mission you can fly or share. The original .miz stays intact.',
-        (('Use embedded settings', 'Open Mission Overview and clear Load mission settings from Saved Games. This keeps the edited Lua settings inside the MIZ. Leave completed-zone persistence off if you want to fly with standard DCS file restrictions.'),
+        (('Use embedded settings', 'Open Mission Overview and clear Use external Lua settings in DCS. This keeps the edited Lua settings inside the MIZ. Leave completed-zone persistence off if you want to fly with standard DCS file restrictions.'),
          ('Check the result', 'Review Changes, run Validate mission and resolve errors. Verify that you have a playable slot and that the expected era is active.'),
-         ('Write a new copy', 'Click Export MIZ and give the copy a new filename. Open that copy in DCS. For a final check, reopen it in the configurator and compare the recap with your original choices.'),
+         ('Write a new copy', 'Click Export new MIZ and give the copy a new filename. Open that copy in DCS. For a final check, reopen it in the configurator and compare the recap with your original choices.'),
          ('When to export again', 'Use a new MIZ after changing player slots or starts, AI payloads, liveries, zones, wind control, weather, time or standard DCS options. External settings alone cannot carry these changes.')), 0, 'overview')
 
     folder = r'%USERPROFILE%\Saved Games\DCS\TTI SP Mission Settings'
     if model is None:
         details = (('Example folder', folder + '\nOpen a mission to see its required path and filenames.'),)
     elif model.source.issue:
-        details = (('External loading unavailable', model.source.issue + '\nUse embedded settings with Export MIZ.'),)
+        details = (('External loading unavailable', model.source.issue + '\nUse embedded settings with Export new MIZ.'),)
     else:
         details = (('Required folder for this mission', model.source.directory +
                     ('\nThis loader specifies a manual directory. Use that path exactly.' if model.source.manual else '')),
                    (f'Required files  •  {len(model.scripts)}', '\n'.join(sorted(model.scripts))))
     yield SAVE, Topic('Saved Games',
         'Use external Lua files to tune TTI settings between flights. All missions reading the same folder share its settings. Opening a MIZ here reads its embedded configuration, so keep a backup of any external edits.',
-        (('1   Prepare the loader', 'Read DCS file access first. In Mission Overview, select Load mission settings from Saved Games and review the required folder. With the default loader use your active profile, such as DCS or DCS.openbeta.'),
+        (('1   Prepare the loader', 'Read DCS file access first. In Mission Overview, select Use external Lua settings in DCS and review the required folder. With the default loader use your active profile, such as DCS or DCS.openbeta.'),
          *details,
-         ('2   Export the Lua files', r'Choose Export Saved Games. Select the parent profile folder, for example %USERPROFILE%\Saved Games\DCS. The app creates the settings folder. Back up and move any existing settings folder first. You can also export to an empty staging directory and copy the entire settings folder into place.'),
+         ('2   Export the Lua files', r'Choose Export Lua to Saved Games. Select the parent profile folder, for example %USERPROFILE%\Saved Games\DCS. The app creates the settings folder. Back up and move any existing settings folder first. You can also export to an empty staging directory and copy the entire settings folder into place.'),
          ('3   Fly the companion MIZ', 'Save the companion mission when prompted. Fly that copy so DCS reads the external files. Keep every listed Lua file directly in the required folder. Missing files or an extra nested folder can prevent initialization.'),
          ('4   Switch back', 'To stop using external settings, clear the checkbox and export a new MIZ. Saving completed mission zones is a separate option.')), 0, 'saved')
     yield SAVE, Topic('DCS file access',
@@ -232,15 +232,15 @@ def chapters(model):
          ('Troubleshoot or restart', r'Look for TTI SP PERSIST in Logs\dcs.log if the file is missing. Check folder permissions. To reset progress, close DCS and move the save file to a backup location. Do this before reusing zone numbers for a different layout.')), 3, 'general')
     yield 'Optional setup', Topic('Choosing an export',
         'For a first flight, use embedded settings and a new MIZ. You can change the setup later without replacing your original download.',
-        (('A self-contained flight', 'Clear Load mission settings from Saved Games. Turn off Save completed mission zones between sessions if you use standard DCS file protections. Choose Export MIZ and give the copy a unique name. This path needs no system changes.'),
-         ('A shared settings folder', 'Use Export Saved Games when you want several compatible missions to read one set of Lua options. Prepare DCS file access first. Enable the external loader and export a companion MIZ for each map.'),
+        (('A self-contained flight', 'Clear Use external Lua settings in DCS. Turn off Save completed mission zones between sessions if you use standard DCS file protections. Choose Export new MIZ and give the copy a unique name. This path needs no system changes.'),
+         ('A shared settings folder', 'Use Export Lua to Saved Games when you want several compatible missions to read one set of Lua options. Prepare DCS file access first. Enable the external loader and export a companion MIZ for each map.'),
          ('A persistent campaign', 'The persistence switch saves completed ground-zone numbers. It works with either source of settings. It needs additional file access. Back up progress before reorganizing a map.'),
-         ('A new kneeboard only', 'Open the original, leave Mission settings selected in Kneeboard Workshop and click Export MIZ. Choose a new name. The two images refresh even if the edit count is zero.')), 0,'overview')
+         ('A new kneeboard only', 'Open the original, leave Mission settings selected in Kneeboard Workshop and click Export new MIZ. Choose a new name. The two images refresh even if the edit count is zero.')), 0,'overview')
     yield 'Optional setup', Topic('Custom unit pools',
         'A roster lists the templates TTI may spawn. Editing a display name or photo in a data pack has no effect on what DCS spawns.',
         (('Start with one pool', 'In Air-to-Ground Missions choose Ground unit spawn pools. Pick the mission era and pool, then check its side. For a flight, use Air-to-Air Missions → Aircraft spawn pools. The era browser can differ from Current Mission Era.'),
          ('Choose a compatible template', 'Select a candidate and compare the role, side, template ID and DCS unit type. Move it into the roster. Leave at least one working choice in every active pool. Keep a record of the original lineup.'),
-         ('Test a specific unit', 'In a temporary copy, narrow a compatible pool to one entry if the mission permits. Export MIZ, launch it and request that mission type. Confirm the spawned group, then restore the full roster in your working copy.'),
+         ('Test a specific unit', 'In a temporary copy, narrow a compatible pool to one entry if the mission permits. Export new MIZ, launch it and request that mission type. Confirm the spawned group, then restore the full roster in your working copy.'),
          ('If a unit is missing', 'Check the coalition, era, domain and role of the pool. Check the database in the loaded MIZ. A mod installed on your computer does not automatically create a TTI template. See Custom templates.')),5,'ground','Ground unit spawn pools')
     yield 'Optional setup', Topic('Custom templates',
         'For mission authors only. Work in a copy and install the required mod or asset pack in DCS first. The configurator selects existing templates. It cannot install a mod or author a new group.',
@@ -252,7 +252,7 @@ def chapters(model):
         'Bullseye is a shared reference point for Blue. Moving it changes the origin for Blue bullseye calls. It leaves the home field, distance bands, Red bullseye and aircraft starts in place.',
         (('Place the target on the map', 'Open General Mission Settings → Blue bullseye. Click the map to place the orange target or drag it to adjust. Drag the background to pan, scroll to zoom and use Reset view to fit the start, zones and target.'),
          ('Check the range and coordinates', 'The yellow diamond marks the start. Distance in nautical miles and coordinates update as you drag. For precise placement, select the start, an airfield or a mission zone, or enter DCS X (north) and Y (east) in metres. The point stays fixed if a carrier moves.'),
-         ('Apply and verify', 'Choose Apply position before leaving the section. Review Mission Overview → Changes and the second kneeboard page. Choose Restore original to cancel. Export MIZ and check the Blue point in the DCS Mission Editor.'),
+         ('Apply and verify', 'Choose Apply position before leaving the section. Review Mission Overview → Changes and the second kneeboard page. Choose Restore original to cancel. Export new MIZ and check the Blue point in the DCS Mission Editor.'),
          ('Keep map edits local', 'Presets and the external Lua folder omit bullseye edits. If the control is unavailable, check the Blue coalition point in the editor. The configurator only modifies an existing unambiguous position.')),3,'bullseye','Blue bullseye')
     yield 'Optional setup', Topic('Weather & navigation',
         'Open Kneeboard Workshop and choose 2 Weather & navigation. Select Enlarge for a closer look. This snapshot uses the edited mission weather and starting references.',

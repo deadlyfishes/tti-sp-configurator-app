@@ -18,6 +18,7 @@ class SortTest(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        cls.w.model = None
         cls.w.close()
 
     def click(self, column):

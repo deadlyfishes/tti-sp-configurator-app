@@ -115,6 +115,7 @@ class Operations(unittest.TestCase):
         d.side.setCurrentText('Red')
         self.assertEqual(d.key,RED)
         d.close()
+        w.model = None
         w.close()
 
     def test_supplied_livery_script(self):

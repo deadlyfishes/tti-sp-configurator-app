@@ -271,7 +271,7 @@ class Guide(QWidget):
     def open_page(self, topic):
         self.owner.nav.setCurrentRow(topic.page)
         if topic.page==13:
-            self.owner.zone_tabs.setCurrentIndex(int(topic.section=='Zone Validator & Editor'))
+            self.owner.zone_tabs.setCurrentIndex(int(topic.section=='Check and manage zones'))
             if not topic.section:
                 self.owner.band_table.setChecked(False)
         elif topic.section:

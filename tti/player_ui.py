@@ -73,6 +73,10 @@ class PlayerOptions(QDialog):
         for title,action in [('Load aircraft profile…',self.load_profile),('Save aircraft profile…',self.save_profile)]:
             button=QPushButton(title)
             button.clicked.connect(action)
+            tip = ('Save options for this aircraft type to reuse in another mission. Slot availability, location and start type stay separate.'
+                   if action == self.save_profile else 'Preview options from a matching aircraft profile before applying them to this slot.')
+            button.setToolTip(tip)
+            button.setAccessibleDescription(tip)
             profiles.addWidget(button)
         self.only_edits=QCheckBox('Save only edited values')
         profiles.addWidget(self.only_edits)

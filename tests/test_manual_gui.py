@@ -41,4 +41,6 @@ class ManualGuiTest(unittest.TestCase):
                     p.change_station(c,k,i,1)
                 self.assertEqual(stations(p.model.current(k))[i],'TEST_CustomStore')
                 self.assertIn('Unverified',p.table.cellWidget(0,1).currentText())
-        finally:w.close()
+        finally:
+            w.model = None
+            w.close()

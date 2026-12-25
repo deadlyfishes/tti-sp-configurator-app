@@ -3,34 +3,34 @@
   "settings": {
     "Carrier and Airboss Settings.lua::cv_cvn_enable": {
       "name": "Enable aircraft carrier (CVN)",
-      "description": "Turn aircraft carrier (cvn) on or off for this mission."
+      "description": "Turn aircraft carrier (CVN) on or off for this mission."
     },
     "Carrier and Airboss Settings.lua::cv_lha_enable": {
       "name": "Enable amphibious assault ship (LHA)",
-      "description": "Turn amphibious assault ship (lha) on or off for this mission."
+      "description": "Turn amphibious assault ship (LHA) on or off for this mission."
     },
     "Carrier and Airboss Settings.lua::cv_kuz_enable": {
       "name": "Enable Admiral Kuznetsov",
-      "description": "Turn admiral kuznetsov on or off for this mission."
+      "description": "Turn Admiral Kuznetsov on or off for this mission."
     },
     "Carrier and Airboss Settings.lua::cv_essex_enable": {
       "name": "Enable Essex-class carrier",
-      "description": "Turn essex-class carrier on or off for this mission."
+      "description": "Turn Essex-class carrier on or off for this mission."
     },
     "Carrier and Airboss Settings.lua::spawn_cvn_carrier_on_cvn_player_spawn": {
-      "name": "Spawn CVN carrier on CVN player spawn",
+      "name": "Delay CVN spawn until a player enters a compatible aircraft",
       "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
     },
     "Carrier and Airboss Settings.lua::spawn_kuz_carrier_on_kuz_player_spawn": {
-      "name": "Spawn kuz carrier on kuz player spawn",
+      "name": "Delay Kuznetsov spawn until a player enters a compatible aircraft",
       "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
     },
     "Carrier and Airboss Settings.lua::spawn_lha_carrier_on_lha_player_spawn": {
-      "name": "Spawn LHA carrier on LHA player spawn",
+      "name": "Delay LHA spawn until a player enters a compatible aircraft",
       "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
     },
     "Carrier and Airboss Settings.lua::spawn_essex_carrier_on_essex_player_spawn": {
-      "name": "Spawn essex carrier on essex player spawn",
+      "name": "Delay Essex spawn until a player enters a compatible aircraft",
       "description": "Delay spawning this carrier until a player occupies a compatible fixed-wing aircraft, provided the carrier is enabled."
     },
     "Carrier and Airboss Settings.lua::carrier_groups_hold_fire": {
@@ -95,18 +95,18 @@
     },
     "CTLD and CSAR Settings.lua::ctld_enableSmokeLoadingAreas": {
       "name": "CTLD Enable Smoke at Loading Areas",
-      "description": "Enable smoke at loading areas where loading areas are."
+      "description": "Mark loading areas with smoke."
     },
     "CTLD and CSAR Settings.lua::ctld_pickupZonesSmokeColor": {
       "name": "CTLD Pickup Zones Load Color",
       "description": "Select the smoke color used to identify this location."
     },
     "CTLD and CSAR Settings.lua::ctld_crateDistance": {
-      "name": "CTLD Crate Distance",
+      "name": "Crate search radius (m)",
       "description": "Distance used by CTLD for listing and loading nearby crates."
     },
     "CTLD and CSAR Settings.lua::ctld_packDistance": {
-      "name": "CTLD Pack Distance",
+      "name": "Packing radius (m)",
       "description": "Distance used by CTLD for packing nearby equipment."
     },
     "CTLD and CSAR Settings.lua::minLoadHoverHeight": {
@@ -119,11 +119,11 @@
     },
     "CTLD and CSAR Settings.lua::ctld_buildTime": {
       "name": "CTLD Unit Build Time",
-      "description": "Build time of ctld units in SECONDS."
+      "description": "Build time of CTLD units in SECONDS."
     },
     "CTLD and CSAR Settings.lua::ctld_repairTime": {
       "name": "CTLD Repair Time",
-      "description": "Repair time of ctld units in SECONDS."
+      "description": "Repair time of CTLD units in SECONDS."
     },
     "CTLD and CSAR Settings.lua::disableBuildInLoadZones": {
       "name": "Disable build in load zones",
@@ -135,11 +135,11 @@
     },
     "CTLD and CSAR Settings.lua::ctld_loadCrates": {
       "name": "CTLD Enable Load Crates",
-      "description": "Turn ctld enable load crates on or off for this mission."
+      "description": "Turn CTLD enable load crates on or off for this mission."
     },
     "CTLD and CSAR Settings.lua::ctld_loadTroops": {
       "name": "CTLD Enable Load Troops",
-      "description": "Turn ctld enable load troops on or off for this mission."
+      "description": "Turn CTLD enable load troops on or off for this mission."
     },
     "CTLD and CSAR Settings.lua::ctld_crateLoadLimit": {
       "name": "CTLD Crate Load Limit",
@@ -219,7 +219,7 @@
     },
     "CTLD and CSAR Settings.lua::allow_csar_mapMarkers": {
       "name": "Allow CSAR Map Markers",
-      "description": "Turn allow csar map markers on or off for this mission."
+      "description": "Turn allow CSAR map markers on or off for this mission."
     },
     "CTLD and CSAR Settings.lua::spawnEnemiesAround_DownedPilot": {
       "name": "Spawn enemies around downed pilot",
@@ -263,7 +263,7 @@
     },
     "Mission Settings.lua::a2g_sead_autostart": {
       "name": "Air-to-ground SEAD automatic start",
-      "description": "Automatically start air-to-ground sead without requesting it manually in the F10 menu."
+      "description": "Automatically start air-to-ground SEAD without requesting it manually in the F10 menu."
     },
     "Mission Settings.lua::a2g_helo_autostart": {
       "name": "Air-to-ground helicopter automatic start",
@@ -439,7 +439,7 @@
     },
     "Mission Settings.lua::enable_sead_jtac_drones": {
       "name": "Enable SEAD JTAC drones",
-      "description": "Turn sead jtac drones on or off for this mission."
+      "description": "Turn SEAD jtac drones on or off for this mission."
     },
     "Mission Settings.lua::jtac_smoke_targets": {
       "name": "JTAC smoke targets",
@@ -694,16 +694,16 @@
       "description": "Number of kills before a2a hard ace mission spawns."
     },
     "Mission Settings.lua::backup_cap_autospawn_enable": {
-      "name": "Backup cap automatic spawn enable",
-      "description": "Automatically start backup cap without requesting it manually in the F10 menu."
+      "name": "Automatically spawn backup CAP",
+      "description": "Spawn backup CAP without an F10 request."
     },
     "Mission Settings.lua::backup_cap_allow_cv_cvn_spawns": {
-      "name": "Backup cap allow cv CVN spawns",
-      "description": "Allows cap backup from carriers that are spawned on the map allow cap backup spawn on cv cvn."
+      "name": "Backup CAP allow cv CVN spawns",
+      "description": "Allows CAP backup from carriers that are spawned on the map allow CAP backup spawn on cv CVN."
     },
     "Mission Settings.lua::backup_cap_allow_cv_kuz_spawns": {
-      "name": "Backup cap allow cv kuz spawns",
-      "description": "Allows cap backup from carriers that are spawned on the map allow cap backup spawn on cv cvn allow cap backup on spawn on cv kuznetsov."
+      "name": "Backup CAP allow cv kuz spawns",
+      "description": "Allows CAP backup from carriers that are spawned on the map allow CAP backup spawn on cv CVN allow CAP backup on spawn on cv kuznetsov."
     },
     "Mission Settings.lua::backup_respawn_time_min": {
       "name": "Backup respawn time min",
@@ -714,7 +714,7 @@
       "description": "Maximum delay between automatic spawns of this mission type, in seconds. Set both limits equal for a fixed delay."
     },
     "Mission Settings.lua::enable_blue_cap_backup": {
-      "name": "Enable blue cap backup",
+      "name": "Enable blue CAP backup",
       "description": "Enable blue CAP backup reinforcements in spawning menu."
     },
     "Mission Settings.lua::ewr_scriptEnabled": {
@@ -799,7 +799,7 @@
     },
     "Mission Settings.lua::red_veh_battalion_sead": {
       "name": "Red veh battalion SEAD",
-      "description": "Turn red veh battalion sead on or off for this mission."
+      "description": "Turn red veh battalion SEAD on or off for this mission."
     },
     "Mission Settings.lua::red_inf_battalion_enable": {
       "name": "Red Infantry mission battalion enable",
@@ -971,19 +971,19 @@
     },
     "Mission Settings.lua::a2g_sead_misc": {
       "name": "Air-to-ground SEAD misc",
-      "description": "Number of unit types selected for sead ground missions from the miscellaneous vehicle pool."
+      "description": "Number of unit types selected for SEAD ground missions from the miscellaneous vehicle pool."
     },
     "Mission Settings.lua::a2g_sead_aa": {
       "name": "Air-to-ground SEAD Anti-air",
-      "description": "Number of unit types selected for sead ground missions from the anti-aircraft pool."
+      "description": "Number of unit types selected for SEAD ground missions from the anti-aircraft pool."
     },
     "Mission Settings.lua::a2g_sead_sam_easy": {
       "name": "Air-to-ground SEAD SAM easy",
-      "description": "Number of unit types selected for sead ground missions from the easy SAM pool."
+      "description": "Number of unit types selected for SEAD ground missions from the easy SAM pool."
     },
     "Mission Settings.lua::a2g_sead_sam_hard": {
       "name": "Air-to-ground SEAD SAM hard",
-      "description": "Number of unit types selected for sead ground missions from the hard SAM pool."
+      "description": "Number of unit types selected for SEAD ground missions from the hard SAM pool."
     },
     "Mission Settings.lua::a2g_helo_misc": {
       "name": "Air-to-ground helicopter misc",
@@ -1159,7 +1159,7 @@
     },
     "Mission Settings.lua::iads_radio_menu_enable": {
       "name": "Iads radio menu enable",
-      "description": "Enables f10 iads menu when iads script is enabled."
+      "description": "Enables F10 iads menu when iads script is enabled."
     },
     "Mission Settings.lua::allow_debug_menu": {
       "name": "Allow debug menu",
@@ -1186,16 +1186,16 @@
       "description": "Allow players to construct FARPs using map commands: -build farp_large or -build farp_small."
     },
     "RAT Settings.lua::enable_rat_f10_menu": {
-      "name": "Enable Air traffic f10 menu",
-      "description": "Allow RAT F10 Menu for all players."
+      "name": "Show air traffic in the F10 menu",
+      "description": "Let all players access random air traffic controls in the F10 menu."
     },
     "RAT Settings.lua::random_blue_large_civ_air_traffic": {
-      "name": "Random blue large civ air traffic",
-      "description": "Turn random blue large civ air traffic on or off for this mission."
+      "name": "Random Blue civilian traffic (large aircraft)",
+      "description": "Include large civilian aircraft in random Blue traffic."
     },
     "RAT Settings.lua::random_blue_large_mil_air_traffic": {
-      "name": "Random blue large mil air traffic",
-      "description": "Turn random blue large mil air traffic on or off for this mission."
+      "name": "Random Blue military traffic (large aircraft)",
+      "description": "Include large military aircraft in random Blue traffic."
     },
     "RAT Settings.lua::random_blue_fighter_air_traffic": {
       "name": "Random blue fighter air traffic",
@@ -1214,16 +1214,16 @@
       "description": "Set the number of aircraft per AI traffic group."
     },
     "RAT Settings.lua::enable_blue_fighters_player_landing": {
-      "name": "Enable blue fighters player landing",
-      "description": "Turn blue fighters player landing on or off for this mission."
+      "name": "Spawn Blue fighters when a player lands",
+      "description": "Trigger a Blue fighter spawn when a player lands."
     },
     "RAT Settings.lua::rat_blue_fighter_landing_trigger_count": {
-      "name": "Air traffic blue fighter landing trigger count",
-      "description": "How many RAT fighter GROUPS to spawn per landing event."
+      "name": "Blue fighter groups per landing",
+      "description": "Number of fighter groups to spawn each time a player lands."
     },
     "RAT Settings.lua::rat_blue_fighter_trigger_group_size": {
       "name": "Air traffic blue fighter trigger group size",
-      "description": "How many RAT fighter GROUPS to spawn per landing event."
+      "description": "Number of fighter groups to spawn each time a player lands."
     },
     "RAT Settings.lua::blue_large_rat_spawns": {
       "name": "Blue large Air traffic spawns",
@@ -1359,11 +1359,11 @@
     },
     "RAT Settings.lua::enable_random_cvn_rat_plane": {
       "name": "Enable random CVN Air traffic plane",
-      "description": "Turn random cvn air traffic plane on or off for this mission."
+      "description": "Turn random CVN air traffic plane on or off for this mission."
     },
     "RAT Settings.lua::enable_random_lha_rat_helo": {
       "name": "Enable random LHA Air traffic helicopter",
-      "description": "Turn random lha air traffic helicopter on or off for this mission."
+      "description": "Turn random LHA air traffic helicopter on or off for this mission."
     },
     "RAT Settings.lua::su33_ai_traffic_start_on_su33_spawn": {
       "name": "Su33 AI traffic start on su33 spawn",
@@ -1375,19 +1375,19 @@
     },
     "RAT Settings.lua::cvn_ai_traffic_start_on_cvn_spawn": {
       "name": "CVN AI traffic start on CVN spawn",
-      "description": "Turn cvn ai traffic start on cvn spawn on or off for this mission."
+      "description": "Turn CVN ai traffic start on CVN spawn on or off for this mission."
     },
     "RAT Settings.lua::essex_ai_traffic_start_on_essex_spawn": {
       "name": "Essex AI traffic start on essex spawn",
       "description": "Turn essex ai traffic start on essex spawn on or off for this mission."
     },
     "RAT Settings.lua::random_red_air_large_civ_traffic": {
-      "name": "Random red air large civ traffic",
-      "description": "Turn random red air large civ traffic on or off for this mission."
+      "name": "Random Red civilian traffic (large aircraft)",
+      "description": "Include large civilian aircraft in random Red traffic."
     },
     "RAT Settings.lua::random_red_air_large_mil_traffic": {
-      "name": "Random red air large mil traffic",
-      "description": "Turn random red air large mil traffic on or off for this mission."
+      "name": "Random Red military traffic (large aircraft)",
+      "description": "Include large military aircraft in random Red traffic."
     },
     "RAT Settings.lua::random_red_air_fighter_traffic": {
       "name": "Random red air fighter traffic",

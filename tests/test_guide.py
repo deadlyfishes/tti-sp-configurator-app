@@ -76,7 +76,7 @@ class GuideTests(unittest.TestCase):
         panel = guide.scroll.widget()
         body = ' '.join(x.text() for x in panel.findChildren(QLabel))
         for term in (r'%USERPROFILE%\Saved Games\DCS\Missions', 'Extract All',
-                     'Export MIZ', 'My Missions', 'pilot slot', 'Fly Mission'):
+                     'Export new MIZ', 'My Missions', 'pilot slot', 'Fly Mission'):
             self.assertIn(term, body)
         shots = panel.findChildren(Screenshot)
         self.assertEqual(len(shots), 3)
@@ -133,12 +133,18 @@ class GuideTests(unittest.TestCase):
         w.doc.dev.click()
         w.doc.search.setText('Audit')
         self.assertTrue(w.unload_button.isVisible())
-        with patch.object(QMessageBox, 'question', side_effect=[QMessageBox.Cancel, QMessageBox.Discard]) as ask:
-            w.unload_button.click()
-            self.assertIs(w.model, model)
-            self.assertTrue(w.model.start_changes)
-            self.assertEqual(ask.call_args.args[-1], QMessageBox.Cancel)
-            w.unload_button.click()
+        from PySide6.QtCore import QTimer
+        def cancel():
+            box = self.app.activeModalWidget()
+            self.assertEqual(box.defaultButton(), box.button(QMessageBox.Cancel))
+            box.reject()
+        QTimer.singleShot(0, cancel)
+        w.unload_button.click()
+        self.assertIs(w.model, model)
+        self.assertTrue(w.model.start_changes)
+        QTimer.singleShot(0, lambda: next(b for b in self.app.activeModalWidget().buttons()
+                                        if b.text() == 'Discard changes').click())
+        w.unload_button.click()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
         self.assertIsNone(w.model)
         self.assertEqual(w.nav.currentRow(), 0)
@@ -181,4 +187,4 @@ class GuideTests(unittest.TestCase):
         w.nav.setCurrentRow(0)
         buttons = {b.text() for b in w.findChildren(QPushButton)}
         self.assertNotIn('Performance preset', buttons)
-        self.assertTrue({'Validate mission', 'Load preset', 'Save preset'} <= buttons)
+        self.assertTrue({'Validate mission', 'Load preset…', 'Save settings preset…'} <= buttons)

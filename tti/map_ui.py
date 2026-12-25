@@ -342,7 +342,8 @@ class MapEditor(QScrollArea):
         elif name in p.carriers:
             items=[('Ship position' if i==1 else 'Waypoint '+str(i),(name,i)) for i in sorted(p.carriers[name].route)]
         else:
-            items=[(k,k) for k in p.layers[name]]
+            items=[(f'Enemy CAP spawn {k[4:]} ({k})' if name=='Enemy CAP' and k.upper().startswith('CPS-') else k,k)
+                   for k in p.layers[name]]
         fill(self.item,items)
         self.select_item()
 
@@ -567,7 +568,7 @@ class MapEditor(QScrollArea):
             else:
                 p.move(key,self.pending,relay_stand=self.relay_preview)
             self.select_item()
-            self.status.setText('Applied to this mission. Export MIZ saves a new copy. Undo reverses the last map edit.')
+            self.status.setText('Applied to this mission. Export new MIZ saves a new copy. Undo reverses the last map edit.')
         except ValueError as exc:
             QMessageBox.warning(self,'Map edit unavailable',str(exc))
 
