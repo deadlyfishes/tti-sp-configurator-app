@@ -199,6 +199,7 @@ class Window(QMainWindow):
     def build_workspace(self):
         self.model = None
         self.exported_state = None
+        self.last_export = None
         self.rows = []
         self.collapsed = set()
         self.era_index = {}
@@ -299,7 +300,16 @@ class Window(QMainWindow):
         self.unload_button = QPushButton('Unload mission')
         self.unload_button.setToolTip('Close this mission and return to the welcome screen.')
         self.unload_button.clicked.connect(self.unload_mission)
-        hh.insertWidget(hh.count()-1, self.unload_button)
+        mission_tools = QVBoxLayout()
+        mission_tools.setSpacing(4)
+        self.edit_status = QPushButton('Review changes', objectName='photoControl')
+        self.edit_status.clicked.connect(self.review_changes)
+        mission_tools.addWidget(self.edit_status)
+        mission_tools.addWidget(self.unload_button)
+        hh.insertLayout(hh.count()-1, mission_tools)
+        self.status_timer = QTimer(header)
+        self.status_timer.setInterval(450)
+        self.status_timer.timeout.connect(self.sync_edit_status)
         self.header=header; main.addWidget(header)
         shadow(header)
         top=QHBoxLayout(); self.title=label('Mission overview','heading'); self.title.setWordWrap(True); top.addWidget(self.title,1)
@@ -448,8 +458,8 @@ class Window(QMainWindow):
             panel=QWidget(); lay=QVBoxLayout(panel); tools=QHBoxLayout(); lay.addLayout(tools)
             for text,fn in [('Expand all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].expandAll()),('Collapse all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].collapseAll()),('Copy summary',self.copy_recap),('Export text report…',self.export_recap)]:
                 b=QPushButton(text);b.clicked.connect(fn);tools.addWidget(b)
-            tree=QTreeWidget(); tree.setHeaderLabels(['Setting / mission type','Configured value','Details']); tree.setAlternatingRowColors(True); tree.setWordWrap(True);tree.itemDoubleClicked.connect(self.recap_jump);lay.addWidget(tree,1);self.recap_trees.append(tree)
-            detail=QPlainTextEdit();detail.setReadOnly(True);detail.setMaximumHeight(110);detail.setPlaceholderText('Select a setting or roster for details. Double-click an entry to edit.')
+            tree=QTreeWidget(); tree.setHeaderLabels(['Setting / mission type','Configured value','Details']); tree.setAlternatingRowColors(True); tree.setWordWrap(True);tree.itemActivated.connect(self.recap_jump);lay.addWidget(tree,1);self.recap_trees.append(tree)
+            detail=QPlainTextEdit();detail.setReadOnly(True);detail.setMaximumHeight(110);detail.setPlaceholderText('Select a row for details. Press Enter or double-click a linked entry to edit.')
             tree.currentItemChanged.connect(lambda item,old,d=detail:d.setPlainText(item.toolTip(2) or item.text(2) if item else ''))
             lay.addWidget(detail);self.recap_details.append(detail)
             self.overview_tabs.addTab(panel,title)
@@ -623,7 +633,45 @@ class Window(QMainWindow):
         try: return fn()
         except Exception as e: self.error(e)
     def has_pending_edits(self):
-        return self.model is not None and self.model.pending_state() != self.exported_state
+        return self.model is not None and self.model.pending_state(freeze=False) != self.exported_state
+
+    def sync_edit_status(self):
+        if not self.model:
+            return
+        if self.has_pending_edits():
+            title = '● Pending edits'
+            hint = 'Your latest changes have not been exported to a MIZ.'
+        elif self.last_export:
+            title = '✓ MIZ exported'
+            hint = f'Current edits match {self.last_export}.'
+        else:
+            title = 'Review changes'
+            hint = 'No changes from the imported mission.'
+        tip = hint + '\nReview differences from the imported mission (Ctrl+Shift+R).'
+        if self.edit_status.text() != title or self.edit_status.toolTip() != tip:
+            self.edit_status.setText(title)
+            # QPushButton.setText resets the shortcut.
+            self.edit_status.setShortcut('Ctrl+Shift+R')
+            self.edit_status.setToolTip(tip)
+            self.edit_status.setAccessibleDescription(tip)
+
+    def review_changes(self):
+        self.nav.setCurrentRow(0)
+        self.overview_tabs.setCurrentIndex(2)
+        tree = self.recap_trees[1]
+        tree.expandToDepth(1)
+        tree.setFocus()
+        first = tree.topLevelItem(0)
+        if first:
+            if first.childCount() and first.child(0).childCount():
+                first = first.child(0).child(0)
+            tree.setCurrentItem(first)
+            tree.scrollToItem(first)
+
+    def mark_exported(self, path):
+        self.exported_state = self.model.pending_state()
+        self.last_export = pathlib.Path(path).name
+        self.sync_edit_status()
 
     def confirm_changes(self, action):
         if not self.has_pending_edits():
@@ -652,6 +700,7 @@ class Window(QMainWindow):
     def unload_mission(self):
         if not self.model or not self.confirm_changes('Unload mission'):
             return
+        self.status_timer.stop()
         self.weather_panel.cancel()
         if self.ai_panel.reference:
             self.ai_panel.reference.close()
@@ -679,7 +728,10 @@ class Window(QMainWindow):
             self.livery_panel.deleteLater()
             self.livery_panel = None
         self.welcome.release()
+        self.last_export = None
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
+        self.sync_edit_status()
+        self.status_timer.start()
         self.overview_tabs.setCurrentIndex(0)
         with QSignalBlocker(self.player_types):
             self.player_types.clear()
@@ -1800,7 +1852,7 @@ class Window(QMainWindow):
     def export(self):
         if not self.model:return
         from tti.mission_save import MissionSave
-        p=MissionSave(self,self.model.path).choose()
+        p=MissionSave(self,self.model.path,model=self.model).choose()
         if p:
             def work():
                 self.model.export(p)
@@ -1812,7 +1864,7 @@ class Window(QMainWindow):
                             return False
                 else:
                     QMessageBox.information(self,'Export complete',p)
-                self.exported_state = self.model.pending_state()
+                self.mark_exported(p)
                 return True
             return self.run(work)
         return False
@@ -1829,11 +1881,11 @@ class Window(QMainWindow):
                     'Only load trusted Lua files.')
                 if companion:
                     from tti.mission_save import MissionSave
-                    target=MissionSave(self,self.model.path,True).choose()
+                    target=MissionSave(self,self.model.path,True,model=self.model).choose()
                     if target:
                         self.model.export(target,saved=True)
                         if self.model.use_saved:
-                            self.exported_state = self.model.pending_state()
+                            self.mark_exported(target)
                 return True
             return self.run(work)
 if __name__=='__main__':

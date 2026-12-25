@@ -294,6 +294,12 @@ Use the lowercase class names `cap`, `attacker`, `bomber`, `wwii`, `transport`, 
 
 The local override folder is ignored by Git. Windows builds include it, so remove any private preview images before distributing a build.
 
+## Review changes before export
+
+Click the status above **Unload mission** or press **Ctrl+Shift+R** to see what differs from the imported mission. Press **Enter** on a linked row to edit it. **Pending edits** means the current setup differs from the last MIZ export or, before the first export, the imported setup. Saving a settings preset or aircraft profile leaves that status unchanged.
+
+The export dialog shows playable slots, kneeboard mode, settings source and changes grouped by area. A Saved Games companion requires the matching external Lua files. After exporting, **MIZ exported** means the current setup matches that copy. The Changes tab still compares it with the imported mission.
+
 ## Running and building from source
 
 For interface changes, see the [design principles and test checklist](docs/ui-principles.md).

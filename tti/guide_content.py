@@ -90,7 +90,7 @@ def chapters(model):
     yield FLY, Topic('Mission Overview',
         'Use this as your checklist before flying. The summary reflects the mission you opened and the edits you have made in this session.',
         (('Review the setup', 'Check the active era and playable slots. Validate mission checks for problems such as unavailable templates and conflicting settings.'),
-         ('Compare your edits', 'Settings Recap summarizes the configuration. Changes narrows the list to edits. Expand a group, double-click a linked setting to jump to it, or copy the report to share your setup.'),
+         ('Compare your edits', 'Settings Recap summarizes the configuration. Click the mission status or press Ctrl+Shift+R to review differences from the imported mission. Press Enter or double-click a linked setting to edit it. The export dialog summarizes the resulting slots, kneeboard and settings source. After export, the Changes tab still compares your setup with the imported mission.'),
          ('Reuse a setup', 'Save settings preset writes a JSON file. Load preset applies matching settings, rosters, slot choices and other supported edits to a compatible mission. For aircraft options, select a slot and use Aircraft options → Save aircraft profile. Use Export new MIZ for AI payloads, map edits and kneeboard choices.'),
          ('Start over', 'Reset all edits restores the loaded mission. Unload mission closes it and returns to the welcome screen. When you open another mission, unload or quit with pending edits, choose Export new MIZ to keep them, Discard changes to continue, or Cancel to stay.')), 0, 'overview')
     yield FLY, Topic('Mission map',

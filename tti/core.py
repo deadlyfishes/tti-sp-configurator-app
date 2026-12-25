@@ -158,6 +158,7 @@ class Mission:
         self.slots=groups(self.m)
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}
+        self._original_fields = {}
     def airbase_defenses(self):
         return sorted(k for k, (side, domain, _) in self.database.items()
                       if side == 'blue' and domain == 'ground' and k.startswith('blue_aa_'))
@@ -360,33 +361,54 @@ class Mission:
         out.mkdir(exist_ok=False)
         for name,s in self.edited().items(): (out/name).write_text(s,encoding='utf-8',newline='\n')
         return out
-    def pending_state(self):
-        """Take a value snapshot of exportable edits, independent of UI and undo history."""
+    def changed_settings(self):
+        """Look up only edited lines. The source scripts stay fixed for this mission."""
+        from tti.qol import different
+        changed = {}
+        for name, edits in self.changes.items():
+            if not edits:
+                continue
+            if name not in self._original_fields:
+                self._original_fields[name] = {f.line: f for f in fields(self.scripts[name])}
+            original = self._original_fields[name]
+            for line, value in edits.items():
+                if line in original and different(self, name, original[line]):
+                    changed[name, line] = value
+        return changed
+
+    def pending_state(self, *, freeze=True):
+        """Freeze a checkpoint for export, or borrow live values for immediate comparison."""
         from copy import deepcopy
         plan = self.map_plan
         positions = (plan.positions, plan.routes, plan.aircraft, plan.tankers) if plan and plan.count() else None
-        preset = self.preset()
-        from tti.qol import different
-        preset['settings'] = {(name, f.line): self.changes[name][f.line]
-                              for name in self.changes for f in fields(self.scripts[name])
-                              if different(self, name, f)}
-        preset['additions'] = {n: rows for n, rows in preset['additions'].items() if rows}
-        return deepcopy((preset, self.kneeboard, self.ai.changes, self.player_options,
-                         self.zone_edit, self.bullseye, positions))
+        additions = {(n, t): keys for n, tables in self.additions.items()
+                     for t, keys in tables.items() if keys}
+        state = (self.changed_settings(), additions, self.ctld.rows, self.use_saved,
+                 self.options.changes, self.weather.changes, self.wind, self.liveries.changes,
+                 self.disabled, self.start_changes, self.player_options, self.ai.changes,
+                 self.kneeboard, self.zone_edit, self.bullseye, positions)
+        return deepcopy(state) if freeze else state
 
-    def edit_count(self, *, include_kneeboard=True):
-        """Count real edits, ignoring setting and roster buckets emptied by resets."""
-        from tti.qol import different
-        settings = sum(different(self, name, field) for name in self.changes
-                       for field in fields(self.scripts[name]))
+    def edit_counts(self, *, include_kneeboard=True):
+        """Count differences from the imported mission, grouped for the export preview."""
+        from tti.kneeboard import MODES
         added = sum(len(keys) for tables in self.additions.values() for keys in tables.values())
         slot_edits = sum(len(items) for gid,items in self.player_options.items() if gid not in self.disabled)
-        from tti.kneeboard import MODES
-        card_changed = include_kneeboard and self.kneeboard not in (None, MODES[0])
-        return (int(card_changed) + slot_edits + (self.map_plan.count() if self.map_plan else 0) + settings + added + self.ctld.changed + int(self.use_saved != self.source.original) +
-                bool(self.zone_edit) + int(self.bullseye is not None) + bool(self.wind) + len(self.disabled) +
-                len(self.options.changes) + len(self.weather.changes) +
-                len(self.ai.changes) + len(self.start_changes) + len(self.liveries.changes))
+        return {
+            'Mission settings': len(self.changed_settings()) + added + int(self.ctld.changed),
+            'Settings source': int(self.use_saved != self.source.original),
+            'Player slots and options': slot_edits + len(self.disabled) + len(self.start_changes),
+            'Map and zones': (self.map_plan.count() if self.map_plan else 0) + int(bool(self.zone_edit)) + int(self.bullseye is not None),
+            'DCS options': len(self.options.changes),
+            'Weather and time': len(self.weather.changes),
+            'Wind over deck': int(bool(self.wind)),
+            'AI loadouts': len(self.ai.changes),
+            'AI liveries': len(self.liveries.changes),
+            'Kneeboard': int(include_kneeboard and self.kneeboard not in (None, MODES[0])),
+        }
+
+    def edit_count(self, *, include_kneeboard=True):
+        return sum(self.edit_counts(include_kneeboard=include_kneeboard).values())
 
     def preset(self):
         return {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}

@@ -10,7 +10,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
 from app import Window, ROOT
 from tti.kneeboard import MODES
-from tti.mission_save import MissionSave
+from tti.mission_save import MissionSave, export_summary
 
 
 class WorkflowTests(unittest.TestCase):
@@ -63,6 +63,33 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(w.has_pending_edits())
         w.kneeboard_panel.buttons[2].click()
         self.assertFalse(w.has_pending_edits())
+
+    def test_status_and_export_summary(self):
+        w = self.w
+        m = w.model
+        self.assertEqual(w.edit_status.text(), 'Review changes')
+        self.assertIn('imported mission — None', export_summary(m))
+        self.assertIn('Requires matching Lua files', export_summary(m, companion=True))
+        w.nav.setCurrentRow(15)
+        w.kneeboard_panel.buttons[2].click()
+        QTest.qWait(550)
+        self.assertIn('Pending edits', w.edit_status.text())
+        self.assertEqual(w.edit_status.shortcut().toString(), 'Ctrl+Shift+R')
+        self.assertIn('Kneeboard (1)', export_summary(m))
+        self.assertIn(MODES[2], export_summary(m))
+        w.edit_status.click()
+        self.assertEqual(w.overview_tabs.currentIndex(), 2)
+        tree = w.recap_trees[1]
+        self.assertEqual(tree.currentItem().text(2), MODES[2])
+        QTest.keyClick(tree, Qt.Key_Return)
+        self.assertEqual(w.nav.currentRow(), 15)
+        w.mark_exported('flight.miz')
+        self.assertIn('MIZ exported', w.edit_status.text())
+        self.assertIn('flight.miz', w.edit_status.toolTip())
+        self.assertIn('Kneeboard (1)', export_summary(m))
+        w.kneeboard_panel.buttons[1].click()
+        w.sync_edit_status()
+        self.assertIn('Pending edits', w.edit_status.text())
 
     def test_navigation_and_zone_preview(self):
         w = self.w
