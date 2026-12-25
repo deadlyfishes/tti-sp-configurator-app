@@ -1,6 +1,6 @@
 ![Through The Inferno Mission Configurator for DCS World Single Player, with an F-16C Viper over the city](docs/releases/v0.20d/hero.jpg)
 
-# TTI Mission Configurator v0.20k
+# TTI Mission Configurator
 
 **Fly a cold-start Hornet off the carrier at dawn, or take an Apache out for a short mission close to home.** This free Windows app lets you customize **Through The Inferno Single Player** missions for DCS World without editing Lua. Choose your aircraft, bring in live weather, set the opposition and export a new `.miz` while keeping your original mission intact.
 
@@ -14,7 +14,23 @@
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
 
+## What’s new on main
+
+The screenshots and guides show the latest source on `main`. The launcher and portable ZIP install the [published Windows release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest), which may have fewer features.
+
+- **Find a setting** with **Ctrl+Shift+F**. Press **F1** to see requirements or **Ctrl+D** to pin a favorite.
+- **Undo** a mission edit with **Ctrl+Z**. Use **Ctrl+Y** to redo it. Advanced settings remain available in the same layout.
+- **Review changes** with **Ctrl+Shift+R**. Orange **Pending edits** means there are changes to export. Green **MIZ exported** means the current setup matches your exported copy. Check validation warnings separately.
+
+[Setup and Configuration PDF](Documentation/Setup%20and%20Configuration%20Guide.pdf) · [Mission Features PDF](Documentation/TTI-SP-Mission-Features-Guide.pdf) · [Browse mission features online](docs/mission-features.md)
+
+| Find settings and check requirements | Review edits before export |
+| --- | --- |
+| [![Setting finder](assets/guide/finder.jpg)](assets/guide/finder.jpg) | [![Pending mission changes](assets/guide/changes.jpg)](assets/guide/changes.jpg) |
+
 ## Choosing a theme
+
+![Choose a theme in the Configurator](assets/guide/themes.jpg)
 
 Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. Choose **Original** to return to the default. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art credits** lists the [artists, sources and licenses](assets/themes/CREDITS.txt) for the special editions.
 
@@ -30,7 +46,7 @@ To use your own screenshot, select a tile, click **Choose screenshot…** and ch
 
 **Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
 
-**Move the ATIS relay with Main Blue.** In **General Mission Settings → Mission map → Blue bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply position** and **Undo** affect the base and relay together. If no stand is available, free one or choose another field.
+**Move the ATIS relay with Main Blue.** In **General Mission Settings → Mission map → Blue bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply position** and **Undo map move** affect the base and relay together. If no stand is available, free one or choose another field.
 
 Use **Export new MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
@@ -40,9 +56,9 @@ Use **Export new MIZ** and check clearance and radio reception in DCS. The repor
 
 ## Mission map and aircraft profiles
 
-Open **General Mission Settings → Mission map**. Select a layer and an object, then drag the orange target or enter coordinates. **Apply position** stages that change. **Undo** steps back through map edits. Use **Export new MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
+Open **General Mission Settings → Mission map**. Select a layer and an object, then drag the orange target or enter coordinates. **Apply position** stages that change. **Undo map move** steps back through map edits. Use **Export new MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
 
-![All tanker legs with CAP spawns, ground zones and Main Blue](docs/releases/v0.20k/tankers.png)
+![All tanker legs with CAP spawns, ground zones and Main Blue](assets/guide/tankers.jpg)
 
 * **Tankers and AWACS** show connected tracks as you drag. On the tanker map, cyan dots show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker aircraft types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
 * **Enemy bombers** shows the possible approaches to waypoint 1. The dashed orange line links the bombing task to its target. The flight continues to waypoint 2. Only CPS selections show a dashed line home.
@@ -53,7 +69,7 @@ Open **General Mission Settings → Mission map**. Select a layer and an object,
 
 In **Player Aircraft**, choose an eligible single-aircraft land slot and select **Move to airbase**. Click a plane icon or choose a Blue or neutral field from the list. The selected icon turns gold. Choose a compatible free ramp stand and confirm. Red rings mark enemy spawns. Stay near Main Blue for predictable distance bands and check parking clearance in DCS.
 
-![Airfield icons and enemy air spawns](docs/releases/v0.20k/airfields.png)
+![Airfield icons and enemy air spawns](assets/guide/airfields.jpg)
 
 ### Reuse your aircraft settings
 
@@ -63,7 +79,7 @@ In **Player Aircraft**, choose an eligible single-aircraft land slot and select 
 
 **My modules** reads a local DCS installation or `autoupdate.cfg` with your permission. Check the results manually. Installed files can include trials and disabled modules and cannot verify purchases. Filtering the view leaves the roster unchanged. **Enable only checked aircraft** changes it after confirmation.
 
-[Setup and Configuration Guide, pages 34–39](Documentation/Setup%20and%20Configuration%20Guide.pdf) · [Mission Features Guide, pages 27–29](Documentation/TTI-SP-Mission-Features-Guide.pdf)
+[Setup and Configuration Guide](Documentation/Setup%20and%20Configuration%20Guide.pdf) · [Mission Features Guide](Documentation/TTI-SP-Mission-Features-Guide.pdf)
 
 ## Visual Blue bullseye editor
 
@@ -129,17 +145,17 @@ Select a screenshot to enlarge it, or jump to [installation](#install-and-run), 
 
 | Player Aircraft | Weather & Time |
 | :--- | :--- |
-| [![F-16C selected in the aircraft roster with start locations and cold or hot start controls](docs/releases/v0.20d/players.jpg)](docs/releases/v0.20d/players.jpg) | [![Cloud preset gallery alongside wind, temperature and mission time controls](docs/releases/v0.20d/weather.jpg)](docs/releases/v0.20d/weather.jpg) |
+| [![F-16C selected in the aircraft roster with start locations and cold or hot start controls](assets/guide/players.jpg)](assets/guide/players.jpg) | [![Cloud preset gallery alongside wind, temperature and mission time controls](assets/guide/weather.jpg)](assets/guide/weather.jpg) |
 | Filter by aircraft type and choose which slots to fly. Set cold or hot starts at the original ramp, ground or carrier locations. | Pick a cloud preset, fetch live airport weather or paste a METAR. Set the time of day independently. |
 
 | Ground Mission Zones | AI Aircraft Loadouts |
 | :--- | :--- |
-| [![Distance bands and ground mission zones around Gudauta](docs/releases/v0.20d/bands.jpg)](docs/releases/v0.20d/bands.jpg) | [![Blue F/A-18C Hornet with nine editable pylon stations](docs/releases/v0.20d/loadouts.jpg)](docs/releases/v0.20d/loadouts.jpg) |
+| [![Distance bands and ground mission zones around Gudauta](assets/guide/bands.jpg)](assets/guide/bands.jpg) | [![Blue F/A-18C Hornet with nine editable pylon stations](assets/guide/loadouts.jpg)](assets/guide/loadouts.jpg) |
 | Drag the range limits for each mission type. Focus on one type to see which zones fall within range of your starting airfield. | Search for compatible stores by pylon or enter a custom CLSID. Changes apply to Blue and Red AI aircraft only. |
 
 | CTLD & CSAR | Zeus Commands Workshop |
 | :--- | :--- |
-| [![CTLD construction menu with the M1 Abrams selected](docs/releases/v0.20d/logistics.jpg)](docs/releases/v0.20d/logistics.jpg) | [![Zeus unit search with a preview of an A-10A spawn command](docs/releases/v0.20d/zeus.jpg)](docs/releases/v0.20d/zeus.jpg) |
+| [![CTLD construction menu with the M1 Abrams selected](assets/guide/construction.jpg)](assets/guide/construction.jpg) | [![Zeus unit search with a preview of an A-10A spawn command](assets/guide/zeus.jpg)](assets/guide/zeus.jpg) |
 | Choose up to eight units for the construction menu. Adjust crate weight, quantity and stock, then configure rescue missions. | Find a unit and copy its spawn command. Paste it into a DCS F10 map marker and remove the marker to run it. |
 
 ## Install and run
@@ -303,9 +319,11 @@ The local override folder is ignored by Git. Windows builds include it, so remov
 
 ## Review changes before export
 
-Click the status above **Unload mission** or press **Ctrl+Shift+R** to see what differs from the imported mission. Press **Enter** on a linked row to edit it. **Pending edits** means the current setup differs from the last MIZ export or, before the first export, the imported setup. Saving a settings preset or aircraft profile leaves that status unchanged.
+![Filter F-16 slots, set hot starts and review the orange pending status](docs/demos/pending-edits.gif)
 
-The export dialog shows playable slots, kneeboard mode, settings source and changes grouped by area. A Saved Games companion requires the matching external Lua files. After exporting, **MIZ exported** means the current setup matches that copy. The Changes tab still compares it with the imported mission.
+Click the status above **Unload mission** or press **Ctrl+Shift+R** to see what differs from the imported mission. Press **Enter** on a linked row to edit it. Orange **Pending edits** means the current setup differs from the last MIZ export or, before the first export, the imported setup. Saving a settings preset or aircraft profile leaves that status unchanged.
+
+The export dialog shows playable slots, kneeboard mode, settings source and changes grouped by area. A Saved Games companion requires the matching external Lua files. After exporting, green **MIZ exported** means the current setup matches that copy. The Changes tab still compares it with the imported mission.
 
 ## Running and building from source
 
