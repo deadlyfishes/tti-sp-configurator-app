@@ -31,6 +31,10 @@ from PySide6.QtGui import QPainter,QColor
 from PySide6.QtCore import QRect
 from tti.custom_images import choose_photo
 from tti.recap import snapshot,report,PAGE_NAMES
+from tti.edit_session import EditSession, AREAS
+from tti.setting_finder import SettingFinder, favorite_id
+from PySide6.QtCore import QEvent
+from PySide6.QtGui import QShortcut
 
 STYLE="""
 QWidget {background:#101722;color:#d9e5f1;font-size:14px;}
@@ -208,6 +212,9 @@ class Window(QMainWindow):
         self.selected_unit = None
         self.__dict__.pop('roster_source', None)
         self.deck=FlightDeck()
+        self.session = None
+        self.validation = None
+        self.pins = set(self.deck.settings.value('settings/favorites', [], type=list) or [])
         from tti.welcome import Welcome, MissionDownload
         self.welcome = Welcome(self)
         shell = QWidget()
@@ -256,6 +263,22 @@ class Window(QMainWindow):
         self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
+        self.edit_tools = QWidget()
+        edit_layout = QVBoxLayout(self.edit_tools)
+        edit_layout.setContentsMargins(0,0,0,0)
+        self.find_button = QPushButton('★ Favorites and recent…')
+        self.find_button.setToolTip('Search all settings, pinned settings and recent changes (Ctrl+Shift+F).')
+        self.find_button.clicked.connect(self.browse_settings)
+        edit_layout.addWidget(self.find_button)
+        history_row = QHBoxLayout()
+        edit_layout.addLayout(history_row)
+        self.undo_button, self.redo_button = QPushButton('Undo'), QPushButton('Redo')
+        for button, forward in ((self.undo_button,False),(self.redo_button,True)):
+            history_row.addWidget(button)
+            button.setEnabled(False)
+            button.clicked.connect(lambda _, redo=forward: self.step_history(redo))
+        side.addWidget(self.edit_tools)
+        self.edit_tools.hide()
         data=QPushButton('Data pack')
         menu=QMenu(data)
         for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load data pack',self.load_pack)]:
@@ -310,6 +333,14 @@ class Window(QMainWindow):
         self.status_timer = QTimer(header)
         self.status_timer.setInterval(450)
         self.status_timer.timeout.connect(self.sync_edit_status)
+        self.validation_timer = QTimer(header)
+        self.validation_timer.setSingleShot(True)
+        self.validation_timer.setInterval(350)
+        self.validation_timer.timeout.connect(self.refresh_validation)
+        for shortcut, callback in [('Ctrl+Z',self.step_history),('Ctrl+Y',lambda:self.step_history(True)),
+                                   ('Ctrl+Shift+Z',lambda:self.step_history(True)),
+                                   ('Ctrl+Shift+F',self.global_search)]:
+            QShortcut(shortcut, header).activated.connect(callback)
         self.header=header; main.addWidget(header)
         shadow(header)
         top=QHBoxLayout(); self.title=label('Mission overview','heading'); self.title.setWordWrap(True); top.addWidget(self.title,1)
@@ -356,7 +387,11 @@ class Window(QMainWindow):
         main.addWidget(self.source_panel)
         self.search=QLineEdit(); self.search.setPlaceholderText('Search by setting, template, aircraft, or description…'); self.search.textChanged.connect(self.filter); main.addWidget(self.search)
         self.settings_toolbar=QWidget(); toolbar=QHBoxLayout(self.settings_toolbar); toolbar.setContentsMargins(0,0,0,0); main.addWidget(self.settings_toolbar)
-        self.advanced=QCheckBox('Advanced settings'); self.advanced.toggled.connect(self.refresh_page); toolbar.addWidget(self.advanced)
+        self.advanced=QCheckBox('Advanced settings'); self.advanced.setChecked(self.deck.settings.value('settings/advanced',False,type=bool))
+        self.advanced.toggled.connect(self.refresh_page)
+        self.advanced.toggled.connect(self.update_advanced)
+        self.advanced.clicked.connect(self.change_advanced)
+        toolbar.addWidget(self.advanced)
         self.modified=QCheckBox('Modified only'); self.modified.toggled.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.modified)
         for name,fn in [('Global search…',self.global_search),('Reset selected',self.reset_selected),('Reset section',self.reset_section)]:
             b=QPushButton(name); b.clicked.connect(fn); toolbar.addWidget(b)
@@ -427,7 +462,18 @@ class Window(QMainWindow):
         fl.addWidget(self.band_view)
         fl.addWidget(self.band_table)
         fl.addWidget(self.band_button)
-        fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
+        fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch()
+        self.pin_button = QPushButton('☆ Pin')
+        self.pin_button.setToolTip('Add or remove the selected setting in Favorites (Ctrl+D).')
+        self.pin_button.clicked.connect(lambda:self.toggle_pin(self.selected_setting()))
+        self.help_button = QPushButton('Setting help…')
+        self.help_button.setToolTip('Review the selected setting, original value and requirements (F1).')
+        self.help_button.setShortcut('F1')
+        self.help_button.clicked.connect(lambda:self.global_search(selected=self.selected_setting()))
+        for b in (self.pin_button, self.help_button):
+            fl.addWidget(b)
+            b.hide()
+        main.addWidget(self.filters)
         self.player_types = PlayerTypeFilter()
         self.player_types.changed.connect(lambda: self.filter(self.search.text()))
         main.addWidget(self.player_types)
@@ -466,6 +512,9 @@ class Window(QMainWindow):
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
         self.table.setObjectName('missionFields')
+        self.table.currentCellChanged.connect(self.update_pin)
+        self.table.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self.setting_menu)
         self.table.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.table_resize = QTimer(self.deck, singleShot=True, interval=50)
         self.table_resize.timeout.connect(self.resize_table_rows)
@@ -635,9 +684,17 @@ class Window(QMainWindow):
     def has_pending_edits(self):
         return self.model is not None and self.model.pending_state(freeze=False) != self.exported_state
 
+    def eventFilter(self, obj, event):
+        # Separate consecutive clicks even if both happen between status refreshes.
+        if event.type() in (QEvent.MouseButtonPress, QEvent.KeyPress) and self.isActiveWindow():
+            if event.type() == QEvent.MouseButtonPress or event.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
+                self.capture_edits()
+        return False
+
     def sync_edit_status(self):
         if not self.model:
             return
+        self.capture_edits()
         if self.has_pending_edits():
             title = '● Pending edits'
             hint = 'Your latest changes have not been exported to a MIZ.'
@@ -690,6 +747,9 @@ class Window(QMainWindow):
         if not self.confirm_changes('Close Configurator'):
             event.ignore()
             return
+        QApplication.instance().removeEventFilter(self)
+        self.status_timer.stop()
+        self.validation_timer.stop()
         super().closeEvent(event)
 
     def open(self):
@@ -700,7 +760,9 @@ class Window(QMainWindow):
     def unload_mission(self):
         if not self.model or not self.confirm_changes('Unload mission'):
             return
+        QApplication.instance().removeEventFilter(self)
         self.status_timer.stop()
+        self.validation_timer.stop()
         self.weather_panel.cancel()
         if self.ai_panel.reference:
             self.ai_panel.reference.close()
@@ -729,7 +791,15 @@ class Window(QMainWindow):
             self.livery_panel = None
         self.welcome.release()
         self.last_export = None
+        with QSignalBlocker(self.advanced):
+            self.advanced.setChecked(self.deck.settings.value('settings/advanced', False, type=bool))
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
+        self.session = EditSession(m)
+        self.validation_timer.stop()
+        self.edit_tools.show()
+        self.update_history()
+        self.refresh_validation()
+        QApplication.instance().installEventFilter(self)
         self.sync_edit_status()
         self.status_timer.start()
         self.overview_tabs.setCurrentIndex(0)
@@ -867,7 +937,9 @@ class Window(QMainWindow):
         path,_=QFileDialog.getSaveFileName(self,'Export mission summary','TTI-mission-summary.txt','Text (*.txt)')
         if path:self.run(lambda:pathlib.Path(path).write_text(report(self.model,self.pack,self.overview_tabs.currentIndex()==2),encoding='utf-8'))
     def recap_jump(self,item,col):
-        target=item.data(0,Qt.UserRole)
+        self.jump_target(item.data(0,Qt.UserRole))
+
+    def jump_target(self, target):
         if not target:return
         if target[0]=='kneeboard':
             self.nav.setCurrentRow(15)
@@ -914,7 +986,7 @@ class Window(QMainWindow):
             return
         if target[0]=='ai':
             self.nav.setCurrentRow(9);self.ai_panel.side.setCurrentText('Blue' if '_Blue_' in target[1] else 'Red');self.ai_panel.search.setText(target[2]);return
-        self.search.clear();self.advanced.setChecked(True);self.modified.setChecked(False)
+        self.search.clear(); self.modified.setChecked(False)
         if target[0]=='slot':
             self.nav.setCurrentRow(2)
             self.my_only.setChecked(False)
@@ -923,6 +995,8 @@ class Window(QMainWindow):
                 if f.group_id==target[1]:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
         elif target[0]=='setting':
             _,n,k=target;p,sec=location(n,k)
+            if advanced(k) and p not in (8,13):
+                self.advanced.setChecked(True)
             if p==13:self.zone_tabs.setCurrentIndex(0)
             if sec=='Home Airfield Defenses':
                 self.search.clear()
@@ -1071,6 +1145,7 @@ class Window(QMainWindow):
             if not self.table.isRowHidden(r) and slot.group_id in self.model.starts:
                 self.temperature(slot.group_id,mode)
         self.refresh_page()
+        self.capture_edits()
 
     def change_temperature(self, row, gid, mode):
         self.temperature(gid,mode)
@@ -1091,6 +1166,8 @@ class Window(QMainWindow):
         # Release the zone page's minimum height before revealing other toolbars.
         if self.stack.currentWidget() == self.zone_panel and (i != 13 or reset or self.zone_tabs.currentIndex() == 0):
             self.stack.setCurrentWidget(self.table_page)
+        self.pin_button.hide()
+        self.help_button.hide()
         self.reset_all.setVisible(self.model is not None)
         if self.model is None and i != 1:
             if not self.welcome.finished:
@@ -1270,7 +1347,7 @@ class Window(QMainWindow):
             self.player_types.show()
         else:
             sec=self.section.currentText()
-            self.subtitle.setText('Select a setting to reset it. Advanced mode reveals technical controls; modified-only shows changes from the imported mission.')
+            self.subtitle.setText('Select a setting for help or pin it to Favorites. Modified only shows changes from the imported mission.')
             if i==8:
                 self.subtitle.setText('All logistics controls are visible. Choose CTLD buildables to edit the F10 unit menu.')
             if i==6:
@@ -1419,6 +1496,10 @@ class Window(QMainWindow):
         self.table.setWordWrap(True)
         self.table.resizeRowsToContents()
         self.table.blockSignals(False); self.apply_dependencies(); self.filter(self.search.text()); self.update_collapse()
+        if i != 2 and not bands:
+            self.pin_button.show()
+            self.help_button.show()
+            self.update_pin()
         if i == 2:
             self.clear_player_detail()
     def open_roster(self,i):
@@ -1546,6 +1627,7 @@ class Window(QMainWindow):
                 else:
                     self.model.disabled.add(slot.group_id)
         self.refresh_page()
+        self.capture_edits()
 
     def filter(self,s):
         if hasattr(self,'defense_pool') and self.stack.currentWidget()==self.defense_pool:
@@ -1570,6 +1652,7 @@ class Window(QMainWindow):
             unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes or obj.group_id in self.model.player_options or (self.model.map_plan and obj.group_id in self.model.map_plan.aircraft))
             self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))
         self.table_resize.start()
+        self.update_pin()
         if players:
             if self.table.currentRow() >= 0 and self.table.isRowHidden(self.table.currentRow()):
                 self.clear_player_detail()
@@ -1581,7 +1664,8 @@ class Window(QMainWindow):
             self.apply_dependencies()
         if obj.key=="mission_era":self.sync_header()
         if self.modified.isChecked() and self.stack.currentWidget()==self.table_page:self.filter(self.search.text())
-        self.statusBar().showMessage('Unsaved configuration edits • export a new mission when ready')
+        if obj.kind in ('bool','string'):
+            self.capture_edits()
     def change(self,item):
         if item.column()!=0 or not self.model or item.row()>=len(self.rows):return
         obj,_,n=self.rows[item.row()]
@@ -1608,24 +1692,29 @@ class Window(QMainWindow):
         self.update_collapse()
     def apply_dependencies(self):
         if not self.model or self.nav.currentRow()<3:return
-        vals={f.key:self.model.changes.get(n,{}).get(f.line,f.value) for n,script in self.model.scripts.items() for f in fields(script) if f.kind!='pool'}
         self.table.blockSignals(True)
-        for r,(f,_,n) in enumerate(self.rows):
-            if not n:continue
-            deps=dependencies(f.key); blocked=[k for k,v in deps if k in vals and vals[k]!=v]
+        for r,(f,cols,n) in enumerate(self.rows):
+            if not n or not dependencies(f.key):continue
+            blocked = self.session.requirements((n,f.key), self.pack, blocked_only=True)
+            reason = 'Inactive • Requires ' + ', '.join(blocked) if blocked else ''
             widget=self.table.cellWidget(r,0)
             if widget:
                 widget.setEnabled(not blocked)
-                if isinstance(widget,DefenseCombo):
-                    hint=widget.currentText()
-                    if blocked:
-                        hint+='\nEnable defense '+f.key.rsplit('_',1)[1]+' to change this group.'
-                    widget.setToolTip(hint)
-                elif deps:
-                    widget.setToolTip('Requires '+', '.join(blocked) if blocked else '')
+                hint = widget.currentText() if isinstance(widget, DefenseCombo) else ''
+                widget.setToolTip('\n'.join(filter(None, (hint,reason))))
             item=self.table.item(r,0)
             if item and f.kind=='bool':
                 item.setFlags(Qt.ItemIsSelectable | (Qt.ItemIsEnabled|Qt.ItemIsUserCheckable if not blocked else Qt.NoItemFlags))
+            for column in (1,2,3):
+                cell = self.table.item(r,column)
+                if not cell:continue
+                text = cols[column-1]
+                if reason and column == 3:
+                    text = reason + '\n' + text
+                cell.setText(text)
+                cell.setToolTip('\n'.join(filter(None,(reason,cols[column-1],'Lua key: '+f.key))))
+                cell.setData(Qt.ForegroundRole, QColor('#99aabd') if blocked and column!=3 else None)
+        self.table_resize.start()
         self.table.blockSignals(False)
     def convoy_field_keys(self,pool):
         if 'RED_GROUNDCONVOY' in pool:return {'convoy_missions_autostart','convoy_map_markers','redGroundConvoyMaxUnits'}
@@ -1695,64 +1784,150 @@ class Window(QMainWindow):
                 if n:reset_field(self.model,n,f)
                 else:self.model.disabled.discard(f.group_id);self.model.start_changes.pop(f.group_id,None)
         self.refresh_page()
-    def global_search(self):
-        if not self.model:return self.error('Open a mission first.')
-        dialog=QDialog(self); dialog.setWindowTitle('Global setting search'); dialog.resize(720,540); layout=QVBoxLayout(dialog)
-        query=QLineEdit(); query.setPlaceholderText('Search all settings, including advanced settings and Lua identifiers…'); layout.addWidget(query)
-        results=QListWidget(); layout.addWidget(results)
-        go=QPushButton('Go to setting',objectName='primary')
-        go.setDefault(True)
-        layout.addWidget(go)
-        def populate():
-            results.clear(); q=query.text().casefold()
-            for row in self.model.ctld.rows:
-                if q in ('CTLD buildables BuildablesCtldList '+row.summary()).casefold():
-                    item=QListWidgetItem(row.name+'  •  CTLD buildables / '+row.template)
-                    item.setData(Qt.UserRole,(8,'CTLD buildables',row.template))
-                    results.addItem(item)
-            for n,script in self.model.scripts.items():
-                for f in fields(script):
-                    if f.kind=='pool':continue
-                    p,sec=location(n,f.key); name,desc=setting(self.pack,n,f.key,human(f.key),f.context)
-                    if q not in (sec+' '+name+' '+desc+' '+f.key).casefold():continue
-                    item=QListWidgetItem(name+'  •  '+self.nav.item(p).text()+' / '+sec); item.setData(Qt.UserRole,(p,sec,f.key)); results.addItem(item)
-            go.setEnabled(results.count()>0)
-            if results.count():
-                results.setCurrentRow(0)
-        def jump(item):
-            if item is None:return
+    def capture_edits(self):
+        if not self.model or not self.session or self.session.model is not self.model:
+            return
+        if self.session.capture(self.pack):
+            self.update_history()
+            self.validation_timer.start()
+
+    def update_history(self):
+        history = self.session
+        for button, stack, title in ((self.undo_button, history.undo, 'Undo'), (self.redo_button, history.redo, 'Redo')):
+            button.setEnabled(bool(stack))
+            detail = history.current.title if button is self.undo_button else stack[-1].title if stack else ''
+            button.setToolTip(f'{title} {detail}' if stack else f'Nothing to {title.lower()}')
+        self.update_advanced()
+
+    def update_advanced(self):
+        hidden = list(self.session.hidden_advanced()) if self.session and not self.advanced.isChecked() else []
+        self.advanced.setText('Advanced settings' + (f' ({len(hidden)} hidden)' if hidden else ''))
+        self.advanced.setToolTip('Hidden edits across this mission\n' +
+            '\n'.join(self.session.describe(ref,self.pack)[0] for ref in hidden) if hidden else
+            'Show technical settings. This preference is saved on this computer.')
+
+    def step_history(self, forward=False):
+        if not self.model:
+            return
+        self.capture_edits()
+        title = self.session.step(forward)
+        if not title:
+            return
+        self.update_history()
+        selected = self.selected_setting()
+        self.refresh_page()
+        if selected:
+            for row, (f, _, source) in enumerate(self.rows):
+                if source and (source, f.key) == selected and not self.table.isRowHidden(row):
+                    self.table.selectRow(row)
+                    break
+        self.sync_edit_status()
+        self.validation_timer.stop()
+        self.refresh_validation()
+        self.statusBar().showMessage(('Redid ' if forward else 'Undid ') + title, 3500)
+
+    def refresh_validation(self):
+        if not self.model:
+            return
+        issues = {}
+        try:
+            self.model.validate(by_page=issues)
+        except (ValueError, KeyError, IndexError) as exc:
+            issues = {0:[str(exc)]}
+        if issues == self.validation:
+            return
+        self.validation = issues
+        for page in self.nav.order:
+            item = self.nav.item(page)
+            messages = issues.get(page, [])
+            item.setToolTip('\n'.join(messages))
+            item.setData(Qt.AccessibleDescriptionRole, item.toolTip())
+        view = self.nav.view
+        view.validation_pages = set(issues)
+        decorate_navigation(view, self.nav.order, *view.nav_colors)
+
+    def selected_setting(self):
+        row = self.table.currentRow()
+        if self.stack.currentWidget() == self.table_page and 0 <= row < len(self.rows) and not self.table.isRowHidden(row):
+            field, _, source = self.rows[row]
+            if source:
+                return source, field.key
+
+    def setting_menu(self, point):
+        row = self.table.rowAt(point.y())
+        if row < 0 or row >= len(self.rows) or not self.rows[row][2]:
+            return
+        self.table.selectRow(row)
+        ref = self.selected_setting()
+        if not ref:
+            return
+        menu = QMenu(self.table)
+        menu.addAction('Setting help…', lambda: self.global_search(selected=ref))
+        menu.addAction('Remove from favorites' if favorite_id(ref) in self.pins else 'Add to favorites',
+                       lambda: self.toggle_pin(ref))
+        menu.exec(self.table.viewport().mapToGlobal(point))
+        menu.deleteLater()
+
+    def update_pin(self, *args):
+        ref = self.selected_setting()
+        self.pin_button.setEnabled(bool(ref))
+        self.pin_button.setText('★ Unpin' if ref and favorite_id(ref) in self.pins else '☆ Pin')
+        self.pin_button.setShortcut('Ctrl+D')
+
+    def toggle_pin(self, ref):
+        if not ref:
+            return
+        self.pins.symmetric_difference_update([favorite_id(ref)])
+        self.deck.settings.setValue('settings/favorites', sorted(self.pins))
+        self.update_pin()
+
+    def change_advanced(self, checked):
+        self.deck.settings.setValue('settings/advanced', checked)
+        self.update_advanced()
+
+    def open_setting(self, ref):
+        source, key = ref
+        if not source:
+            if key == 'additions':
+                self.review_changes()
+                return
+            self.nav.setCurrentRow(AREAS[key][1])
             self.search.clear()
-            p,sec,k=item.data(Qt.UserRole)
-            if p==13:self.zone_tabs.setCurrentIndex(0)
-            if sec=='Home Airfield Defenses':
-                self.search.clear()
-                self.defense_table.setChecked(True)
-            if p==6:self.rat_side.setCurrentText(rat_side(k))
-            dialog.accept(); self.advanced.setChecked(True); self.modified.setChecked(False)
-            self.nav.setCurrentRow(p); self.section.setCurrentText(sec); self.collapsed.discard((p,sec)); self.refresh_page()
-            if self.stack.currentWidget()==self.ctld_panel:
-                for index,row in enumerate(self.model.ctld.rows):
-                    if row.template==k:
-                        self.ctld_panel.grid.setCurrentCell(index,0)
-                        break
-                return
-            if self.stack.currentWidget()==self.band_editor:
-                self.search.clear()
-                self.band_editor.focus_key(k)
-                return
-            if self.stack.currentWidget()==self.roster_page and sec=='Convoy settings & rosters':
-                target='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
-                for i in range(self.pool.count()):
-                    if target in self.pool.itemData(i):self.pool.setCurrentIndex(i);break
-            if self.stack.currentWidget()==self.table_page:
-                for r,(f,_,n) in enumerate(self.rows):
-                    if f.key==k:self.table.selectRow(r); self.table.scrollToItem(self.table.item(r,1));break
-        query.textChanged.connect(populate)
-        results.itemActivated.connect(jump)
-        go.clicked.connect(lambda:jump(results.currentItem()))
-        populate()
-        query.setFocus()
-        dialog.exec()
+            self.modified.setChecked(False)
+            if key == 'zones':
+                self.zone_tabs.setCurrentIndex(1)
+            elif key in ('positions', 'bullseye', 'buildables'):
+                self.section.setCurrentText({'positions':'Mission map', 'bullseye':'Blue bullseye',
+                                             'buildables':'CTLD buildables'}[key])
+            elif key == 'wind':
+                self.edit_wind()
+            elif key == 'use_saved':
+                self.overview_tabs.setCurrentIndex(0)
+            return
+        if source == 'CTLD':
+            self.nav.setCurrentRow(8)
+            self.section.setCurrentText('CTLD buildables')
+            self.collapsed.discard(self.section_key())
+            self.refresh_page()
+            self.ctld_panel.grid.setCurrentCell(int(key), 0)
+            return
+        self.jump_target(('setting', source, key))
+
+    def browse_settings(self):
+        self.capture_edits()
+        pinned = any(favorite_id(ref) in self.pins for ref in self.session.index)
+        self.global_search(tab=1 if pinned else 2 if self.session.recent else 0)
+
+    def global_search(self, checked=False, *, selected=None, tab=0):
+        if not self.model:
+            return
+        self.capture_edits()
+        dialog = SettingFinder(self, selected)
+        dialog.tabs.setCurrentIndex(tab)
+        if dialog.exec():
+            self.open_setting(dialog.ref())
+        dialog.deleteLater()
+
     def validate(self):
         if not self.model:raise ValueError('Import a mission first.')
         errs=self.model.validate()
@@ -1783,6 +1958,7 @@ class Window(QMainWindow):
             self.model.liveries.changes.clear()
             self.model.ai.changes.clear()
             self.model.changes.clear();self.model.disabled.clear();self.model.additions.clear();self.page(self.nav.currentRow())
+            self.sync_edit_status()
     def save(self):
         if not self.model:return
         p,_=QFileDialog.getSaveFileName(self,'Save settings preset','','TTI preset (*.json)')

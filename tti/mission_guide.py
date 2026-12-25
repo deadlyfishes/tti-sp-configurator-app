@@ -120,7 +120,7 @@ GUIDE = (
         13, 'zones', 'Verify the edited copy in Check and manage zones before changing distance limits.'),
     Lesson('Rebuild & test zones',
         'A clean rebuild is often faster than relocating a hundred zones. Ground mission zones are shared by Easy, Hard, Helo, Infantry Assault and SEAD.',
-        (('Keep a seed', 'Make a backup. In Check and manage zones choose Delete all except MissionZone-1. These changes cannot be undone individually. Export the trimmed MIZ. Use the editor to relocate the remaining zone, then duplicate it and check each suffix.'),
+        (('Keep a seed', 'Make a backup. In Check and manage zones choose Delete all except MissionZone-1. Undo restores the staged layout while the mission is open. Export the trimmed MIZ. Use the editor to relocate the remaining zone, then duplicate it and check each suffix.'),
          ('Repair a gap', 'If you only need a repair, use Add missing zones instead. For example, a new MissionZone-65 can be placed close to a numbered neighbor. It does not recover the old position. Export and inspect the repair in DCS.'),
          ('Test overlapping ranges', 'Use Distance Bands and focus one type. Green dots show centers in range. Try Easy at 15–35 NM and Hard at 30–60 NM. A center at 32 NM qualifies for either. Active or completed zones can still be unavailable in flight.'),
          ('Explain an unexpected location', 'Ignore distance band limits applies to the selected family. Even with limits on, TEST v5 can fall back to any unused zone if the band is empty. For a controlled test, use a copy containing a single suitable zone, no saved progress and only one active task.')),

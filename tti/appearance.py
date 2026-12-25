@@ -58,6 +58,7 @@ _NAV_PATHS = {
 
 
 def decorate_navigation(view, order, normal='#a7bed4', selected='#7edbff'):
+    view.nav_colors = normal, selected
     view.setIconSize(QSize(16, 16))
     for row, page in enumerate(order):
         icon = QIcon()
@@ -66,6 +67,10 @@ def decorate_navigation(view, order, normal='#a7bed4', selected='#7edbff'):
                    f'viewBox="0 0 24 24"><path d="{_NAV_PATHS[page]}" fill="none" '
                    f'stroke="{color}" stroke-width="1.8" stroke-linecap="round" '
                    'stroke-linejoin="round"/></svg>')
+            if page in getattr(view, 'validation_pages', ()):
+                svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24">'
+                       '<circle cx="12" cy="12" r="11" fill="#ffbf54" stroke="#231a12"/>'
+                       '<path d="M12 5V14 M12 16V19" stroke="#241b12" stroke-width="3"/></svg>')
             pixmap = QPixmap()
             if pixmap.loadFromData(svg.encode(), 'SVG'):
                 icon.addPixmap(pixmap, mode)

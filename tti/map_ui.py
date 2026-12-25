@@ -248,7 +248,8 @@ class MapEditor(QScrollArea):
         self.item=combo()
         self.item.setAccessibleName('Object or aircraft')
         top.addWidget(self.item,1)
-        self.undo=QPushButton('Undo')
+        self.undo=QPushButton('Undo map move')
+        self.undo.setToolTip('Revert the latest map edit. Sidebar Undo and Redo cover the whole mission.')
         top.addWidget(self.undo)
         self.view=Canvas()
         reset=self.view.reset_button()
@@ -568,7 +569,7 @@ class MapEditor(QScrollArea):
             else:
                 p.move(key,self.pending,relay_stand=self.relay_preview)
             self.select_item()
-            self.status.setText('Applied to this mission. Export new MIZ saves a new copy. Undo reverses the last map edit.')
+            self.status.setText('Applied to this mission. Export new MIZ saves a new copy. Undo map move reverses the last map edit.')
         except ValueError as exc:
             QMessageBox.warning(self,'Map edit unavailable',str(exc))
 

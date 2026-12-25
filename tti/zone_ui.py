@@ -16,7 +16,7 @@ For a complete overhaul, keep MissionZone-1 and remove the rest. Move that zone 
 
 Repair fills internal gaps through the highest existing number. It copies the nearest numbered zone, preferring the lower number on ties. Check every new position in DCS. The preview cannot check roads, water, slopes or custom trigger references.
 
-Map edits cannot be undone individually. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export new MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
+Sidebar Undo and Redo restore staged zone edits without removing backup files. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export new MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
 
 
 class ZonePanel(QWidget):
@@ -96,7 +96,7 @@ class ZonePanel(QWidget):
         self.deletion=QLabel()
         self.deletion.setWordWrap(True)
         layout.addWidget(self.deletion)
-        warning=QLabel('You can’t undo ground zone changes here. A backup MIZ is saved before each change.')
+        warning=QLabel('Undo restores staged zones. A backup MIZ is saved before each change.')
         warning.setStyleSheet('color:#ffcb8a')
         warning.setWordWrap(True)
         layout.addWidget(warning)
@@ -250,7 +250,7 @@ class ZonePanel(QWidget):
             advice=('Check the new locations in DCS before flying.' if count is None else
                     'Check custom trigger references and saved progress before flying.')
             box=QMessageBox(QMessageBox.Warning,'Confirm map edit',info,parent=self)
-            box.setInformativeText(f'{detail}\n\nYou can’t undo this ground zone change here. {advice}\n\nA backup MIZ will be saved in\n{self.folder}')
+            box.setInformativeText(f'{detail}\n\nYou can undo this change during this session. {advice}\n\nA backup MIZ will be saved in\n{self.folder}')
             box.setDetailedText('\n'.join(lines))
             proceed=box.addButton('Back up and '+action.lower(),QMessageBox.AcceptRole)
             cancel=box.addButton(QMessageBox.Cancel)
