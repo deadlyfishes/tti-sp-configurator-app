@@ -38,31 +38,24 @@ THEMES = {
     'yellow': Theme('Yellow', '#191709', '#3a341c', '#ffdb40', '#ffa442'),
     'brown': Theme('Brown', '#1c110b', '#483126', '#edb078', '#ffe3ac'),
     'pink': Theme('Pink', '#210f20', '#492342', '#ff91c9', '#ecc1ff'),
-    'dcs': Theme('DCS Launcher', '#0e1218', '#30363f', '#f7b234', '#ffda85', 'Bahnschrift', 2, 'DCS   /   OPS'),
+    'dcs': Theme('DCS Launcher', '#0e1218', '#30363f', '#f7b234', '#ffda85', 'Bahnschrift', 2, 'OPS'),
     'steam': Theme('Steam', '#171a21', '#203e57', '#66c0f4', '#b5e25c', 'Segoe UI', 3, 'LIBRARY'),
     'msfs': Theme('MSFS 2024', '#05263f', '#105278', '#41e4ff', '#faffff', 'Segoe UI', 1, 'FLIGHT   /   24', '#e6f7ff'),
     'bms': Theme('Falcon BMS 4.37', '#293741', '#425461', '#8efa82', '#c9e8ff', 'Tahoma', 0, '4.37   /   TE'),
     'janes': Theme("Jane’s Fighters Anthology", '#17181c', '#404552', '#ffca55', '#94e9e4', 'Tahoma', 0, 'FIGHTERS  /  97'),
     'arma': Theme('Arma 3', '#141611', '#35392e', '#c3ce7c', '#f0e9bf', 'Bahnschrift', 0, '///   NATO'),
-    'lomac': Theme('Lock On · LOMAC', '#091424', '#294669', '#99d8ff', '#ffac4c', 'Verdana', 1, 'LOCK  ON'),
-    'candy': Theme('Kawaii · Sugar Paws', '#3c213d', '#643a60', '#ff9ac9', '#89f4e1', 'Segoe UI', 16, 'SUGAR PAWS', '#fff0f8'),
-    'anime': Theme('Kawaii · Anime', '#1b103c', '#412776', '#dda1ff', '#5cf3fa', 'Segoe UI', 12, 'HOSHI'),
-    'blizzard': Theme('Blizzard Launcher', '#101521', '#202d48', '#38acff', '#86e4ff', 'Segoe UI', 8, 'BATTLE   /   NET'),
+    'lomac': Theme('Lock On · LOMAC', '#091424', '#294669', '#99d8ff', '#ffac4c', 'Verdana', 1, 'MISSIONS'),
+    'blizzard': Theme('Blizzard Launcher', '#101521', '#202d48', '#38acff', '#86e4ff', 'Segoe UI', 8, 'DESKTOP'),
     'ru': Theme('Russian Fighter', '#080505', '#311013', '#ff5353', '#ffb2a1', 'Bahnschrift', 2, 'БОРТ  27'),
-    'edge': Theme('Edgelord', '#070709', '#222128', '#eeeef2', '#b99af3', 'Impact', 0, 'BLACKOUT'),
     'cm': Theme('Assetto Corsa · CM', '#121214', '#252529', '#ff6255', '#ff8b64', 'Segoe UI', 0, 'DRIVE'),
     'wt': Theme('War Thunder', '#141d23', '#32404b', '#ff734f', '#ffce82', 'Arial Narrow', 1, 'HANGAR'),
     'fort': Theme('Fortnite', '#072883', '#104bb6', '#ffdf32', '#fff172', 'Impact', 13, 'LOBBY'),
     'arc': Theme('ARC Raiders', '#151b1c', '#323932', '#ffdb57', '#ff764b', 'Bahnschrift', 3, 'EXPEDITION'),
     'sky': Theme('Skyrim', '#101415', '#282e31', '#e6eaee', '#c0d4dc', 'Georgia', 0, 'NORTH'),
     'lol': Theme('League of Legends', '#031220', '#092338', '#dfbf78', '#66e5ec', 'Georgia', 0, 'RIFT'),
-    'ow': Theme('Overwatch', '#1b3351', '#345271', '#ffab45', '#ffd093', 'Arial Narrow', 3, 'STRIKE', '#e4ecf5'),
-    'ac8': Theme('Ace Combat 8', '#06142b','#153653','#61e1ff','#efaf70','Bahnschrift',2,'THEVE'),
-    'ac04': Theme('Ace Combat 04','#000a23','#12326d','#ffd14b','#91dcff','Arial Narrow',0,'SORTIE'),
-    'bf3': Theme('Battlefield 3','#061321','#173349','#ff913e','#7deaff','Impact',0,'DEPLOY'),
     'pip': Theme('Fallout 3 · Pip-Boy','#041409','#102e18','#83fc8e','#c7ffbb','Consolas',6,'DATA'),
-    'win95': Theme('Windows 95','#171d28','#30394d','#c0c0c0','#eeeeee','Tahoma',0,'WINDOWS 95','#c0c0c0'),
-    'mac': Theme('macOS','#162132','#324665','#79b5ff','#cfdbff','Segoe UI',10,'FINDER','#eceff5'),
+    'win95': Theme('Windows 95','#171d28','#30394d','#c0c0c0','#eeeeee','Tahoma',0,'CLASSIC','#c0c0c0'),
+    'mac': Theme('macOS','#162132','#324665','#79b5ff','#cfdbff','Segoe UI',10,'DESKTOP','#eceff5'),
     'slack': Theme('Slack','#26122e','#48214f','#8fe5c5','#ffc568','Segoe UI',6,'CHANNELS'),
     'f18': Theme('F/A-18C Hornet','#07110e','#132720','#77ec91','#bcff94','Consolas',2,'DDI'),
     'f16': Theme('F-16C Viper','#0d161d','#1b2f3e','#83f7cd','#faf399','Bahnschrift',1,'MFD'),
@@ -81,9 +74,9 @@ GROUPS = (
     ('ORIGINAL', ('original','dark','bright','red','redblack','green','blue','yellow','brown','pink')),
     ('SIMULATORS & LAUNCHERS', ('dcs','steam','msfs','bms','janes','arma','lomac','blizzard','cm')),
     ('AIRCRAFT', ('f18','f16','f14','su27')),
-    ('GAMES', ('ac8','ac04','bf3','pip','cs','blocks','ron','wt','fort','arc','sky','lol','ow')),
+    ('GAMES', ('pip','cs','blocks','ron','wt','fort','arc','sky','lol')),
     ('DESKTOP', ('win95','mac','slack','term')),
-    ('SPECIAL EDITIONS', ('candy','anime','axolotl','ru','edge')),
+    ('SPECIAL EDITIONS', ('axolotl','ru')),
 )
 
 
@@ -134,7 +127,7 @@ def stylesheet(source, key):
     ink = base if t.paper else pale
     kicker = base if t.paper else a
     primary = gradient(a, mix(a,t.secondary,.32),1)
-    if key in ('steam','anime','candy','msfs'):
+    if key in ('steam','msfs'):
         primary = gradient(a,t.secondary)
     if key in ('arma','bms','dcs','blizzard','ru'):
         primary = a
@@ -172,13 +165,6 @@ def stylesheet(source, key):
 def refresh(window, key):
     t = THEMES[key]
     window.theme_key = key
-    if not hasattr(window, 'original_badge'):
-        window.original_badge = window.badge.pixmap()
-        window.badge.setAlignment(Qt.AlignCenter)
-    if key in _PILOTS:
-        window.badge.setPixmap(badge(key))
-    elif not window.original_badge.isNull():
-        window.badge.setPixmap(window.original_badge)
     window.deck.tint = None if key == 'original' else t.base
     window.deck.set_wallpaper(key)
     home = window.welcome
@@ -192,12 +178,13 @@ def refresh(window, key):
         """
     home.setStyleSheet(home.original_style + extra)
     home.version.setStyleSheet(f'color:{t.accent if extra else "#ffbd59"};font-size:12px;')
-    home.caption.setText('MISSION CONFIGURATOR' + ('    /    '+t.mark if t.mark else ''))
+    caption = {'slack':'# tti-sp-ops','lomac':'Through The INFERNO','cm':'TTI Configurator'}
+    home.caption.setText(caption.get(key,'TTI MISSION CONFIGURATOR'))
     window.workspace_title.setText('WORKSPACE' + ('    '+t.mark if t.mark else ''))
     skins.layout(window,key,t)
     nav = window.nav.view
     normal = t.base if t.paper else mix(t.accent,'#ffffff',.5)
-    selected = t.base if key in ('arma','msfs','candy','edge','fort','arc','ow','pip','f18','cs','term','slack') else t.accent
+    selected = t.base if key in ('arma','msfs','fort','arc','pip','f18','cs','term','slack') else t.accent
     if extra:
         decorate_navigation(nav, window.nav.order, normal, selected)
     else:
@@ -212,7 +199,7 @@ class Tile(QPushButton):
         self.theme = THEMES[key]
         self.preview = None
         if key in skins.FACES:
-            self.preview = badge(key) if key in _PILOTS else skins.masthead(key,self.theme)
+            self.preview = skins.masthead(key,self.theme)
         super().__init__(self.theme.name)
         self.setCheckable(True)
         self.setAutoDefault(False)
@@ -400,18 +387,3 @@ class Gallery(QDialog):
             self.preview(self.before)
             self.window.deck.set_wallpaper(self.before)
         super().done(result)
-
-
-_PILOTS = {'candy':'Kitten_in_blanket.jpg','anime':'Chibiw.png','axolotl':'Axolote_rosa.jpg'}
-
-
-def badge(key):
-    from PySide6.QtGui import QPixmap
-    image = QPixmap(str(ROOT / 'assets' / 'themes' / _PILOTS[key]))
-    if key in ('axolotl','candy'):
-        h = image.width()//2
-        y = int(image.height()*(.46 if key=='axolotl' else .62)-h/2)
-        image = image.copy(0,y,image.width(),h)
-    image = image.scaled(282,140,Qt.KeepAspectRatio,Qt.SmoothTransformation)
-    image.setDevicePixelRatio(2)
-    return image

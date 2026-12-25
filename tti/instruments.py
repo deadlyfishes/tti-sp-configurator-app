@@ -5,9 +5,6 @@ from PySide6.QtGui import QColor, QFont, QImageReader, QPainter, QPen, QPixmap
 from tti.core import ROOT
 
 FACES = {
-    'ac8': ('Bahnschrift',26,'Segoe UI','MISSION PLANNING'),
-    'ac04': ('Arial Narrow',28,'Tahoma','MISSION SELECT'),
-    'bf3': ('Impact',27,'Segoe UI','DEPLOYMENT'),
     'pip': ('Consolas',24,'Consolas','STAT   /   DATA'),
     'win95': ('Tahoma',20,'Tahoma','Folders'),
     'mac': ('Segoe UI',24,'Segoe UI','Favorites'),
@@ -29,7 +26,6 @@ PHOTOS = {
     'f14': ('wallpapers/F-14.jpg','F-14A Tomcat • Cdr. David Baranek / USN'),
     'su27': ('themes/Su-27.jpg','Su-27 Flanker • Maj. Mike Humphreys / U.S. Army'),
     'axolotl': ('themes/Axolote_rosa.jpg','Axolote rosa • Reegn.23 / CC BY-SA 4.0'),
-    'candy': ('themes/Kitten_in_blanket.jpg','Kitten in blanket • AllNikArt / CC0'),
 }
 
 
@@ -170,28 +166,6 @@ def rules(key,t):
         QListWidget#navigation::item {background:#474747;border:2px outset #818181;padding:4px;}
         QListWidget#navigation::item:selected {background:#424f89;color:#fff98a;border:2px solid white;}
         """,
-        'ac8': """
-        QFrame#rail {background:#0a1b32;border-right:2px solid #84d4f9;}
-        QFrame#panel,QFrame#missionHeader {background:rgba(7,27,51,213);border:none;border-top:2px solid #67daff;}
-        QLabel#heading {font-style:italic;letter-spacing:1.2px;}
-        QListWidget#navigation::item:selected {background:#064671;border-left:4px solid #72ebff;}
-        QFrame#quickBar QPushButton:checked {background:#9deaff;color:#0b2039;}
-        """,
-        'ac04': """
-        QFrame#rail {background:#07184a;border-right:1px solid #779df5;}
-        QFrame#panel,QFrame#missionHeader {background:rgba(8,29,81,233);border:1px solid #7099f1;}
-        QListWidget#navigation::item {padding:5px;border-bottom:1px solid #193d87;}
-        QListWidget#navigation::item:selected {background:#1c51aa;color:#ffec4a;border-left:5px solid #ffde28;}
-        QLabel#heading,QLabel#missionHeading {font-style:italic;color:#d1ecff;}
-        QFrame#quickBar QPushButton {background:#102967;color:#b0e1ff;}
-        """,
-        'bf3': """
-        QFrame#rail {background:#081928;border:none;}
-        QFrame#panel,QFrame#missionHeader {background:rgba(7,25,40,218);border:none;border-top:1px solid #68d6fd;}
-        QListWidget#navigation::item:selected {background:#12597f;color:white;border-left:5px solid #fd862f;}
-        QLabel#missionHeading,QLabel#heading {letter-spacing:1px;font-weight:400;}
-        QFrame#quickBar QPushButton:checked {background:#115682;color:#ebfaff;}
-        """,
         'ron': """
         QFrame#rail {background:#181a1c;border-right:1px solid #59595b;}
         QFrame#panel,QFrame#missionHeader {background:rgba(15,17,20,228);border:1px solid #59595b;border-left:4px solid #ae352b;}
@@ -218,14 +192,22 @@ def title_art(p,key,t,face):
     font.setPixelSize(22)
     p.setFont(font)
     p.setPen(ink)
-    if key in PHOTOS:
+    if key == 'axolotl':
+        image,_ = wallpaper(key,'')
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        p.drawPixmap(0,0,100,68,image,0,int(image.height()*.21),image.width(),int(image.height()*.5))
+        p.drawText(115,33,'TTI')
+        font.setPixelSize(14)
+        p.setFont(font)
+        p.drawText(115,54,'LAGOON')
+    elif key in PHOTOS:
         image, _ = wallpaper(key,'')
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         p.drawPixmap(0,0,218,68,image,image.width()//8,image.height()//4,3*image.width()//4,image.height()//2)
         p.fillRect(0,40,218,28,QColor(2,7,11,210))
         font.setPixelSize(16)
         p.setFont(font)
-        p.drawText(QRect(0,40,218,26),Qt.AlignCenter,t.name.upper())
+        p.drawText(QRect(0,40,218,26),Qt.AlignCenter,'TTI  /  '+t.name.split()[0])
     elif key=='win95':
         p.fillRect(0,7,218,24,QColor('#000080'))
         font.setPixelSize(14)
@@ -241,10 +223,10 @@ def title_art(p,key,t,face):
             p.setPen(Qt.NoPen)
             p.drawEllipse(4+i*18,7,12,12)
         p.setPen(ink)
-        p.drawText(5,49,'Configurator')
+        p.drawText(5,49,'TTI Configurator')
     elif key=='slack':
         p.setPen(Qt.white)
-        p.drawText(6,33,'#  flight-ops')
+        p.drawText(6,33,'# tti-sp-ops')
         for i,c in enumerate(('#36c5f0','#2eb67d','#ecb22e','#e01e5a')):
             p.fillRect(9+i*43,47,42,5,QColor(c))
     elif key=='blocks':
@@ -254,13 +236,8 @@ def title_art(p,key,t,face):
         p.setPen(Qt.white)
         p.drawText(9,34,'TTI  CRAFT')
     else:
-        title={'ac8':'ACE  /  08','ac04':'ACE COMBAT  04','bf3':'BATTLEFIELD  3',
-               'pip':'PIP-BOY  3000','term':'[ CLASSIFIED ]','cs':'COUNTER-STRIKE',
-               'ron':'READY  OR  NOT'}[key]
-        if key=='bf3':
-            p.setPen(QColor('#57c1fa'))
-            p.drawText(QRect(2,1,218,60),Qt.AlignCenter,title)
-            p.setPen(Qt.white)
+        title = {'pip':'TTI  /  DATA','term':'[ TTI SECURE ]','cs':'TTI Configurator',
+                 'ron':'TTI  /  OPS'}[key]
         p.drawText(QRect(0,0,218,60),Qt.AlignCenter,title)
         p.fillRect(5,55,208,3,ink)
         if key in ('term','ron'):
@@ -300,17 +277,6 @@ def overlay(p,area,key):
                         p.drawLine(sign*43,i*42,sign*(156 if not i else 96),i*42)
                         p.drawLine(sign*96,i*42,sign*96,i*42+6)
                 p.drawEllipse(-14,-14,28,28)
-    elif key in ('ac04','ac8','bf3'):
-        p.fillRect(area,QColor(7,40,135 if key=='ac04' else 100,95))
-        if key=='bf3':
-            p.fillRect(0,h//3,w,2,QColor(255,146,61,138))
-            p.fillRect(0,h//3+3,w,1,QColor(101,215,255,178))
-        else:
-            p.setPen(QColor(136,216,252,46))
-            for i in range(0,w,52):
-                p.drawLine(i,0,i,h)
-            for i in range(0,h,52):
-                p.drawLine(0,i,w,i)
     elif key=='axolotl':
         p.setPen(QPen(QColor(161,250,255,126),2))
         for i in range(24):

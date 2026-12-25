@@ -2,17 +2,6 @@ THEME ARTWORK
 These files are distributed unmodified. The app scales them for display.
 The artists have no affiliation with or endorsement of the Configurator.
 
-Kawaii · Anime
-Chibiw (2012), asrafil / Open Clip Art Library
-https://commons.wikimedia.org/wiki/File:Chibiw.png
-
-Kawaii · Sugar Paws
-Kitten in blanket (2013), AllNikArt
-https://commons.wikimedia.org/wiki/File:Kitten_in_blanket.jpg
-
-Both works above are CC0 1.0
-https://creativecommons.org/publicdomain/zero/1.0/
-
 Axolotl
 Axolote rosa by Reegn.23
 https://commons.wikimedia.org/wiki/File:Axolote_rosa.jpg
@@ -27,16 +16,10 @@ F/A-18 Hornet, PH3 Jayme Pastoric / USN
 F-16 Fighting Falcon, MSgt Benjamin Bloker / USAF
 F-14A Tomcat, Cdr. David Baranek / USN
 
-Edgelord
-Horned skull by Lorc
-https://game-icons.net/1x1/lorc/horned-skull.html
-Death skull by sbed
-https://game-icons.net/1x1/sbed/death-skull.html
-
 Gun Nut
 AK47 by Skoll
 https://game-icons.net/1x1/skoll/ak47.html
 
-All three Game-icons.net icons are available under
+The Game-icons.net icon is available under
 Creative Commons Attribution 3.0 Unported
 https://creativecommons.org/licenses/by/3.0/

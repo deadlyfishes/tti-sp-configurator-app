@@ -25,9 +25,8 @@ class ThemeTests(unittest.TestCase):
         from PySide6.QtGui import QPixmap
         folder = ROOT/'assets'/'themes'
         credits = (folder/'CREDITS.txt').read_text(encoding='utf-8-sig')
-        for file, author in [('Chibiw.png','asrafil'),('Kitten_in_blanket.jpg','AllNikArt'),
-                             ('Axolote_rosa.jpg','Reegn.23'),('Su-27.jpg','Humphreys'),
-                             ('death-skull.svg','sbed'),('horned-skull.svg','Lorc'),('ak47.svg','Skoll')]:
+        for file, author in [('Axolote_rosa.jpg','Reegn.23'),('Su-27.jpg','Humphreys'),
+                             ('ak47.svg','Skoll')]:
             self.assertIn(author,credits)
             self.assertFalse(QPixmap(str(folder/file)).isNull(),file)
 
@@ -45,26 +44,26 @@ class ThemeTests(unittest.TestCase):
             self.assertFalse(w.deck.wallpaper.isNull())
             self.assertFalse(w.deck.timer.isActive())
         gallery.sections.setCurrentIndex(0)
-        gallery.tiles['ac8'].click()
-        image = str(ROOT/'assets'/'themes'/'Kitten_in_blanket.jpg')
+        gallery.tiles['pip'].click()
+        image = str(ROOT/'assets'/'themes'/'Su-27.jpg')
         gallery.set_photo(image)
-        self.assertIn('Kitten',w.deck.wallpaper_credit)
+        self.assertIn('Su-27',w.deck.wallpaper_credit)
         gallery.reject()
-        self.assertFalse(self.settings.contains('appearance/backgrounds/ac8'))
+        self.assertFalse(self.settings.contains('appearance/backgrounds/pip'))
         gallery = themes.Gallery(w,STYLE)
-        gallery.tiles['ac8'].click()
+        gallery.tiles['pip'].click()
         gallery.set_photo(image)
         gallery.accept()
-        self.assertEqual(self.settings.value('appearance/backgrounds/ac8'),image)
+        self.assertEqual(self.settings.value('appearance/backgrounds/pip'),image)
         gallery = themes.Gallery(w,STYLE)
         gallery.set_photo('')
         self.assertTrue(w.deck.wallpaper.isNull())
         gallery.reject()
-        self.assertIn('Kitten',w.deck.wallpaper_credit)
+        self.assertIn('Su-27',w.deck.wallpaper_credit)
         gallery = themes.Gallery(w,STYLE)
         gallery.set_photo('')
         gallery.accept()
-        self.assertFalse(self.settings.contains('appearance/backgrounds/ac8'))
+        self.assertFalse(self.settings.contains('appearance/backgrounds/pip'))
 
     def test_legacy_and_shortcuts(self):
         from PySide6.QtWidgets import QPushButton
@@ -91,6 +90,12 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(w.theme_key,'gun')
         self.assertTrue(w.quick_bar.isHidden())
 
+    def test_removed_styles_fall_back_to_original(self):
+        for name in ('ac8','ac04','bf3','ow','edge','candy','anime'):
+            self.settings.setValue(themes.KEY,name)
+            self.assertEqual(themes.saved(self.settings),'original')
+            self.assertNotIn(name,themes.skins.FACES)
+
     def test_unknown_preference_falls_back_to_original(self):
         self.settings.setValue(themes.KEY,'removed')
         self.assertEqual(themes.saved(self.settings),'original')
@@ -116,12 +121,15 @@ class ThemeTests(unittest.TestCase):
         gallery.show()
         before = w.theme_key
         self.assertEqual(set(gallery.tiles),set(themes.THEMES)-({'gun'} if before!='gun' else set()))
-        self.assertEqual(sum(len(keys) for _,keys in themes.GROUPS),45)
+        self.assertEqual(sum(len(keys) for _,keys in themes.GROUPS),38)
         for key,tile in gallery.tiles.items():
             with self.subTest(theme=key):
                 tile.click()
                 self.app.processEvents()
                 self.assertEqual(w.theme_key,key)
+                caption = w.welcome.caption.text()
+                captions = {'slack':'# tti-sp-ops','lomac':'Through The INFERNO','cm':'TTI Configurator'}
+                self.assertEqual(caption,captions.get(key,'TTI MISSION CONFIGURATOR'))
                 self.assertLessEqual(w.height(),720)
                 self.assertLessEqual(w.nav.view.sizeHintForColumn(0),w.nav.view.viewport().width())
                 self.assertFalse(w.badge.pixmap().isNull())

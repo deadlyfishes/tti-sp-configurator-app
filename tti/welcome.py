@@ -105,7 +105,7 @@ class Welcome(QWidget):
         self.bottom = QHBoxLayout()
         self.bottom.addWidget(self.community_bar, 1)
         layout.addLayout(self.bottom)
-        self.caption = caption = QLabel('MISSION CONFIGURATOR')
+        self.caption = caption = QLabel('TTI MISSION CONFIGURATOR')
         caption.setStyleSheet('font-weight:700; font-size:13px; letter-spacing:1.1px;')
         top.addWidget(caption)
         self.version = version = QLabel('v' + VERSION)

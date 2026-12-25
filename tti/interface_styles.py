@@ -61,6 +61,8 @@ def style(key,t):
         QPushButton#primary {background:#ffe632;border:none;border-radius:16px;font-size:18px;padding:7px 16px;}
         QTabBar::tab:selected {background:white;color:#102b68;border-radius:13px;}
         """
+    title = {'bms':'TTI  /  SP','cm':'TTI Configurator','wt':'TTI  /  HANGAR',
+             'fort':'TTI  /  LOBBY','arc':'TTI  /  SP','sky':'TTI','lol':'TTI'}[key]
     if key=='arc':
         return base + """
         QFrame#rail {background:#181e1d;border-right:2px solid #ebe9cc;}
@@ -95,16 +97,6 @@ def style(key,t):
         QPushButton,QTabBar::tab {background:#101f2c;color:#ecd4a6;border:1px solid #aa8a50;}
         QPushButton#primary {background:#083e52;color:#bffbff;border:2px solid #3cd1db;}
         """
-    return base + """
-    QFrame#rail {background:#e6edf5;border:none;}
-    QFrame#panel,QFrame#missionHeader {background:rgba(32,56,84,213);border:none;border-left:4px solid #f49839;}
-    QLabel#heading,QLabel#missionHeading,QPushButton#primary {font-style:italic;font-weight:800;}
-    QListWidget#navigation {font-family:"Arial Narrow";font-size:16px;font-weight:700;font-style:italic;}
-    QListWidget#navigation::item {padding:4px 8px;border:none;}
-    QListWidget#navigation::item:selected {background:white;color:#19354e;border-left:5px solid #ff9424;}
-    QPushButton#primary {background:#ff9b27;color:#1d2b40;border:1px solid #ffe0a8;font-size:18px;}
-    QTabBar::tab:selected {background:white;color:#1e3a55;}
-    """
 
 
 def title_art(painter,key,t,face):
@@ -112,12 +104,11 @@ def title_art(painter,key,t,face):
     font=QFont(face)
     font.setBold(True)
     font.setPixelSize(25)
-    font.setItalic(key in ('ow','fort'))
+    font.setItalic(key=='fort')
     painter.setFont(font)
     painter.setPen(QColor(t.base if t.paper else 'white'))
-    title={'bms':'FALCON  4.37','cm':'content manager','wt':'WAR THUNDER',
-           'fort':'MISSION LOBBY','arc':'ARC  /  TTI','sky':'S K Y R I M',
-           'lol':'LEAGUE','ow':'OVERWATCH'}[key]
+    title = {'bms':'TTI  /  SP','cm':'TTI Configurator','wt':'TTI  /  HANGAR',
+             'fort':'TTI  /  LOBBY','arc':'TTI  /  SP','sky':'TTI','lol':'TTI'}[key]
     if key=='arc':
         for i,color in enumerate(('#f05543','#ff9b40','#fae169','#60ceb5','#6f9eee')):
             painter.setPen(QPen(QColor(color),5))
@@ -130,7 +121,7 @@ def title_art(painter,key,t,face):
             painter.drawLine(16,y,99,y)
             painter.drawLine(119,y,202,y)
             painter.drawPolygon(QPolygon([QPoint(104,y),QPoint(109,y-4),QPoint(114,y),QPoint(109,y+4)]))
-    if key in ('cm','wt','fort','ow','bms'):
+    if key in ('cm','wt','fort','bms'):
         painter.fillRect(8,54,202,3,QColor(t.accent))
     painter.drawText(QRect(0,0,218,64),Qt.AlignCenter,title)
     painter.restore()
@@ -153,7 +144,7 @@ def backdrop(painter,area,key):
     else:
         top, bottom = {'cm':('#19191c','#08080b'),'wt':('#536576','#141e26'),
                        'fort':('#078dff','#1234cb'),'sky':('#768189','#060909'),
-                       'lol':('#0f585e','#02111c'),'ow':('#a9d6f4','#394d76')}[key]
+                       'lol':('#0f585e','#02111c')}[key]
         g=QLinearGradient(0,0,area.width(),area.height())
         g.setColorAt(0,QColor(top))
         g.setColorAt(1,QColor(bottom))

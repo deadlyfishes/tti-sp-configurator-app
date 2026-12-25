@@ -174,7 +174,7 @@ class FlightDeck(QWidget):
         if path is None:
             path = self.settings.value('appearance/backgrounds/'+key,'',type=str)
         self.wallpaper, self.wallpaper_credit = wallpaper(key,path)
-        self.photo_focus = None if path else {'candy':.625, 'axolotl':.464}.get(key)
+        self.photo_focus = .464 if key == 'axolotl' and not path else None
         self.sync()
         if not self.isVisible() and not getattr(getattr(self.window(),'welcome',None),'finished',False):
             self.timer.stop()

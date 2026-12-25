@@ -18,7 +18,7 @@
 
 Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. Choose **Original** to return to the default. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art credits** lists the [artists, sources and licenses](assets/themes/CREDITS.txt) for the special editions.
 
-The gallery includes **Red & Black** in Original. Falcon BMS 4.37, Assetto Corsa · CM, War Thunder, ARC Raiders and League of Legends include a shortcut bar when a mission is open. The Games section also includes Fortnite, Skyrim and Overwatch. Gun Nut remains available under Legacy while it is your saved selection. Applying another theme retires it from your picker.
+The gallery includes **Red & Black** in Original. Falcon BMS 4.37, Assetto Corsa · CM, War Thunder, ARC Raiders and League of Legends include a shortcut bar when a mission is open. Reference names identify styles in the picker. The workspace uses TTI branding throughout. Gun Nut remains available under Legacy while it is your saved selection. Applying another theme retires it from your picker.
 
 Use the category selector in **Themes…** to browse Aircraft, Games, Desktop and other styles. The F/A-18C, F-16C, F-14 and Su-27 themes display matching photographs and instrument overlays. Aircraft selection in the mission is independent of this preference.
 

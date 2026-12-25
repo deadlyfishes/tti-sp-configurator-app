@@ -18,14 +18,10 @@ FACES = {
     'arc': ('Bahnschrift', 26, 'Segoe UI', 'EXPEDITION'),
     'sky': ('Georgia', 24, 'Segoe UI', 'JOURNAL'),
     'lol': ('Georgia', 23, 'Segoe UI', 'COLLECTION'),
-    'ow': ('Arial Narrow', 31, 'Segoe UI', 'HERO SELECT'),
     'janes': ('Georgia', 23, 'Tahoma', 'MISSION BUILDER'),
     'arma': ('Arial Narrow', 29, 'Arial Narrow', 'OPERATIONS'),
     'lomac': ('Agency FB', 30, 'Verdana', 'MISSION EDITOR'),
-    'candy': ('Comic Sans MS', 24, 'Trebuchet MS', 'Sugar Paws'),
-    'anime': ('Century Gothic', 24, 'Trebuchet MS', 'HOSHI   /   FLIGHT CLUB'),
     'blizzard': ('Segoe UI Black', 24, 'Segoe UI', 'FAVORITES'),
-    'edge': ('Impact', 27, 'Segoe UI', 'BLACKOUT   /   OPS'),
     'gun': ('Bahnschrift', 25, 'Consolas', 'ARMORY   /   INDEX'),
     'ru': ('Impact', 26, 'Bahnschrift', 'РЕЖИМ   /   WORKSPACE'),
 }
@@ -50,7 +46,7 @@ def rules(key, t):
     """
     if key in instruments.FACES:
         return css + instruments.rules(key,t)
-    if key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
+    if key in ('cm','wt','fort','arc','sky','lol','bms'):
         from tti.interface_styles import style
         return css + style(key,t)
     if key == 'dcs':
@@ -130,15 +126,6 @@ def rules(key, t):
         QPushButton {{border:2px outset #992e35;background:#301416;}}
         QPushButton:pressed {{border-style:inset;}}
         """
-    elif key == 'edge':
-        css += f'''
-        QFrame#rail {{background:black;border-right:2px solid #59545e;}}
-        QFrame#missionHeader,QFrame#panel {{background:rgba(10,10,13,236);border:none;border-bottom:2px solid #55535d;}}
-        QLabel#heading {{letter-spacing:1.5px;color:white;}}
-        QListWidget#navigation::item {{padding:5px 6px;border-bottom:1px solid #333138;}}
-        QListWidget#navigation::item:selected {{background:white;color:black;border-left:5px solid {s};}}
-        QPushButton {{border:1px solid #77717c;background:#161519;}}
-        '''
     elif key == 'gun':
         css += f'''
         QWidget {{font-size:13px;}}
@@ -149,22 +136,6 @@ def rules(key, t):
         QListWidget#navigation::item:selected {{background:#463923;color:white;border-left:4px solid {s};}}
         QPushButton {{background:#40382d;border:2px outset #706047;padding:5px 7px;}}
         '''
-    elif key == 'candy':
-        css += f"""
-        QFrame#panel,QFrame#missionHeader {{border:2px solid #f1a7d0;border-radius:17px;}}
-        QLabel#heading {{color:#ffe0ed;}}
-        QListWidget#navigation::item {{padding:6px 9px;border-radius:13px;}}
-        QListWidget#navigation::item:selected {{background:#ffd1e8;color:#4b2540;border:1px solid #da82ac;}}
-        QPushButton#photoControl {{background:#ffdaec;color:#572842;border:1px solid #ee9bc6;border-radius:12px;}}
-        """
-    elif key == 'anime':
-        css += f"""
-        QFrame#missionHeader {{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #562879,stop:1 #1d2457);border-bottom:2px solid {s};}}
-        QFrame#panel {{background:rgba(34,20,69,224);border:1px solid #9d73dc;}}
-        QLabel#heading {{color:{s};font-style:italic;}}
-        QListWidget#navigation::item:selected {{background:#6e399f;border-left:4px solid {s};color:white;}}
-        QTabBar::tab:selected {{border-bottom:3px solid {s};}}
-        """
     return css
 
 
@@ -192,7 +163,7 @@ def masthead(key, t):
 
     if key in instruments.FACES:
         instruments.title_art(painter,key,t,face)
-    elif key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
+    elif key in ('cm','wt','fort','arc','sky','lol','bms'):
         from tti.interface_styles import title_art
         title_art(painter,key,t,face)
     elif key == 'dcs':
@@ -205,12 +176,12 @@ def masthead(key, t):
         painter.drawEllipse(4,14,38,38)
         line(10,35,36,30,'white',2)
         line(23,20,23,46,'white',2)
-        text(52,39,'T T I',body,26,'white')
+        text(52,39,'TTI',body,26,'white')
         text(119,39,'/   Library',body,17,color,QFont.Normal)
     elif key == 'msfs':
         line(3,53,211,53,'#04bad5',4)
-        text(3,39,'FLIGHT',face,34,color)
-        text(111,39,'PLANNER',face,23,'#006996')
+        text(3,39,'TTI',face,34,color)
+        text(59,39,'FLIGHT PLANNER',face,20,'#006996')
     elif key == 'janes':
         line(2,8,210,8,t.secondary)
         line(2,57,210,57,t.secondary)
@@ -222,10 +193,10 @@ def masthead(key, t):
         text(53,42,'TTI',face,37,'white')
         text(108,42,'OPERATIONS',face,18,color)
     elif key == 'lomac':
-        text(5,37,'LOCK',face,34,'white')
-        text(77,37,'ON',face,34,t.secondary)
+        text(5,34,'Through The',face,25,'white')
+        text(107,34,'INFERNO',face,25,t.secondary)
         line(6,42,209,42,color,2)
-        text(7,57,'T T I   /   M I S S I O N S',body,10,color)
+        text(7,57,'TTI   /   M I S S I O N S',body,10,color)
     elif key == 'blizzard':
         for i in range(3):
             painter.setPen(QPen(QColor(color),2))
@@ -241,14 +212,14 @@ def masthead(key, t):
         painter.drawEllipse(4,12,41,41)
         line(1,33,49,33,color)
         line(24,8,24,58,color)
-        text(58,37,'БОРТ  27',face,28,'white')
+        text(58,37,'TTI   /   БОРТ 27',face,22,'white')
         text(60,53,'TTI   /   ПОЛЁТ',body,12,t.secondary)
-    elif key in ('edge','gun'):
-        file = 'horned-skull.svg' if key=='edge' else 'ak47.svg'
+    elif key == 'gun':
+        file = 'ak47.svg'
         icon = QPixmap(str(ROOT/'assets'/'themes'/file))
         painter.setRenderHint(QPainter.SmoothPixmapTransform)
         painter.drawPixmap(1,3,62,62,icon)
-        text(72,36,'EDGELORD' if key=='edge' else 'GUN NUT',face,26,color)
+        text(72,36,'TTI  /  SP',face,26,color)
         text(73,54,'TTI   /   '+t.mark,body,11,t.secondary)
     painter.end()
     return pix
@@ -256,7 +227,7 @@ def masthead(key, t):
 
 def update_shortcuts(window):
     from PySide6.QtWidgets import QPushButton
-    visible = getattr(window,'theme_key','') in ('bms','cm','wt','arc','lol','ac8','ac04','bf3','pip','f18','f16','f14','su27','term','cs','ron') and window.model is not None
+    visible = getattr(window,'theme_key','') in ('bms','cm','wt','arc','lol','pip','f18','f16','f14','su27','term','cs','ron') and window.model is not None
     window.quick_bar.setVisible(visible)
     if visible:
         for button in window.quick_bar.findChildren(QPushButton):
@@ -269,7 +240,7 @@ def layout(window, key, t):
     deck = window.deck
     deck.skin = key if named else ''
     deck.update()
-    window.skin_logo.setVisible(named and key not in ('candy','anime','axolotl'))
+    window.skin_logo.setVisible(named)
     window.badge.setVisible(window.skin_logo.isHidden())
     if not window.skin_logo.isHidden():
         window.skin_logo.setPixmap(masthead(key,t))
@@ -296,7 +267,7 @@ def layout(window, key, t):
     main.insertWidget(0 if key in ('arma','bms','ru','lomac','gun') else 1,window.actions_bar)
     main.insertWidget(0,window.quick_bar)
     update_shortcuts(window)
-    window.header.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','anime','wt','fort') else QBoxLayout.LeftToRight)
+    window.header.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','wt','fort') else QBoxLayout.LeftToRight)
     for widget in (window.header,window.open_button,window.mission_actions[-1]):
         widget.graphicsEffect().setEnabled(not tight)
     overview(window,key)
@@ -307,7 +278,7 @@ def overview(window,key):
         return
     compact = key in ('bms','arma','steam','ru','lomac','gun','cm','arc','wt','f18','f16','f14','su27','pip','term','win95')
     window.ov.setSpacing(5 if compact else 12)
-    bottom = key in ('janes','ru','cm','ow','win95','slack','term','cs')
+    bottom = key in ('janes','ru','cm','win95','slack','term','cs')
     for index in range(window.ov.count()):
         if window.ov.itemAt(index).spacerItem():
             spacer = window.ov.takeAt(index)
@@ -324,56 +295,37 @@ def overview(window,key):
             for frame in widget.findChildren(QFrame,'panel'):
                 frame.layout().setDirection(QBoxLayout.LeftToRight if compact else QBoxLayout.TopToBottom)
                 for label in frame.findChildren(QLabel):
-                    label.setAlignment(Qt.AlignCenter if key in ('msfs','anime','candy','blizzard','sky','fort','lol') else Qt.AlignLeft|Qt.AlignVCenter)
+                    label.setAlignment(Qt.AlignCenter if key in ('msfs','blizzard','sky','fort','lol') else Qt.AlignLeft|Qt.AlignVCenter)
         elif widget.property('hero'):
-            widget.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','anime','wt','fort') else QBoxLayout.LeftToRight)
+            widget.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','wt','fort') else QBoxLayout.LeftToRight)
 
 
 def overlay(painter, area, key):
     if key in instruments.FACES:
         instruments.overlay(painter,area,key)
         return
-    if key == 'edge':
-        painter.save()
-        painter.setOpacity(.16)
-        size = min(area.width(),area.height())//2
-        painter.drawPixmap(area.center().x()-size//2,area.center().y()-size//2,size,size,
-                           QPixmap(str(ROOT/'assets'/'themes'/'death-skull.svg')))
-        painter.restore()
-        return
-    if key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
+    if key in ('cm','wt','fort','arc','sky','lol','bms'):
         from tti.interface_styles import backdrop
         backdrop(painter,area,key)
         return
-    if key not in ('ru','arma','anime','candy','lomac'):
+    if key not in ('ru','arma','lomac'):
         return
     painter.save()
-    if key in ('ru','arma','lomac'):
-        color = QColor({'ru':'#ff3434','arma':'#dbe5ac','lomac':'#b4e7ff'}[key])
-        color.setAlpha(28)
+    color = QColor({'ru':'#ff3434','arma':'#dbe5ac','lomac':'#b4e7ff'}[key])
+    color.setAlpha(28)
+    painter.setPen(color)
+    step = 44 if key == 'ru' else 76
+    for x in range(0,area.width(),step):
+        painter.drawLine(x,0,x,area.height())
+    for y in range(0,area.height(),step):
+        painter.drawLine(0,y,area.width(),y)
+    if key == 'ru':
+        color.setAlpha(72)
         painter.setPen(color)
-        step = 44 if key in ('ru',) else 76
-        for x in range(0,area.width(),step):
-            painter.drawLine(x,0,x,area.height())
-        for y in range(0,area.height(),step):
-            painter.drawLine(0,y,area.width(),y)
-        if key in ('ru',):
-            color.setAlpha(72)
-            painter.setPen(color)
-            painter.translate(area.center())
-            for r in (65,130,195):
-                painter.drawEllipse(-r,-r,r*2,r*2)
-            for i in range(36):
-                painter.drawLine(0,187,0,195)
-                painter.rotate(10)
-    else:
-        painter.setRenderHint(QPainter.Antialiasing)
-        for i in range(64):
-            x,y = (17+i*173)%max(1,area.width()), (47+i*i*23)%max(1,area.height())
-            r = 2+i%6
-            painter.setPen(QPen(QColor(255,219,245,138),1.5))
-            painter.drawLine(x-r,y,x+r,y)
-            painter.drawLine(x,y-r,x,y+r)
-            if i%3==0:
-                painter.drawEllipse(x-r-2,y-r-2,2*r+4,2*r+4)
+        painter.translate(area.center())
+        for r in (65,130,195):
+            painter.drawEllipse(-r,-r,r*2,r*2)
+        for i in range(36):
+            painter.drawLine(0,187,0,195)
+            painter.rotate(10)
     painter.restore()
