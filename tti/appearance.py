@@ -8,7 +8,10 @@ from tti.core import ROOT
 
 def configure_fonts(app):
     for weight in ('Regular', 'Bold'):
-        QFontDatabase.addApplicationFont(str(ROOT / 'assets' / 'fonts' / f'Inter-{weight}.ttf'))
+        path = ROOT / 'assets' / 'fonts' / f'Inter-{weight}.ttf'
+        if path.is_file():
+            # Windows can retain file-backed fonts after the updater exits.
+            QFontDatabase.addApplicationFontFromData(path.read_bytes())
     font = QFont()
     font.setFamilies(['Inter', 'Segoe UI', 'Arial'])
     font.setPixelSize(14)

@@ -1,5 +1,6 @@
 """Layout and typography for named desktop skins."""
 from PySide6.QtCore import Qt
+from tti.core import ROOT
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QBoxLayout, QLabel, QFrame
 
@@ -15,6 +16,8 @@ FACES = {
     'candy': ('Comic Sans MS', 24, 'Trebuchet MS', 'Sugar Paws'),
     'anime': ('Century Gothic', 24, 'Trebuchet MS', 'HOSHI   /   FLIGHT CLUB'),
     'blizzard': ('Segoe UI Black', 24, 'Segoe UI', 'FAVORITES'),
+    'edge': ('Impact', 27, 'Segoe UI', 'BLACKOUT   /   OPS'),
+    'gun': ('Bahnschrift', 25, 'Consolas', 'ARMORY   /   INDEX'),
     'ru': ('Impact', 26, 'Bahnschrift', 'РЕЖИМ   /   WORKSPACE'),
 }
 
@@ -116,14 +119,33 @@ def rules(key, t):
         """
     elif key == 'ru':
         css += f"""
-        QFrame#rail {{background:#164849;border:3px outset #396c6b;}}
-        QFrame#missionHeader,QFrame#panel {{background:#102625;border:3px inset #3b6764;}}
+        QFrame#rail {{background:#090909;border:3px outset #7c2025;}}
+        QFrame#missionHeader,QFrame#panel {{background:#110c0d;border:3px inset #6b171d;}}
         QLabel#heading,QLabel#missionHeading {{letter-spacing:1.2px;color:{a};}}
-        QListWidget#navigation::item {{padding:4px 9px;border-bottom:1px solid #346362;}}
-        QListWidget#navigation::item:selected {{background:#0b2423;color:{s};border-left:4px solid {s};}}
-        QPushButton {{border:2px outset #417475;background:#214d50;}}
+        QListWidget#navigation::item {{padding:4px 9px;border-bottom:1px solid #46181a;}}
+        QListWidget#navigation::item:selected {{background:#631119;color:{s};border-left:4px solid {s};}}
+        QPushButton {{border:2px outset #992e35;background:#301416;}}
         QPushButton:pressed {{border-style:inset;}}
         """
+    elif key == 'edge':
+        css += f'''
+        QFrame#rail {{background:black;border-right:2px solid #59545e;}}
+        QFrame#missionHeader,QFrame#panel {{background:rgba(10,10,13,236);border:none;border-bottom:2px solid #55535d;}}
+        QLabel#heading {{letter-spacing:1.5px;color:white;}}
+        QListWidget#navigation::item {{padding:5px 6px;border-bottom:1px solid #333138;}}
+        QListWidget#navigation::item:selected {{background:white;color:black;border-left:5px solid {s};}}
+        QPushButton {{border:1px solid #77717c;background:#161519;}}
+        '''
+    elif key == 'gun':
+        css += f'''
+        QWidget {{font-size:13px;}}
+        QFrame#rail {{background:#211f19;border-right:3px solid #756248;}}
+        QFrame#missionHeader,QFrame#panel {{background:#29261e;border:2px groove #85765b;}}
+        QLabel#heading,QLabel#missionHeading {{color:{a};}}
+        QListWidget#navigation::item {{padding:4px 6px;border-bottom:1px dotted #82745a;}}
+        QListWidget#navigation::item:selected {{background:#463923;color:white;border-left:4px solid {s};}}
+        QPushButton {{background:#40382d;border:2px outset #706047;padding:5px 7px;}}
+        '''
     elif key == 'candy':
         css += f"""
         QFrame#panel,QFrame#missionHeader {{border:2px solid #f1a7d0;border-radius:17px;}}
@@ -219,6 +241,13 @@ def masthead(key, t):
         line(24,8,24,58,color)
         text(58,37,'БОРТ  27',face,28,'white')
         text(60,53,'TTI   /   ПОЛЁТ',body,12,t.secondary)
+    elif key in ('edge','gun'):
+        file = 'horned-skull.svg' if key=='edge' else 'ak47.svg'
+        icon = QPixmap(str(ROOT/'assets'/'themes'/file))
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        painter.drawPixmap(1,3,62,62,icon)
+        text(72,36,'EDGELORD' if key=='edge' else 'GUN NUT',face,26,color)
+        text(73,54,'TTI   /   '+t.mark,body,11,t.secondary)
     painter.end()
     return pix
 
@@ -235,7 +264,7 @@ def layout(window, key, t):
         window.skin_logo.setPixmap(masthead(key,t))
     if named:
         window.workspace_title.setText(FACES[key][3])
-    tight = key in ('janes','bms','arma','ru','lomac')
+    tight = key in ('janes','bms','arma','ru','lomac','gun')
     pad = 10 if tight else 18 if named else 24
     window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
     window.main_layout.setSpacing(6 if tight else 10)
@@ -252,7 +281,7 @@ def layout(window, key, t):
     # Compact instrument layouts place the title bar above the mission strip.
     main = window.main_layout
     main.removeWidget(window.actions_bar)
-    main.insertWidget(0 if key in ('arma','bms','ru','lomac') else 1,window.actions_bar)
+    main.insertWidget(0 if key in ('arma','bms','ru','lomac','gun') else 1,window.actions_bar)
     window.header.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','anime') else QBoxLayout.LeftToRight)
     for widget in (window.header,window.open_button,window.mission_actions[-1]):
         widget.graphicsEffect().setEnabled(not tight)
@@ -262,7 +291,7 @@ def layout(window, key, t):
 def overview(window,key):
     if not window.ov.count():
         return
-    compact = key in ('bms','arma','steam','ru','lomac')
+    compact = key in ('bms','arma','steam','ru','lomac','gun')
     window.ov.setSpacing(5 if compact else 12)
     bottom = key in ('bms','janes','ru')
     for index in range(window.ov.count()):
@@ -287,11 +316,19 @@ def overview(window,key):
 
 
 def overlay(painter, area, key):
+    if key == 'edge':
+        painter.save()
+        painter.setOpacity(.16)
+        size = min(area.width(),area.height())//2
+        painter.drawPixmap(area.center().x()-size//2,area.center().y()-size//2,size,size,
+                           QPixmap(str(ROOT/'assets'/'themes'/'death-skull.svg')))
+        painter.restore()
+        return
     if key not in ('bms','ru','arma','anime','candy','lomac'):
         return
     painter.save()
     if key in ('bms','ru','arma','lomac'):
-        color = QColor({'bms':'#9ef082','ru':'#80f8ce','arma':'#dbe5ac','lomac':'#b4e7ff'}[key])
+        color = QColor({'bms':'#9ef082','ru':'#ff3434','arma':'#dbe5ac','lomac':'#b4e7ff'}[key])
         color.setAlpha(28)
         painter.setPen(color)
         step = 44 if key in ('ru','bms') else 76

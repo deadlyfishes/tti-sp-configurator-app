@@ -21,6 +21,15 @@ class ThemeTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.settings = QSettings(str(Path(temp.name)/'style.ini'),QSettings.IniFormat)
 
+    def test_credited_artwork(self):
+        from PySide6.QtGui import QPixmap
+        folder = ROOT/'assets'/'themes'
+        credits = (folder/'CREDITS.txt').read_text(encoding='utf-8-sig')
+        for file, author in [('Wikipe-tan_head.png','Kasuga'),('cat.svg','Twitter'),
+                             ('death-skull.svg','sbed'),('horned-skull.svg','Lorc'),('ak47.svg','Skoll')]:
+            self.assertIn(author,credits)
+            self.assertFalse(QPixmap(str(folder/file)).isNull(),file)
+
     def test_unknown_preference_falls_back_to_original(self):
         self.settings.setValue(themes.KEY,'removed')
         self.assertEqual(themes.saved(self.settings),'original')
@@ -45,7 +54,7 @@ class ThemeTests(unittest.TestCase):
         gallery = themes.Gallery(w,STYLE)
         gallery.show()
         before = w.theme_key
-        self.assertEqual(len(gallery.tiles),20)
+        self.assertEqual(len(gallery.tiles),22)
         for key,tile in gallery.tiles.items():
             with self.subTest(theme=key):
                 tile.click()

@@ -47,7 +47,9 @@ THEMES = {
     'candy': Theme('Kawaii · Sugar Paws', '#3c213d', '#643a60', '#ff9ac9', '#89f4e1', 'Segoe UI', 16, 'SUGAR PAWS', '#fff0f8'),
     'anime': Theme('Kawaii · Anime', '#1b103c', '#412776', '#dda1ff', '#5cf3fa', 'Segoe UI', 12, 'HOSHI'),
     'blizzard': Theme('Blizzard Launcher', '#101521', '#202d48', '#38acff', '#86e4ff', 'Segoe UI', 8, 'BATTLE   /   NET'),
-    'ru': Theme('Russian Fighter', '#082529', '#165457', '#8af7d3', '#ffab70', 'Bahnschrift', 2, 'БОРТ  27'),
+    'ru': Theme('Russian Fighter', '#080505', '#311013', '#ff5353', '#ffb2a1', 'Bahnschrift', 2, 'БОРТ  27'),
+    'edge': Theme('Edgelord', '#070709', '#222128', '#eeeef2', '#b99af3', 'Impact', 0, 'BLACKOUT'),
+    'gun': Theme('Gun Nut', '#171710', '#383529', '#edc184', '#ff9232', 'Consolas', 2, 'ARMORY'),
 }
 
 
@@ -161,7 +163,7 @@ def refresh(window, key):
     skins.layout(window,key,t)
     nav = window.nav.view
     normal = t.base if t.paper else mix(t.accent,'#ffffff',.5)
-    selected = t.base if key in ('arma','bms','msfs','candy') else t.accent
+    selected = t.base if key in ('arma','bms','msfs','candy','edge') else t.accent
     if extra:
         decorate_navigation(nav, window.nav.order, normal, selected)
     else:
@@ -250,7 +252,7 @@ class Gallery(QDialog):
         self.tiles = {}
         row = 0
         entries = list(THEMES)
-        for title, keys in [('ORIGINAL',entries[:9]),('SIMULATORS & LAUNCHERS',entries[9:16]+['blizzard']),('SPECIAL EDITIONS',['candy','anime','ru'])]:
+        for title, keys in [('ORIGINAL',entries[:9]),('SIMULATORS & LAUNCHERS',entries[9:16]+['blizzard']),('SPECIAL EDITIONS',['candy','anime','ru','edge','gun'])]:
             grid.addWidget(QLabel(title,objectName='kicker'),row,0,1,3)
             row += 1
             for i,key in enumerate(keys):
@@ -265,13 +267,33 @@ class Gallery(QDialog):
         layout.addLayout(footer)
         self.current = QLabel(THEMES[self.before].name)
         footer.addWidget(self.current,1)
+        credits = QPushButton('Art credits')
+        credits.setAutoDefault(False)
+        credits.clicked.connect(self.art_credits)
+        footer.addWidget(credits)
         for name,action in [('Cancel',self.reject),('Apply theme',self.accept)]:
             button = QPushButton(name)
             button.clicked.connect(action)
             footer.addWidget(button)
         button.setObjectName('primary')
         button.setDefault(True)
-        self.resize(690,min(840,window.screen().availableGeometry().height()-90))
+        self.resize(690,min(910,window.screen().availableGeometry().height()-90))
+
+    def art_credits(self):
+        from PySide6.QtWidgets import QPlainTextEdit
+        dialog = QDialog(self)
+        dialog.setWindowTitle('Theme artwork and licenses')
+        layout = QVBoxLayout(dialog)
+        text = QPlainTextEdit()
+        text.setReadOnly(True)
+        text.setPlainText((ROOT/'assets'/'themes'/'CREDITS.txt').read_text(encoding='utf-8-sig'))
+        layout.addWidget(text)
+        close = QPushButton('Close')
+        close.clicked.connect(dialog.accept)
+        layout.addWidget(close)
+        dialog.resize(620,500)
+        dialog.exec()
+        dialog.deleteLater()
 
     def preview(self,key):
         if self.window.theme_key != key:
@@ -287,41 +309,12 @@ class Gallery(QDialog):
         super().done(result)
 
 
-# Original miniature pilot badges for the two illustrated styles.
-_PILOTS = {
-    'candy': """
-    <path fill="#fff" stroke="#613451" stroke-width="3" d="M41 48 Q32 35 38 8 Q40 1 58 16 Q72 12 87 16 Q104 1 107 8 Q113 34 105 48 Q100 64 73 64 Q46 64 41 48Z"/>
-    <path fill="#ff9bba" d="M42 13 L53 20 L43 24Z M103 13 L94 20 L103 24Z"/>
-    <path fill="#94eadf" stroke="#613451" stroke-width="2" d="M37 30 Q72 18 108 30 L108 37 Q73 29 37 37Z"/>
-    <g fill="#ffa7cb" stroke="#613451" stroke-width="2">
-    <rect x="31" y="31" width="12" height="20" rx="5"/><rect x="103" y="31" width="12" height="20" rx="5"/></g>
-    <path fill="#ff669f" stroke="#613451" stroke-width="1.6" d="M84 21 Q69 8 73 28 L85 25 Q101 37 97 16Z"/>
-    <circle cx="85" cy="23" r="4" fill="#ffd761"/>
-    <g fill="#41203c"><ellipse cx="58" cy="42" rx="3" ry="4"/><ellipse cx="87" cy="42" rx="3" ry="4"/></g>
-    <path fill="none" stroke="#613451" stroke-width="2" d="M66 47q4 6 7 0q4 6 7 0 M108 46 Q106 58 89 55"/>
-    <rect x="83" y="52" width="10" height="6" rx="3" fill="#623453"/>
-    <path fill="#ff709f" d="M18 35 C-4 18 18 14 18 22 C24 12 38 21 18 35 M127 53 C110 42 127 37 127 44 C134 36 145 43 127 53"/>
-    """,
-    'anime': """
-    <path fill="#61f3f7" d="M51 18 Q15 0 22 38 L12 62 Q39 54 45 35 M95 18 Q131 0 124 38 L134 62 Q107 54 101 35"/>
-    <path fill="#ffd9cb" stroke="#281234" stroke-width="3" d="M42 38 Q40 4 73 6 Q106 6 104 38 Q103 64 73 65 Q43 64 42 38Z"/>
-    <path fill="#d19cff" stroke="#281234" stroke-width="2" d="M40 43 Q24 2 72 2 Q115 1 106 46 L93 30 L93 37 L80 20 L72 35 L68 24 L50 37 L53 28Z"/>
-    <g fill="#271640"><ellipse cx="58" cy="44" rx="6" ry="9"/><ellipse cx="88" cy="44" rx="6" ry="9"/></g>
-    <path stroke="#30bbf4" stroke-width="4" d="M54 48h8 M84 48h8"/>
-    <g fill="white"><circle cx="56" cy="41" r="3"/><circle cx="86" cy="41" r="3"/></g>
-    <path fill="#fc66ab" d="M68 53h10q-5 11-10 0"/>
-    <path fill="#ffe566" d="M91 9l3 7h8l-6 5 2 8-7-4-7 4 2-8-6-5h8Z"/>
-    <path fill="#ff85cd" d="M34 30h10v21H34z M102 30h10v21h-10Z"/>
-    """,
-}
+_PILOTS = {'candy':'cat.svg','anime':'Wikipe-tan_head.png'}
 
 
 def badge(key):
     from PySide6.QtGui import QPixmap
-    image = QPixmap()
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 70" width="292" height="140">'
-           + _PILOTS[key] + '<path fill="#ffba39" d="M15 37l3 9 8 3-8 3-3 9-3-9-8-3 8-3Z '
-           'M131 5l3 9 8 3-8 3-3 9-3-9-8-3 8-3Z"/></svg>')
-    image.loadFromData(svg.encode(),'SVG')
+    image = QPixmap(str(ROOT / 'assets' / 'themes' / _PILOTS[key]))
+    image = image.scaledToHeight(140, Qt.SmoothTransformation)
     image.setDevicePixelRatio(2)
     return image

@@ -16,7 +16,7 @@
 
 ## Choosing a theme
 
-Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. Choose **Original** to return to the default. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts.
+Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. Choose **Original** to return to the default. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art credits** lists the [artists, sources and licenses](assets/themes/CREDITS.txt) for the special editions.
 
 ## Moving aircraft, bases and mission objects
 

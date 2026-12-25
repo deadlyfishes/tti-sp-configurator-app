@@ -1,0 +1,30 @@
+THEME ARTWORK
+These files are distributed unmodified. The app scales them for display.
+The artists have no affiliation with or endorsement of the Configurator.
+
+Kawaii · Anime
+Wikipe-tan head.png (2006) by Kasuga / Kasuga~commonswiki
+https://commons.wikimedia.org/wiki/File:Wikipe-tan_head.png
+Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Kawaii · Sugar Paws
+Smiling cat with heart-eyes (1F63B), Twemoji 14.0.2
+Copyright 2019 Twitter, Inc and other contributors
+https://github.com/twitter/twemoji/blob/v14.0.2/assets/svg/1f63b.svg
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Edgelord
+Horned skull by Lorc
+https://game-icons.net/1x1/lorc/horned-skull.html
+Death skull by sbed
+https://game-icons.net/1x1/sbed/death-skull.html
+
+Gun Nut
+AK47 by Skoll
+https://game-icons.net/1x1/skoll/ak47.html
+
+All three Game-icons.net icons are available under
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
