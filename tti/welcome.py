@@ -212,7 +212,7 @@ class Welcome(QWidget):
         self.finished = True
         self.sync_photos()
         self.photos.show()
-        if self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
+        if self.deck.mode == 'Rotate' and self.deck.wallpaper.isNull() and not self.deck.timer.isActive():
             self.deck.timer.start()
 
     def fallback(self):

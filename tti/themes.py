@@ -57,6 +57,22 @@ THEMES = {
     'sky': Theme('Skyrim', '#101415', '#282e31', '#e6eaee', '#c0d4dc', 'Georgia', 0, 'NORTH'),
     'lol': Theme('League of Legends', '#031220', '#092338', '#dfbf78', '#66e5ec', 'Georgia', 0, 'RIFT'),
     'ow': Theme('Overwatch', '#1b3351', '#345271', '#ffab45', '#ffd093', 'Arial Narrow', 3, 'STRIKE', '#e4ecf5'),
+    'ac8': Theme('Ace Combat 8', '#06142b','#153653','#61e1ff','#efaf70','Bahnschrift',2,'THEVE'),
+    'ac04': Theme('Ace Combat 04','#000a23','#12326d','#ffd14b','#91dcff','Arial Narrow',0,'SORTIE'),
+    'bf3': Theme('Battlefield 3','#061321','#173349','#ff913e','#7deaff','Impact',0,'DEPLOY'),
+    'pip': Theme('Fallout 3 · Pip-Boy','#041409','#102e18','#83fc8e','#c7ffbb','Consolas',6,'DATA'),
+    'win95': Theme('Windows 95','#171d28','#30394d','#c0c0c0','#eeeeee','Tahoma',0,'WINDOWS 95','#c0c0c0'),
+    'mac': Theme('macOS','#162132','#324665','#79b5ff','#cfdbff','Segoe UI',10,'FINDER','#eceff5'),
+    'slack': Theme('Slack','#26122e','#48214f','#8fe5c5','#ffc568','Segoe UI',6,'CHANNELS'),
+    'f18': Theme('F/A-18C Hornet','#07110e','#132720','#77ec91','#bcff94','Consolas',2,'DDI'),
+    'f16': Theme('F-16C Viper','#0d161d','#1b2f3e','#83f7cd','#faf399','Bahnschrift',1,'MFD'),
+    'f14': Theme('F-14 Tomcat','#141715','#26312a','#c1ef80','#ffbb4d','Consolas',3,'TID'),
+    'su27': Theme('Su-27 Flanker','#082027','#17444e','#83f8ee','#ffb774','Bahnschrift',3,'СУ-27'),
+    'term': Theme('Classified Terminal','#100f08','#2e2715','#ffc349','#ffe196','Consolas',0,'RESTRICTED'),
+    'cs': Theme('Counter-Strike 1.6','#232922','#48543f','#edcd76','#d6dfb9','Tahoma',0,'SERVER'),
+    'blocks': Theme('Minecraft','#131b13','#32432a','#99da5b','#d6f2be','Consolas',0,'WORLD'),
+    'ron': Theme('Ready or Not','#101317','#292d32','#ff7357','#edcc89','Bahnschrift',1,'BRIEFING'),
+    'axolotl': Theme('Axolotl','#062538','#10465d','#ff9eb2','#72f5ed','Trebuchet MS',14,'LAGOON'),
     'gun': Theme('Gun Nut', '#171710', '#383529', '#edc184', '#ff9232', 'Consolas', 2, 'ARMORY'),
 }
 
@@ -64,8 +80,10 @@ THEMES = {
 GROUPS = (
     ('ORIGINAL', ('original','dark','bright','red','redblack','green','blue','yellow','brown','pink')),
     ('SIMULATORS & LAUNCHERS', ('dcs','steam','msfs','bms','janes','arma','lomac','blizzard','cm')),
-    ('GAMES', ('wt','fort','arc','sky','lol','ow')),
-    ('SPECIAL EDITIONS', ('candy','anime','ru','edge')),
+    ('AIRCRAFT', ('f18','f16','f14','su27')),
+    ('GAMES', ('ac8','ac04','bf3','pip','cs','blocks','ron','wt','fort','arc','sky','lol','ow')),
+    ('DESKTOP', ('win95','mac','slack','term')),
+    ('SPECIAL EDITIONS', ('candy','anime','axolotl','ru','edge')),
 )
 
 
@@ -162,7 +180,7 @@ def refresh(window, key):
     elif not window.original_badge.isNull():
         window.badge.setPixmap(window.original_badge)
     window.deck.tint = None if key == 'original' else t.base
-    window.deck.update()
+    window.deck.set_wallpaper(key)
     home = window.welcome
     extra = ''
     if key != 'original':
@@ -179,7 +197,7 @@ def refresh(window, key):
     skins.layout(window,key,t)
     nav = window.nav.view
     normal = t.base if t.paper else mix(t.accent,'#ffffff',.5)
-    selected = t.base if key in ('arma','msfs','candy','edge','fort','arc','ow') else t.accent
+    selected = t.base if key in ('arma','msfs','candy','edge','fort','arc','ow','pip','f18','cs','term','slack') else t.accent
     if extra:
         decorate_navigation(nav, window.nav.order, normal, selected)
     else:
@@ -255,7 +273,22 @@ class Gallery(QDialog):
         layout.setContentsMargins(18,16,18,16)
         layout.addWidget(QLabel('Choose a theme',objectName='heading'))
         layout.addWidget(QLabel('Preview a style, then apply it to this computer.',objectName='muted'))
-        scroll = QScrollArea()
+        from PySide6.QtWidgets import QComboBox
+        self.changes = {}
+        options = QHBoxLayout()
+        layout.addLayout(options)
+        self.sections = QComboBox()
+        self.sections.addItem('All themes')
+        self.sections.setAccessibleName('Theme category')
+        options.addWidget(self.sections,1)
+        self.photo_button = QPushButton('Choose screenshot…')
+        self.photo_button.setToolTip('Use a local JPG, PNG or WebP file for the selected theme.')
+        self.photo_button.clicked.connect(self.choose_photo)
+        self.reset_photo = QPushButton('Reset image')
+        self.reset_photo.clicked.connect(lambda:self.set_photo(''))
+        options.addWidget(self.photo_button)
+        options.addWidget(self.reset_photo)
+        scroll = self.scroll = QScrollArea()
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setWidgetResizable(True)
         layout.addWidget(scroll,1)
@@ -271,8 +304,13 @@ class Gallery(QDialog):
         groups = list(GROUPS)
         if self.before == 'gun':
             groups.append(('LEGACY', ('gun',)))
+        self.categories = []
+        grid.setAlignment(Qt.AlignTop)
         for title, keys in groups:
-            grid.addWidget(QLabel(title,objectName='kicker'),row,0,1,columns)
+            heading = QLabel(title,objectName='kicker')
+            self.categories.append((heading,keys))
+            self.sections.addItem(title.title())
+            grid.addWidget(heading,row,0,1,columns)
             row += 1
             for i,key in enumerate(keys):
                 tile = self.tiles[key] = Tile(key)
@@ -280,6 +318,7 @@ class Gallery(QDialog):
                 grid.addWidget(tile,row+i//columns,i%columns)
                 tile.clicked.connect(lambda checked,k=key:self.preview(k))
             row += (len(keys)+columns-1)//columns
+        self.sections.currentIndexChanged.connect(self.filter_group)
         self.tiles[self.before].setChecked(True)
         self.tiles[self.before].setFocus()
         footer = QHBoxLayout()
@@ -297,6 +336,30 @@ class Gallery(QDialog):
         button.setObjectName('primary')
         button.setDefault(True)
         self.resize(690+209*(columns-3),min(950,window.screen().availableGeometry().height()-90))
+
+    def filter_group(self,index):
+        for i,(heading,keys) in enumerate(self.categories,1):
+            visible = index in (0,i)
+            heading.setVisible(visible)
+            for key in keys:
+                self.tiles[key].setVisible(visible)
+        self.scroll.verticalScrollBar().setValue(0)
+
+    def choose_photo(self):
+        from PySide6.QtWidgets import QFileDialog, QMessageBox
+        file, _ = QFileDialog.getOpenFileName(self,'Screenshot for '+self.current.text(),'',
+                                             'Images (*.jpg *.jpeg *.png *.webp)')
+        if file:
+            if skins.instruments.read_photo(file).isNull():
+                QMessageBox.warning(self,'Image unavailable','Select a readable JPG, PNG or WebP up to 64 megapixels.')
+                return
+            self.set_photo(file)
+
+    def set_photo(self,path):
+        key = self.window.theme_key
+        self.changes[key] = path
+        self.window.deck.set_wallpaper(key,path)
+        self.window.welcome.update()
 
     def art_credits(self):
         from PySide6.QtWidgets import QPlainTextEdit
@@ -318,22 +381,37 @@ class Gallery(QDialog):
         if self.window.theme_key != key:
             QApplication.instance().setStyleSheet(stylesheet(self.source,key))
             refresh(self.window,key)
+            if key in self.changes:
+                self.window.deck.set_wallpaper(key,self.changes[key])
             self.current.setText(THEMES[key].name)
 
     def done(self,result):
         if result == QDialog.Accepted:
-            self.window.deck.settings.setValue(KEY,self.window.theme_key)
+            prefs = self.window.deck.settings
+            prefs.setValue(KEY,self.window.theme_key)
+            for key,path in self.changes.items():
+                setting = 'appearance/backgrounds/'+key
+                if path:
+                    prefs.setValue(setting,path)
+                else:
+                    prefs.remove(setting)
         else:
+            self.changes.clear()
             self.preview(self.before)
+            self.window.deck.set_wallpaper(self.before)
         super().done(result)
 
 
-_PILOTS = {'candy':'cat.svg','anime':'Wikipe-tan_head.png'}
+_PILOTS = {'candy':'Kitten_in_blanket.jpg','anime':'Chibiw.png','axolotl':'Axolote_rosa.jpg'}
 
 
 def badge(key):
     from PySide6.QtGui import QPixmap
     image = QPixmap(str(ROOT / 'assets' / 'themes' / _PILOTS[key]))
-    image = image.scaledToHeight(140, Qt.SmoothTransformation)
+    if key in ('axolotl','candy'):
+        h = image.width()//2
+        y = int(image.height()*(.46 if key=='axolotl' else .62)-h/2)
+        image = image.copy(0,y,image.width(),h)
+    image = image.scaled(282,140,Qt.KeepAspectRatio,Qt.SmoothTransformation)
     image.setDevicePixelRatio(2)
     return image

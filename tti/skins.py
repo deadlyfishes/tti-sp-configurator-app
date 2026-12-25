@@ -1,11 +1,13 @@
 """Layout and typography for named desktop skins."""
 from PySide6.QtCore import Qt
 from tti.core import ROOT
+from tti import instruments
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QBoxLayout, QLabel, QFrame
 
 # Display face, heading size, UI face, sidebar section title.
 FACES = {
+    **instruments.FACES,
     'dcs': ('Bahnschrift', 27, 'Segoe UI', 'MISSION PLANNING'),
     'steam': ('Segoe UI Light', 28, 'Segoe UI', 'LIBRARY'),
     'msfs': ('Arial Narrow', 30, 'Segoe UI', 'FLIGHT PLANNING'),
@@ -46,6 +48,8 @@ def rules(key, t):
     QPushButton {{padding:7px 10px;}}
     QPushButton#primary {{font-size:{16 if narrow else 14}px;}}
     """
+    if key in instruments.FACES:
+        return css + instruments.rules(key,t)
     if key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
         from tti.interface_styles import style
         return css + style(key,t)
@@ -186,7 +190,9 @@ def masthead(key, t):
         painter.setPen(QPen(QColor(ink),width))
         painter.drawLine(x,y,u,v)
 
-    if key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
+    if key in instruments.FACES:
+        instruments.title_art(painter,key,t,face)
+    elif key in ('cm','wt','fort','arc','sky','lol','ow','bms'):
         from tti.interface_styles import title_art
         title_art(painter,key,t,face)
     elif key == 'dcs':
@@ -250,7 +256,7 @@ def masthead(key, t):
 
 def update_shortcuts(window):
     from PySide6.QtWidgets import QPushButton
-    visible = getattr(window,'theme_key','') in ('bms','cm','wt','arc','lol') and window.model is not None
+    visible = getattr(window,'theme_key','') in ('bms','cm','wt','arc','lol','ac8','ac04','bf3','pip','f18','f16','f14','su27','term','cs','ron') and window.model is not None
     window.quick_bar.setVisible(visible)
     if visible:
         for button in window.quick_bar.findChildren(QPushButton):
@@ -263,13 +269,13 @@ def layout(window, key, t):
     deck = window.deck
     deck.skin = key if named else ''
     deck.update()
-    window.skin_logo.setVisible(named and key not in ('candy','anime'))
+    window.skin_logo.setVisible(named and key not in ('candy','anime','axolotl'))
     window.badge.setVisible(window.skin_logo.isHidden())
     if not window.skin_logo.isHidden():
         window.skin_logo.setPixmap(masthead(key,t))
     if named:
         window.workspace_title.setText(FACES[key][3])
-    tight = key in ('janes','bms','arma','ru','lomac','gun','cm','wt')
+    tight = key in ('janes','bms','arma','ru','lomac','gun','cm','wt','blocks','f18','f16','f14','su27','term','pip','cs','win95')
     pad = 10 if tight else 18 if named else 24
     window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
     window.main_layout.setSpacing(6 if tight else 10)
@@ -299,9 +305,9 @@ def layout(window, key, t):
 def overview(window,key):
     if not window.ov.count():
         return
-    compact = key in ('bms','arma','steam','ru','lomac','gun','cm','arc','wt')
+    compact = key in ('bms','arma','steam','ru','lomac','gun','cm','arc','wt','f18','f16','f14','su27','pip','term','win95')
     window.ov.setSpacing(5 if compact else 12)
-    bottom = key in ('janes','ru','cm','ow')
+    bottom = key in ('janes','ru','cm','ow','win95','slack','term','cs')
     for index in range(window.ov.count()):
         if window.ov.itemAt(index).spacerItem():
             spacer = window.ov.takeAt(index)
@@ -324,6 +330,9 @@ def overview(window,key):
 
 
 def overlay(painter, area, key):
+    if key in instruments.FACES:
+        instruments.overlay(painter,area,key)
+        return
     if key == 'edge':
         painter.save()
         painter.setOpacity(.16)

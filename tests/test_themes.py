@@ -25,10 +25,46 @@ class ThemeTests(unittest.TestCase):
         from PySide6.QtGui import QPixmap
         folder = ROOT/'assets'/'themes'
         credits = (folder/'CREDITS.txt').read_text(encoding='utf-8-sig')
-        for file, author in [('Wikipe-tan_head.png','Kasuga'),('cat.svg','Twitter'),
+        for file, author in [('Chibiw.png','asrafil'),('Kitten_in_blanket.jpg','AllNikArt'),
+                             ('Axolote_rosa.jpg','Reegn.23'),('Su-27.jpg','Humphreys'),
                              ('death-skull.svg','sbed'),('horned-skull.svg','Lorc'),('ak47.svg','Skoll')]:
             self.assertIn(author,credits)
             self.assertFalse(QPixmap(str(folder/file)).isNull(),file)
+
+    def test_category_and_local_screenshot(self):
+        w = Window()
+        self.addCleanup(w.close)
+        self.addCleanup(self.app.setStyleSheet,self.app.styleSheet())
+        w.deck.settings = self.settings
+        gallery = themes.Gallery(w,STYLE)
+        gallery.sections.setCurrentText('Aircraft')
+        self.assertEqual({k for k,v in gallery.tiles.items() if not v.isHidden()},
+                         {'f18','f16','f14','su27'})
+        for key in ('f18','f16','f14','su27'):
+            gallery.tiles[key].click()
+            self.assertFalse(w.deck.wallpaper.isNull())
+            self.assertFalse(w.deck.timer.isActive())
+        gallery.sections.setCurrentIndex(0)
+        gallery.tiles['ac8'].click()
+        image = str(ROOT/'assets'/'themes'/'Kitten_in_blanket.jpg')
+        gallery.set_photo(image)
+        self.assertIn('Kitten',w.deck.wallpaper_credit)
+        gallery.reject()
+        self.assertFalse(self.settings.contains('appearance/backgrounds/ac8'))
+        gallery = themes.Gallery(w,STYLE)
+        gallery.tiles['ac8'].click()
+        gallery.set_photo(image)
+        gallery.accept()
+        self.assertEqual(self.settings.value('appearance/backgrounds/ac8'),image)
+        gallery = themes.Gallery(w,STYLE)
+        gallery.set_photo('')
+        self.assertTrue(w.deck.wallpaper.isNull())
+        gallery.reject()
+        self.assertIn('Kitten',w.deck.wallpaper_credit)
+        gallery = themes.Gallery(w,STYLE)
+        gallery.set_photo('')
+        gallery.accept()
+        self.assertFalse(self.settings.contains('appearance/backgrounds/ac8'))
 
     def test_legacy_and_shortcuts(self):
         from PySide6.QtWidgets import QPushButton
@@ -80,7 +116,7 @@ class ThemeTests(unittest.TestCase):
         gallery.show()
         before = w.theme_key
         self.assertEqual(set(gallery.tiles),set(themes.THEMES)-({'gun'} if before!='gun' else set()))
-        self.assertEqual(sum(len(keys) for _,keys in themes.GROUPS),29)
+        self.assertEqual(sum(len(keys) for _,keys in themes.GROUPS),45)
         for key,tile in gallery.tiles.items():
             with self.subTest(theme=key):
                 tile.click()

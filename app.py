@@ -285,6 +285,7 @@ class Window(QMainWindow):
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
         info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
         self.compatibility_status=label('','muted')
+        self.compatibility_status.setProperty('compatibility',True)
         self.compatibility_status.setTextFormat(Qt.PlainText)
         info.addWidget(self.compatibility_status)
         era_box = QVBoxLayout()
@@ -1003,7 +1004,7 @@ class Window(QMainWindow):
             i = 0
         else:
             self.screens.setCurrentWidget(self.deck)
-            if self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
+            if self.deck.mode == 'Rotate' and self.deck.wallpaper.isNull() and not self.deck.timer.isActive():
                 self.deck.timer.start()
         self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
         self.deck.update()

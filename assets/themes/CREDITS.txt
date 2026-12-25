@@ -3,17 +3,29 @@ These files are distributed unmodified. The app scales them for display.
 The artists have no affiliation with or endorsement of the Configurator.
 
 Kawaii · Anime
-Wikipe-tan head.png (2006) by Kasuga / Kasuga~commonswiki
-https://commons.wikimedia.org/wiki/File:Wikipe-tan_head.png
-Creative Commons Attribution-ShareAlike 3.0 Unported
-https://creativecommons.org/licenses/by-sa/3.0/
+Chibiw (2012), asrafil / Open Clip Art Library
+https://commons.wikimedia.org/wiki/File:Chibiw.png
 
 Kawaii · Sugar Paws
-Smiling cat with heart-eyes (1F63B), Twemoji 14.0.2
-Copyright 2019 Twitter, Inc and other contributors
-https://github.com/twitter/twemoji/blob/v14.0.2/assets/svg/1f63b.svg
-Creative Commons Attribution 4.0 International
-https://creativecommons.org/licenses/by/4.0/
+Kitten in blanket (2013), AllNikArt
+https://commons.wikimedia.org/wiki/File:Kitten_in_blanket.jpg
+
+Both works above are CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Axolotl
+Axolote rosa by Reegn.23
+https://commons.wikimedia.org/wiki/File:Axolote_rosa.jpg
+Creative Commons Attribution-ShareAlike 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Aircraft
+Russian Air Force Su-27, Maj. Mike Humphreys, U.S. Army
+100809-A-6937H-207 (2010), public domain in the United States
+https://commons.wikimedia.org/wiki/File:Russian_Air_Force_Su-27.jpg
+F/A-18 Hornet, PH3 Jayme Pastoric / USN
+F-16 Fighting Falcon, MSgt Benjamin Bloker / USAF
+F-14A Tomcat, Cdr. David Baranek / USN
 
 Edgelord
 Horned skull by Lorc
