@@ -152,7 +152,7 @@ Run **TTI-Mission-Configurator-Launcher.exe**. This single file handles both set
 
 When the launcher finds an installed copy, it shows the version and folder. Choose **Launch** to open it, **Change location** to see folder options, or **Reinstall** to refresh that copy. The launcher downloads the latest public release even if you built it from a development branch.
 
-Use **GitHub Releases** to read release notes or browse earlier versions. **Download TTI SP Missions** opens the map downloads on the TTI website. Both links open in your browser, even if the launcher's update check fails. To get the configurator without installing it, select **Download portable ZIP**.
+Use **GitHub Releases** to read release notes or browse earlier versions. **Download TTI SP Missions** opens the map downloads on the TTI website. Both links open in your browser, even if the launcher's update check fails. To run a separate copy without installing it, use **Download portable ZIP (optional)** in the footer. You can skip this download if you choose **Install**.
 
 - **Program Files** defaults to `C:\Program Files\TTI Mission Configurator`. Allow Windows to install to this protected location. To update a protected installation, close the app and use **Reinstall** in the launcher.
 - **Just for me** uses `%LOCALAPPDATA%\Programs\TTI Mission Configurator` for updates without administrator permissions.

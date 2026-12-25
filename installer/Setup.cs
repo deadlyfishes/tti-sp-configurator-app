@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 internal sealed class Setup : Form
 {
-    readonly Button change = new Button();
+    readonly Button change = new LauncherButton();
     readonly Label heading = new Label();
     readonly Panel dividerLine = new Panel(), footerLine = new Panel();
     readonly Label platform = new Label();
@@ -18,8 +18,8 @@ internal sealed class Setup : Form
     readonly LauncherBanner version = new LauncherBanner();
     readonly Label status = new Label();
     readonly ProgressBar bar = new ProgressBar();
-    readonly Button browse = new Button(), personal = new Button(), standard = new Button();
-    readonly Button action = new Button(), close = new Button(), reinstall = new Button();
+    readonly Button browse = new LauncherButton(), personal = new LauncherButton(), standard = new LauncherButton();
+    readonly Button action = new LauncherButton(), close = new LauncherButton(), reinstall = new LauncherButton();
     readonly CheckBox desktop = new CheckBox(), menu = new CheckBox();
     readonly bool installOnly;
     Package.Release release;
@@ -128,13 +128,15 @@ internal sealed class Setup : Form
         }
         else
         {
-            portable = AddLink("Download portable ZIP",29,buttons+7,244,
+            portable = AddLink("Download portable ZIP (optional)",396,516,238,
                 () => release == null ? Package.Releases+"/latest" : Package.Select(release).browser_download_url);
+            portable.TextAlign = ContentAlignment.MiddleRight;
+            portable.AccessibleDescription = "Run a separate copy without installing it. You can skip this download when using Install.";
             Put(footerLine,"",0,505,664,1).BackColor = LauncherStyle.Line;
             releases = AddLink("GitHub Releases",29,516,142,() => Package.Releases);
-            missions = AddLink("Download TTI SP Missions",182,516,234,() => "https://throughtheinferno.com/single-player-missions/");
-            Put(platform,"Windows   /   x64",453,516,181,26);
-            platform.TextAlign = ContentAlignment.MiddleRight;
+            missions = AddLink("Download TTI SP Missions",182,516,207,() => "https://throughtheinferno.com/single-player-missions/");
+            Put(platform,"Windows   /   x64",29,buttons+7,181,26);
+            platform.TextAlign = ContentAlignment.MiddleLeft;
             platform.Font = new Font("Segoe UI",9);
             platform.ForeColor = Color.FromArgb(143,164,189);
         }
@@ -177,11 +179,8 @@ internal sealed class Setup : Form
         change.Top = reinstall.Top;
         action.Top = Units(compact ? 267 : 444);
         footerLine.Top = Units(compact ? 333 : 505);
-        releases.Top = missions.Top = Units(compact ? 344 : 516);
+        portable.Top = releases.Top = missions.Top = Units(compact ? 344 : 516);
         platform.Visible = !compact;
-        portable.SetBounds(Units(compact ? 450 : 29),Units(compact ? 344 : 451),
-                           Units(compact ? 184 : 244),Units(26));
-        portable.TextAlign = compact ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft;
         ClientSize = new Size(ClientSize.Width,Units(compact ? 382 : 554));
         ResumeLayout();
         Invalidate(true);

@@ -48,6 +48,8 @@ class Tests
                 if (c is System.Windows.Forms.CheckBox && ((System.Windows.Forms.CheckBox)c).Checked) options++;
                 if (!(c is System.Windows.Forms.LinkLabel)) continue;
                 links.Add(c.Text);
+                if (c.Top <= ((System.Windows.Forms.Button)form.AcceptButton).Bottom)
+                    throw new Exception("Expected all download links in the footer");
                 if (!form.ClientRectangle.Contains(c.Bounds) || c.PreferredSize.Width > c.Width)
                     throw new Exception("Clipped launcher link: "+c.Text);
                 foreach (System.Windows.Forms.Control other in form.Controls)
@@ -55,7 +57,7 @@ class Tests
                         throw new Exception("Overlapping launcher link: "+c.Text);
             }
             if (options!=2) throw new Exception("Expected two independent shortcut options");
-            if (!links.SetEquals(new[]{"Download portable ZIP","GitHub Releases","Download TTI SP Missions"}))
+            if (!links.SetEquals(new[]{"Download portable ZIP (optional)","GitHub Releases","Download TTI SP Missions"}))
                 throw new Exception("Missing launcher download links");
         }
         using (var elevated=new Setup(app))
@@ -81,7 +83,12 @@ class Tests
             {
                 if (!c.Visible) continue;
                 if (c.Text=="Change location") change=(System.Windows.Forms.Button)c;
-                if (c is System.Windows.Forms.LinkLabel) links++;
+                if (c is System.Windows.Forms.LinkLabel)
+                {
+                    links++;
+                    if (c.Top <= action.Bottom || c.PreferredSize.Width > c.Width)
+                        throw new Exception("Invalid compact footer link: "+c.Text);
+                }
                 if (c is System.Windows.Forms.CheckBox || !form.ClientRectangle.Contains(c.Bounds))
                     throw new Exception("Unexpected or clipped installed control: "+c.Text);
                 foreach (System.Windows.Forms.Control other in form.Controls)

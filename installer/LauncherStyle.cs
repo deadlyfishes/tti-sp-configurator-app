@@ -65,6 +65,67 @@ internal sealed class LauncherBanner : Control
     }
 }
 
+// Keep Button's keyboard, default-action and accessibility behavior.
+internal sealed class LauncherButton : Button
+{
+    bool hover, space;
+
+    public LauncherButton()
+    {
+        DoubleBuffered = true;
+        SetStyle(ControlStyles.ResizeRedraw, true);
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover=true; Invalidate(); }
+    protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover=false; Invalidate(); }
+    protected override void OnMouseCaptureChanged(EventArgs e) { base.OnMouseCaptureChanged(e); Invalidate(); }
+    protected override void OnLostFocus(EventArgs e) { space=false; base.OnLostFocus(e); Invalidate(); }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.KeyCode==Keys.Space) { space=true; Invalidate(); }
+        base.OnKeyDown(e);
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        if (e.KeyCode==Keys.Space) { space=false; Invalidate(); }
+        base.OnKeyUp(e);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        if (SystemInformation.HighContrast) { base.OnPaint(e); return; }
+        var g = e.Graphics;
+        g.Clear(Parent == null ? LauncherStyle.Background : Parent.BackColor);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        float stroke = Math.Max(1f, Height / 36f);
+        float d = Height * .50f;
+        float start = stroke / 2;
+        float right = Width - d - start, bottom = Height - d - start;
+        bool pressed = space || (hover && Capture && (MouseButtons & MouseButtons.Left)!=0);
+        Color fill = !Enabled ? LauncherStyle.Surface : pressed ? FlatAppearance.MouseDownBackColor :
+                     hover ? FlatAppearance.MouseOverBackColor : BackColor;
+        Color ink = Enabled ? ForeColor : LauncherStyle.Muted;
+        using (var outline = new GraphicsPath())
+        {
+            outline.AddArc(start,start,d,d,180,90);
+            outline.AddArc(right,start,d,d,270,90);
+            outline.AddArc(right,bottom,d,d,0,90);
+            outline.AddArc(start,bottom,d,d,90,90);
+            outline.CloseFigure();
+            using (var brush = new SolidBrush(fill)) g.FillPath(brush,outline);
+            if (FlatAppearance.BorderSize>0)
+                using (var pen = new Pen(FlatAppearance.BorderColor,stroke)) g.DrawPath(pen,outline);
+        }
+        TextRenderer.DrawText(g,Text,Font,ClientRectangle,ink,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+            TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        if (Focused && ShowFocusCues)
+            ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-7,-5),ink,fill);
+    }
+}
+
 internal static class LauncherStyle
 {
     internal static readonly Color Gold = Color.FromArgb(255,183,72);
