@@ -150,6 +150,8 @@ If you received the launcher with a mission, you already have the setup file. Ch
 
 Run **TTI-Mission-Configurator-Launcher.exe**. This single file handles both setup and launch. For a fresh install it checks the latest full [GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest), verifies the Windows ZIP and offers two independent options to create a desktop shortcut and a Start menu entry. Reopen the launcher to start an installed copy without downloading it again.
 
+When the launcher finds an installed copy, it shows the version and folder. Choose **Launch** to open it, **Change location** to see folder options, or **Reinstall** to refresh that copy. The launcher downloads the latest public release even if you built it from a development branch.
+
 Use **GitHub Releases** to read release notes or browse earlier versions. **Download TTI SP Missions** opens the map downloads on the TTI website. Both links open in your browser, even if the launcher's update check fails. To get the configurator without installing it, select **Download portable ZIP**.
 
 - **Program Files** defaults to `C:\Program Files\TTI Mission Configurator`. Allow Windows to install to this protected location. To update a protected installation, close the app and use **Reinstall** in the launcher.

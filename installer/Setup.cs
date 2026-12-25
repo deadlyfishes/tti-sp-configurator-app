@@ -8,8 +8,14 @@ using System.Windows.Forms;
 
 internal sealed class Setup : Form
 {
+    readonly Button change = new Button();
+    readonly Label heading = new Label();
+    readonly Panel dividerLine = new Panel(), footerLine = new Panel();
+    readonly Label platform = new Label();
+    LinkLabel portable, releases, missions;
+    readonly ToolTip locationTip = new ToolTip();
     readonly TextBox path = new TextBox();
-    readonly Label version = new Label();
+    readonly LauncherBanner version = new LauncherBanner();
     readonly Label status = new Label();
     readonly ProgressBar bar = new ProgressBar();
     readonly Button browse = new Button(), personal = new Button(), standard = new Button();
@@ -29,16 +35,20 @@ internal sealed class Setup : Form
         return control;
     }
 
-    void AddLink(string caption, int x, int y, int width, Func<string> getUrl)
+    LinkLabel AddLink(string caption, int x, int y, int width, Func<string> getUrl)
     {
         var link = Put(new LinkLabel(),caption,x,y,width,26);
-        link.LinkColor = link.VisitedLinkColor = version.ForeColor;
+        link.LinkColor = link.VisitedLinkColor = Color.FromArgb(151,204,247);
+        link.LinkBehavior = LinkBehavior.HoverUnderline;
+        link.TextAlign = ContentAlignment.MiddleLeft;
+        link.Font = new Font("Segoe UI",9.5f);
         link.ActiveLinkColor = Color.White;
         link.LinkClicked += delegate {
             string url = getUrl();
             try { Process.Start(new ProcessStartInfo(url){UseShellExecute=true}); }
             catch { MessageBox.Show(this,url,caption); }
         };
+        return link;
     }
 
     internal Setup(string protectedFolder, bool protectedRepair=false)
@@ -53,25 +63,42 @@ internal sealed class Setup : Form
         AutoScaleDimensions = new SizeF(96,96);
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI",10);
-        BackColor = Color.FromArgb(15,29,46);
-        ForeColor = Color.White;
-        ClientSize = new Size(552,installOnly ? 434 : 466);
-        var title = Put(new Label(),Package.Title,22,17,508,37);
-        title.Font = new Font("Segoe UI",17,FontStyle.Bold);
-        Put(version,"Windows",24,57,507,24);
-        version.ForeColor = Color.FromArgb(130,211,255);
-        Put(new Label(),"Install location",24,96,490,22);
-        Put(path,protectedFolder ?? Locations.Find(),24,122,503,29);
+        DoubleBuffered = true;
+        BackColor = LauncherStyle.Background;
+        ForeColor = Color.FromArgb(242,247,251);
+        ClientSize = new Size(664,installOnly ? 444 : 554);
+        Put(version,"Windows launcher",0,0,664,150);
+        version.TextChanged += delegate { version.Invalidate(); };
+
+        Put(heading,"Install location",28,169,600,26);
+        heading.Font = new Font("Segoe UI",11,FontStyle.Bold);
+        int fieldY = installOnly ? 204 : 245;
+        Put(standard,"Program Files",30,201,194,35);
+        Put(personal,"Just for me",235,201,194,35);
+        Put(browse,"Choose folder...",440,201,194,35);
+        Put(path,protectedFolder ?? Locations.Find(),43,fieldY+10,578,24);
+        path.TextChanged += delegate { locationTip.SetToolTip(path,path.Text); };
+        locationTip.SetToolTip(path,path.Text);
+        path.AccessibleName = "Installation folder";
+        path.BorderStyle = BorderStyle.None;
+        path.BackColor = LauncherStyle.Ink;
+        path.ForeColor = LauncherStyle.Muted;
         path.ReadOnly = true;
-        Put(standard,"Program Files",24,157,147,31);
-        Put(personal,"Just for me",180,157,145,31);
-        Put(browse,"Choose folder...",334,157,193,31);
-        Put(desktop,"Create a desktop shortcut",24,202,244,27);
-        Put(menu,"Add to the Start menu",275,202,252,27);
+
+        Put(desktop,"Create a desktop shortcut",30,298,284,28);
+        Put(menu,"Add to the Start menu",330,298,300,28);
         desktop.Checked = menu.Checked = true;
-        Put(reinstall,"Reinstall...",24,203,147,32);
+        desktop.Cursor = menu.Cursor = Cursors.Hand;
+        Put(change,"Change location",30,295,165,34);
+        change.Visible = false;
+        change.Click += delegate {
+            Compact(false);
+            standard.Focus();
+        };
+        Put(reinstall,"Reinstall...",206,295,146,34);
         reinstall.Visible=false;
         reinstall.Click += delegate {
+            Compact(false);
             repair=true;
             ready=false;
             reinstall.Visible=false;
@@ -79,33 +106,37 @@ internal sealed class Setup : Form
             desktop.Enabled=menu.Enabled=true;
             if (release==null) Run(false); else ShowRelease();
         };
-        Put(bar,"",24,248,503,7);
-        Put(status,"",24,269,503,66);
-        if (!installOnly)
-            AddLink("Download portable ZIP",24,369,230,
-                () => release == null ? Package.Releases+"/latest" : Package.Select(release).browser_download_url);
-        Put(close,"Cancel",267,359,105,39);
-        Put(action,"Install",382,359,145,39);
-        foreach (Button b in new[] {reinstall,standard, personal, browse, close, action})
-        {
-            b.FlatStyle = FlatStyle.Flat;
-            b.FlatAppearance.BorderSize = 0;
-            b.BackColor = Color.FromArgb(44,67,93);
-        }
-        action.BackColor = Color.FromArgb(98,201,252);
-        action.ForeColor = BackColor;
+
+        int divider = installOnly ? 317 : 350;
+        Put(dividerLine,"",30,divider,604,1).BackColor = LauncherStyle.Line;
+        Put(bar,"",30,divider-2,604,5);
+        bar.Visible = false;
+        bar.BringToFront();
+        Put(status,"",28,divider+15,608,64);
+        status.ForeColor = LauncherStyle.Muted;
+        int buttons = installOnly ? 380 : 444;
+        Put(close,"Cancel",365,buttons,112,40);
+        Put(action,"Install",489,buttons,145,40);
+        foreach (Button b in new[] {change,reinstall,standard,personal,browse,close,action})
+            LauncherStyle.Style(b,b==action);
         AcceptButton = action;
         CancelButton = close;
         if (installOnly)
         {
             standard.Visible = personal.Visible = browse.Visible = desktop.Visible = menu.Visible = false;
-            Put(new Label(),"Windows administrator approval applies to this install only.\nShortcuts and launch are handled by your original window.",24,167,502,70);
+            Put(new Label(),"Administrator approval applies only to this installation.\nThe original window will create shortcuts and launch the app.",28,258,608,51);
         }
         else
         {
-            Put(new Panel(),"",24,413,503,1).BackColor = close.BackColor;
-            AddLink("GitHub Releases",24,427,155,() => Package.Releases);
-            AddLink("Download TTI SP Missions",188,427,339,() => "https://throughtheinferno.com/single-player-missions/");
+            portable = AddLink("Download portable ZIP",29,buttons+7,244,
+                () => release == null ? Package.Releases+"/latest" : Package.Select(release).browser_download_url);
+            Put(footerLine,"",0,505,664,1).BackColor = LauncherStyle.Line;
+            releases = AddLink("GitHub Releases",29,516,142,() => Package.Releases);
+            missions = AddLink("Download TTI SP Missions",182,516,234,() => "https://throughtheinferno.com/single-player-missions/");
+            Put(platform,"Windows   /   x64",453,516,181,26);
+            platform.TextAlign = ContentAlignment.MiddleRight;
+            platform.Font = new Font("Segoe UI",9);
+            platform.ForeColor = Color.FromArgb(143,164,189);
         }
         close.Click += delegate { Close(); };
         FormClosing += delegate(object sender, FormClosingEventArgs e) {
@@ -129,6 +160,65 @@ internal sealed class Setup : Form
         };
     }
 
+    // Use the actual client width as the scale for controls moved after WinForms
+    // has applied its initial DPI pass. Keep all interactive controls native.
+    int Units(int pixels) { return (int)Math.Round(pixels * ClientSize.Width / 664.0); }
+
+    void Compact(bool compact)
+    {
+        if (installOnly) return;
+        SuspendLayout();
+        heading.Text = compact ? "Installed copy" : "Install location";
+        standard.Visible = personal.Visible = browse.Visible = !compact;
+        change.Visible = compact;
+        close.Visible = status.Visible = dividerLine.Visible = !compact;
+        path.Top = Units(compact ? 212 : 255);
+        reinstall.Top = Units(compact ? 270 : 295);
+        change.Top = reinstall.Top;
+        action.Top = Units(compact ? 267 : 444);
+        footerLine.Top = Units(compact ? 333 : 505);
+        releases.Top = missions.Top = Units(compact ? 344 : 516);
+        platform.Visible = !compact;
+        portable.SetBounds(Units(compact ? 450 : 29),Units(compact ? 344 : 451),
+                           Units(compact ? 184 : 244),Units(26));
+        portable.TextAlign = compact ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft;
+        ClientSize = new Size(ClientSize.Width,Units(compact ? 382 : 554));
+        ResumeLayout();
+        Invalidate(true);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) locationTip.Dispose();
+        base.Dispose(disposing);
+    }
+
+    protected override bool ProcessDialogKey(Keys key)
+    {
+        if (key == Keys.Escape && change.Visible)
+        {
+            Close();
+            return true;
+        }
+        return base.ProcessDialogKey(key);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        // Keep the path frame aligned with the DPI-scaled native text field.
+        if (path == null) return;
+        int x = Units(30);
+        int top = path.Top - Units(10);
+        var frame = new Rectangle(x,top,ClientSize.Width-2*x-1,path.Height+2*(path.Top-top));
+        using (var brush = new SolidBrush(LauncherStyle.Ink))
+        using (var pen = new Pen(LauncherStyle.Line))
+        {
+            e.Graphics.FillRectangle(brush,frame);
+            e.Graphics.DrawRectangle(pen,frame);
+        }
+    }
+
     void SetLocation(string location)
     {
         if (!installOnly)
@@ -139,21 +229,28 @@ internal sealed class Setup : Form
             repair = Locations.Repairable(location) && String.IsNullOrEmpty(Locations.VersionAt(location));
         }
         path.Text = location;
+        bool isStandard = String.Equals(location,Locations.Default,StringComparison.OrdinalIgnoreCase);
+        bool isPersonal = String.Equals(location,Locations.Personal,StringComparison.OrdinalIgnoreCase);
+        LauncherStyle.Select(standard,isStandard);
+        LauncherStyle.Select(personal,isPersonal);
+        LauncherStyle.Select(browse,!isStandard && !isPersonal);
         path.SelectionStart = path.TextLength;
         path.ScrollToCaret();
         bar.Value = 0;
         string installed = Locations.VersionAt(location);
         ready = !installOnly && !String.IsNullOrEmpty(installed);
+        Compact(ready);
         reinstall.Visible = ready;
         desktop.Enabled = menu.Enabled = !ready;
         desktop.Visible = menu.Visible = !ready && !installOnly;
         if (ready)
         {
-            version.Text = "Installed   /   v" + installed;
-            status.Text = "Launch this copy or reinstall the latest release. Reinstall keeps a backup of the old app files.";
+            version.Text = "Installed    /    v" + installed;
+            status.Text = "Ready to launch. Reinstalling will back up your current app files.";
             action.Text = "Launch";
             action.Enabled = true;
             close.Text = "Close";
+            action.Focus();
         }
         else if (repair ? !Locations.Repairable(location) : !Locations.EmptyOrMissing(location))
         {
@@ -167,7 +264,7 @@ internal sealed class Setup : Form
 
     void ShowRelease()
     {
-        version.Text = String.Format("Windows   /   {0}   /   {1:F1} MB download",release.tag_name,Package.Select(release).size/1e6);
+        version.Text = String.Format("{0}    /    {1:F1} MB download",release.tag_name,Package.Select(release).size/1e6);
         close.Text = "Cancel";
         action.Text = repair ? "Reinstall" : "Install";
         action.Enabled = true;
@@ -182,7 +279,7 @@ internal sealed class Setup : Form
             return;
         }
         status.Text = installOnly ? "Confirm this installation location to continue." :
-            path.Text==Locations.Default ? "Program Files requires administrator permission for installation and updates. Choose Just for me for updates without elevation." :
+            path.Text==Locations.Default ? "Program Files requires administrator approval for installs and updates. Choose Just for me to install without administrator access." :
             "Setup installs the latest public version. Protected folders require administrator permission.";
     }
 
@@ -236,6 +333,10 @@ internal sealed class Setup : Form
         job = new CancellationTokenSource();
         var stop = job.Token;
         string location = path.Text;
+        close.Text = "Cancel";
+        bar.Visible = download;
+        if (!download) version.Text = "Checking for updates...";
+        action.Text = download ? (repair ? "Reinstalling..." : "Installing...") : "Checking...";
         standard.Enabled=personal.Enabled=browse.Enabled=desktop.Enabled=menu.Enabled=action.Enabled=false;
         status.Text = download ? "Connecting to GitHub..." : "Checking for the latest release...";
         bar.Value = 0;
@@ -301,6 +402,19 @@ internal sealed class Setup : Form
         }
         finally
         {
+            bar.Visible = false;
+            if (Installed && !installOnly)
+            {
+                version.Text = "Installed    /    " + release.tag_name;
+                desktop.Visible=menu.Visible=false;
+            }
+            else if (release==null)
+            {
+                version.Text = "Release unavailable";
+                action.Text = "Retry";
+            }
+            else if (download && !Installed)
+                action.Text = repair ? "Reinstall" : "Install";
             job.Dispose();
             job=null;
             if ((stop.IsCancellationRequested && !Installed) || (installOnly && Installed)) Close();
