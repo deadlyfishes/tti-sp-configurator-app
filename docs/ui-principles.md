@@ -1,8 +1,8 @@
-# TTI Configurator interface principles
+# TTI Configurator Interface Principles
 
 Every theme should let a pilot answer three questions at a glance. Which mission am I editing? What will this action change? How will I keep my work?
 
-## Design for the next decision
+## Design for the Next Decision
 
 - **Keep the primary action obvious.** Highlight Export new MIZ. Keep settings presets, aircraft profiles and external Lua visually secondary. Label each action by the result it produces.
 - **Keep important choices visible.** A player should be able to find Mission map and Blue bullseye without opening each dropdown. Put advanced controls one level deeper and keep them searchable.
@@ -11,7 +11,7 @@ Every theme should let a pilot answer three questions at a glance. Which mission
 - **Keep the pilot oriented.** Pair map colors with shapes or labels. Use consistent symbols for friendly airfields and enemy spawns. Include units for distances, speeds and elevations. Preserve familiar DCS names such as CAP, SEAD and F10.
 - **Offer a safe exit.** Allow cancellation before losing work. Keep the current session if saving fails. Use confirmation for consequential actions and immediate feedback for reversible ones.
 
-## Check each new screen
+## Check Each New Screen
 
 1. At 1280 × 720, switch between the busiest pages and verify that the window stays put. Check for clipped values and unreachable actions at larger Windows text scales.
 2. Navigate with Tab, Shift+Tab, Enter and Escape. Confirm that focus stays visible and that search takes the pilot to the chosen setting.

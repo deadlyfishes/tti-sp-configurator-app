@@ -1,8 +1,8 @@
-# Configurator reference
+# Configurator Reference
 
-[Home](../README.md) · [First mission](#your-first-mission) · [Workspace guide](#workspace-guide) · [Mission map](#moving-aircraft-bases-and-mission-objects) · [Export](#review-changes-before-export)
+[Home](../README.md) · [First Mission](#your-first-mission) · [Workspace Guide](#workspace-guide) · [Mission Map](#moving-aircraft-bases-and-mission-objects) · [Export](#review-changes-before-export)
 
-## Install and run
+## Install and Run
 
 If you received the launcher with a mission, you already have the setup file. Choose either the launcher or the portable ZIP. Both run without Python. GitHub downloads point to the latest published release, which can differ from this source version.
 
@@ -34,7 +34,7 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 2. Right-click the ZIP and choose **Extract All**. Pick a new folder where you have write access. You can review the extracted files and scan the folder with your antivirus before opening the app.
 3. Run **TTI-Mission-Configurator.exe** directly. Keep **Documentation** and **tti_configurator_data** beside it.
 
-## Your first mission
+## Your First Mission
 
 1. Select **Open MIZ** or **Open mission** and choose a TTI Single Player `.miz` file. Keep it zipped. Confirm the terrain, version and compatibility in the header.
 2. Pick the current mission era. In **Player Aircraft**, keep at least one playable slot. Cold and hot starts preserve the existing ramp, ground or carrier location.
@@ -42,11 +42,11 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 4. For a self-contained mission, leave **Use external Lua settings in DCS** off. Select **Export new MIZ**, save under a new name and open that copy in DCS via **Mission**.
 5. **Save settings preset** and **Load preset** reuse settings between compatible missions. Use **Aircraft options → Save aircraft profile** to transfer options to the same aircraft type in another mission. Keep an exported MIZ for AI payloads, map edits and kneeboard choices. **Unload mission** takes you back to the welcome screen.
 
-### Workspace guide
+### Workspace Guide
 
 **[Read the illustrated guide on GitHub](mission-features.md)** or open **Documentation** before or after loading a mission. Search by feature, click a screenshot to enlarge it, or select **Open workspace** with a mission loaded. Controls depend on the scripts in the mission.
 
-| Workspace | What to change or check |
+| Workspace | What to Change or Check |
 | --- | --- |
 | General Mission Settings | Mission progression, support services, notifications and persistence. Search globally or show modified settings only. |
 | Air-to-Air Missions | Automatic starts, group sizes, difficulty, EWRS and aircraft spawn pools. |
@@ -62,13 +62,13 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
 | Kneeboard Workshop | Preview both pages, choose a fixed radio reference or preserve existing pages. |
 
-### Saved Games and persistence
+### Saved Games and Persistence
 
 External settings are optional. **Export Lua to Saved Games** writes Lua settings to the selected profile. Check the required folder and filenames in **Documentation → Saved Games** for your loaded mission. Use the companion MIZ to read those files. Missions sharing a settings folder use the same files. Back them up first.
 
 Only enable DCS file access for trusted missions and scripts. Read **Documentation → DCS file access** before changing anything. Saving completed zones is a separate option. Player slots, AI payloads and liveries, weather, standard options, zone geometry and embedded wind controller changes require a new MIZ.
 
-## Moving aircraft, bases and mission objects
+## Moving Aircraft, Bases and Mission Objects
 
 **Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export new MIZ**.
 
@@ -82,7 +82,7 @@ Use **Export new MIZ** and check clearance and radio reception in DCS. The repor
 
 **Multiple slots of the same aircraft.** For two F-16 slots, create two separate groups in the DCS Mission Editor with one Client aircraft in each. Give each group its own name and parking spot. Reopen the MIZ in the Configurator to adjust each slot independently. If you use channel linking, link up during play.
 
-## Mission map and aircraft profiles
+## Mission Map and Aircraft Profiles
 
 Open **General Mission Settings → Mission map**. Select a layer and an object, then drag the orange target or enter coordinates. **Apply position** stages that change. **Undo map move** steps back through map edits. Use **Export new MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
 
@@ -93,13 +93,13 @@ Open **General Mission Settings → Mission map**. Select a layer and an object,
 * **Blue bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. In Dynamic ATIS missions the main radio relay follows Main Blue.
 * **Carrier tracks** appear for supported missions. Cold War Germany supports carrier operations in Hannover. Ramstein is inland and excludes them. The mission map and kneeboard use the embedded map variant. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
 
-### Move a player aircraft
+### Move a Player Aircraft
 
 In **Player Aircraft**, choose an eligible single-aircraft land slot and select **Move to airbase**. Click a plane icon or choose a Blue or neutral field from the list. The selected icon turns gold. Choose a compatible free ramp stand and confirm. Red rings mark enemy spawns. Stay near Main Blue for predictable distance bands and check parking clearance in DCS.
 
 ![Airfield icons and enemy air spawns](../assets/guide/airfields.jpg)
 
-### Reuse your aircraft settings
+### Reuse Your Aircraft Settings
 
 1. Choose **Player Aircraft → Aircraft options**. Edit the available module settings, stores, radios, fuel, countermeasures or livery. **Save aircraft profile** writes a JSON file with all editable values or only your edits.
 2. Open another MIZ and select the same aircraft type. Use **Load aircraft profile**. Review the differences and any skipped fields. Check callsigns, tail numbers and datalink IDs before copying them.
@@ -109,7 +109,7 @@ In **Player Aircraft**, choose an eligible single-aircraft land slot and select 
 
 [Setup and Configuration Guide](../Documentation/Setup%20and%20Configuration%20Guide.pdf) · [Mission Features Guide](../Documentation/TTI-SP-Mission-Features-Guide.pdf)
 
-## Visual Blue bullseye editor
+## Visual Blue Bullseye Editor
 
 Load a mission and choose **General Mission Settings → Blue bullseye**. Click the map to place the orange target or drag it to adjust. The yellow diamond marks the start. The distance in nautical miles and the coordinate readout update as you move.
 
@@ -119,23 +119,23 @@ Select **Apply position** before switching sections. **Restore original** undoes
 
 [![Blue bullseye on the offline map with distance and coordinates](../assets/guide/bullseye.jpg)](../assets/guide/bullseye.jpg)
 
-## Automatic mission starts
+## Automatic Mission Starts
 
 Under **Air-to-Ground Missions → Automatic starts**, choose which tasks start automatically. Mission Sequence mode and its six limits are hidden. Loading an older preset skips those settings and keeps the other supported edits. Exporting preserves any legacy sequence values in the source mission.
 
-## Wind limits
+## Wind Limits
 
 Under **Weather & Time → Wind limits**, fetched and pasted METARs use **50%** of the reported surface wind by default, then cap it at **25 kt**. An 18 kt report gives 9 kt. For unadjusted reports, set 100% and clear the Surface checkbox. A 25 kt surface wind is already strong. DCS calculates the 1,600 ft layer, which can exceed 50 kt in those conditions. The preview shows a rough estimate.
 
 Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limits start off. Manual speeds use m/s and skip the multiplier. **Apply limits to current winds** caps existing values. Opening a MIZ or loading a preset preserves its winds. Preferences are local and only the resulting speeds go into the mission.
 
-## Kneeboard Workshop & mission guide
+## Kneeboard Workshop & Mission Guide
 
 **Refresh your two kneeboard pages without changing the mission.** Load a MIZ and select **Export new MIZ**. Give the copy a new name. In the default **Mission settings** mode, even a zero-edit export updates Radio & TACAN and Weather & navigation. Open **Kneeboard Workshop** to preview either page or save the selected JPG.
 
 Page two shows start time, clouds, temperature, visibility, QNH and three wind layers, plus the home reference and Blue bullseye in DDM, DMS, decimal degrees, MGRS, UTM and DCS X/Y. The start uses the main Blue reference or the selected carrier at mission start. Unsupported projections retain DCS X/Y.
 
-The [Blue bullseye editor](#visual-blue-bullseye-editor) changes only the loaded mission. Presets and external Lua settings omit this map edit.
+The [Blue Bullseye Editor](#visual-blue-bullseye-editor) changes only the loaded mission. Presets and external Lua settings omit this map edit.
 
 [![Weather and navigation preview](../assets/guide/navigation.jpg)](../assets/guide/navigation.jpg)
 
@@ -146,7 +146,7 @@ The [Blue bullseye editor](#visual-blue-bullseye-editor) changes only the loaded
 - **Keep original** preserves your kneeboard. Standard mode removes the generated weather page. Both generation modes leave unrelated pages untouched.
 - **Saved Games** settings can change after export. Re-export the MIZ with matching settings to refresh the image.
 
-### Three offline manuals
+### Three Offline Manuals
 
 **Documentation → PDF guides** opens any of the three guides in your PDF viewer before or after loading a mission. The installer and portable ZIP put these files in **Documentation** beside the EXE.
 
@@ -158,12 +158,12 @@ The [Blue bullseye editor](#visual-blue-bullseye-editor) changes only the loaded
 
 **[Read the illustrated guide on GitHub](mission-features.md)** or open **Documentation** before or after loading a mission. Search for **First sortie**, **JTAC**, **Troops in Contact**, **Zeus**, **Convoy1** or **CPS_HELO**. The illustrated guide walks through the F10 menus and DCS Mission Editor. Some older screenshots show earlier menu labels. [Original TTI SP tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
-| Move a ground convoy | Move enemy air spawns |
+| Move a Ground Convoy | Move Enemy Air Spawns |
 | --- | --- |
 | [![Convoy waypoint settings](../assets/guide/06image18.jpg)](../assets/guide/06image18.jpg) | [![CPS spawn areas](../assets/guide/08image4.jpg)](../assets/guide/08image4.jpg) |
 | Edit route groups **Convoy1** through **Convoy10**. Keep their group names intact. | Move **CPS-1** through **CPS-10** for non-WWII fighters. Check **CPS_HELO** separately for WWII and helicopter starts. |
 
-## CTLD buildables
+## CTLD Buildables
 
 Open **CTLD & CSAR → CTLD buildables** to edit the F10 menu in `CTLD and CSAR Settings.lua`. Use up to eight entries. Click a unit for a searchable list of the current MIZ's Blue ground templates. Aircraft, ships, submarines and Red units are excluded. These are database choices, and individual groups still need testing in DCS. Enter a unique menu name, crates required, kilograms per crate and the available stock. Step below zero to select Unlimited (Lua `nil`). Remove a row to free a slot, then use Move up or Move down to change menu order.
 
@@ -187,7 +187,7 @@ Counts show mission zone centers inside each range before runtime exclusions suc
 
 Click **Focus** on a range to see green dots for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** restores the comparison view. Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The preview uses starting positions. Actual carrier movement and runtime zone availability can change the result.
 
-### Check and manage zones
+### Check and Manage Zones
 
 Open a TTI MIZ and select **Ground Mission Zones → Check and manage zones**. Verify numbering checks for a continuous sequence starting at MissionZone-1, regardless of the order of trigger entries. Search the list or select a row to locate its center in the north-up preview. See **How to edit ground mission zones** for DCS editing instructions.
 
@@ -206,7 +206,7 @@ Map data comes from Natural Earth 1:110m public domain outlines distributed with
 
 Existing unrecognized values are preserved. The extended F10 editor and Supercarrier IMC switch are not implemented. Non-auto spotting dot values are shown by DCS number because their individual labels could not be verified.
 
-## Local unit icons
+## Local Unit Icons
 
 Place local artwork in `assets/unit-icons/` in the source folder or `tti_configurator_data/assets/unit-icons/` in the extracted Windows app. Restart after replacing files. The player list, spawn pools and Zeus workshop use the same artwork. Keep the original aspect ratio. Transparent PNGs with light artwork work well against the dark UI.
 
@@ -214,14 +214,14 @@ Use the lowercase class names `cap`, `attacker`, `bomber`, `wwii`, `transport`, 
 
 The local override folder is ignored by Git. Windows builds include it, so remove any private preview images before distributing a build.
 
-## Find settings and undo changes
+## Find Settings and Undo Changes
 
 - **Ctrl+Shift+F** opens search with Favorites and Recently changed. Select a settings row and use **F1** for details or **Ctrl+D** to pin it. Favorites are saved locally and appear when the corresponding setting exists in a mission.
 - **Advanced settings** remembers your preference. A count shows hidden edits across the mission. Open Global search → Hidden edits to review them. Opening an advanced search result reveals it without changing the saved preference. Inactive controls show what must change to enable them.
 - **Ctrl+Z** undoes a mission edit. **Ctrl+Y** or **Ctrl+Shift+Z** redoes it. History holds up to 60 steps for the open mission. Rapid adjustments may be grouped. Exported files, backup files, preferences and data packs are outside mission history. **Undo map move** works on map changes only.
 - An amber **!** beside a workspace marks an export validation issue. Hover for details or use **Validate mission** on Mission Overview for a full check.
 
-## Review changes before export
+## Review Changes Before Export
 
 ![Filter F-16 slots, set hot starts and review the orange pending status](demos/pending-edits.gif)
 
@@ -229,7 +229,7 @@ Click the status above **Unload mission** or press **Ctrl+Shift+R** to see what 
 
 The export dialog shows playable slots, kneeboard mode, settings source and changes grouped by area. A Saved Games companion requires the matching external Lua files. After exporting, green **MIZ exported** means the current setup matches that copy. The Changes tab still compares it with the imported mission.
 
-## Choosing a theme
+## Choosing a Theme
 
 ![Choose a theme in the Configurator](../assets/guide/themes.jpg)
 
@@ -241,7 +241,7 @@ Use the category selector in **Themes…** to browse Aircraft, Games, Desktop an
 
 To use your own screenshot, select a tile, click **Choose screenshot…** and choose a JPG, PNG or WebP file. **Apply theme** saves the local file path for that theme. **Reset image** restores its default background. **Cancel** discards pending image and style changes. Keep the file in place. If it moves or becomes unreadable, the default returns. **Show photos** restores backgrounds if they were hidden. The Configurator never includes your theme screenshots in a mission export.
 
-## Updating and recovery
+## Updating and Recovery
 
 The Windows app checks for published releases in the background at startup. Use **Check for updates** below the version number to check manually or switch off startup checks. **Skip version** hides automatic prompts for that release. **Remind me later** checks again on the next launch. An offline check never interrupts startup.
 

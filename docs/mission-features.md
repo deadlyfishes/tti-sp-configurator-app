@@ -4,7 +4,7 @@ A cockpit and editor reference for Through The Inferno Single Player. The versio
 
 [Download TTI SP missions](https://throughtheinferno.com/single-player-missions/) · [Join Discord](https://discord.gg/throughtheinferno) · [Original illustrated tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
-## Moving aircraft, bases and mission objects
+## Moving Aircraft, Bases and Mission Objects
 
 **Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export new MIZ**.
 
@@ -24,34 +24,34 @@ Use **Export new MIZ** and check clearance and radio reception in DCS. The repor
 
 ## Contents
 
-1. [First sortie & F10](#task-1)
-2. [Intel & navigation](#task-2)
-3. [Ground objectives](#task-3)
-4. [JTAC & laser codes](#task-4)
+1. [First Sortie & F10](#task-1)
+2. [Intel & Navigation](#task-2)
+3. [Ground Objectives](#task-3)
+4. [JTAC & Laser Codes](#task-4)
 5. [Troops in Contact](#task-5)
-6. [Air missions & backup](#task-6)
+6. [Air Missions & Backup](#task-6)
 7. [EWR & AWACS](#task-7)
-8. [Auto-start & progress](#task-8)
-9. [Radio card & tankers](#task-9)
-10. [Carrier ops & ATIS](#task-10)
-11. [Traffic & utilities](#task-11)
-12. [Zeus map commands](#task-12)
-13. [CTLD & construction](#task-13)
-14. [CSAR & cargo flights](#task-14)
-15. [Move mission zones](#task-15)
-16. [Rebuild & test zones](#task-16)
-17. [Move reference points](#task-17)
-18. [Move ground convoys](#task-18)
-19. [Move ship convoys](#task-19)
-20. [Move CPS air spawns](#task-20)
-21. [Move support tracks](#task-21)
-22. [Air defense zones](#task-22)
-23. [Move carrier routes](#task-23)
-24. [Export & troubleshoot](#task-24)
+8. [Auto-Start & Progress](#task-8)
+9. [Radio Card & Tankers](#task-9)
+10. [Carrier Ops & ATIS](#task-10)
+11. [Traffic & Utilities](#task-11)
+12. [Zeus Map Commands](#task-12)
+13. [CTLD & Construction](#task-13)
+14. [CSAR & Cargo Flights](#task-14)
+15. [Move Mission Zones](#task-15)
+16. [Rebuild & Test Zones](#task-16)
+17. [Move Reference Points](#task-17)
+18. [Move Ground Convoys](#task-18)
+19. [Move Ship Convoys](#task-19)
+20. [Move CPS Air Spawns](#task-20)
+21. [Move Support Tracks](#task-21)
+22. [Air Defense Zones](#task-22)
+23. [Move Carrier Routes](#task-23)
+24. [Export & Troubleshoot](#task-24)
 
 <a id="task-1"></a>
 
-## 1. First sortie & F10
+## 1. First Sortie & F10
 
 Start with one ground mission. Aircraft, terrain, mission era and settings change which commands appear. Older screenshots show the layout. Follow the menu names in the text.
 
@@ -68,7 +68,7 @@ The Other radio menu separates mission spawning, location intel and utilities.
 
 <a id="task-2"></a>
 
-## 2. Intel & navigation
+## 2. Intel & Navigation
 
 The spawning menu requests work. The location intel menu tells you where that work is. Get the assignment name first, especially when several mission families are active.
 
@@ -85,7 +85,7 @@ Match the reported mission name to the marked area on the F10 map.
 
 <a id="task-3"></a>
 
-## 3. Ground objectives
+## 3. Ground Objectives
 
 In MISSION SPAWNING MENU → Air-to-Ground Missions, open one mission family and select its Random command. Each family has its own settings, units and availability.
 
@@ -102,7 +102,7 @@ Ground task families in an earlier TTI menu. Current builds also offer Troops in
 
 <a id="task-4"></a>
 
-## 4. JTAC & laser codes
+## 4. JTAC & Laser Codes
 
 The JTAC/AFAC Drone Menu is under MISSION LOCATION INTEL MENU when the mission enables drones. Its controls are separate from the map marker commands for a Zeus drone.
 
@@ -136,7 +136,7 @@ Air-to-Ground Missions contains the event and ground mission controls.
 
 <a id="task-6"></a>
 
-## 6. Air missions & backup
+## 6. Air Missions & Backup
 
 Use MISSION SPAWNING MENU → Air-to-Air Missions for an enemy flight. Use Friendly Air CAP/CAS Reinforcements for help. Random Air Traffic has its own controls.
 
@@ -170,7 +170,7 @@ An EWR report with the display header enabled.
 
 <a id="task-8"></a>
 
-## 8. Auto-start & progress
+## 8. Auto-Start & Progress
 
 Decide whether the mission should generate work continuously, wait for acceptance or draw a single random task. Use the configurator for the next launch and the radio menu for the session in progress.
 
@@ -187,7 +187,7 @@ Check the current automatic settings before requesting another mission.
 
 <a id="task-9"></a>
 
-## 9. Radio card & tankers
+## 9. Radio Card & Tankers
 
 In Mission settings mode, Export new MIZ refreshes both pages even without edits. Save JPG writes just the page in the preview.
 
@@ -204,7 +204,7 @@ The preview and Export new MIZ use the same radio page renderer.
 
 <a id="task-10"></a>
 
-## 10. Carrier ops & ATIS
+## 10. Carrier Ops & ATIS
 
 A carrier group, AIRBOSS, the recovery tanker and ambient deck traffic have separate controls. Check the terrain and era before requesting a service.
 
@@ -221,7 +221,7 @@ A Supercarrier layout changes parked aircraft and available deck space.
 
 <a id="task-11"></a>
 
-## 11. Traffic & utilities
+## 11. Traffic & Utilities
 
 Ambient flights, mission fighters and friendly reinforcements can all be flying at once. Change one source at a time when troubleshooting traffic or performance.
 
@@ -238,7 +238,7 @@ Random Air Traffic has separate Blue and Red branches.
 
 <a id="task-12"></a>
 
-## 12. Zeus map commands
+## 12. Zeus Map Commands
 
 A Zeus command is text inside a new F10 map marker. TTI reads it when the marker is removed. Use a private test copy while learning.
 
@@ -255,7 +255,7 @@ Finish entering a command, then remove the marker to run it.
 
 <a id="task-13"></a>
 
-## 13. CTLD & construction
+## 13. CTLD & Construction
 
 CTLD moves troops and builds equipment from crates. Its radio options depend on your aircraft, the mission settings and your position. Start in an eligible helicopter at a marked loading area.
 
@@ -272,7 +272,7 @@ Buildables show the menu name, template and crate requirements for this mission.
 
 <a id="task-14"></a>
 
-## 14. CSAR & cargo flights
+## 14. CSAR & Cargo Flights
 
 A CSAR recovery carries a pilot. A Transport Cargo Mission checks delivered objects. Neither uses the CTLD build command.
 
@@ -289,7 +289,7 @@ Select an appropriate slot before looking for aircraft-specific menus.
 
 <a id="task-15"></a>
 
-## 15. Move mission zones
+## 15. Move Mission Zones
 
 Start in Ground Mission Zones to check coverage. Use the DCS Mission Editor to place or reshape individual numbered ground zones.
 
@@ -306,7 +306,7 @@ Verify the edited copy in Check and manage zones before changing distance limits
 
 <a id="task-16"></a>
 
-## 16. Rebuild & test zones
+## 16. Rebuild & Test Zones
 
 A clean rebuild is often faster than relocating a hundred zones. Ground mission zones are shared by Easy, Hard, Helo, Infantry Assault and SEAD.
 
@@ -323,7 +323,7 @@ Check the highlighted range and zone count after moving or rebuilding the layout
 
 <a id="task-17"></a>
 
-## 17. Move reference points
+## 17. Move Reference Points
 
 Missions are designed around the original Blue base. Moving the reference can change which zones qualify. Player slots, objectives and support tracks stay in place.
 
@@ -340,7 +340,7 @@ Check the fixed-wing and helicopter origins independently.
 
 <a id="task-18"></a>
 
-## 18. Move ground convoys
+## 18. Move Ground Convoys
 
 The route and the vehicle roster are independent. In this MIZ the ten route groups are Convoy1 through Convoy10. The script selects a route and supplies vehicles from the current era.
 
@@ -357,7 +357,7 @@ Waypoint type and speed belong to the route. Keep the Convoy group name intact.
 
 <a id="task-19"></a>
 
-## 19. Move ship convoys
+## 19. Move Ship Convoys
 
 First identify the routing method in the MIZ you are editing. Some missions sample start and destination zones independently. Other revisions may instead spawn a named group with its editor route.
 
@@ -374,7 +374,7 @@ Example crossing between independently selected ship start and destination zones
 
 <a id="task-20"></a>
 
-## 20. Move CPS air spawns
+## 20. Move CPS Air Spawns
 
 CPS zones determine where air groups can appear. Waypoint zones influence the route after spawning. Move both sets if you want the whole encounter in a different part of the map.
 
@@ -391,7 +391,7 @@ Select a CPS point to see its distance from Main Blue.
 
 <a id="task-21"></a>
 
-## 21. Move support tracks
+## 21. Move Support Tracks
 
 In the Configurator, open General Mission Settings → Mission map. Choose Tankers or AWACS. Drag each endpoint and select Apply position after each move.
 
@@ -408,7 +408,7 @@ The paired points define support tracks. Move one pair at a time.
 
 <a id="task-22"></a>
 
-## 22. Air defense zones
+## 22. Air Defense Zones
 
 Separate the two home-base positions, random SAM areas and mission-specific defenses. Each uses different settings and different map objects.
 
@@ -425,7 +425,7 @@ Assign the two home airfield groups separately from the random SAM areas.
 
 <a id="task-23"></a>
 
-## 23. Move carrier routes
+## 23. Move Carrier Routes
 
 In General Mission Settings → Mission map, select an enabled carrier. Hannover supports carriers. Ramstein excludes them.
 
@@ -442,7 +442,7 @@ Keep the carrier group, escorts and linked aircraft together when reviewing the 
 
 <a id="task-24"></a>
 
-## 24. Export & troubleshoot
+## 24. Export & Troubleshoot
 
 Start in the Configurator and export a new MIZ. Use the DCS Mission Editor if you prefer it or need to add aircraft groups or edit unsupported objects.
 

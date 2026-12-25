@@ -1,6 +1,6 @@
 # Development
 
-## Running and building from source
+## Running and Building From Source
 
 For interface changes, see the [design principles and test checklist](ui-principles.md).
 
@@ -8,7 +8,7 @@ On Windows with Python 3.12, use `run.bat` for source edits. You only need to re
 
 Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TTI-Mission-Configurator-Launcher.exe` always installs the latest public GitHub release. Use the ZIP to test unpublished builds. Each successful build creates and verifies **`build/TTI-Mission-Configurator-Windows.zip`**, replacing the previous ZIP. Share that file with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. The ZIP contains one folder with the executable, the `Documentation` and `tti_configurator_data` folders. Keep these together. Each build replaces the generated app folder in `build/TTI-Mission-Configurator/`. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
 
-### Publishing an update
+### Publishing an Update
 
 Source data packs, the store catalogue and the version manifest live in `data/`. Build and update tools live in `scripts/`. The app uses `assets/` for runtime images. Archived screenshots live in `docs/assets/screenshots/`. Use `run.bat` or `build.bat` from the root as before. Installed data packs keep their existing paths.
 
@@ -20,7 +20,7 @@ Source data packs, the store catalogue and the version manifest live in `data/`.
 
 4. Clients use only GitHub's `/releases/latest`. Commits, standalone tags, drafts, prereleases, source archives and Actions artifacts never initiate updates. The regular Windows build does not publish a release. A missing or unverified Windows asset disables installation. Do not reuse a version to replace a released build.
 
-## Mission compatibility
+## Mission Compatibility
 
 Hover over the compatibility line to see which MIZ is open and where the declaration was checked. A version in the filename alone cannot verify compatibility. The header compares the loaded MIZ with this configurator offline. Older missions without a declaration show **Unverified** and still undergo normal checks. Invalid declarations, an unsupported settings format or a higher minimum configurator version stop import. The first configurator that performs this check is v0.18a. Older builds cannot enforce a requirement added later.
 
