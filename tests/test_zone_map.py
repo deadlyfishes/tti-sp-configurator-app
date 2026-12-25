@@ -18,7 +18,7 @@ class MapTest(unittest.TestCase):
 
     def test_navigation(self):
         nav=self.w.nav
-        self.assertEqual(nav.view.item(6).text(),'Ground Mission Zones Settings')
+        self.assertEqual(nav.view.item(6).text(),'Ground Mission Zones')
         nav.view.setCurrentRow(6)
         self.assertIs(self.w.stack.currentWidget(),self.w.band_editor)
         self.w.zone_tabs.setCurrentIndex(1)

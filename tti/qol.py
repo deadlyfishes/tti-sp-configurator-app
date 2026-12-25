@@ -38,6 +38,8 @@ def dependencies(key):
     if key.startswith('mainAirbaseAntiAirType_'):
         return [('enable_friendly_airbase_aa_'+key.rsplit('_',1)[1], 'true')]
     if '_MissionDist_' in key:return [('randomAnyZone_'+key.split('_')[0],'false')]
+    if key in ('rat_blue_fighter_landing_trigger_count','rat_blue_fighter_trigger_group_size'):
+        return [('enable_blue_fighters_player_landing', 'true')]
     if key=='constantAirSpawnDelayAfterKilled':return [('respawnA2aConstantMethod','"kill"')]
     if key=='airboss_case_override':return [('force_airboss_case','true')]
     if key=='tankerAlt_override':return [('allow_tanker_alt_override','true')]

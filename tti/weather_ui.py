@@ -123,7 +123,7 @@ class WeatherPanel(QWidget):
                         form.addRow(self.wind_status)
                 else:
                     form.addRow(name,spin)
-        manual.addWidget(message('Manual edits are included in Export MIZ. Wind direction is where the air moves. METAR reports where it comes from.'))
+        manual.addWidget(message('Manual edits are included in Export new MIZ. Wind direction is where the air moves. METAR reports where it comes from.'))
         manual.addStretch()
 
     def build_limits(self):
@@ -455,5 +455,5 @@ class WeatherPanel(QWidget):
             self.pending = {}
             self.apply_btn.setEnabled(False)
             self.report_warning.hide()
-            self.summary.appendPlainText('\nApplied. Export MIZ to save.')
+            self.summary.appendPlainText('\nApplied. Export new MIZ to save.')
 

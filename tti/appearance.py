@@ -8,7 +8,10 @@ from tti.core import ROOT
 
 def configure_fonts(app):
     for weight in ('Regular', 'Bold'):
-        QFontDatabase.addApplicationFont(str(ROOT / 'assets' / 'fonts' / f'Inter-{weight}.ttf'))
+        path = ROOT / 'assets' / 'fonts' / f'Inter-{weight}.ttf'
+        if path.is_file():
+            # Windows can retain file-backed fonts after the updater exits.
+            QFontDatabase.addApplicationFontFromData(path.read_bytes())
     font = QFont()
     font.setFamilies(['Inter', 'Segoe UI', 'Arial'])
     font.setPixelSize(14)
@@ -54,15 +57,20 @@ _NAV_PATHS = {
 }
 
 
-def decorate_navigation(view, order):
+def decorate_navigation(view, order, normal='#a7bed4', selected='#7edbff'):
+    view.nav_colors = normal, selected
     view.setIconSize(QSize(16, 16))
     for row, page in enumerate(order):
         icon = QIcon()
-        for mode, color in ((QIcon.Normal, '#a7bed4'), (QIcon.Selected, '#7edbff')):
+        for mode, color in ((QIcon.Normal, normal), (QIcon.Selected, selected)):
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" '
                    f'viewBox="0 0 24 24"><path d="{_NAV_PATHS[page]}" fill="none" '
                    f'stroke="{color}" stroke-width="1.8" stroke-linecap="round" '
                    'stroke-linejoin="round"/></svg>')
+            if page in getattr(view, 'validation_pages', ()):
+                svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24">'
+                       '<circle cx="12" cy="12" r="11" fill="#ffbf54" stroke="#231a12"/>'
+                       '<path d="M12 5V14 M12 16V19" stroke="#241b12" stroke-width="3"/></svg>')
             pixmap = QPixmap()
             if pixmap.loadFromData(svg.encode(), 'SVG'):
                 icon.addPixmap(pixmap, mode)

@@ -31,6 +31,10 @@ from PySide6.QtGui import QPainter,QColor
 from PySide6.QtCore import QRect
 from tti.custom_images import choose_photo
 from tti.recap import snapshot,report,PAGE_NAMES
+from tti.edit_session import EditSession, AREAS
+from tti.setting_finder import SettingFinder, favorite_id
+from PySide6.QtCore import QEvent
+from PySide6.QtGui import QShortcut
 
 STYLE="""
 QWidget {background:#101722;color:#d9e5f1;font-size:14px;}
@@ -70,6 +74,7 @@ QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
 from tti.appearance import configure_fonts, decorate_navigation, shadow
 from tti.flightdeck import FlightDeck, THEME
+from tti import themes
 STYLE += THEME
 
 
@@ -77,7 +82,7 @@ def install_theme(app):
     # Keep Qt's native Windows hover/focus plates out of the custom dark theme.
     app.setStyle('Fusion')
     configure_fonts(app)
-    app.setStyleSheet(STYLE.replace("url(assets/", "url(" + (ROOT / "assets").as_posix() + "/"))
+    app.setStyleSheet(themes.stylesheet(STYLE, themes.saved()))
 
 def label(text,name=''):
     w=QLabel(text); w.setObjectName(name); w.setWordWrap(True); return w
@@ -197,6 +202,8 @@ class Window(QMainWindow):
 
     def build_workspace(self):
         self.model = None
+        self.exported_state = None
+        self.last_export = None
         self.rows = []
         self.collapsed = set()
         self.era_index = {}
@@ -205,6 +212,9 @@ class Window(QMainWindow):
         self.selected_unit = None
         self.__dict__.pop('roster_source', None)
         self.deck=FlightDeck()
+        self.session = None
+        self.validation = None
+        self.pins = set(self.deck.settings.value('settings/favorites', [], type=list) or [])
         from tti.welcome import Welcome, MissionDownload
         self.welcome = Welcome(self)
         shell = QWidget()
@@ -212,7 +222,7 @@ class Window(QMainWindow):
         layout=QHBoxLayout(shell)
         layout.setContentsMargins(0,0,0,0)
         layout.setSpacing(0)
-        rail=QFrame()
+        self.rail=rail=QFrame()
         rail.setObjectName('rail')
         rail.setFixedWidth(246)
         layout.addWidget(rail)
@@ -221,28 +231,54 @@ class Window(QMainWindow):
         side.setSpacing(8)
         self.badge = logo('jet.webp', 146, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
+        self.skin_logo=QLabel()
+        self.skin_logo.setAccessibleName('Through The Inferno')
+        self.skin_logo.hide()
+        side.addWidget(self.skin_logo,0,Qt.AlignHCenter)
         version = label(f'v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         updates = QPushButton('Check for updates')
         updates.setObjectName('photoControl')
         updates.clicked.connect(self.updates)
-        side.addWidget(updates)
+        tools=QHBoxLayout()
+        tools.addWidget(updates,1)
+        self.theme_button=QPushButton('Themes…',objectName='photoControl')
+        self.theme_button.clicked.connect(self.choose_theme)
+        tools.addWidget(self.theme_button)
+        side.addLayout(tools)
         self.open_button = launch = QPushButton('Open mission…')
         launch.setObjectName('primary')
         shadow(launch, 12)
         launch.clicked.connect(self.welcome.choose_mission)
         side.addWidget(launch)
         side.addSpacing(10)
-        side.addWidget(label('WORKSPACE','kicker'))
+        self.workspace_title=label('WORKSPACE','kicker')
+        side.addWidget(self.workspace_title)
         navigation=QListWidget()
         navigation.setObjectName('navigation')
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones Settings','Standard Mission Options','Kneeboard Workshop'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
+        self.edit_tools = QWidget()
+        edit_layout = QVBoxLayout(self.edit_tools)
+        edit_layout.setContentsMargins(0,0,0,0)
+        self.find_button = QPushButton('★ Favorites and recent…')
+        self.find_button.setToolTip('Search all settings, pinned settings and recent changes (Ctrl+Shift+F).')
+        self.find_button.clicked.connect(self.browse_settings)
+        edit_layout.addWidget(self.find_button)
+        history_row = QHBoxLayout()
+        edit_layout.addLayout(history_row)
+        self.undo_button, self.redo_button = QPushButton('Undo'), QPushButton('Redo')
+        for button, forward in ((self.undo_button,False),(self.redo_button,True)):
+            history_row.addWidget(button)
+            button.setEnabled(False)
+            button.clicked.connect(lambda _, redo=forward: self.step_history(redo))
+        side.addWidget(self.edit_tools)
+        self.edit_tools.hide()
         data=QPushButton('Data pack')
         menu=QMenu(data)
         for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load data pack',self.load_pack)]:
@@ -274,6 +310,7 @@ class Window(QMainWindow):
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
         info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
         self.compatibility_status=label('','muted')
+        self.compatibility_status.setProperty('compatibility',True)
         self.compatibility_status.setTextFormat(Qt.PlainText)
         info.addWidget(self.compatibility_status)
         era_box = QVBoxLayout()
@@ -286,31 +323,60 @@ class Window(QMainWindow):
         self.unload_button = QPushButton('Unload mission')
         self.unload_button.setToolTip('Close this mission and return to the welcome screen.')
         self.unload_button.clicked.connect(self.unload_mission)
-        hh.insertWidget(hh.count()-1, self.unload_button)
+        mission_tools = QVBoxLayout()
+        mission_tools.setSpacing(4)
+        self.edit_status = QPushButton('Review changes', objectName='photoControl')
+        self.edit_status.clicked.connect(self.review_changes)
+        mission_tools.addWidget(self.edit_status)
+        mission_tools.addWidget(self.unload_button)
+        hh.insertLayout(hh.count()-1, mission_tools)
+        self.status_timer = QTimer(header)
+        self.status_timer.setInterval(450)
+        self.status_timer.timeout.connect(self.sync_edit_status)
+        self.validation_timer = QTimer(header)
+        self.validation_timer.setSingleShot(True)
+        self.validation_timer.setInterval(350)
+        self.validation_timer.timeout.connect(self.refresh_validation)
+        for shortcut, callback in [('Ctrl+Z',self.step_history),('Ctrl+Y',lambda:self.step_history(True)),
+                                   ('Ctrl+Shift+Z',lambda:self.step_history(True)),
+                                   ('Ctrl+Shift+F',self.global_search)]:
+            QShortcut(shortcut, header).activated.connect(callback)
         self.header=header; main.addWidget(header)
         shadow(header)
-        top=QHBoxLayout(); self.title=label('Mission overview','heading'); top.addWidget(self.title,1)
+        top=QHBoxLayout(); self.title=label('Mission overview','heading'); self.title.setWordWrap(True); top.addWidget(self.title,1)
         self.mission_actions = []
-        for name,fn in [('Load preset',self.load),('Save preset',self.save),('Export Saved Games',self.saved),('Export MIZ',self.export)]:
-            b=QPushButton(name); b.clicked.connect(fn); top.addWidget(b)
+        actions = [
+            ('Load preset…', self.load, 'Replace reusable settings with a compatible JSON preset. For aircraft profiles, use Player Aircraft → Aircraft options.'),
+            ('Save settings preset…', self.save, 'Save reusable settings, slot availability and start types. Map edits, AI loadouts and kneeboard choices are excluded. For aircraft options, use Save aircraft profile.'),
+            ('Export Lua to Saved Games…', self.saved, 'Write external Lua settings for DCS and optionally create a companion MIZ. Lua files alone exclude aircraft and map edits.'),
+            ('Export new MIZ…', self.export, 'Create a new mission copy with your edits. The original stays intact. External settings require matching Lua files.'),
+        ]
+        for name,fn,tip in actions:
+            b=QPushButton(name)
+            b.setToolTip(tip)
+            b.setAccessibleDescription(tip)
+            b.clicked.connect(fn)
+            top.addWidget(b)
             self.mission_actions.append(b)
-            if name=='Export MIZ':
+            if fn == self.export:
                 b.setObjectName('primary')
                 shadow(b, 10, 2)
         self.actions_bar=QWidget(); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar)
         self.zone_tabs=QTabBar()
         self.zone_tabs.setExpanding(False)
         self.zone_tabs.addTab('Distance Bands')
-        self.zone_tabs.addTab('Zone Validator && Editor')
+        self.zone_tabs.addTab('Check and manage zones')
         self.zone_tabs.currentChanged.connect(self.refresh_page)
         main.addWidget(self.zone_tabs)
         self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
         self.source_panel = QFrame(objectName='panel')
         source_layout = QHBoxLayout(self.source_panel)
         source_layout.setContentsMargins(12, 6, 12, 6)
-        self.source_check = QCheckBox('Load mission settings from Saved Games')
+        self.source_check = QCheckBox('Use external Lua settings in DCS')
+        self.source_check.setToolTip('Choose where DCS reads settings when the mission starts. This does not import files into the Configurator.')
         self.source_check.clicked.connect(self.toggle_source)
         source_layout.addWidget(self.source_check)
+        source_layout.addSpacing(16)
         self.source_hint = label('', 'muted')
         self.source_hint.setTextFormat(Qt.PlainText)
         self.source_hint.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -321,7 +387,11 @@ class Window(QMainWindow):
         main.addWidget(self.source_panel)
         self.search=QLineEdit(); self.search.setPlaceholderText('Search by setting, template, aircraft, or description…'); self.search.textChanged.connect(self.filter); main.addWidget(self.search)
         self.settings_toolbar=QWidget(); toolbar=QHBoxLayout(self.settings_toolbar); toolbar.setContentsMargins(0,0,0,0); main.addWidget(self.settings_toolbar)
-        self.advanced=QCheckBox('Advanced settings'); self.advanced.toggled.connect(self.refresh_page); toolbar.addWidget(self.advanced)
+        self.advanced=QCheckBox('Advanced settings'); self.advanced.setChecked(self.deck.settings.value('settings/advanced',False,type=bool))
+        self.advanced.toggled.connect(self.refresh_page)
+        self.advanced.toggled.connect(self.update_advanced)
+        self.advanced.clicked.connect(self.change_advanced)
+        toolbar.addWidget(self.advanced)
         self.modified=QCheckBox('Modified only'); self.modified.toggled.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.modified)
         for name,fn in [('Global search…',self.global_search),('Reset selected',self.reset_selected),('Reset section',self.reset_section)]:
             b=QPushButton(name); b.clicked.connect(fn); toolbar.addWidget(b)
@@ -332,6 +402,19 @@ class Window(QMainWindow):
         self.my_only=QCheckBox('My aircraft only')
         self.my_only.toggled.connect(lambda _:self.filter(self.search.text()))
         toolbar.addWidget(self.my_only)
+        self.quick_bar = QFrame(objectName='quickBar')
+        quick = QHBoxLayout(self.quick_bar)
+        quick.setContentsMargins(0,0,0,0)
+        quick.setSpacing(0)
+        for page,caption in [(0,'OVERVIEW'),(2,'AIRCRAFT'),(3,'MISSION'),(11,'WEATHER'),(13,'ZONES'),(15,'KNEEBOARD')]:
+            shortcut = QPushButton(caption)
+            shortcut.setCheckable(True)
+            shortcut.setProperty('page',page)
+            shortcut.clicked.connect(lambda checked,p=page:self.nav.setCurrentRow(p))
+            shortcut.clicked.connect(lambda:themes.skins.update_shortcuts(self))
+            quick.addWidget(shortcut)
+        main.insertWidget(0,self.quick_bar)
+        self.quick_bar.hide()
         self.main_layout = main
         self.search_index = main.indexOf(self.search)
         toolbar.addStretch()
@@ -356,6 +439,12 @@ class Window(QMainWindow):
         self.defense_table.toggled.connect(lambda _: self.search.clear())
         self.defense_table.toggled.connect(self.refresh_page)
         fl.addWidget(self.section)
+        self.map_shortcuts=[]
+        for section in ('Mission map', 'Blue bullseye'):
+            button=QPushButton(section)
+            button.clicked.connect(lambda _, name=section: self.section.setCurrentText(name))
+            fl.addWidget(button)
+            self.map_shortcuts.append(button)
         fl.addWidget(self.defense_pool.era)
         fl.addWidget(self.defense_table)
         fl.addWidget(self.rat_side)
@@ -373,21 +462,33 @@ class Window(QMainWindow):
         fl.addWidget(self.band_view)
         fl.addWidget(self.band_table)
         fl.addWidget(self.band_button)
-        fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch(); main.addWidget(self.filters)
+        fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch()
+        self.pin_button = QPushButton('☆ Pin')
+        self.pin_button.setToolTip('Add or remove the selected setting in Favorites (Ctrl+D).')
+        self.pin_button.clicked.connect(lambda:self.toggle_pin(self.selected_setting()))
+        self.help_button = QPushButton('Setting help…')
+        self.help_button.setToolTip('Review the selected setting, original value and requirements (F1).')
+        self.help_button.setShortcut('F1')
+        self.help_button.clicked.connect(lambda:self.global_search(selected=self.selected_setting()))
+        for b in (self.pin_button, self.help_button):
+            fl.addWidget(b)
+            b.hide()
+        main.addWidget(self.filters)
         self.player_types = PlayerTypeFilter()
         self.player_types.changed.connect(lambda: self.filter(self.search.text()))
         main.addWidget(self.player_types)
         self.player_types.hide()
         self.availability_buttons = []
         self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
-        for title,enabled in [("Select All",True),("Select None",False)]:
+        for title,enabled in [("Enable visible slots",True),("Disable visible slots",False)]:
             b = QPushButton(title)
             b.clicked.connect(lambda _, v=enabled: self.bulk_slots(v))
             b.setToolTip('Change availability only for visible, editable slots.')
             self.availability_buttons.append(b)
             bl.addWidget(b)
+        bl.addWidget(QLabel('Visible starts'))
         for mode in ('Cold','Hot','Original'):
-            b=QPushButton(mode+' • visible')
+            b=QPushButton('Restore original' if mode=='Original' else mode)
             b.setToolTip('Apply to visible player starts only. Locations stay unchanged.')
             b.clicked.connect(lambda _,value=mode:self.bulk_temperature(value))
             bl.addWidget(b)
@@ -403,14 +504,17 @@ class Window(QMainWindow):
             panel=QWidget(); lay=QVBoxLayout(panel); tools=QHBoxLayout(); lay.addLayout(tools)
             for text,fn in [('Expand all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].expandAll()),('Collapse all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].collapseAll()),('Copy summary',self.copy_recap),('Export text report…',self.export_recap)]:
                 b=QPushButton(text);b.clicked.connect(fn);tools.addWidget(b)
-            tree=QTreeWidget(); tree.setHeaderLabels(['Setting / mission type','Configured value','Details']); tree.setAlternatingRowColors(True); tree.setWordWrap(True);tree.itemDoubleClicked.connect(self.recap_jump);lay.addWidget(tree,1);self.recap_trees.append(tree)
-            detail=QPlainTextEdit();detail.setReadOnly(True);detail.setMaximumHeight(110);detail.setPlaceholderText('Select a setting or roster for details. Double-click an entry to edit.')
+            tree=QTreeWidget(); tree.setHeaderLabels(['Setting / mission type','Configured value','Details']); tree.setAlternatingRowColors(True); tree.setWordWrap(True);tree.itemActivated.connect(self.recap_jump);lay.addWidget(tree,1);self.recap_trees.append(tree)
+            detail=QPlainTextEdit();detail.setReadOnly(True);detail.setMaximumHeight(110);detail.setPlaceholderText('Select a row for details. Press Enter or double-click a linked entry to edit.')
             tree.currentItemChanged.connect(lambda item,old,d=detail:d.setPlainText(item.toolTip(2) or item.text(2) if item else ''))
             lay.addWidget(detail);self.recap_details.append(detail)
             self.overview_tabs.addTab(panel,title)
         self.overview_tabs.currentChanged.connect(self.overview_changed); self.stack.addWidget(self.overview_tabs)
         self.table=QTableWidget(); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.verticalHeader().hide(); self.table.itemChanged.connect(self.change); self.table_page=QWidget(); tl=QHBoxLayout(self.table_page); tl.setContentsMargins(0,0,0,0); tl.addWidget(self.table,1)
         self.table.setObjectName('missionFields')
+        self.table.currentCellChanged.connect(self.update_pin)
+        self.table.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self.setting_menu)
         self.table.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.table_resize = QTimer(self.deck, singleShot=True, interval=50)
         self.table_resize.timeout.connect(self.resize_table_rows)
@@ -478,6 +582,13 @@ class Window(QMainWindow):
         self.ctld_panel = BuildablesPanel(self)
         self.stack.addWidget(self.ctld_panel)
         self.nav.setCurrentRow(0)
+
+        themes.refresh(self, themes.saved(self.deck.settings))
+
+    def choose_theme(self):
+        gallery = themes.Gallery(self, STYLE)
+        gallery.exec()
+        gallery.deleteLater()
 
     def mission_key(self):
         return self.mission_identity[0]+' | '+self.mission_identity[2]
@@ -568,21 +679,102 @@ class Window(QMainWindow):
             self.run(work)
     def error(self,e): QMessageBox.critical(self,'TTI Configurator',str(e))
     def run(self,fn):
-        try: fn()
+        try: return fn()
         except Exception as e: self.error(e)
-    def open(self):
-        p,_=QFileDialog.getOpenFileName(self,'Import TTI mission','','DCS mission (*.miz)')
-        if p: self.run(lambda:self.import_path(p))
-    def unload_mission(self):
+    def has_pending_edits(self):
+        return self.model is not None and self.model.pending_state(freeze=False) != self.exported_state
+
+    def eventFilter(self, obj, event):
+        # Separate consecutive clicks even if both happen between status refreshes.
+        if event.type() in (QEvent.MouseButtonPress, QEvent.KeyPress) and self.isActiveWindow():
+            if event.type() == QEvent.MouseButtonPress or event.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
+                self.capture_edits()
+        return False
+
+    def sync_edit_status(self):
         if not self.model:
             return
-        if self.model.edit_count():
-            decision = QMessageBox.question(
-                self, 'Unload mission', 'Discard edits and return to the welcome screen?\n\n'
-                'Changes in this session will be cleared. Your original mission and any exports will stay on disk.',
-                QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Cancel)
-            if decision != QMessageBox.Discard:
-                return
+        self.capture_edits()
+        if self.has_pending_edits():
+            title = '● Pending edits'
+            colors = ('#ffb052', '#422711', '#593411')
+            hint = 'Your latest changes have not been exported to a MIZ.'
+        elif self.last_export:
+            title = '✓ MIZ exported'
+            colors = ('#71e6a0', '#103526', '#174a33')
+            hint = f'Current edits match {self.last_export}.'
+        else:
+            title = 'Review changes'
+            colors = None
+            hint = 'No changes from the imported mission.'
+        tip = hint + '\nReview differences from the imported mission (Ctrl+Shift+R).'
+        if self.edit_status.text() != title or self.edit_status.toolTip() != tip:
+            self.edit_status.setText(title)
+            # Keep status colors independent of theme accents. Inherit the neutral button.
+            style = ''
+            if colors:
+                ink, fill, hover = colors
+                style = (f'QPushButton {{color:{ink}; background:{fill}; border:1px solid {ink};}}'
+                         f'QPushButton:hover {{background:{hover};}}'
+                         'QPushButton:focus {border-color:white;}'
+                         f'QPushButton:pressed {{color:{fill}; background:{ink};}}')
+            self.edit_status.setStyleSheet(style)
+            # QPushButton.setText resets the shortcut.
+            self.edit_status.setShortcut('Ctrl+Shift+R')
+            self.edit_status.setToolTip(tip)
+            self.edit_status.setAccessibleDescription(tip)
+
+    def review_changes(self):
+        self.nav.setCurrentRow(0)
+        self.overview_tabs.setCurrentIndex(2)
+        tree = self.recap_trees[1]
+        tree.expandToDepth(1)
+        tree.setFocus()
+        first = tree.topLevelItem(0)
+        if first:
+            if first.childCount() and first.child(0).childCount():
+                first = first.child(0).child(0)
+            tree.setCurrentItem(first)
+            tree.scrollToItem(first)
+
+    def mark_exported(self, path):
+        self.exported_state = self.model.pending_state()
+        self.last_export = pathlib.Path(path).name
+        self.sync_edit_status()
+
+    def confirm_changes(self, action):
+        if not self.has_pending_edits():
+            return True
+        box = QMessageBox(QMessageBox.Warning, action, 'Export your changes before continuing?', parent=self)
+        box.setInformativeText('Continuing will discard changes that haven’t been exported to a MIZ. Your original mission and previous exports will stay on disk.')
+        export = box.addButton('Export new MIZ…', QMessageBox.AcceptRole)
+        discard = box.addButton('Discard changes', QMessageBox.DestructiveRole)
+        cancel = box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(cancel)
+        box.setEscapeButton(cancel)
+        box.exec()
+        return box.clickedButton() == discard or (box.clickedButton() == export and bool(self.export()))
+
+    def closeEvent(self, event):
+        if not self.confirm_changes('Close Configurator'):
+            event.ignore()
+            return
+        QApplication.instance().removeEventFilter(self)
+        self.status_timer.stop()
+        self.validation_timer.stop()
+        super().closeEvent(event)
+
+    def open(self):
+        p,_=QFileDialog.getOpenFileName(self,'Import TTI mission','','DCS mission (*.miz)')
+        if p and self.confirm_changes('Open another mission'):
+            self.run(lambda:self.import_path(p))
+
+    def unload_mission(self):
+        if not self.model or not self.confirm_changes('Unload mission'):
+            return
+        QApplication.instance().removeEventFilter(self)
+        self.status_timer.stop()
+        self.validation_timer.stop()
         self.weather_panel.cancel()
         if self.ai_panel.reference:
             self.ai_panel.reference.close()
@@ -600,6 +792,7 @@ class Window(QMainWindow):
         m=Mission(p)
         from tti.kneeboard import MODES
         m.kneeboard = MODES[0]
+        self.exported_state = m.pending_state()
         self.kneeboard_panel.model = None
         if self.ai_panel.reference:
             self.ai_panel.reference.close()
@@ -609,7 +802,18 @@ class Window(QMainWindow):
             self.livery_panel.deleteLater()
             self.livery_panel = None
         self.welcome.release()
+        self.last_export = None
+        with QSignalBlocker(self.advanced):
+            self.advanced.setChecked(self.deck.settings.value('settings/advanced', False, type=bool))
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
+        self.session = EditSession(m)
+        self.validation_timer.stop()
+        self.edit_tools.show()
+        self.update_history()
+        self.refresh_validation()
+        QApplication.instance().installEventFilter(self)
+        self.sync_edit_status()
+        self.status_timer.start()
         self.overview_tabs.setCurrentIndex(0)
         with QSignalBlocker(self.player_types):
             self.player_types.clear()
@@ -634,6 +838,7 @@ class Window(QMainWindow):
             return
         hero=QFrame()
         hero.setObjectName('panel')
+        hero.setProperty('hero',True)
         line=QHBoxLayout(hero)
         line.setContentsMargins(16,14,16,14)
         image=QLabel()
@@ -652,9 +857,9 @@ class Window(QMainWindow):
             info.addWidget(path)
         info.addWidget(label(self.image_credit(),'muted'))
         line.addLayout(info,1)
-        update=QPushButton('Check for updates')
-        update.clicked.connect(self.updates)
-        line.addWidget(update)
+        edit_map=QPushButton('Edit mission map…')
+        edit_map.clicked.connect(self.open_mission_map)
+        line.addWidget(edit_map)
         photo=QPushButton('Mission image')
         menu=QMenu(photo)
         menu.addAction('Change mission image…',self.change_mission_image)
@@ -663,11 +868,12 @@ class Window(QMainWindow):
         line.addWidget(photo)
         self.ov.addWidget(hero)
         if m:
-            metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
+            metrics=QWidget(objectName='metrics'); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
             for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES', m.edit_count())]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'metricLabel')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
+            themes.skins.overview(self,self.theme_key)
         self.refresh_recap()
 
     def overview_changed(self,index):
@@ -743,8 +949,13 @@ class Window(QMainWindow):
         path,_=QFileDialog.getSaveFileName(self,'Export mission summary','TTI-mission-summary.txt','Text (*.txt)')
         if path:self.run(lambda:pathlib.Path(path).write_text(report(self.model,self.pack,self.overview_tabs.currentIndex()==2),encoding='utf-8'))
     def recap_jump(self,item,col):
-        target=item.data(0,Qt.UserRole)
+        self.jump_target(item.data(0,Qt.UserRole))
+
+    def jump_target(self, target):
         if not target:return
+        if target[0]=='kneeboard':
+            self.nav.setCurrentRow(15)
+            return
         if target[0]=='ctld':
             self.nav.setCurrentRow(8)
             self.section.setCurrentText('CTLD buildables')
@@ -787,7 +998,7 @@ class Window(QMainWindow):
             return
         if target[0]=='ai':
             self.nav.setCurrentRow(9);self.ai_panel.side.setCurrentText('Blue' if '_Blue_' in target[1] else 'Red');self.ai_panel.search.setText(target[2]);return
-        self.search.clear();self.advanced.setChecked(True);self.modified.setChecked(False)
+        self.search.clear(); self.modified.setChecked(False)
         if target[0]=='slot':
             self.nav.setCurrentRow(2)
             self.my_only.setChecked(False)
@@ -796,6 +1007,8 @@ class Window(QMainWindow):
                 if f.group_id==target[1]:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
         elif target[0]=='setting':
             _,n,k=target;p,sec=location(n,k)
+            if advanced(k) and p not in (8,13):
+                self.advanced.setChecked(True)
             if p==13:self.zone_tabs.setCurrentIndex(0)
             if sec=='Home Airfield Defenses':
                 self.search.clear()
@@ -925,11 +1138,14 @@ class Window(QMainWindow):
             self.run(lambda:PlayerOptions(self,self.model,slot).exec())
             self.detail_update()
 
+    def open_mission_map(self):
+        self.nav.setCurrentRow(3)
+        self.section.setCurrentText('Mission map')
+
     def open_airbase_map(self):
         r=self.table.currentRow()
         gid=self.rows[r][0].group_id if 0<=r<len(self.rows) else None
-        self.nav.setCurrentRow(3)
-        self.section.setCurrentText('Mission map')
+        self.open_mission_map()
         self.map_panel.layer.setCurrentText('Move aircraft to airbase')
         if gid is not None:
             self.map_panel.item.setCurrentIndex(self.map_panel.item.findData(gid))
@@ -941,6 +1157,7 @@ class Window(QMainWindow):
             if not self.table.isRowHidden(r) and slot.group_id in self.model.starts:
                 self.temperature(slot.group_id,mode)
         self.refresh_page()
+        self.capture_edits()
 
     def change_temperature(self, row, gid, mode):
         self.temperature(gid,mode)
@@ -958,6 +1175,11 @@ class Window(QMainWindow):
         self.page(self.nav.currentRow(),False)
     def page(self,i,reset=True):
         if i<0:return
+        # Release the zone page's minimum height before revealing other toolbars.
+        if self.stack.currentWidget() == self.zone_panel and (i != 13 or reset or self.zone_tabs.currentIndex() == 0):
+            self.stack.setCurrentWidget(self.table_page)
+        self.pin_button.hide()
+        self.help_button.hide()
         self.reset_all.setVisible(self.model is not None)
         if self.model is None and i != 1:
             if not self.welcome.finished:
@@ -970,11 +1192,13 @@ class Window(QMainWindow):
             i = 0
         else:
             self.screens.setCurrentWidget(self.deck)
-            if self.deck.mode == 'Rotate' and not self.deck.timer.isActive():
+            if self.deck.mode == 'Rotate' and self.deck.wallpaper.isNull() and not self.deck.timer.isActive():
                 self.deck.timer.start()
         self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
         self.deck.update()
         self.header.setVisible(bool(self.model))
+        if hasattr(self,'quick_bar'):
+            themes.skins.update_shortcuts(self)
         self.sync_source(i)
         for action in self.mission_actions:
             action.setVisible(bool(self.model) and i != 1)
@@ -1021,6 +1245,8 @@ class Window(QMainWindow):
         if pool:self.search.setPlaceholderText('Find a unit, origin or template ID…')
         self.collapse.setVisible(True)
         self.section.setVisible(i!=13)
+        for button in self.map_shortcuts:
+            button.setVisible(i==3 and self.section.currentText()!=button.text())
         self.band_view.setVisible(bands and not self.band_table.isChecked())
         self.band_button.setVisible(bands)
         self.band_table.setVisible(bands)
@@ -1044,18 +1270,22 @@ class Window(QMainWindow):
             return
         if not self.model:self.stack.setCurrentIndex(0); return
         if i==3 and self.section.currentText()=='Mission map':
+            self.source_panel.hide()
+            self.title.setText('Mission map')
             self.settings_toolbar.hide()
             self.search.hide()
             self.collapse.hide()
             self.stack.show()
-            self.subtitle.setText('Stage positions in this mission. Export MIZ saves a new copy. Presets and Saved Games omit these edits.')
+            self.subtitle.setText('Move a marker, choose Apply position, then export a new MIZ. Presets and Lua files exclude map edits.')
             self.stack.setCurrentWidget(self.map_panel)
             self.map_panel.bind(self.model)
             return
         if i==3 and self.section.currentText()=='Blue bullseye':
+            self.source_panel.hide()
+            self.title.setText('Blue bullseye')
             self.settings_toolbar.hide()
             self.search.hide()
-            self.subtitle.setText('Move the Blue coalition reference point for this MIZ. Presets leave map positions alone.')
+            self.subtitle.setText('Choose Apply position, then export a new MIZ. Presets and Lua files exclude bullseye edits.')
             self.stack.setCurrentWidget(self.blue_panel)
             self.blue_panel.bind(self.model)
             self.update_collapse()
@@ -1073,7 +1303,7 @@ class Window(QMainWindow):
                 self.update_collapse()
                 return
         if i==15:
-            self.subtitle.setText('Select a page to preview or save as JPG. Export MIZ includes both pages in Mission settings mode.')
+            self.subtitle.setText('Select a page to preview or save as JPG. Export new MIZ includes both pages in Mission settings mode.')
             self.stack.setCurrentWidget(self.kneeboard_panel)
             self.kneeboard_panel.bind(self.model)
             return
@@ -1093,7 +1323,7 @@ class Window(QMainWindow):
             self.zeus_panel.bind(self.model,self.pack)
             return
         if i==11:
-            self.subtitle.setText('Export MIZ saves these edits. Weather reports never change mission date or time.')
+            self.subtitle.setText('Export new MIZ saves these edits. Weather reports never change mission date or time.')
             self.stack.setCurrentWidget(self.weather_panel)
             self.weather_panel.bind(self.model)
             return
@@ -1129,7 +1359,7 @@ class Window(QMainWindow):
             self.player_types.show()
         else:
             sec=self.section.currentText()
-            self.subtitle.setText('Select a setting to reset it. Advanced mode reveals technical controls; modified-only shows changes from the imported mission.')
+            self.subtitle.setText('Select a setting for help or pin it to Favorites. Modified only shows changes from the imported mission.')
             if i==8:
                 self.subtitle.setText('All logistics controls are visible. Choose CTLD buildables to edit the F10 unit menu.')
             if i==6:
@@ -1278,6 +1508,10 @@ class Window(QMainWindow):
         self.table.setWordWrap(True)
         self.table.resizeRowsToContents()
         self.table.blockSignals(False); self.apply_dependencies(); self.filter(self.search.text()); self.update_collapse()
+        if i != 2 and not bands:
+            self.pin_button.show()
+            self.help_button.show()
+            self.update_pin()
         if i == 2:
             self.clear_player_detail()
     def open_roster(self,i):
@@ -1387,9 +1621,7 @@ class Window(QMainWindow):
         shown = sum(slot.count for slot in visible)
         count = sum(s.count for s in self.model.slots if s.group_id not in self.model.disabled)
         limited = len(visible) < len(self.rows)
-        for button, full, filtered in zip(self.availability_buttons,
-                                           ('Select All', 'Select None'), ('Enable visible', 'Disable visible')):
-            button.setText(filtered if limited else full)
+        for button in self.availability_buttons:
             button.setEnabled(any(s.safe for s in visible))
         summary = f'{count} aircraft slots available' if count else 'No player aircraft available. Enable at least one before export.'
         if limited:
@@ -1407,6 +1639,7 @@ class Window(QMainWindow):
                 else:
                     self.model.disabled.add(slot.group_id)
         self.refresh_page()
+        self.capture_edits()
 
     def filter(self,s):
         if hasattr(self,'defense_pool') and self.stack.currentWidget()==self.defense_pool:
@@ -1431,6 +1664,7 @@ class Window(QMainWindow):
             unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes or obj.group_id in self.model.player_options or (self.model.map_plan and obj.group_id in self.model.map_plan.aircraft))
             self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))
         self.table_resize.start()
+        self.update_pin()
         if players:
             if self.table.currentRow() >= 0 and self.table.isRowHidden(self.table.currentRow()):
                 self.clear_player_detail()
@@ -1442,7 +1676,8 @@ class Window(QMainWindow):
             self.apply_dependencies()
         if obj.key=="mission_era":self.sync_header()
         if self.modified.isChecked() and self.stack.currentWidget()==self.table_page:self.filter(self.search.text())
-        self.statusBar().showMessage('Unsaved configuration edits • export a new mission when ready')
+        if obj.kind in ('bool','string'):
+            self.capture_edits()
     def change(self,item):
         if item.column()!=0 or not self.model or item.row()>=len(self.rows):return
         obj,_,n=self.rows[item.row()]
@@ -1469,24 +1704,29 @@ class Window(QMainWindow):
         self.update_collapse()
     def apply_dependencies(self):
         if not self.model or self.nav.currentRow()<3:return
-        vals={f.key:self.model.changes.get(n,{}).get(f.line,f.value) for n,script in self.model.scripts.items() for f in fields(script) if f.kind!='pool'}
         self.table.blockSignals(True)
-        for r,(f,_,n) in enumerate(self.rows):
-            if not n:continue
-            deps=dependencies(f.key); blocked=[k for k,v in deps if k in vals and vals[k]!=v]
+        for r,(f,cols,n) in enumerate(self.rows):
+            if not n or not dependencies(f.key):continue
+            blocked = self.session.requirements((n,f.key), self.pack, blocked_only=True)
+            reason = 'Inactive • Requires ' + ', '.join(blocked) if blocked else ''
             widget=self.table.cellWidget(r,0)
             if widget:
                 widget.setEnabled(not blocked)
-                if isinstance(widget,DefenseCombo):
-                    hint=widget.currentText()
-                    if blocked:
-                        hint+='\nEnable defense '+f.key.rsplit('_',1)[1]+' to change this group.'
-                    widget.setToolTip(hint)
-                elif deps:
-                    widget.setToolTip('Requires '+', '.join(blocked) if blocked else '')
+                hint = widget.currentText() if isinstance(widget, DefenseCombo) else ''
+                widget.setToolTip('\n'.join(filter(None, (hint,reason))))
             item=self.table.item(r,0)
             if item and f.kind=='bool':
                 item.setFlags(Qt.ItemIsSelectable | (Qt.ItemIsEnabled|Qt.ItemIsUserCheckable if not blocked else Qt.NoItemFlags))
+            for column in (1,2,3):
+                cell = self.table.item(r,column)
+                if not cell:continue
+                text = cols[column-1]
+                if reason and column == 3:
+                    text = reason + '\n' + text
+                cell.setText(text)
+                cell.setToolTip('\n'.join(filter(None,(reason,cols[column-1],'Lua key: '+f.key))))
+                cell.setData(Qt.ForegroundRole, QColor('#99aabd') if blocked and column!=3 else None)
+        self.table_resize.start()
         self.table.blockSignals(False)
     def convoy_field_keys(self,pool):
         if 'RED_GROUNDCONVOY' in pool:return {'convoy_missions_autostart','convoy_map_markers','redGroundConvoyMaxUnits'}
@@ -1534,7 +1774,8 @@ class Window(QMainWindow):
             self.refresh_page()
     def reset_section(self):
         if not self.model or self.nav.currentRow()<2:return
-        prompt = ('Restore all distance bands and starting references, including hidden bands?' if self.nav.currentRow()==13
+        prompt = ('Restore slot availability and start types? Aircraft options and map positions will stay as edited.' if self.nav.currentRow()==2
+                  else 'Restore all distance bands and starting references, including hidden bands?' if self.nav.currentRow()==13
                   else 'Restore this section to the imported mission values?')
         if QMessageBox.question(self,'Reset section',prompt)!=QMessageBox.Yes:return
         if self.stack.currentWidget()==self.ctld_panel:
@@ -1555,45 +1796,150 @@ class Window(QMainWindow):
                 if n:reset_field(self.model,n,f)
                 else:self.model.disabled.discard(f.group_id);self.model.start_changes.pop(f.group_id,None)
         self.refresh_page()
-    def global_search(self):
-        if not self.model:return self.error('Open a mission first.')
-        dialog=QDialog(self); dialog.setWindowTitle('Global setting search'); dialog.resize(720,540); layout=QVBoxLayout(dialog)
-        query=QLineEdit(); query.setPlaceholderText('Search all settings, including advanced settings and Lua identifiers…'); layout.addWidget(query)
-        results=QListWidget(); layout.addWidget(results)
-        def populate():
-            results.clear(); q=query.text().casefold()
-            for row in self.model.ctld.rows:
-                if q in ('CTLD buildables BuildablesCtldList '+row.summary()).casefold():
-                    item=QListWidgetItem(row.name+'  •  CTLD buildables / '+row.template)
-                    item.setData(Qt.UserRole,(8,'CTLD buildables',row.template))
-                    results.addItem(item)
-            for n,script in self.model.scripts.items():
-                for f in fields(script):
-                    if f.kind=='pool':continue
-                    p,sec=location(n,f.key); name,desc=setting(self.pack,n,f.key,human(f.key),f.context)
-                    if q not in (sec+' '+name+' '+desc+' '+f.key).casefold():continue
-                    item=QListWidgetItem(name+'  •  '+self.nav.item(p).text()+' / '+sec); item.setData(Qt.UserRole,(p,sec,f.key)); results.addItem(item)
-        def jump(item):
-            p,sec,k=item.data(Qt.UserRole)
-            if p==13:self.zone_tabs.setCurrentIndex(0)
-            if sec=='Home Airfield Defenses':
-                self.search.clear()
-                self.defense_table.setChecked(True)
-            if p==6:self.rat_side.setCurrentText(rat_side(k))
-            dialog.accept(); self.advanced.setChecked(True); self.modified.setChecked(False)
-            self.nav.setCurrentRow(p); self.section.setCurrentText(sec); self.collapsed.discard((p,sec)); self.refresh_page()
-            if self.stack.currentWidget()==self.band_editor:
-                self.search.clear()
-                self.band_editor.focus_key(k)
+    def capture_edits(self):
+        if not self.model or not self.session or self.session.model is not self.model:
+            return
+        if self.session.capture(self.pack):
+            self.update_history()
+            self.validation_timer.start()
+
+    def update_history(self):
+        history = self.session
+        for button, stack, title in ((self.undo_button, history.undo, 'Undo'), (self.redo_button, history.redo, 'Redo')):
+            button.setEnabled(bool(stack))
+            detail = history.current.title if button is self.undo_button else stack[-1].title if stack else ''
+            button.setToolTip(f'{title} {detail}' if stack else f'Nothing to {title.lower()}')
+        self.update_advanced()
+
+    def update_advanced(self):
+        hidden = list(self.session.hidden_advanced()) if self.session and not self.advanced.isChecked() else []
+        self.advanced.setText('Advanced settings' + (f' ({len(hidden)} hidden)' if hidden else ''))
+        self.advanced.setToolTip('Hidden edits across this mission\n' +
+            '\n'.join(self.session.describe(ref,self.pack)[0] for ref in hidden) if hidden else
+            'Show technical settings. This preference is saved on this computer.')
+
+    def step_history(self, forward=False):
+        if not self.model:
+            return
+        self.capture_edits()
+        title = self.session.step(forward)
+        if not title:
+            return
+        self.update_history()
+        selected = self.selected_setting()
+        self.refresh_page()
+        if selected:
+            for row, (f, _, source) in enumerate(self.rows):
+                if source and (source, f.key) == selected and not self.table.isRowHidden(row):
+                    self.table.selectRow(row)
+                    break
+        self.sync_edit_status()
+        self.validation_timer.stop()
+        self.refresh_validation()
+        self.statusBar().showMessage(('Redid ' if forward else 'Undid ') + title, 3500)
+
+    def refresh_validation(self):
+        if not self.model:
+            return
+        issues = {}
+        try:
+            self.model.validate(by_page=issues)
+        except (ValueError, KeyError, IndexError) as exc:
+            issues = {0:[str(exc)]}
+        if issues == self.validation:
+            return
+        self.validation = issues
+        for page in self.nav.order:
+            item = self.nav.item(page)
+            messages = issues.get(page, [])
+            item.setToolTip('\n'.join(messages))
+            item.setData(Qt.AccessibleDescriptionRole, item.toolTip())
+        view = self.nav.view
+        view.validation_pages = set(issues)
+        decorate_navigation(view, self.nav.order, *view.nav_colors)
+
+    def selected_setting(self):
+        row = self.table.currentRow()
+        if self.stack.currentWidget() == self.table_page and 0 <= row < len(self.rows) and not self.table.isRowHidden(row):
+            field, _, source = self.rows[row]
+            if source:
+                return source, field.key
+
+    def setting_menu(self, point):
+        row = self.table.rowAt(point.y())
+        if row < 0 or row >= len(self.rows) or not self.rows[row][2]:
+            return
+        self.table.selectRow(row)
+        ref = self.selected_setting()
+        if not ref:
+            return
+        menu = QMenu(self.table)
+        menu.addAction('Setting help…', lambda: self.global_search(selected=ref))
+        menu.addAction('Remove from favorites' if favorite_id(ref) in self.pins else 'Add to favorites',
+                       lambda: self.toggle_pin(ref))
+        menu.exec(self.table.viewport().mapToGlobal(point))
+        menu.deleteLater()
+
+    def update_pin(self, *args):
+        ref = self.selected_setting()
+        self.pin_button.setEnabled(bool(ref))
+        self.pin_button.setText('★ Unpin' if ref and favorite_id(ref) in self.pins else '☆ Pin')
+        self.pin_button.setShortcut('Ctrl+D')
+
+    def toggle_pin(self, ref):
+        if not ref:
+            return
+        self.pins.symmetric_difference_update([favorite_id(ref)])
+        self.deck.settings.setValue('settings/favorites', sorted(self.pins))
+        self.update_pin()
+
+    def change_advanced(self, checked):
+        self.deck.settings.setValue('settings/advanced', checked)
+        self.update_advanced()
+
+    def open_setting(self, ref):
+        source, key = ref
+        if not source:
+            if key == 'additions':
+                self.review_changes()
                 return
-            if self.stack.currentWidget()==self.roster_page and sec=='Convoy settings & rosters':
-                target='RED_SEACONVOY' if 'sea' in k.lower() or 'ship' in k.lower() else 'RED_GROUNDCONVOY'
-                for i in range(self.pool.count()):
-                    if target in self.pool.itemData(i):self.pool.setCurrentIndex(i);break
-            if self.stack.currentWidget()==self.table_page:
-                for r,(f,_,n) in enumerate(self.rows):
-                    if f.key==k:self.table.selectRow(r); self.table.scrollToItem(self.table.item(r,1));break
-        query.textChanged.connect(populate); results.itemDoubleClicked.connect(jump); populate(); dialog.exec()
+            self.nav.setCurrentRow(AREAS[key][1])
+            self.search.clear()
+            self.modified.setChecked(False)
+            if key == 'zones':
+                self.zone_tabs.setCurrentIndex(1)
+            elif key in ('positions', 'bullseye', 'buildables'):
+                self.section.setCurrentText({'positions':'Mission map', 'bullseye':'Blue bullseye',
+                                             'buildables':'CTLD buildables'}[key])
+            elif key == 'wind':
+                self.edit_wind()
+            elif key == 'use_saved':
+                self.overview_tabs.setCurrentIndex(0)
+            return
+        if source == 'CTLD':
+            self.nav.setCurrentRow(8)
+            self.section.setCurrentText('CTLD buildables')
+            self.collapsed.discard(self.section_key())
+            self.refresh_page()
+            self.ctld_panel.grid.setCurrentCell(int(key), 0)
+            return
+        self.jump_target(('setting', source, key))
+
+    def browse_settings(self):
+        self.capture_edits()
+        pinned = any(favorite_id(ref) in self.pins for ref in self.session.index)
+        self.global_search(tab=1 if pinned else 2 if self.session.recent else 0)
+
+    def global_search(self, checked=False, *, selected=None, tab=0):
+        if not self.model:
+            return
+        self.capture_edits()
+        dialog = SettingFinder(self, selected)
+        dialog.tabs.setCurrentIndex(tab)
+        if dialog.exec():
+            self.open_setting(dialog.ref())
+        dialog.deleteLater()
+
     def validate(self):
         if not self.model:raise ValueError('Import a mission first.')
         errs=self.model.validate()
@@ -1609,6 +1955,8 @@ class Window(QMainWindow):
         QMessageBox.information(self,'Mission validation',summary)
     def reset(self):
         if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
+            from tti.kneeboard import MODES
+            self.model.kneeboard = MODES[0]
             self.model.use_saved = self.model.source.original
             self.model.start_changes.clear()
             self.model.options.changes.clear()
@@ -1622,14 +1970,21 @@ class Window(QMainWindow):
             self.model.liveries.changes.clear()
             self.model.ai.changes.clear()
             self.model.changes.clear();self.model.disabled.clear();self.model.additions.clear();self.page(self.nav.currentRow())
+            self.sync_edit_status()
     def save(self):
         if not self.model:return
-        p,_=QFileDialog.getSaveFileName(self,'Save preset','','TTI preset (*.json)')
-        if p:self.run(lambda:pathlib.Path(p).write_text(json.dumps(self.model.preset(),indent=2),encoding='utf-8'))
+        p,_=QFileDialog.getSaveFileName(self,'Save settings preset','','TTI preset (*.json)')
+        if p and self.run(lambda:pathlib.Path(p).write_text(json.dumps(self.model.preset(),indent=2),encoding='utf-8')):
+            self.statusBar().showMessage('Settings preset saved. Use Save aircraft profile for aircraft options.', 5500)
     def load(self):
         if not self.model:return
         p,_=QFileDialog.getOpenFileName(self,'Load preset','','TTI preset (*.json)')
-        if p:self.run(lambda:(self.model.load_preset(json.loads(pathlib.Path(p).read_text())),self.page(self.nav.currentRow())))
+        if not p:return
+        if self.has_pending_edits() and QMessageBox.question(self, 'Load settings preset',
+            'Replace settings, slot availability and start types with this preset? Map edits and aircraft options will stay as edited.',
+            QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel) != QMessageBox.Yes:
+            return
+        self.run(lambda:(self.model.load_preset(json.loads(pathlib.Path(p).read_text(encoding='utf-8-sig'))),self.page(self.nav.currentRow())))
     def sync_source(self, page):
         m = self.model
         self.source_panel.setVisible(bool(m) and page in (0,3))
@@ -1642,7 +1997,7 @@ class Window(QMainWindow):
         elif m.use_saved:
             hint = f'{len(m.scripts)} Lua files required • DCS file access required\n{m.source.directory}'
         else:
-            hint = 'Using Lua settings inside the MIZ.' if m.source.paths else 'Using the original DO SCRIPT settings inside the MIZ.'
+            hint = 'Current source • Embedded MIZ settings' if m.source.paths else 'Current source • Embedded DO SCRIPT settings'
         self.source_hint.setText(hint)
 
     def toggle_source(self, checked):
@@ -1674,7 +2029,7 @@ class Window(QMainWindow):
             'lfs.writedir() and dofile. See Documentation → DCS file access. '
             'Only run trusted scripts. This app never changes DCS security settings. '
             'Saving mission progress is optional.\n\n'
-            '2. Click Export Saved Games and select the parent profile folder. '
+            '2. Click Export Lua to Saved Games and select the parent profile folder. '
             'If you export elsewhere, copy the entire settings folder to the path above.\n\n'
             '3. Fly the exported MIZ with this option enabled. External files override the '
             'embedded settings. Missing files can stop mission initialization. '
@@ -1685,7 +2040,7 @@ class Window(QMainWindow):
     def export(self):
         if not self.model:return
         from tti.mission_save import MissionSave
-        p=MissionSave(self,self.model.path).choose()
+        p=MissionSave(self,self.model.path,model=self.model).choose()
         if p:
             def work():
                 self.model.export(p)
@@ -1693,9 +2048,11 @@ class Window(QMainWindow):
                     prompt = ('The MIZ is configured for Saved Games. Export the matching Lua files now?\n\n'
                               +self.model.source.directory+'\\\n\nDCS persistence file access is required.')
                     if QMessageBox.question(self,'MIZ exported',prompt)==QMessageBox.Yes:
-                        self.saved(companion=False)
+                        if not self.saved(companion=False):
+                            return False
                 else:
                     QMessageBox.information(self,'Export complete',p)
+                self.mark_exported(p)
                 return True
             return self.run(work)
         return False
@@ -1712,9 +2069,13 @@ class Window(QMainWindow):
                     'Only load trusted Lua files.')
                 if companion:
                     from tti.mission_save import MissionSave
-                    target=MissionSave(self,self.model.path,True).choose()
-                    if target:self.model.export(target,saved=True)
-            self.run(work)
+                    target=MissionSave(self,self.model.path,True,model=self.model).choose()
+                    if target:
+                        self.model.export(target,saved=True)
+                        if self.model.use_saved:
+                            self.mark_exported(target)
+                return True
+            return self.run(work)
 if __name__=='__main__':
     app=QApplication(sys.argv); install_theme(app); w=Window(); w.show()
     if sys.argv[1:] == ['--tti-package-check']:

@@ -45,6 +45,7 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(d.exact.text(), '{MiXeD_test_123}')
         self.assertEqual(before, panel.model.options(key, i))
         d.close()
+        panel.model.changes.clear()
         w.close()
 
     def test_footer(self):

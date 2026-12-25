@@ -1,7 +1,13 @@
 """Non-executing Lua source editor for the supplied TTI mission format."""
 import re, json, zipfile, pathlib, tempfile, os
 from dataclasses import dataclass, replace
-from collections import Counter
+from collections import Counter, namedtuple
+
+EditState = namedtuple('EditState', (
+    'settings additions buildables use_saved options weather wind liveries disabled starts '
+    'player_options loadouts kneeboard zones bullseye positions'
+))
+
 from tti import tic
 from tti.compatibility import KEYS, SETTINGS, inspect as compatibility_info
 from tti.rosters import databases,pool_side,role
@@ -158,6 +164,7 @@ class Mission:
         self.slots=groups(self.m)
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}
+        self._original_fields = {}
     def airbase_defenses(self):
         return sorted(k for k, (side, domain, _) in self.database.items()
                       if side == 'blue' and domain == 'ground' and k.startswith('blue_aa_'))
@@ -200,18 +207,28 @@ class Mission:
                 edited = self.ctld.render(edited)
             result[name]=edited
         return result
-    def validate(self):
-        errors=[]; vals={}
+    def validate(self, *, by_page=None):
+        from tti.qol import location
+        errors=[]; vals={}; sources={}
+        def report(page, message):
+            errors.append(message)
+            if by_page is not None:
+                by_page.setdefault(page, []).append(message)
+        def pool_page(name):
+            return 4 if name.startswith('Air Mission') else 5 if name.startswith('Ground Mission') else 6 if name.startswith('RAT') else 8
         try: edited=self.edited()
-        except ValueError as exc: return [str(exc)]
+        except ValueError as exc:
+            report(0, str(exc))
+            return errors
         for name,s in edited.items():
             pools=Counter(); active=Counter()
             for f in fields(s):
                 if f.kind=='pool': pools[f.table]+=1; active[f.table]+=f.value=='true'
-                else: vals[f.key]=f.value
+                else: vals[f.key]=f.value; sources[f.key]=name
             # Only newly emptied pools are blocked; preserve preexisting empty pools.
             old=Counter(f.table for f in fields(self.scripts[name]) if f.kind=='pool' and f.value=='true')
-            errors += [f'{name}: {p} would become empty' for p in pools if old[p] and not active[p]]
+            for p in pools:
+                if old[p] and not active[p]: report(pool_page(name), f'{name}: {p} would become empty')
         # Preserve pre-existing missing entries on legacy imports, but do not
         # let a preset reactivate disabled templates absent from this archive.
         for name, changes in self.changes.items():
@@ -219,44 +236,47 @@ class Mission:
                 if f.line not in changes or changes[f.line] == f.value:
                     continue
                 if f.kind == 'pool' and changes[f.line] == 'true' and f.key not in self.database:
-                    errors.append(f'{f.key} is unavailable in this mission ({f.table}).')
+                    report(pool_page(name), f'{f.key} is unavailable in this mission ({f.table}).')
                 if f.key.startswith('mainAirbaseAntiAirType_') and unquote(changes[f.line]) not in self.airbase_defenses():
-                    errors.append(f'{f.key} requires a Blue air defense template from this mission.')
-        errors.extend(tic.errors(vals))
+                    report(5, f'{f.key} requires a Blue air defense template from this mission.')
+        for message in tic.errors(vals): report(5, message)
         for k,v in vals.items():
             if k.endswith('Min') and k[:-3]+'Max' in vals:
                 try:
-                    if float(v)>float(vals[k[:-3]+'Max']): errors.append(f'{k} exceeds maximum')
+                    if float(v)>float(vals[k[:-3]+'Max']): report(location(sources[k],k)[0], f'{k} exceeds maximum')
                 except ValueError: pass
         choices={'mission_era':{'modern','cold_war','korean_war','ww2'}}
         for k in vals:
             if k.endswith('_ObjectiveType'): choices[k]={'vehicle','structure','random'}
             if k.endswith('_ObjectiveSize'): choices[k]={'small','medium','large','random'}
         for k,allowed in choices.items():
-            if k in vals and unquote(vals[k]) not in allowed: errors.append(f'{k}: select one of '+', '.join(sorted(allowed)))
-        if self.slots and not any(s.group_id not in self.disabled for s in self.slots): errors.append('At least one player aircraft slot must be enabled before exporting a flyable mission.')
+            if k in vals and unquote(vals[k]) not in allowed: report(location(sources[k],k)[0], f'{k}: select one of '+', '.join(sorted(allowed)))
+        if self.slots and not any(s.group_id not in self.disabled for s in self.slots): report(2, 'At least one player aircraft slot must be enabled before exporting a flyable mission.')
         for s in self.slots:
-            if s.group_id in self.disabled and not s.safe: errors.append(f'Cannot remove {s.name}: {s.reason}')
+            if s.group_id in self.disabled and not s.safe: report(2, f'Cannot remove {s.name}: {s.reason}')
         from tti.operations import CARRIER,wind_values,validate_wind,start_edits,WIND
+        from tti.navigation import edits as blue_edits
+        from tti.player_options import edits as player_edits
+        checks = [
+            (3, lambda: blue_edits(self)),
+            (2, lambda: list(player_edits(self))),
+            (3, lambda: self.map_plan and self.map_plan.count() and list(self.map_plan.edits())),
+            (14, lambda: self.options.validate(self.options.changes)),
+            (11, lambda: self.weather.validate(self.weather.changes)),
+            (2, lambda: list(start_edits(self))),
+            (10, lambda: self.liveries.changes and self.liveries.render()),
+        ]
+        for page, check in checks:
+            try: check()
+            except ValueError as exc: report(page, str(exc))
         try:
-            from tti.navigation import edits as blue_edits
-            blue_edits(self)
-            from tti.player_options import edits as player_edits
-            list(player_edits(self))
-            if self.map_plan and self.map_plan.count():
-                list(self.map_plan.edits())
-            self.options.validate(self.options.changes)
-            self.weather.validate(self.weather.changes)
-            list(start_edits(self))
-            if self.liveries.changes:
-                self.liveries.render()
             wind=wind_values(edited[CARRIER])
             if wind.keys()==WIND.keys():
                 validate_wind(wind)
             if wind.get('carrier_wod_enable')=='true' and self.controller!='native' and not (self.controller=='legacy' and self.wind) and (self.wind or wind != wind_values(self.scripts[CARRIER])):
-                errors.append('No recognized wind controller. Update AIRBOSS in the source mission first.')
+                report(7, 'No recognized wind controller. Update AIRBOSS in the source mission first.')
         except ValueError as exc:
-            errors.append(str(exc))
+            report(7, str(exc))
         return errors
     def render(self,saved=None):
         from tti.settings_source import switch
@@ -324,7 +344,7 @@ class Mission:
         if self.controller=='legacy' and self.wind:
             ai_data[self.boss_path]=(FILES/BOSS).read_bytes()
         # A card-only export must never normalize scripts or mission table contents.
-        if not self.edit_count() and saved == self.source.original:
+        if not self.edit_count(include_kneeboard=False) and saved == self.source.original:
             data = self.m.encode()
             ai_data.clear()
         from tti.kneeboard import MODES, PAGE, NAV_PAGE, owns
@@ -360,17 +380,81 @@ class Mission:
         out.mkdir(exist_ok=False)
         for name,s in self.edited().items(): (out/name).write_text(s,encoding='utf-8',newline='\n')
         return out
-    def edit_count(self):
-        """Count real edits, ignoring setting and roster buckets emptied by resets."""
+    def changed_settings(self):
+        """Look up only edited lines. The source scripts stay fixed for this mission."""
         from tti.qol import different
-        settings = sum(different(self, name, field) for name in self.changes
-                       for field in fields(self.scripts[name]))
+        changed = {}
+        for name, edits in self.changes.items():
+            if not edits:
+                continue
+            if name not in self._original_fields:
+                self._original_fields[name] = {f.line: f for f in fields(self.scripts[name])}
+            original = self._original_fields[name]
+            for line, value in edits.items():
+                if line in original and different(self, name, original[line]):
+                    changed[name, line] = value
+        return changed
+
+    def pending_state(self, *, freeze=True):
+        """Freeze a checkpoint for export, or borrow live values for immediate comparison."""
+        from copy import deepcopy
+        plan = self.map_plan
+        positions = (plan.positions, plan.routes, plan.aircraft, plan.tankers) if plan and plan.count() else None
+        additions = {(n, t): keys for n, tables in self.additions.items()
+                     for t, keys in tables.items() if keys}
+        state = EditState(self.changed_settings(), additions, self.ctld.rows, self.use_saved,
+                 self.options.changes, self.weather.changes, self.wind, self.liveries.changes,
+                 self.disabled, self.start_changes, self.player_options, self.ai.changes,
+                 self.kneeboard, self.zone_edit, self.bullseye, positions)
+        return deepcopy(state) if freeze else state
+
+    def restore_state(self, state):
+        """Restore session data only. Exports and zone backups stay on disk."""
+        from copy import deepcopy
+        state = deepcopy(state)
+        self.changes = {}
+        for (name, line), value in state.settings.items():
+            self.changes.setdefault(name, {})[line] = value
+        self.additions = {}
+        for (name, table), keys in state.additions.items():
+            self.additions.setdefault(name, {})[table] = keys
+        self.ctld.rows = state.buildables
+        self.use_saved = state.use_saved
+        self.options.changes = state.options
+        self.weather.changes = state.weather
+        self.wind = state.wind
+        self.liveries.changes = state.liveries
+        self.disabled = state.disabled
+        self.start_changes = state.starts
+        self.player_options = state.player_options
+        self.ai.changes = state.loadouts
+        self.kneeboard = state.kneeboard
+        self.zone_edit = state.zones
+        self.bullseye = state.bullseye
+        if self.map_plan:
+            plan = self.map_plan
+            plan.positions, plan.routes, plan.aircraft, plan.tankers = state.positions or ({}, {}, {}, {})
+
+    def edit_counts(self, *, include_kneeboard=True):
+        """Count differences from the imported mission, grouped for the export preview."""
+        from tti.kneeboard import MODES
         added = sum(len(keys) for tables in self.additions.values() for keys in tables.values())
         slot_edits = sum(len(items) for gid,items in self.player_options.items() if gid not in self.disabled)
-        return (slot_edits + (self.map_plan.count() if self.map_plan else 0) + settings + added + self.ctld.changed + int(self.use_saved != self.source.original) +
-                bool(self.zone_edit) + int(self.bullseye is not None) + bool(self.wind) + len(self.disabled) +
-                len(self.options.changes) + len(self.weather.changes) +
-                len(self.ai.changes) + len(self.start_changes) + len(self.liveries.changes))
+        return {
+            'Mission settings': len(self.changed_settings()) + added + int(self.ctld.changed),
+            'Settings source': int(self.use_saved != self.source.original),
+            'Player slots and options': slot_edits + len(self.disabled) + len(self.start_changes),
+            'Map and zones': (self.map_plan.count() if self.map_plan else 0) + int(bool(self.zone_edit)) + int(self.bullseye is not None),
+            'DCS options': len(self.options.changes),
+            'Weather and time': len(self.weather.changes),
+            'Wind over deck': int(bool(self.wind)),
+            'AI loadouts': len(self.ai.changes),
+            'AI liveries': len(self.liveries.changes),
+            'Kneeboard': int(include_kneeboard and self.kneeboard not in (None, MODES[0])),
+        }
+
+    def edit_count(self, *, include_kneeboard=True):
+        return sum(self.edit_counts(include_kneeboard=include_kneeboard).values())
 
     def preset(self):
         return {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}

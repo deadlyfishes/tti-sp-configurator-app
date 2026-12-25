@@ -277,7 +277,7 @@ class UpdateDialog(QDialog):
 
     def confirm(self):
         w = self.window
-        if w.model and w.model.edit_count():
+        if w.has_pending_edits():
             answer = QMessageBox.question(self, 'Save mission edits',
                 'Updating restarts the app. Export your edited mission to a new MIZ first?',
                 QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Save)

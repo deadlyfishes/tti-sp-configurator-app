@@ -84,4 +84,5 @@ class GuiSmoke(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=pathlib.Path(tmp)/'pack.json';save(p,w.pack)
             self.assertTrue(picture(load(p),typ,'air')[0].is_file()); self.assertIn(w.mission_key(),load(p)['mission_images'])
+        w.model = None
         w.close()

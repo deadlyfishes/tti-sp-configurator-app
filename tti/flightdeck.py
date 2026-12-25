@@ -119,6 +119,10 @@ class FlightDeck(QWidget):
         self.fade.setEndValue(1.)
         self.fade.valueChanged.connect(lambda _: self.update())
         self.previous = self.index
+        self.wallpaper = QPixmap()
+        self.wallpaper_credit = ''
+        self.skin = ''
+        self.tint = None
         self.editing = False
         self.controls = QWidget(objectName='editorFooter')
         bar = QHBoxLayout(self.controls)
@@ -165,26 +169,40 @@ class FlightDeck(QWidget):
         if not QDesktopServices.openUrl(QUrl(target)):
             QMessageBox.warning(self, 'Unable to open browser', target)
 
+    def set_wallpaper(self, key, path=None):
+        from tti.instruments import wallpaper
+        if path is None:
+            path = self.settings.value('appearance/backgrounds/'+key,'',type=str)
+        self.wallpaper, self.wallpaper_credit = wallpaper(key,path)
+        self.photo_focus = .464 if key == 'axolotl' and not path else None
+        self.sync()
+        if not self.isVisible() and not getattr(getattr(self.window(),'welcome',None),'finished',False):
+            self.timer.stop()
+
     def sync(self):
         active = self.mode != 'Off'
-        if self.mode == 'Rotate':
+        if self.mode == 'Rotate' and self.wallpaper.isNull():
             self.timer.start()
         else:
             self.timer.stop()
         _, source, subject, author = PHOTOS[self.index]
         credit = f'{source}  /  {subject}  •  {author}'
         caption = f'{subject}  •  {author}' if author == 'Eagle Dynamics' else credit
+        if not self.wallpaper.isNull():
+            credit = caption = self.wallpaper_credit
         self.caption.setVisible(active)
         self.caption.setText(caption if active else '')
         self.caption.setToolTip(credit if active else '')
         for b in self.buttons[:3]:
-            b.setVisible(active)
+            b.setVisible(active and self.wallpaper.isNull())
         self.buttons[2].setText('Pause' if self.mode == 'Rotate' else 'Resume')
         self.buttons[3].setText('Hide photos' if active else 'Show photos')
         self.changed.emit()
         self.update()
 
     def advance(self, step=1):
+        if not self.wallpaper.isNull():
+            return
         self.fade.stop()
         self.previous = self.index
         self.index = (self.index + step) % len(PHOTOS)
@@ -212,19 +230,23 @@ class FlightDeck(QWidget):
         self.draw_background(p, self.rect(), self.editing)
 
     def draw_background(self, p, area, editing=False):
-        p.fillRect(area, QColor('#0c1725'))
+        p.fillRect(area, QColor(self.tint or '#0c1725'))
         if self.mode == 'Off':
             return
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         def draw(i):
-            image = self.images[i]
+            image = self.images[i] if self.wallpaper.isNull() else self.wallpaper
             if image.isNull():
                 return
-            source = wallpaper_frame(PHOTOS[i][0], image)
+            source = wallpaper_frame(PHOTOS[i][0], image) if self.wallpaper.isNull() else image.rect()
             size = source.size().scaled(area.size(), Qt.KeepAspectRatioByExpanding)
             rect = image.rect()
             rect.setSize(size)
             rect.moveCenter(area.center())
+            if not self.wallpaper.isNull() and self.photo_focus and not editing:
+                # Keep the face in the gap above the mission overview panels.
+                top = round(area.height()*.37-size.height()*self.photo_focus)
+                rect.moveTop(max(area.height()-size.height(),min(0,top)))
             p.drawPixmap(rect, image, source)
         if self.fade.state() == QVariantAnimation.Running:
             draw(self.previous)
@@ -233,12 +255,19 @@ class FlightDeck(QWidget):
         p.setOpacity(1.)
         shade = QLinearGradient(0, 0, 0, area.height())
         for pos, opacity in [(0, 215), (.42, 85), (.7, 170), (1, 248)]:
-            shade.setColorAt(pos, QColor(4, 15, 30, 210 if editing else opacity))
+            tint = QColor(self.tint or '#040f1e')
+            tint.setAlpha(210 if editing else opacity)
+            shade.setColorAt(pos, tint)
         p.fillRect(area, shade)
         edge = QLinearGradient(0, 0, area.width() * .65, 0)
-        edge.setColorAt(0, QColor(5, 16, 30, 185))
+        edge_color = QColor(self.tint or '#05101e')
+        edge_color.setAlpha(185)
+        edge.setColorAt(0, edge_color)
         edge.setColorAt(1, Qt.transparent)
         p.fillRect(area, edge)
+        if self.skin:
+            from tti.skins import overlay
+            overlay(p, area, self.skin)
 
 THEME = """
 QWidget {background:transparent;color:#e9f1fb;font-family:"Inter","Segoe UI","Arial";font-size:14px;}

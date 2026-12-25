@@ -9,7 +9,7 @@ from tti.datapack import setting
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
 from tti.bands import BAND_NAMES
-PAGE_NAMES={2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground Mission Zones Settings',14:'Standard Mission Options'}
+PAGE_NAMES={15:'Kneeboard Workshop',2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground Mission Zones',14:'Standard Mission Options'}
 @dataclass
 class Entry:
     page:int
@@ -39,6 +39,10 @@ def snapshot(model,pack):
             name,desc=setting(pack,n,f.key,human(f.key),f.context)
             vals[f.key]=v; names[f.key]=name; scalars.append((n,f,v,name,desc))
     entries=[]
+    from tti.kneeboard import MODES
+    if model.kneeboard is not None:
+        entries.append(Entry(15,'Kneeboard Workshop','Kneeboard mode',MODES[0],model.kneeboard,
+                             'Included in the exported MIZ.',('kneeboard',),model.kneeboard!=MODES[0]))
     menu=model.ctld
     for index in range(max(len(menu.rows),len(menu.original))):
         old=menu.original[index].summary() if index<len(menu.original) else 'Empty'
@@ -59,7 +63,7 @@ def snapshot(model,pack):
         a,b,body=model.zone_edit
         initial=ZoneList(model.m[a:b])
         final=ZoneList(body)
-        entries.append(Entry(13,'Zone Validator & Editor','Numbered zones',str(len(initial.by_number)),
+        entries.append(Entry(13,'Check and manage zones','Numbered zones',str(len(initial.by_number)),
                              str(len(final.by_number)),'MIZ only. Review placement and references in DCS.',('zones',),True))
     modes=('Inside MIZ','Saved Games')
     entries.append(Entry(3,'Mission settings','Load mission settings from',

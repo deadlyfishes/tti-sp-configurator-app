@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import re
 import secrets
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QFileDialog,QWidget,QLabel,QHBoxLayout,QLineEdit
 from tti.inputs import Choice
 
@@ -29,12 +29,30 @@ def suggest(source, folder, label, mode, companion=False, stamp=None, token=None
     raise ValueError('No free export name found. Choose another label.')
 
 
+def export_summary(model, companion=False):
+    """Summarize the output relative to the imported mission, including forced companion mode."""
+    external = companion or model.use_saved
+    counts = model.edit_counts()
+    counts['Settings source'] = int(external != model.source.original)
+    changed = '   •   '.join(f'{name} ({n})' for name, n in counts.items() if n)
+    slots = sum(slot.count for slot in model.slots if slot.group_id not in model.disabled)
+    slot_label = 'playable slot' if slots == 1 else 'playable slots'
+    mode = model.kneeboard or 'Keep original'
+    source = ('Requires matching Lua files in ' + model.source.directory
+              if external else 'Settings embedded in the MIZ')
+    return '\n'.join((
+        f'{slots} {slot_label}   •   Kneeboard — {mode}   •   {source}',
+        'Changes from imported mission — ' + (changed or 'None'),
+    ))
+
+
 class MissionSave(QFileDialog):
-    def __init__(self,parent,source,companion=False):
+    def __init__(self,parent,source,companion=False,*,model=None):
         super().__init__(parent,'Export Saved Games companion' if companion else 'Export new mission',
                          str(source.parent),'DCS mission (*.miz)')
         self.setOption(QFileDialog.DontUseNativeDialog)
         self.setAcceptMode(QFileDialog.AcceptSave)
+        self.setLabelText(QFileDialog.Accept, 'Export MIZ')
         self.setDefaultSuffix('miz')
         self.source=source
         self.companion=companion
@@ -56,6 +74,15 @@ class MissionSave(QFileDialog):
         self.layout().addWidget(bar,self.layout().rowCount(),0,1,self.layout().columnCount())
         self.layout().addWidget(QLabel('Edit the file name above to override the suggestion. Existing files cannot be replaced.'),
                                 self.layout().rowCount(),0,1,self.layout().columnCount())
+        if model is not None:
+            self.summary = QLabel()
+            self.summary.setTextFormat(Qt.PlainText)
+            self.summary.setWordWrap(True)
+            self.summary.setText(export_summary(model, companion))
+            self.summary.setAccessibleName('Mission export summary')
+            self.summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            self.summary.setMargin(6)
+            self.layout().addWidget(self.summary,self.layout().rowCount(),0,1,self.layout().columnCount())
         self.tag.textChanged.connect(self.refresh)
         self.mode.currentIndexChanged.connect(self.refresh)
         self.directoryEntered.connect(self.refresh)

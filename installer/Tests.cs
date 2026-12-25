@@ -48,6 +48,8 @@ class Tests
                 if (c is System.Windows.Forms.CheckBox && ((System.Windows.Forms.CheckBox)c).Checked) options++;
                 if (!(c is System.Windows.Forms.LinkLabel)) continue;
                 links.Add(c.Text);
+                if (c.Top <= ((System.Windows.Forms.Button)form.AcceptButton).Bottom)
+                    throw new Exception("Expected all download links in the footer");
                 if (!form.ClientRectangle.Contains(c.Bounds) || c.PreferredSize.Width > c.Width)
                     throw new Exception("Clipped launcher link: "+c.Text);
                 foreach (System.Windows.Forms.Control other in form.Controls)
@@ -55,13 +57,53 @@ class Tests
                         throw new Exception("Overlapping launcher link: "+c.Text);
             }
             if (options!=2) throw new Exception("Expected two independent shortcut options");
-            if (!links.SetEquals(new[]{"Download portable ZIP","GitHub Releases","Download TTI SP Missions"}))
+            if (!links.SetEquals(new[]{"Download portable ZIP (optional)","GitHub Releases","Download TTI SP Missions"}))
                 throw new Exception("Missing launcher download links");
         }
         using (var elevated=new Setup(app))
             foreach (System.Windows.Forms.Control c in elevated.Controls)
                 if (c is System.Windows.Forms.LinkLabel) throw new Exception("Unexpected link in administrator window");
         Console.WriteLine("Program Files default, launcher detection and all four shortcut combinations passed.");
+    }
+
+    static void CheckInstalledView(string location)
+    {
+        using (var form = new Setup(null))
+        {
+            form.Opacity = 0;
+            form.ShowInTaskbar = false;
+            foreach (System.Windows.Forms.Control control in form.Controls)
+                if (control is System.Windows.Forms.TextBox) control.Text = location;
+            form.Show();
+            System.Windows.Forms.Application.DoEvents();
+            var action = (System.Windows.Forms.Button)form.AcceptButton;
+            System.Windows.Forms.Button change = null;
+            int links = 0;
+            foreach (System.Windows.Forms.Control c in form.Controls)
+            {
+                if (!c.Visible) continue;
+                if (c.Text=="Change location") change=(System.Windows.Forms.Button)c;
+                if (c is System.Windows.Forms.LinkLabel)
+                {
+                    links++;
+                    if (c.Top <= action.Bottom || c.PreferredSize.Width > c.Width)
+                        throw new Exception("Invalid compact footer link: "+c.Text);
+                }
+                if (c is System.Windows.Forms.CheckBox || !form.ClientRectangle.Contains(c.Bounds))
+                    throw new Exception("Unexpected or clipped installed control: "+c.Text);
+                foreach (System.Windows.Forms.Control other in form.Controls)
+                    if (other!=c && other.Visible && c.Bounds.IntersectsWith(other.Bounds))
+                        throw new Exception("Overlapping installed controls: "+c.Text+" and "+other.Text);
+            }
+            if (links!=3 || change==null || action.Text!="Launch" || !action.Enabled || !action.Visible)
+                throw new Exception("Installed copy did not open in compact mode");
+            int height = form.Height;
+            change.PerformClick();
+            if (form.Height<=height || change.Visible || !action.Visible || action.Text!="Launch")
+                throw new Exception("Cannot expand installation settings");
+            form.Close();
+        }
+        Console.WriteLine("Compact launch view, links and location controls passed.");
     }
 
     static void TestExistingFolders(string folder,string app)
@@ -86,6 +128,7 @@ class Tests
         Package.Commit(app,dest,false);
         if (!Locations.Repairable(dest) || Locations.Available(dest)!=dest)
             throw new Exception("Valid installation was not detected");
+        CheckInstalledView(dest);
         string pack=Path.Combine(dest,Package.Data,"TTI-data.json");
         string mission=Path.Combine(dest,"Pilot.miz");
         string icon=Path.Combine(dest,Package.Data,"assets","unit-icons","test.png");
