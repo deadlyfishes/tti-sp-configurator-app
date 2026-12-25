@@ -54,11 +54,11 @@ _NAV_PATHS = {
 }
 
 
-def decorate_navigation(view, order):
+def decorate_navigation(view, order, normal='#a7bed4', selected='#7edbff'):
     view.setIconSize(QSize(16, 16))
     for row, page in enumerate(order):
         icon = QIcon()
-        for mode, color in ((QIcon.Normal, '#a7bed4'), (QIcon.Selected, '#7edbff')):
+        for mode, color in ((QIcon.Normal, normal), (QIcon.Selected, selected)):
             svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" '
                    f'viewBox="0 0 24 24"><path d="{_NAV_PATHS[page]}" fill="none" '
                    f'stroke="{color}" stroke-width="1.8" stroke-linecap="round" '

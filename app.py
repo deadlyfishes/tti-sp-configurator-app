@@ -70,6 +70,7 @@ QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
 from tti.appearance import configure_fonts, decorate_navigation, shadow
 from tti.flightdeck import FlightDeck, THEME
+from tti import themes
 STYLE += THEME
 
 
@@ -77,7 +78,7 @@ def install_theme(app):
     # Keep Qt's native Windows hover/focus plates out of the custom dark theme.
     app.setStyle('Fusion')
     configure_fonts(app)
-    app.setStyleSheet(STYLE.replace("url(assets/", "url(" + (ROOT / "assets").as_posix() + "/"))
+    app.setStyleSheet(themes.stylesheet(STYLE, themes.saved()))
 
 def label(text,name=''):
     w=QLabel(text); w.setObjectName(name); w.setWordWrap(True); return w
@@ -212,7 +213,7 @@ class Window(QMainWindow):
         layout=QHBoxLayout(shell)
         layout.setContentsMargins(0,0,0,0)
         layout.setSpacing(0)
-        rail=QFrame()
+        self.rail=rail=QFrame()
         rail.setObjectName('rail')
         rail.setFixedWidth(246)
         layout.addWidget(rail)
@@ -221,20 +222,30 @@ class Window(QMainWindow):
         side.setSpacing(8)
         self.badge = logo('jet.webp', 146, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
+        self.skin_logo=QLabel()
+        self.skin_logo.setAccessibleName('Through The Inferno')
+        self.skin_logo.hide()
+        side.addWidget(self.skin_logo,0,Qt.AlignHCenter)
         version = label(f'v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
         updates = QPushButton('Check for updates')
         updates.setObjectName('photoControl')
         updates.clicked.connect(self.updates)
-        side.addWidget(updates)
+        tools=QHBoxLayout()
+        tools.addWidget(updates,1)
+        self.theme_button=QPushButton('Themes…',objectName='photoControl')
+        self.theme_button.clicked.connect(self.choose_theme)
+        tools.addWidget(self.theme_button)
+        side.addLayout(tools)
         self.open_button = launch = QPushButton('Open mission…')
         launch.setObjectName('primary')
         shadow(launch, 12)
         launch.clicked.connect(self.welcome.choose_mission)
         side.addWidget(launch)
         side.addSpacing(10)
-        side.addWidget(label('WORKSPACE','kicker'))
+        self.workspace_title=label('WORKSPACE','kicker')
+        side.addWidget(self.workspace_title)
         navigation=QListWidget()
         navigation.setObjectName('navigation')
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -479,6 +490,13 @@ class Window(QMainWindow):
         self.stack.addWidget(self.ctld_panel)
         self.nav.setCurrentRow(0)
 
+        themes.refresh(self, themes.saved(self.deck.settings))
+
+    def choose_theme(self):
+        gallery = themes.Gallery(self, STYLE)
+        gallery.exec()
+        gallery.deleteLater()
+
     def mission_key(self):
         return self.mission_identity[0]+' | '+self.mission_identity[2]
     def mission_pixmap(self):
@@ -634,6 +652,7 @@ class Window(QMainWindow):
             return
         hero=QFrame()
         hero.setObjectName('panel')
+        hero.setProperty('hero',True)
         line=QHBoxLayout(hero)
         line.setContentsMargins(16,14,16,14)
         image=QLabel()
@@ -663,11 +682,12 @@ class Window(QMainWindow):
         line.addWidget(photo)
         self.ov.addWidget(hero)
         if m:
-            metrics=QWidget(); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
+            metrics=QWidget(objectName='metrics'); ml=QHBoxLayout(metrics); ml.setContentsMargins(0,0,0,0)
             for title,value in [('MISSION FILES',m.entries),('LUA SECTIONS',len(m.scripts)),('CLIENT SLOTS',sum(s.count for s in m.slots if s.group_id not in m.disabled)),('MODIFIED ENTRIES', m.edit_count())]:
                 panel=QFrame(); panel.setObjectName('panel'); pl=QVBoxLayout(panel); pl.addWidget(label(str(value),'heading')); pl.addWidget(label(title,'metricLabel')); ml.addWidget(panel,1)
             self.ov.addWidget(metrics)
             self.ov.addWidget(self.profile_card(m))
+            themes.skins.overview(self,self.theme_key)
         self.refresh_recap()
 
     def overview_changed(self,index):

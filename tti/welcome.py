@@ -71,6 +71,7 @@ class Welcome(QWidget):
             #welcome QPushButton#openMiz:hover,#welcome QPushButton#openMiz:focus {background:#ffc758;border-color:#fff2c5;}
             #welcome QPushButton#openMiz:pressed {background:#e89714;}
         """)
+        self.original_style = self.styleSheet()
         self.poster = QImage(str(MEDIA / 'tti.jpg'))
         self.frame = QImage()
         self.player = None
@@ -104,10 +105,10 @@ class Welcome(QWidget):
         self.bottom = QHBoxLayout()
         self.bottom.addWidget(self.community_bar, 1)
         layout.addLayout(self.bottom)
-        caption = QLabel('MISSION CONFIGURATOR')
+        self.caption = caption = QLabel('MISSION CONFIGURATOR')
         caption.setStyleSheet('font-weight:700; font-size:13px; letter-spacing:1.1px;')
         top.addWidget(caption)
-        version = QLabel('v' + VERSION)
+        self.version = version = QLabel('v' + VERSION)
         version.setStyleSheet('color:#ffbd59; font-size:12px;')
         top.addWidget(version)
         top.addStretch()

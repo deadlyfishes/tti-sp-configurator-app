@@ -14,6 +14,10 @@
 >
 > **Prefer to inspect the files first?** The [portable ZIP](#portable-zip) lets you review and scan the contents without running the launcher. It contains the same unsigned configurator, so SmartScreen may still appear.
 
+## Choosing a theme
+
+Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. Choose **Original** to return to the default. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts.
+
 ## Moving aircraft, bases and mission objects
 
 **Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export MIZ**.

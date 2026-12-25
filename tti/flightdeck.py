@@ -119,6 +119,8 @@ class FlightDeck(QWidget):
         self.fade.setEndValue(1.)
         self.fade.valueChanged.connect(lambda _: self.update())
         self.previous = self.index
+        self.skin = ''
+        self.tint = None
         self.editing = False
         self.controls = QWidget(objectName='editorFooter')
         bar = QHBoxLayout(self.controls)
@@ -212,7 +214,7 @@ class FlightDeck(QWidget):
         self.draw_background(p, self.rect(), self.editing)
 
     def draw_background(self, p, area, editing=False):
-        p.fillRect(area, QColor('#0c1725'))
+        p.fillRect(area, QColor(self.tint or '#0c1725'))
         if self.mode == 'Off':
             return
         p.setRenderHint(QPainter.SmoothPixmapTransform)
@@ -233,12 +235,19 @@ class FlightDeck(QWidget):
         p.setOpacity(1.)
         shade = QLinearGradient(0, 0, 0, area.height())
         for pos, opacity in [(0, 215), (.42, 85), (.7, 170), (1, 248)]:
-            shade.setColorAt(pos, QColor(4, 15, 30, 210 if editing else opacity))
+            tint = QColor(self.tint or '#040f1e')
+            tint.setAlpha(210 if editing else opacity)
+            shade.setColorAt(pos, tint)
         p.fillRect(area, shade)
         edge = QLinearGradient(0, 0, area.width() * .65, 0)
-        edge.setColorAt(0, QColor(5, 16, 30, 185))
+        edge_color = QColor(self.tint or '#05101e')
+        edge_color.setAlpha(185)
+        edge.setColorAt(0, edge_color)
         edge.setColorAt(1, Qt.transparent)
         p.fillRect(area, edge)
+        if self.skin:
+            from tti.skins import overlay
+            overlay(p, area, self.skin)
 
 THEME = """
 QWidget {background:transparent;color:#e9f1fb;font-family:"Inter","Segoe UI","Arial";font-size:14px;}
