@@ -4,6 +4,8 @@ A cockpit and editor reference for Through The Inferno Single Player. The versio
 
 [Download TTI SP missions](https://throughtheinferno.com/single-player-missions/) · [Join Discord](https://discord.gg/throughtheinferno) · [Original illustrated tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
+Try the original mission first. The optional [Quickstart Config Wizard](configurator.md#quickstart-config-wizard) can suggest changes to the same settings you edit by hand.
+
 ## Moving Aircraft, Bases and Mission Objects
 
 **Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export new MIZ**.

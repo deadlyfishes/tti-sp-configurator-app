@@ -18,13 +18,14 @@ class MapTest(unittest.TestCase):
 
     def test_navigation(self):
         nav=self.w.nav
-        self.assertEqual(nav.view.item(6).text(),'Ground Mission Zones')
-        nav.view.setCurrentRow(6)
+        self.assertEqual(nav.view.item(2).text(),'Quickstart Config Wizard')
+        self.assertEqual(nav.view.item(7).text(),'Ground Mission Zones')
+        nav.view.setCurrentRow(7)
         self.assertIs(self.w.stack.currentWidget(),self.w.band_editor)
         self.w.zone_tabs.setCurrentIndex(1)
         self.assertIs(self.w.stack.currentWidget(),self.w.zone_panel)
         self.assertIn(1,self.w.zone_panel.preview.points)
-        nav.view.setCurrentRow(7)
+        nav.view.setCurrentRow(8)
         self.assertEqual(nav.currentRow(),6)
 
     def test_pan_zoom_and_pick(self):

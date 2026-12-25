@@ -38,6 +38,7 @@ def shadow(widget, blur=18, offset=3):
 
 # Keys are stable workspace IDs. These glyphs are separate from unit artwork.
 _NAV_PATHS = {
+    16: 'M3 18l12-12 3 3L6 21z M12 9l3 3 M6 2v6M3 5h6 M19 13v6M16 16h6 M20 2v4M18 4h4',
     0: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     1: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
     2: 'M10 9V4q2-5 4 0v5l8 5v2l-8-2v4l3 3v1l-5-1-5 1v-1l3-3v-4l-8 2v-2z',

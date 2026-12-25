@@ -156,7 +156,7 @@ class WorkspaceStack(QStackedWidget):
 
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
-    order=(0,1,2,3,4,5,13,6,7,8,9,10,11,14,12,15)
+    order=(0,1,16,2,3,4,5,13,6,7,8,9,10,11,14,12,15)
     def __init__(self,view):
         self.view=view
 
@@ -260,7 +260,7 @@ class Window(QMainWindow):
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop','Quickstart Config Wizard'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
         self.edit_tools = QWidget()
@@ -581,6 +581,9 @@ class Window(QMainWindow):
         from tti.ctld_ui import BuildablesPanel
         self.ctld_panel = BuildablesPanel(self)
         self.stack.addWidget(self.ctld_panel)
+        from tti.quickstart_ui import Quickstart
+        self.quickstart = Quickstart(self)
+        self.stack.addWidget(self.quickstart)
         self.nav.setCurrentRow(0)
 
         themes.refresh(self, themes.saved(self.deck.settings))
@@ -1269,6 +1272,14 @@ class Window(QMainWindow):
             self.doc.sync()
             return
         if not self.model:self.stack.setCurrentIndex(0); return
+        if i==16:
+            self.settings_toolbar.hide()
+            self.collapse.hide()
+            self.title.setText('Quickstart')
+            self.subtitle.setText('Optional • A shortcut to the same settings you can change by hand.')
+            self.stack.setCurrentWidget(self.quickstart)
+            self.quickstart.bind()
+            return
         if i==3 and self.section.currentText()=='Mission map':
             self.source_panel.hide()
             self.title.setText('Mission map')

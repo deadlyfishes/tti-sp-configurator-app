@@ -11,13 +11,37 @@ permissions:
 jobs:
   tests:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt lupa
-      - run: python -m unittest discover -s tests -v
+      - name: Run all test modules in isolated groups
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+          GROUP: ${{ matrix.group }}
+        run: |
+          python - <<'PY'
+          import os,sys,unittest
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tests').resolve()))
+          names=sorted(p.stem for p in Path('tests').glob('test_*.py'))
+          # Keep gallery tests in a fresh Qt process, away from other windows.
+          groups=[[],[],[],[],[],['test_themes']]
+          for i,n in enumerate(names):
+              if n=='test_edit_session':groups[4].append(n)
+              elif n!='test_themes':groups[(i-int(n>'test_edit_session'))%5].append(n)
+          assert sorted(sum(groups,[]))==names
+          unittest.main(module=None,argv=['unittest','-v',*groups[int(os.environ['GROUP'])]])
+          PY
   windows:
     runs-on: windows-latest
     steps:

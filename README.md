@@ -43,6 +43,8 @@ Only have time for a short flight? Pick a helicopter slot, set a hot start and l
 3. **Set up your sortie.** Choose an era and at least one playable aircraft. Adjust the mission, review your changes and run **Validate mission**.
 4. **Export and fly.** Choose **Export new MIZ** and save a copy in the Missions folder of your DCS Saved Games profile. In DCS World, select **Mission → My Missions** and open the new file. Your original mission stays intact.
 
+For your first flight, try the mission as designed. If you want a starting point for edits, the optional [Quickstart Config Wizard](docs/configurator.md#quickstart-config-wizard) lets you preview a batch of edits to the regular settings. It’s off by default.
+
 [Installation Help and Windows SmartScreen](docs/configurator.md#install-and-run) · [Moving Aircraft and Bases](docs/configurator.md#moving-aircraft-bases-and-mission-objects) · [All Workspaces](docs/configurator.md#workspace-guide)
 
 ## Guides

@@ -42,6 +42,26 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 4. For a self-contained mission, leave **Use external Lua settings in DCS** off. Select **Export new MIZ**, save under a new name and open that copy in DCS via **Mission**.
 5. **Save settings preset** and **Load preset** reuse settings between compatible missions. Use **Aircraft options → Save aircraft profile** to transfer options to the same aircraft type in another mission. Keep an exported MIZ for AI payloads, map edits and kneeboard choices. **Unload mission** takes you back to the welcome screen.
 
+### Quickstart Config Wizard
+
+> I prefer to avoid one-size-fits-all presets. Every pilot has a different setup, different hardware and a different idea of a great flight. This simple wizard is just a starting point while you get familiar with TTI and the settings you can change. — deadlyfishes
+
+The mission designer’s setup is the recommended first flight. **Quickstart Config Wizard** is an optional shortcut to the ordinary editor settings. It does not switch you into a different mode. The wizard starts off on every mission. Choose **Use Quickstart Wizard** to enable the questions. **Keep Defaults or Customize Manually** greys out the form and clears its answers without reverting your edits.
+
+Open a TTI MIZ, pick only the preferences you care about and jump to **Review** at any time.
+
+![Choose aircraft, an era, a starting location and a role](../assets/guide/quickstart.jpg)
+
+1. **Aircraft** — Choose an aircraft type or era to narrow currently enabled slots. Modern includes Cold War aircraft. Era filtering uses the Configurator’s aircraft list, so an unclassified mod may be excluded. Carrier only requires a linked deck slot on an enabled carrier for the era. It leaves aircraft in place. Protected slots stay untouched. Use Player Aircraft to re-enable slots or check your modules.
+2. **Missions** — Roles suggest automatic starts. CAP favors air missions, multirole starts air and ground, ground attack favors ground missions, and rescue enables CTLD, CSAR, cargo and infantry missions. You can override starts independently. Manual ground starts also prevent automatic ship and convoy tasks. Choose missions from F10 instead.
+3. **Opposition and Distance** — Easy air narrows CAP pools to compatible short-range loadouts when available. That does not restrict escorts or scripted flights. Ace Hunt uses Excellent skill, strong fighters and a one-kill trigger for named aces. Manual air starts disable this trigger. Avoid turns off routine enemy air starts and airbase bombers. Light targets narrows Easy ground missions to vehicles and APCs. A distance choice changes all five ground bands. Check Ground Mission Zones for targets within range.
+4. **Activity** — Choose how much friendly backup you want. Set automatic anti-ship and convoy starts, Troops in Contact, AI troop drops at infantry missions and enemy bombers separately. Mission scripts and map support determine availability.
+5. **Performance** — Keep the current settings for the full living world. Mid-range reduces civilian traffic. Low-end also reduces military traffic and deck activity. Potato further reduces background fighters and turns off the splash damage script. The trade-off is a quieter world. Actual performance varies.
+
+![Review current and proposed settings before applying](../assets/guide/quickstart-review.jpg)
+
+**Apply to editor** stages the reviewed changes in one step. Check **Mission Overview → Changes**, fine-tune any workspace and run **Validate mission**. **Ctrl+Z** undoes the entire batch as one step. **Clear answers** only clears the questionnaire. You can still save your own settings preset. Export a new MIZ to fly the result. If you use external Lua, export matching settings as well.
+
 ### Workspace Guide
 
 **[Read the illustrated guide on GitHub](mission-features.md)** or open **Documentation** before or after loading a mission. Search by feature, click a screenshot to enlarge it, or select **Open workspace** with a mission loaded. Controls depend on the scripts in the mission.
