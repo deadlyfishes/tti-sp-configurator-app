@@ -30,6 +30,11 @@ def classify(role,domain,key='',override='',typ=''):
         if 'infantry' in r or '_inf_' in k:return 'Infantry'
         if any(x in r for x in ('support','transport','communications','fire control','truck')) or '_ua_' in k:return 'Unarmed'
     return 'Other'
+def artwork_class(cls, typ):
+    # Keep the bomber role for filtering even while using the WWII silhouette.
+    return 'WWII' if typ.lower().replace('-', '').replace('_', '') == 'b17g' else cls
+
+
 def icon_path(cls):
     base = ROOT / 'assets' / 'classes' / cls.lower()
     png = base.with_suffix('.png')

@@ -63,7 +63,8 @@ def unit_picture(pack, typ, domain, kind, width=224, height=160):
         image = QPixmap(str(path))
         if not image.isNull():
             return image.scaled(width, height, Qt.KeepAspectRatio, Qt.SmoothTransformation), caption(entry)
-    return unit_pixmap(kind, min(width, height, 108)).copy(), ''
+    from tti.classification import artwork_class
+    return unit_pixmap(artwork_class(kind, typ), min(width, height, 108)).copy(), ''
 
 
 def player_picture(pack, aircraft, kind=None):

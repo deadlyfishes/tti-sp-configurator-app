@@ -136,12 +136,15 @@ def chapters(model):
         'Choose how often enemy flights appear and which aircraft the mission can select.',
         (('Set the Pace', 'In Automatic Starts, choose which missions can start on their own. Check group sizes and difficulty in Mission Settings. For a quieter flight, reduce simultaneous activity first.'),
          ('Manage Early Warning', 'The EWRS system switch controls the service. Its attention warning sound has a separate switch. Turn off the sound alone if you still want reports.'),
-         ('Edit Aircraft Spawn Pools', 'Choose an era and pool, then move aircraft between the available and included lists. Check the coalition and keep eligible entries for each enabled role. CAP here refers to combat air patrol.')), 4, 'air')
+         ('Edit Aircraft Spawn Pools', 'Choose an era and pool, then move aircraft between the available and included lists. Check the coalition and keep eligible entries for each enabled role. CAP here refers to combat air patrol.'),
+         ('Filter Available Units', 'Use All Eras, All Countries and the type menu to narrow the available list. Origin uses the catalogue. DCS Use checks simulator availability, which can vary from historical service. Add All Shown keeps existing entries.'),
+         ('Set Opposition', 'Select eras or countries, then preview the Red pools in this section. Check the rows you want. By default this only narrows existing rosters. Pools with no matches stay unchanged.')), 4, 'air')
     yield FLY, Topic('Air-to-Ground Missions',
         'Set the objectives, timing and ground units you want to encounter. Use the section menu to switch between mission systems.',
         (('Choose Missions', 'Use Automatic Starts to set timing. Mission Sequence mode and its limits are hidden. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Zones workspace to choose how far you want to fly.'),
          ('Set Up Troops in Contact', 'Choose Troops in Contact for the enable switch and automatic start timing. The F10 menu can remain available for manual requests when automatic starts are off. Check whether the reference is the player, a point or a named zone such as TroopsInContactZone-1.'),
-         ('Choose Ground Forces', 'Set convoy behavior and rosters separately from reinforcement settings. In Ground Unit Spawn Pools pick an era and role before moving units. Open Home Airfield Defenses to change the anti-air units at your starting base.')), 5, 'ground')
+         ('Choose Ground Forces', 'Set convoy behavior and rosters separately from reinforcement settings. In Ground Unit Spawn Pools pick an era and role before moving units. Open Home Airfield Defenses to change the anti-air units at your starting base.'),
+         ('Filter Ground Units', 'Choose recommended eras, countries and a unit type. Add All Shown adds the visible results to one pool. Set Opposition previews Red pools for this section and destination era using only the era and country filters. It skips pools with no matches.')), 5, 'ground')
     yield FLY, Topic('Home Airfield Defenses',
         'Under Air-to-Ground Missions, choose Home Airfield Defenses to edit the friendly anti-air groups at the starting airfield. These controls apply to the base, independently of ground mission distance bands.',
         (('Enable a Position', 'Each switch controls one group across all eras. Turn it on to allow assignments. Both groups can be active at once.'),
@@ -186,6 +189,7 @@ def chapters(model):
     yield FLY, Topic('Aircraft Liveries',
         'Change Blue or Red AI paint schemes. TTI uses CJTF, so country labels are for reference and do not limit the choices.',
         (('Select a Livery', 'Pick the side and aircraft, search the list and choose Apply Livery. Check which AI entries use the assignment.'),
+         ('Match Country', 'Choose a coalition and filter the list first. Match Country suggests one livery per visible aircraft from names in the catalogue. Check the markings before applying. Existing edits start unchecked.'),
          ('Find a Downloaded Skin', r'Open the skin folder under Saved Games\DCS\Liveries\<aircraft>. Look in description.lua for the name value. If there is no name, use the folder containing description.lua. Paste that exact text into the custom livery field.'),
          ('Check the Installation', 'Export New MIZ to include the assignment. The skin files must already be installed on the computer running DCS. The external mission settings folder does not include the skin textures.')), 10, 'liveries')
     yield FLY, Topic('Weather & Time',

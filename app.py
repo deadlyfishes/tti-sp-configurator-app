@@ -6,6 +6,8 @@ from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import *
 from tti.core import Mission,fields,quote,unquote,ROOT
 from tti.presentation import human,choices,display,aircraft
+from tti.pool_tools import countries, metadata
+from tti.classification import artwork_class
 from tti.rosters import pool_name,pool_side
 from tti.operations import rat_group, rat_side, WIND, Liveries
 from tti.operation_ui import WindDialog, LiveryDialog
@@ -154,6 +156,18 @@ class WorkspaceStack(QStackedWidget):
         return page.minimumSizeHint().expandedTo(page.minimumSize()) if page else QSize()
 
 
+class WorkspaceList(QListWidget):
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # Preserve the full-size theme when space permits. Reduce padding first.
+        room = self.viewport().height() // max(1, self.count())
+        padding = max(0, (room-22)//2)
+        style = '' if room >= 34 else (
+            f'QListWidget#navigation::item {{padding-top:{padding}px;padding-bottom:{padding}px;}}')
+        if self.styleSheet() != style:
+            self.setStyleSheet(style)
+
+
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
     order=(0,1,16,2,3,4,5,13,6,7,8,9,10,11,14,12,15)
@@ -189,7 +203,8 @@ class Window(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
-        self.resize(1350,820)
+        screen = self.screen().availableGeometry()
+        self.resize(min(1350, screen.width()-24), min(980, screen.height()-48))
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.pack = empty()
         # A sidecar data pack works with both source and PyInstaller builds.
@@ -226,10 +241,14 @@ class Window(QMainWindow):
         rail.setObjectName('rail')
         rail.setFixedWidth(246)
         layout.addWidget(rail)
+        screen = self.screen().availableGeometry()
         side=QVBoxLayout(rail)
-        side.setContentsMargins(14,16,14,14)
-        side.setSpacing(8)
-        self.badge = logo('jet.webp', 146, 'Through The Inferno')
+        short = screen.height() < 760
+        side.setContentsMargins(14,5 if short else 16,14,5 if short else 14)
+        if short:
+            rail.setStyleSheet('QFrame#rail QPushButton {padding-top:2px; padding-bottom:2px;}')
+        side.setSpacing(2 if short else 4 if screen.height() < 900 else 8)
+        self.badge = logo('jet.webp', 75 if short else 106 if screen.height() < 900 else 146, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
         self.skin_logo=QLabel()
         self.skin_logo.setAccessibleName('Through The Inferno')
@@ -243,10 +262,11 @@ class Window(QMainWindow):
         shadow(launch, 12)
         launch.clicked.connect(self.welcome.choose_mission)
         side.addWidget(launch)
-        side.addSpacing(10)
+        side.addSpacing(0 if short else 10)
         self.workspace_title=label('WORKSPACE','kicker')
         side.addWidget(self.workspace_title)
-        navigation=QListWidget()
+        self.workspace_title.setVisible(not short)
+        navigation=WorkspaceList()
         navigation.setObjectName('navigation')
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
@@ -497,7 +517,7 @@ class Window(QMainWindow):
         move_aircraft.setToolTip('Mission zones and assets are placed around the original Blue base. Moving a slot can change flight times and exposure to enemy spawns.')
         move_aircraft.clicked.connect(self.open_airbase_map)
         bl.addWidget(move_aircraft)
-        self.class_filter=MenuCombo(); self.class_filter.addItems(['All Classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
+        self.class_filter=MenuCombo(); self.class_filter.addItems(['All Classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
         self.stack=WorkspaceStack(); self.stack.currentChanged.connect(lambda _: self.stack.updateGeometry()); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
         self.recap_trees=[]; self.recap_details=[]
@@ -537,19 +557,26 @@ class Window(QMainWindow):
         self.roster_page=QWidget(); rl=QVBoxLayout(self.roster_page); rl.setContentsMargins(0,0,0,0)
         self.pool=SectionCombo()
         pool_bar=QHBoxLayout()
-        pool_bar.addWidget(label('MISSION TYPE / SPAWN POOL','muted'),1)
+        pool_bar.addWidget(label('SPAWN POOL','muted'))
+        pool_bar.addWidget(self.pool,1)
         self.roster_order=MenuCombo()
         self.roster_order.addItems(['Default order','Unit A–Z','Unit Z–A'])
         self.roster_order.setAccessibleName('Sort both roster lists')
         self.roster_order.currentIndexChanged.connect(self.sort_rosters)
         pool_bar.addWidget(self.roster_order)
         rl.addLayout(pool_bar)
-        rl.addWidget(self.pool); self.pool.currentIndexChanged.connect(self.refresh_roster)
+        self.pool.currentIndexChanged.connect(self.refresh_roster)
         self.roster_info=label('','muted'); rl.addWidget(self.roster_info); self.convoy_controls=QWidget(); self.convoy_layout=QFormLayout(self.convoy_controls); rl.addWidget(self.convoy_controls)
+        from tti.pool_ui import PoolFilters
+        self.pool_filters = PoolFilters(self,rl)
         lists=QHBoxLayout(); rl.addLayout(lists,1)
         for attr,title in [('included','CURRENT ROSTER'),('available','AVAILABLE DATABASE UNITS')]:
             col=QVBoxLayout(); lists.addLayout(col,1); col.addWidget(label(title,'muted')); box=QListWidget(); box.setSelectionMode(QAbstractItemView.ExtendedSelection); box.setObjectName("compactRoster"); box.setIconSize(QSize(76,32)); box.setWordWrap(True); box.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); box.currentItemChanged.connect(lambda item,old:self.roster_detail(item)); setattr(self,attr,box); col.addWidget(box,1)
-            b=QPushButton('− Remove Selected' if attr=='included' else '+ Add Selected'); b.clicked.connect(lambda _,a=attr:self.change_roster(a=='available')); col.addWidget(b)
+            b=QPushButton('− Remove Selected' if attr=='included' else '+ Add Selected'); b.clicked.connect(lambda _,a=attr:self.change_roster(a=='available')); actions = QHBoxLayout()
+            actions.addWidget(b,1)
+            if attr=='available':
+                actions.addWidget(self.pool_filters.add)
+            col.addLayout(actions)
         self.unit_panel=QFrame(); self.unit_panel.setObjectName("panel"); ul=QVBoxLayout(self.unit_panel); self.unit_panel.setFixedWidth(250); self.unit_title=label("Select a unit","heading"); ul.addWidget(self.unit_title); self.unit_image=QLabel(); self.unit_image.setAlignment(Qt.AlignCenter); ul.addWidget(self.unit_image); self.unit_flags=QLabel(); ul.addWidget(self.unit_flags); self.unit_text=label(""); ul.addWidget(self.unit_text); self.unit_credit=label("","muted"); ul.addWidget(self.unit_credit); self.ground_photo=QPushButton('Change Photo…'); self.ground_photo.clicked.connect(lambda:self.change_photo(False)); ul.addWidget(self.ground_photo); ul.addStretch(); self.unit_scroll=QScrollArea(); self.unit_scroll.setFixedWidth(260); self.unit_scroll.setWidgetResizable(True); self.unit_scroll.setFrameShape(QFrame.NoFrame); self.unit_scroll.setWidget(self.unit_panel); lists.addWidget(self.unit_scroll)
         self.stack.addWidget(self.roster_page)
         from tti.ai_panel import AIPanel
@@ -810,6 +837,7 @@ class Window(QMainWindow):
         self.last_export = None
         with QSignalBlocker(self.advanced):
             self.advanced.setChecked(self.deck.settings.value('settings/advanced', False, type=bool))
+        self.pool_filters.reset(refresh=False)
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.session = EditSession(m)
         self.validation_timer.stop()
@@ -1225,7 +1253,7 @@ class Window(QMainWindow):
         self.my_only.setVisible(i==2)
         self.advanced.setVisible(i not in (2,13))
         if reset:
-            self.class_filter.blockSignals(True); self.class_filter.setCurrentIndex(0); self.class_filter.blockSignals(False)
+            self.pool_filters.reset(refresh=False)
             self.search.blockSignals(True); self.search.clear(); self.search.blockSignals(False)
             self.section.blockSignals(True); self.section.clear()
             self.section.addItems(SECTIONS.get(i,[]))
@@ -1493,7 +1521,7 @@ class Window(QMainWindow):
             for c,x in enumerate(cols,1):
                 item=QTableWidgetItem(x); item.setToolTip(x+('\nLua key: '+obj.key if n else '')); item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable)
                 if c==5 and i==2:
-                    item.setIcon(self.unit_icon(self.player_class(obj),''))
+                    item.setIcon(self.unit_icon(artwork_class(self.player_class(obj),obj.aircraft),''))
                 if c==4 and i==2:
                     text = origin_text(x)
                     item.setText(text)
@@ -1546,6 +1574,8 @@ class Window(QMainWindow):
         self.subtitle.setText('Browse by coalition and era. Carrier pools are shared across eras and appear under Blue.' if i==6 else 'Select a mission type, then add or remove units in its roster.'); self.refresh_roster(); self.update_collapse()
     def refresh_roster(self,*args):
         if not self.model or not hasattr(self,'roster_source'):return
+        self.pool_filters.labels()
+        self.pool_filters.add.setEnabled(False)
         if not self.pool.currentData():
             self.included.clear()
             self.available.clear()
@@ -1559,16 +1589,17 @@ class Window(QMainWindow):
         for widget,keys in [(self.included,current),(self.available,candidates-current)]:
             widget.clear()
             for k in sorted((keys & (current ^ baseline)) if self.modified.isChecked() else keys,key=lambda x:self.model.database.get(x,('','',x))[2].casefold()):
-                name,role,country,era,domain=unit(self.model,k,self.era_index)
-                name,role,country,era=decorate(self.pack,unit_type(self.model,k),name,role,country,era)
+                info = metadata(self,k)
+                typ,name,role,country,era,cls = info
+                if widget is self.available and not self.pool_filters.accepts(info):continue
                 if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
-                cls=self.unit_class(unit_type(self.model,k),role,domain,k)
                 text=f'{name} — {cls}\n{origin_text(country)}'
-                if self.class_filter.currentText() not in ('All Classifications',cls):continue
                 if search and search not in (text+" "+country+" "+role+" "+era+" "+k).casefold():continue
-                item=RosterItem(self.unit_icon(cls,country),text)
+                item=RosterItem(self.unit_icon(artwork_class(cls,typ),country),text)
                 item.setToolTip(text+'\n'+role+' • '+era+'\nActual DCS type: '+unit_type(self.model,k))
                 item.setData(Qt.UserRole,k); widget.addItem(item)
+        self.pool_filters.add.setText(f'Add All Shown ({self.available.count()})')
+        self.pool_filters.add.setEnabled(bool(self.available.count()))
         if self.roster_order.currentIndex():
             self.sort_rosters(self.roster_order.currentIndex())
         self.selected_unit=None; self.ground_photo.setEnabled(False); self.unit_title.setText('Select a unit'); self.unit_image.clear(); self.unit_flags.clear(); self.unit_text.clear(); self.unit_credit.clear()
@@ -1582,7 +1613,8 @@ class Window(QMainWindow):
         if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
         typ=unit_type(self.model,k)
         image,credit=unit_picture(self.pack,typ,domain,self.unit_class(typ,role,domain,k))
-        self.unit_title.setText(name); self.unit_image.setPixmap(image); self.unit_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.unit_text.setText(f'{role}\n\nOrigin\n{origin_text(country)}\n\nRecommended era: {era}'); self.unit_credit.setText(credit)
+        uses = ', '.join(sorted(countries(typ))) or 'No DCS listing'
+        self.unit_title.setText(name); self.unit_image.setPixmap(image); self.unit_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.unit_text.setText(f'{role}\n\nOrigin\n{origin_text(country)}\n\nRecommended era: {era}\n\nDCS Use\n{uses}'); self.unit_credit.setText(credit)
     def change_photo(self,player):
         if not self.model:return
         row=self.table.currentRow()

@@ -249,10 +249,11 @@ def layout(window, key, t):
     tight = key in ('ops','janes','bms','arma','ru','lomac','gun','cm','wt','blocks','f18','f16','f14','su27','term','pip','cs','win95')
     pad = 10 if tight else 18 if named else 24
     window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
-    window.main_layout.setSpacing(6 if tight else 10)
+    window.main_layout.setSpacing(4 if window.screen().availableGeometry().height() < 760 else 6 if tight else 10)
     side = window.rail.layout()
-    side.setSpacing(5 if tight else 8)
-    side.setContentsMargins(*((9,10,9,10) if tight else (14,16,14,14)))
+    height = window.screen().availableGeometry().height()
+    side.setSpacing(2 if height < 760 else 4 if height < 900 else 5 if tight else 8)
+    side.setContentsMargins(*((14,5,14,5) if height < 760 else (9,10,9,10) if tight else (14,16,14,14)))
     # Only move the launch control. Navigation row IDs and tab order stay stable.
     side.removeWidget(window.open_button)
     pos = side.indexOf(window.workspace_title)-1

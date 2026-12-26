@@ -31,11 +31,8 @@ Player Aircraft uses the Configurator’s existing Fighter (CAP) artwork.
 
 carrier.svg  |  Flugzeugträger Silhouette (version 2), TheFrenchKing, CC BY-SA 4.0.
 https://commons.wikimedia.org/wiki/File:Flugzeugtr%C3%A4ger_Silhouette_(version_2).svg
-Recolored and vertically enlarged, with a thicker outline and departing aircraft.
+Recolored and vertically enlarged, with a thicker outline.
 This adapted carrier icon is shared under https://creativecommons.org/licenses/by-sa/4.0/
-Aircraft detail from Material Design Icons 7.4.47, airplane-takeoff (Apache-2.0).
-https://pictogrammers.com/library/mdi/icon/airplane-takeoff/
-Runway removed, aircraft scaled and recolored. See Apache-2.0.txt and Pictogrammers-LICENSE.txt.
 
 loadouts.svg  |  AIM-9X Sidewinder, Col. Mark Werth, USAF, public domain in the US.
 https://commons.wikimedia.org/wiki/File:AIM-9X_Sidewinder.svg

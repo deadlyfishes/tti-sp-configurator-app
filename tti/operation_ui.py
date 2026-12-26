@@ -110,6 +110,11 @@ class LiveryDialog(QDialog):
         row.addWidget(self.search,1)
         self.modified = QCheckBox('Modified Only')
         row.addWidget(self.modified)
+        from tti.pool_ui import review_skins
+        self.match_country = QPushButton('Match Country…')
+        self.match_country.setAutoDefault(False)
+        self.match_country.clicked.connect(lambda: window.run(lambda: review_skins(self)))
+        row.addWidget(self.match_country)
         self.list = QListWidget()
         layout.addWidget(self.list,1)
         self.variable = QLabel()
