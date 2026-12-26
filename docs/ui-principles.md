@@ -20,7 +20,7 @@ Every theme should let a pilot answer three questions at a glance. Which mission
 
 ## TTI Classic on Develop
 
-**TTI Classic** is the default. Keep its rounded blue panels, DM Sans typography and blue guide headings. **TTI Operations** remains an optional graphite theme. Preserve saved choices.
+**TTI Classic** is the default. Keep its rounded blue panels, DM Sans headings and body text with natural letter spacing. **TTI Operations** remains an optional graphite theme. Preserve saved choices.
 
 - In **Ground Mission Zones**, start with all distance rings visible and hold the scale steady while editing unless **Fit Zone in View** is enabled. Use **Focus** for one band. The inner dashed boundary and outer solid boundary correspond to the two stops on the ruler. Green squares fall in range, including both endpoints. Gray dots fall outside. For overlapping boundaries, use **Open Full Map**.
 - Keep place names visually secondary to editable tracks. Use one red spawn key for routes, retain local enemy warnings when choosing a destination and show the spawn ID on hover. A coast outline is approximate. Measure from mission coordinates.

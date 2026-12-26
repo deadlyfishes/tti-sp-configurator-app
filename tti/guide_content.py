@@ -75,7 +75,7 @@ def chapters(model):
          ('Find Help as You Edit',
           'Search these guides by feature or setting. Select a screenshot for a larger view. With a mission loaded, Open Workspace takes you to the controls described here.')), 0, 'start')
     yield START, Topic('Themes',
-        'TTI Classic is the original rounded blue interface with DM Sans. Choose Themes… in the sidebar to preview other styles, including TTI Operations.',
+        'TTI Classic is the original rounded blue interface with DM Sans throughout. Choose Themes… in the sidebar to preview other styles, including TTI Operations.',
         (('Preview a Style', 'Pick a category and select a tile. Check the preview for legibility. Choose Apply Theme to remember it on this computer or Esc to cancel.'),
          ('Use Your Own Background', 'Choose Screenshot… accepts JPG, PNG and WebP images. Keep the file in place. If you hid the background, turn on Show Photos.'),
          ('Return to Defaults', 'Reset Image restores the selected theme’s background. Select TTI Classic and Apply Theme to restore the original interface. Themes and photos stay out of your exported MIZ.')), shot='themes')

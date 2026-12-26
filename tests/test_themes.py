@@ -104,8 +104,28 @@ class ThemeTests(unittest.TestCase):
     def test_unknown_preference_falls_back_to_original(self):
         self.settings.setValue(themes.KEY,'removed')
         self.assertEqual(themes.saved(self.settings),'original')
-        self.assertEqual(themes.stylesheet(STYLE,'original'),
-                         STYLE.replace('url(assets/', 'url('+(ROOT/'assets').as_posix()+'/'))
+        self.assertTrue(themes.stylesheet(STYLE,'original').startswith(
+            STYLE.replace('url(assets/', 'url('+(ROOT/'assets').as_posix()+'/')))
+
+    def test_classic_typography(self):
+        from PySide6.QtGui import QFontInfo
+        w = Window()
+        self.addCleanup(w.close)
+        self.addCleanup(self.app.setStyleSheet, self.app.styleSheet())
+        self.app.setStyleSheet(themes.stylesheet(STYLE, 'original'))
+        w.show()
+        self.app.processEvents()
+        self.assertEqual(QFontInfo(w.title.font()).family(), 'DM Sans')
+        self.assertEqual(w.title.font().letterSpacing(), 0)
+        self.assertEqual(w.band_editor.map.font().letterSpacing(), 0)
+        self.assertEqual(QFontInfo(w.band_editor.map.font()).family(), 'DM Sans')
+        self.assertEqual(w.band_editor.map.font().pixelSize(), 15)
+        w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+        w.resize(1280, 720)
+        for page in (13, 16, 2, 3, 2, 13):
+            w.nav.setCurrentRow(page)
+            self.app.processEvents()
+            self.assertEqual((w.width(), w.height()), (1280, 720), page)
 
     def test_preview_cancel_and_apply_with_open_mission(self):
         w = Window()

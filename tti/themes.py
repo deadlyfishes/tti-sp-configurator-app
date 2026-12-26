@@ -99,7 +99,24 @@ def gradient(a, b, vertical=0):
 def stylesheet(source, key):
     source = source.replace('url(assets/', 'url(' + (ROOT / 'assets').as_posix() + '/')
     if key == 'original':
-        return source
+        # Use the native DM Sans spacing for Classic, including its dialogs.
+        return source + """
+        QWidget {font-family:"DM Sans","Inter","Segoe UI";font-size:15px;}
+        QLabel#heading, QLabel#missionHeading, QLabel#heroTitle, QLabel#guideCover,
+        QLabel#guideSection {letter-spacing:0px;}
+        QListWidget#navigation, QLabel#muted, QLabel#credit, QPushButton, QTabBar::tab,
+        QHeaderView::section, QPushButton#missions, QToolTip {font-size:14px;}
+        QListWidget#navigation::item {padding:6px 8px;}
+        QTabBar::tab {padding:6px 14px;}
+        QWidget#missionActions QPushButton {padding-top:6px;padding-bottom:6px;}
+        QLabel#kicker, QLabel#metricLabel {font-size:12px;}
+        QLabel#metricLabel, QLabel#kicker {letter-spacing:0px;}
+        QPushButton#photoControl, #editorFooter QPushButton#missions,
+        #editorFooter QPushButton#photoControl {font-size:13px;}
+        QWidget#missionActions QPushButton, QWidget#slotActions QPushButton {
+            font-size:13px;padding-left:6px;padding-right:6px;}
+        QFrame#rail QPushButton {font-size:12px;padding-left:5px;padding-right:5px;}
+        """
     t = THEMES[key]
     base, panel, a = t.base, t.panel, t.accent
     border = mix(panel, a, .35)

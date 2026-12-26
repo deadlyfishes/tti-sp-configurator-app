@@ -362,7 +362,7 @@ class Window(QMainWindow):
             if fn == self.export:
                 b.setObjectName('primary')
                 shadow(b, 10, 2)
-        self.actions_bar=QWidget(); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar)
+        self.actions_bar=QWidget(objectName="missionActions"); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar)
         self.zone_tabs=QTabBar()
         self.zone_tabs.setExpanding(False)
         self.zone_tabs.addTab('Distance Bands')
@@ -480,7 +480,7 @@ class Window(QMainWindow):
         main.addWidget(self.player_types)
         self.player_types.hide()
         self.availability_buttons = []
-        self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
+        self.bulk=QWidget(objectName="slotActions"); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
         for title,enabled in [("Enable Visible Slots",True),("Disable Visible Slots",False)]:
             b = QPushButton(title)
             b.clicked.connect(lambda _, v=enabled: self.bulk_slots(v))
@@ -1218,6 +1218,9 @@ class Window(QMainWindow):
         self.sync_header()
         if i != 2 or not self.model:
             self.player_types.hide()
+        # Remove the outgoing controls before measuring the incoming toolbar.
+        if i == 2:
+            self.advanced.hide()
         self.my_modules.setVisible(i==2)
         self.my_only.setVisible(i==2)
         self.advanced.setVisible(i not in (2,13))
@@ -1264,7 +1267,9 @@ class Window(QMainWindow):
                 self.rat_era.setCurrentIndex(0)
                 self.rat_era.blockSignals(False)
         self.title.setText(self.nav.item(i).text()); self.filters.setVisible(i in SECTIONS and not editing_zones); self.era.setVisible(i in (4,5,8) and self.is_roster())
-        self.search.setVisible(2<=i<9 or bands); self.bulk.setVisible(i==2 and self.model is not None)
+        self.search.setVisible(2<=i<9 or bands)
+        if i != 2 or not self.model:
+            self.bulk.hide()
         if i==0:
             self.subtitle.setText('Configure your mission and export a new copy. Original files stay untouched.'); self.stack.setCurrentIndex(0); self.refresh_overview(); return
         if i==1:
@@ -1356,6 +1361,7 @@ class Window(QMainWindow):
         self.detail_scroll.setVisible(i==2)
         self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
+            self.bulk.show()
             self.subtitle.setText(ERA_NOTE)
             headers=['Available','Aircraft','Era','Start Location','Origin','Type']
             for slot in self.model.slots:

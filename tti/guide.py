@@ -38,8 +38,8 @@ class Cover(QWidget):
         layout.setContentsMargins(22, 16, 18, 12)
         layout.addStretch()
         layout.addWidget(text('DCS WORLD    /    SINCE 2016', 'kicker'))
-        title = text('Through The Inferno')
-        title.setStyleSheet('color:white;font:600 26px "DM Sans";')
+        title = text('Through The Inferno', 'guideCover')
+        title.setStyleSheet('color:white;font-size:26px;font-weight:600;')
         shadow = QGraphicsDropShadowEffect(title)
         shadow.setOffset(0, 1)
         shadow.setBlurRadius(5)
@@ -141,7 +141,7 @@ class Guide(QWidget):
         layout.addLayout(row, 1)
         self.index = QListWidget()
         self.index.setAccessibleName('Documentation topics')
-        self.index.setFixedWidth(260)
+        self.index.setFixedWidth(286)
         self.index.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.index.setVerticalScrollMode(QListWidget.ScrollPerPixel)
         self.index.setStyleSheet("""
@@ -240,7 +240,7 @@ class Guide(QWidget):
             shots = {step: (name, caption) for step, name, caption in topic.step_shots}
             for step, (heading, content) in enumerate(topic.steps, 1):
                 body.addSpacing(10)
-                title = text(heading)
+                title = text(heading, 'guideSection')
                 title.setStyleSheet('color:#87dcff; font-weight:600; font-size:15px;')
                 body.addWidget(title)
                 body.addWidget(text(content))
