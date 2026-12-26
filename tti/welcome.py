@@ -166,7 +166,10 @@ class Welcome(QWidget):
     def showEvent(self, event):
         super().showEvent(event)
         self.open_miz.setFocus()
-        if self.finished:
+        if not self.deck.settings.value('startup/intro', True, type=bool):
+            self.set_control('replay')
+            self.show_photos()
+        elif self.finished:
             self.show_photos()
         elif self.player is None:
             self.autoplay.start()

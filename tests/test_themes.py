@@ -26,6 +26,53 @@ class ThemeTests(unittest.TestCase):
         self.settings.setValue(themes.KEY, 'ops')
         self.assertEqual(themes.saved(self.settings), 'ops')
 
+    def test_app_settings_preview_save_and_cancel(self):
+        from PySide6.QtGui import QFontInfo
+        from tti.update_ui import AUTO
+        w = Window()
+        self.addCleanup(w.close)
+        self.addCleanup(self.app.setStyleSheet,self.app.styleSheet())
+        w.deck.settings = self.settings
+        self.app.setStyleSheet(themes.configured_style(STYLE, 'original', self.settings))
+        themes.refresh(w, 'original')
+        w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+        state = w.model.pending_state()
+        css = self.app.styleSheet()
+        layout = w.rail.layout()
+        self.assertEqual(layout.indexOf(w.settings_button), layout.count()-1)
+        self.assertEqual(layout.indexOf(w.update_button), layout.count()-2)
+        g = themes.Gallery(w, STYLE)
+        g.font_choice.setCurrentText('Rubik')
+        g.size_choice.setCurrentText('Large')
+        self.assertEqual(QFontInfo(w.title.font()).family(), 'Rubik')
+        self.assertEqual(w.band_editor.map.font().pixelSize(), 16)
+        g.intro.setChecked(False)
+        g.reject()
+        self.assertEqual(self.app.styleSheet(), css)
+        self.assertFalse(self.settings.contains('appearance/font'))
+        self.assertFalse(self.settings.contains('startup/intro'))
+        g = themes.Gallery(w, STYLE)
+        g.font_choice.setCurrentText('Inter')
+        g.size_choice.setCurrentText('Compact')
+        g.interval.setCurrentIndex(g.interval.findData(60))
+        g.background.setCurrentIndex(g.background.findData('Paused'))
+        self.assertFalse(g.interval.isEnabled())
+        g.auto.setChecked(False)
+        g.intro.setChecked(False)
+        g.accept()
+        self.assertFalse(self.settings.value(AUTO, True, type=bool))
+        self.assertEqual(w.deck.timer.interval(),60000)
+        self.assertEqual(w.deck.mode,'Paused')
+        self.assertEqual(self.app.styleSheet(), themes.configured_style(STYLE, 'original', self.settings))
+        g = themes.Gallery(w, STYLE)
+        self.assertEqual(g.font_choice.currentData(), 'Inter')
+        self.assertEqual(g.size_choice.currentText(), 'Compact')
+        self.assertFalse(g.intro.isChecked())
+        g.reset_general()
+        g.accept()
+        self.assertEqual(self.app.styleSheet(), css)
+        self.assertEqual(state,w.model.pending_state())
+
     def test_credited_artwork(self):
         from PySide6.QtGui import QPixmap
         folder = ROOT/'assets'/'themes'

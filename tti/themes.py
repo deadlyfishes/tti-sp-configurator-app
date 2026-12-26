@@ -10,6 +10,10 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QGri
 from tti.appearance import decorate_navigation
 from tti.core import ROOT
 from tti import skins
+from tti.inputs import Choice
+from tti.compatibility import VERSION
+from tti.update_ui import AUTO
+from PySide6.QtWidgets import QCheckBox, QTabWidget, QFormLayout
 
 KEY = 'appearance/theme'
 
@@ -205,6 +209,37 @@ def stylesheet(source, key):
     return css + skins.rules(key,t)
 
 
+FONTS = ('', 'DM Sans', 'Inter', 'Rubik', 'Space Grotesk', 'Segoe UI')
+SIZES = ('Compact', 'Standard', 'Large')
+
+
+def configured_style(source, key, settings=None, *, font=None, size=None):
+    prefs = settings or QSettings('Through The Inferno', 'Mission Configurator')
+    if font is None:
+        font = prefs.value('appearance/font', '', type=str)
+    if size is None:
+        size = prefs.value('appearance/size', 'Standard', type=str)
+    css = stylesheet(source, key)
+    if font in FONTS and font:
+        css += f"""
+        QWidget, QLabel, QLabel#heading, QLabel#missionHeading, QLabel#kicker,
+        QLabel#heroTitle, QTabBar::tab, QHeaderView::section, QPushButton,
+        QPushButton#primary, QListWidget#navigation {{
+            font-family:"{font}","DM Sans","Segoe UI";letter-spacing:0px;
+        }}
+        """
+    # Keep the toolbar and footer compact enough for 1280-wide windows.
+    step = {'Compact':-1, 'Large':1}.get(size, 0)
+    if step:
+        base = (15 if key == 'original' else 14) + step
+        css += f"""
+        QWidget, QLineEdit, QComboBox, QAbstractSpinBox, QAbstractItemView,
+        QCheckBox, QRadioButton {{font-size:{base}px;}}
+        QListWidget#navigation, QLabel#muted, QLabel#credit {{font-size:{base-1}px;}}
+        """
+    return css
+
+
 def refresh(window, key):
     t = THEMES[key]
     window.theme_key = key
@@ -295,19 +330,34 @@ class Tile(QPushButton):
 class Gallery(QDialog):
     def __init__(self, window, source):
         super().__init__(window)
-        self.setWindowTitle('Configurator Themes')
+        self.setWindowTitle('App Settings')
         self.source = source
         self.window = window
         self.before = window.theme_key
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(18,16,18,16)
-        layout.addWidget(QLabel('Choose a theme',objectName='heading'))
-        layout.addWidget(QLabel('Preview a style, then apply it to this computer.',objectName='muted'))
-        from PySide6.QtWidgets import QComboBox
+        self.prefs = window.deck.settings
+        self.original_css = QApplication.instance().styleSheet()
+        self.original_size = window.size()
+        root = QVBoxLayout(self)
+        root.setContentsMargins(18, 14, 18, 14)
+        root.setSpacing(12)
+        self.tabs = QTabWidget()
+        root.addWidget(self.tabs, 1)
+        general = QScrollArea()
+        general.setWidgetResizable(True)
+        general.setFrameShape(QFrame.NoFrame)
+        self.tabs.addTab(general, 'General')
+        general.setWidget(self.general_panel())
+        gallery = QWidget()
+        self.tabs.addTab(gallery, 'Themes')
+        layout = QVBoxLayout(gallery)
+        layout.setContentsMargins(4, 12, 4, 0)
+        layout.addWidget(QLabel('Select a theme to preview it on the welcome screen or your open mission.', objectName='muted'))
+        self.font_choice.currentIndexChanged.connect(self.preview_text)
+        self.size_choice.currentIndexChanged.connect(self.preview_text)
         self.changes = {}
         options = QHBoxLayout()
         layout.addLayout(options)
-        self.sections = QComboBox()
+        self.sections = Choice()
         self.sections.addItem('All themes')
         self.sections.setAccessibleName('Theme category')
         options.addWidget(self.sections,1)
@@ -350,22 +400,120 @@ class Gallery(QDialog):
             row += (len(keys)+columns-1)//columns
         self.sections.currentIndexChanged.connect(self.filter_group)
         self.tiles[self.before].setChecked(True)
-        self.tiles[self.before].setFocus()
+        self.font_choice.setFocus()
+        self.tabs.currentChanged.connect(self.reveal_theme)
         footer = QHBoxLayout()
-        layout.addLayout(footer)
-        self.current = QLabel(THEMES[self.before].name)
+        root.addLayout(footer)
+        self.current = QLabel('Theme  •  '+THEMES[self.before].name)
         footer.addWidget(self.current,1)
         credits = QPushButton('Art Credits')
         credits.setAutoDefault(False)
         credits.clicked.connect(self.art_credits)
         footer.addWidget(credits)
-        for name,action in [('Cancel',self.reject),('Apply Theme',self.accept)]:
+        credits.hide()
+        self.tabs.currentChanged.connect(lambda tab: credits.setVisible(tab == 1))
+        for name,action in [('Cancel',self.reject),('Save Settings',self.accept)]:
             button = QPushButton(name)
             button.clicked.connect(action)
             footer.addWidget(button)
         button.setObjectName('primary')
         button.setDefault(True)
-        self.resize(690+209*(columns-3),min(950,window.screen().availableGeometry().height()-90))
+        self.resize(710+209*(columns-3),min(700,window.screen().availableGeometry().height()-70))
+
+    def reveal_theme(self, tab):
+        if tab == 1 and self.sections.currentIndex() == 0:
+            self.scroll.ensureWidgetVisible(self.tiles[self.window.theme_key])
+
+    def general_panel(self):
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(12, 16, 12, 8)
+        layout.setSpacing(12)
+        note = QLabel('These preferences stay on this computer. They do not change your mission or exported files.', objectName='muted')
+        note.setWordWrap(True)
+        layout.addWidget(note)
+
+        def section(title):
+            frame = QFrame(objectName='panel')
+            layout.addWidget(frame)
+            form = QFormLayout(frame)
+            form.setContentsMargins(16, 12, 16, 14)
+            form.setVerticalSpacing(8)
+            form.setHorizontalSpacing(24)
+            form.addRow(QLabel(title, objectName='kicker'))
+            return form
+
+        def choice(form, title, items, value, default):
+            box = Choice()
+            box.setAccessibleName(title)
+            for caption, data in items:
+                box.addItem(caption, data)
+            index = box.findData(value)
+            box.setCurrentIndex(index if index >= 0 else box.findData(default))
+            form.addRow(title, box)
+            return box
+
+        form = section('TEXT')
+        self.font_choice = choice(form, 'Interface Font', [(name or 'Theme Default', name) for name in FONTS],
+                                  self.prefs.value('appearance/font', '', type=str), '')
+        self.size_choice = choice(form, 'Text Size', [(s,s) for s in SIZES],
+                                  self.prefs.value('appearance/size', 'Standard', type=str), 'Standard')
+        sample = QLabel('Gudauta    •    F/A-18C    •    16–60 NM    •    251.000 MHz')
+        sample.setWordWrap(True)
+        form.addRow('Preview', sample)
+
+        form = section('BACKGROUNDS')
+        self.background = choice(form, 'Photos', [('Rotate photos','Rotate'),('Keep current photo','Paused'),
+                                                ('Hide photos','Off')], self.window.deck.mode, 'Rotate')
+        self.interval = choice(form, 'Change Every', [(f'{s} seconds' if s < 60 else
+                               ('1 minute' if s == 60 else '2 minutes'),s) for s in (15,30,45,60,120)],
+                               self.window.deck.timer.interval()//1000, 45)
+        self.background.currentIndexChanged.connect(self.sync_interval)
+        self.background_note = QLabel('This theme uses a fixed image. Select a rotating theme or reset your screenshot to change the interval.', objectName='muted')
+        self.background_note.setWordWrap(True)
+        form.addRow(self.background_note)
+        self.sync_interval()
+        form = section('STARTUP')
+        self.intro = QCheckBox('Play the intro video at startup')
+        self.intro.setChecked(self.prefs.value('startup/intro', True, type=bool))
+        self.auto = QCheckBox('Check for updates at startup')
+        self.auto.setChecked(self.prefs.value(AUTO, True, type=bool))
+        form.addRow(self.intro)
+        form.addRow(self.auto)
+        bottom = QHBoxLayout()
+        bottom.addWidget(QLabel(f'TTI Mission Configurator   •   v{VERSION}', objectName='muted'), 1)
+        reset = QPushButton('Restore General Defaults', objectName='photoControl')
+        reset.setAutoDefault(False)
+        reset.clicked.connect(self.reset_general)
+        bottom.addWidget(reset)
+        layout.addLayout(bottom)
+        layout.addStretch()
+        return panel
+
+    def reset_general(self):
+        self.font_choice.setCurrentIndex(0)
+        self.size_choice.setCurrentText('Standard')
+        self.background.setCurrentIndex(0)
+        self.interval.setCurrentIndex(self.interval.findData(45))
+        self.intro.setChecked(True)
+        self.auto.setChecked(True)
+
+    def sync_interval(self):
+        fixed = not self.window.deck.wallpaper.isNull()
+        self.interval.setEnabled(self.background.currentData() == 'Rotate' and not fixed)
+        self.background_note.setVisible(fixed and self.background.currentData() == 'Rotate')
+
+    def preview_text(self):
+        self.apply_style(self.window.theme_key)
+
+    def apply_style(self, key):
+        css = configured_style(self.source, key, self.prefs, font=self.font_choice.currentData(),
+                               size=self.size_choice.currentData())
+        QApplication.instance().setStyleSheet(css)
+        refresh(self.window,key)
+        if key in self.changes:
+            self.window.deck.set_wallpaper(key,self.changes[key])
+        self.sync_interval()
 
     def filter_group(self,index):
         for i,(heading,keys) in enumerate(self.categories,1):
@@ -390,6 +538,7 @@ class Gallery(QDialog):
         self.changes[key] = path
         self.window.deck.set_wallpaper(key,path)
         self.window.welcome.update()
+        self.sync_interval()
 
     def art_credits(self):
         from PySide6.QtWidgets import QPlainTextEdit
@@ -409,16 +558,25 @@ class Gallery(QDialog):
 
     def preview(self,key):
         if self.window.theme_key != key:
-            QApplication.instance().setStyleSheet(stylesheet(self.source,key))
-            refresh(self.window,key)
-            if key in self.changes:
-                self.window.deck.set_wallpaper(key,self.changes[key])
-            self.current.setText(THEMES[key].name)
+            self.apply_style(key)
+            self.current.setText('Theme  •  '+THEMES[key].name)
 
     def done(self,result):
         if result == QDialog.Accepted:
             prefs = self.window.deck.settings
             prefs.setValue(KEY,self.window.theme_key)
+            prefs.setValue('appearance/font', self.font_choice.currentData())
+            prefs.setValue('appearance/size', self.size_choice.currentData())
+            prefs.setValue('appearance/interval', self.interval.currentData())
+            prefs.setValue('startup/intro', self.intro.isChecked())
+            prefs.setValue(AUTO, self.auto.isChecked())
+            deck = self.window.deck
+            deck.timer.setInterval(1000*self.interval.currentData())
+            if deck.mode != self.background.currentData():
+                deck.set_mode(self.background.currentData())
+            if not self.intro.isChecked() and self.window.welcome.isVisible():
+                self.window.welcome.release()
+                self.window.welcome.show_photos()
             for key,path in self.changes.items():
                 setting = 'appearance/backgrounds/'+key
                 if path:
@@ -427,6 +585,11 @@ class Gallery(QDialog):
                     prefs.remove(setting)
         else:
             self.changes.clear()
-            self.preview(self.before)
-            self.window.deck.set_wallpaper(self.before)
+            app = QApplication.instance()
+            if app.styleSheet() != self.original_css or self.window.theme_key != self.before:
+                app.setStyleSheet(self.original_css)
+                refresh(self.window,self.before)
+                self.window.resize(self.original_size)
+            else:
+                self.window.deck.set_wallpaper(self.before)
         super().done(result)

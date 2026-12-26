@@ -74,11 +74,12 @@ def chapters(model):
           'Return to Mission Overview, check Changes and run Validate Mission. Export New MIZ makes a playable copy. Enter an export label and choose date and time, export number, random ID or label only. The filename remains editable. Export Lua to Saved Games is for pilots who want shared external Lua settings. See Export & Persistence for both workflows.'),
          ('Find Help as You Edit',
           'Search these guides by feature or setting. Select a screenshot for a larger view. With a mission loaded, Open Workspace takes you to the controls described here.')), 0, 'start')
-    yield START, Topic('Themes',
-        'TTI Classic is the original rounded blue interface with DM Sans throughout. Choose Themes… in the sidebar to preview other styles, including TTI Operations.',
-        (('Preview a Style', 'Pick a category and select a tile. Check the preview for legibility. Choose Apply Theme to remember it on this computer or Esc to cancel.'),
-         ('Use Your Own Background', 'Choose Screenshot… accepts JPG, PNG and WebP images. Keep the file in place. If you hid the background, turn on Show Photos.'),
-         ('Return to Defaults', 'Reset Image restores the selected theme’s background. Select TTI Classic and Apply Theme to restore the original interface. Themes and photos stay out of your exported MIZ.')), shot='themes')
+    yield START, Topic('App Settings & Themes',
+        'Open App Settings at the bottom of the sidebar or press Ctrl+comma. These preferences stay on this computer. They have no effect on mission settings, aircraft profiles or exported files.',
+        (('Adjust the Text', 'In General, choose an interface font and Compact, Standard or Large text. Check the preview and the workspace behind the dialog. Theme Default uses the selected theme’s fonts. TTI Classic uses DM Sans.'),
+         ('Choose Backgrounds and Startup Options', 'Rotate photos at your preferred interval, keep the current photo or hide photos. A fixed theme image takes priority over rotation. You can skip the intro video or turn off automatic update checks. Check for Updates remains available at the bottom of the sidebar.'),
+         ('Preview a Style', 'In Themes, pick a category and select a tile. Choose Screenshot accepts JPG, PNG and WebP files. Keep the file in place. Reset Image restores that theme’s background.'),
+         ('Save or Cancel', 'Save Settings applies both tabs. Cancel or Esc restores the previous appearance. Restore General Defaults resets only the General tab. To restore the original interface, also select TTI Classic in Themes.')), shot='app-settings', step_shots=((3, 'themes', 'Preview a theme'),))
     yield START, Topic('Photos, Community & Support',
         'TTI Mission Configurator is a free community project developed by deadlyfishes as a solo developer. Feedback, testing and sharing your setups help keep it useful for everyone.',
         (('Browse the Backgrounds', 'Use Previous and Next at the bottom to browse. Pause keeps a favorite on screen. Resume rotates every 45 seconds. Hide Photos switches to a plain background. Open Photo credits for photographers, sources and licenses. DCS World captions identify simulator captures.'),
@@ -87,7 +88,7 @@ def chapters(model):
         links=(('Join Discord', 'https://discord.gg/throughtheinferno'), ('TTI website', 'https://throughtheinferno.com/'),
                ('Patreon', 'https://www.patreon.com/throughtheinferno'), ('Ko-fi', 'https://ko-fi.com/throughtheinferno')))
     yield START, Topic('Updating the Configurator',
-        'Select Check for Updates under the sidebar version. The Windows app looks for a newer published GitHub release. It sends no mission data.',
+        'Select Check for Updates above App Settings at the bottom of the sidebar. The Windows app looks for a newer published GitHub release. It sends no mission data.',
         (('Choose When to Check', 'Turn startup checks on or off in this window. Remind me later waits until the next launch. Skip Version hides that release during startup. You can still check manually.'),
          ('Download and Restart', 'Read the release notes, close any other copies and select Download & install. Save your edited mission or data pack when prompted. Cancel keeps your session open. The app checks the ZIP and restarts automatically.'),
          ('Keep Your Files', 'To open the Data Pack menu, enable Developer Mode in Documentation. The updater carries over custom photos in your saved data pack and keeps your presets and missions. If the replacement fails to launch, the updater restores the previous version. Updates need write access. For Program Files, close the app and use Reinstall in the launcher to approve the update. If v0.20 reports an is_reserved error, use the launcher or a fresh portable ZIP.')))

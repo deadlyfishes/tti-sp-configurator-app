@@ -7,7 +7,7 @@ from tti.core import ROOT
 
 
 def configure_fonts(app):
-    for filename in ('DMSans.ttf', 'Inter-Regular.ttf', 'Inter-Bold.ttf'):
+    for filename in ('SpaceGrotesk.ttf', 'Rubik.ttf', 'DMSans.ttf', 'Inter-Regular.ttf', 'Inter-Bold.ttf'):
         path = ROOT / 'assets' / 'fonts' / filename
         if path.is_file():
             # Windows can retain file-backed fonts after the updater exits.

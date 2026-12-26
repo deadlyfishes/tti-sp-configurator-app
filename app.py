@@ -82,7 +82,7 @@ def install_theme(app):
     # Keep Qt's native Windows hover/focus plates out of the custom dark theme.
     app.setStyle('Fusion')
     configure_fonts(app)
-    app.setStyleSheet(themes.stylesheet(STYLE, themes.saved()))
+    app.setStyleSheet(themes.configured_style(STYLE, themes.saved()))
 
 def label(text,name=''):
     w=QLabel(text); w.setObjectName(name); w.setWordWrap(True); return w
@@ -238,15 +238,6 @@ class Window(QMainWindow):
         version = label(f'v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
-        updates = QPushButton('Check for Updates')
-        updates.setObjectName('photoControl')
-        updates.clicked.connect(self.updates)
-        tools=QHBoxLayout()
-        tools.addWidget(updates,1)
-        self.theme_button=QPushButton('Themes…',objectName='photoControl')
-        self.theme_button.clicked.connect(self.choose_theme)
-        tools.addWidget(self.theme_button)
-        side.addLayout(tools)
         self.open_button = launch = QPushButton('Open Mission…')
         launch.setObjectName('primary')
         shadow(launch, 12)
@@ -298,6 +289,15 @@ class Window(QMainWindow):
         self.reset_all = QPushButton('Reset All Edits')
         self.reset_all.clicked.connect(self.reset)
         side.addWidget(self.reset_all)
+        side.addSpacing(4)
+        self.update_button = QPushButton('Check for Updates', objectName='photoControl')
+        self.update_button.clicked.connect(self.updates)
+        side.addWidget(self.update_button)
+        self.settings_button = QPushButton('App Settings…', objectName='photoControl')
+        self.settings_button.setToolTip('Themes, text size, backgrounds and startup preferences (Ctrl+,)')
+        self.settings_button.clicked.connect(self.app_settings)
+        QShortcut('Ctrl+,', self).activated.connect(self.app_settings)
+        side.addWidget(self.settings_button)
 
         # Keep the same navigation rail while switching only the right pane.
         self.screens = WorkspaceStack()
@@ -590,7 +590,7 @@ class Window(QMainWindow):
 
         themes.refresh(self, themes.saved(self.deck.settings))
 
-    def choose_theme(self):
+    def app_settings(self):
         gallery = themes.Gallery(self, STYLE)
         gallery.exec()
         gallery.deleteLater()

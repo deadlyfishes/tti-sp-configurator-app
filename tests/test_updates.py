@@ -43,6 +43,8 @@ class ReleaseTests(unittest.TestCase):
                 r.check()
 
     def test_numeric_versions_and_letters(self):
+        self.assertTrue(r.candidate(release('v0.21a'), '0.20M').url)
+        self.assertIsNone(r.candidate(release('v0.21A'), '0.21a'))
         self.assertTrue(r.candidate(release('v0.20a'), '0.20').url)
         self.assertTrue(r.candidate(release('v0.20'), '0.19d').url)
         self.assertIsNone(r.candidate(release('v0.20a'), '0.20b'))

@@ -251,21 +251,33 @@ Click the status above **Unload Mission** or press **Ctrl+Shift+R** to see what 
 
 The export dialog shows playable slots, kneeboard mode, settings source and changes grouped by area. A Saved Games companion requires the matching external Lua files. After exporting, green **MIZ exported** means the current setup matches that copy. The Changes tab still compares it with the imported mission.
 
-## Choosing a Theme
+## App Settings and Themes
+
+Open **App Settings…** at the bottom of the sidebar or press **Ctrl+,**. Preferences stay on this computer and leave the mission, presets and exported MIZ files unchanged.
+
+![General preferences in App Settings](../assets/guide/app-settings.jpg)
+
+- **Text** — Preview a font and choose Compact, Standard or Large. Theme Default uses each theme’s own fonts. TTI Classic uses DM Sans.
+- **Backgrounds** — Rotate photos, keep the current photo or hide photos. The rotation interval applies when the theme has no fixed background.
+- **Startup** — Choose whether to play the intro video and check for updates when the Windows app starts. You can still replay the video and check for updates manually.
+
+**Save Settings** saves both tabs. **Cancel** or **Esc** discards pending changes. **Restore General Defaults** resets the General tab and keeps your theme and custom screenshots.
+
+### Choosing a Theme
 
 ![Choose a theme in the Configurator](../assets/guide/themes.jpg)
 
-Select **Themes…** beside **Check for Updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply Theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. **TTI Classic** is the original blue theme with rounded controls and DM Sans throughout. New profiles use Classic. Existing theme choices are preserved. **TTI Operations** is available in the gallery. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art Credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
+Select **Themes** in **App Settings**. Click a tile to preview the welcome screen or your open mission. **Save Settings** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. **TTI Classic** is the original blue theme with rounded controls and DM Sans throughout. New profiles use Classic. Existing theme choices are preserved. **TTI Operations** is available in the gallery. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art Credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
 
 The gallery includes **Red & Black** in Original. Falcon BMS 4.37, Assetto Corsa · CM, War Thunder, ARC Raiders and League of Legends include a shortcut bar when a mission is open. Reference names identify styles in the picker. The workspace uses TTI branding throughout. Gun Nut remains available under Legacy while it is your saved selection. Applying another theme retires it from your picker.
 
-Use the category selector in **Themes…** to browse Aircraft, Games, Desktop and other styles. The F/A-18C, F-16C, F-14 and Su-27 themes display matching photographs and instrument overlays. Aircraft selection in the mission is independent of this preference.
+Use the category selector in **Themes** to browse Aircraft, Games, Desktop and other styles. The F/A-18C, F-16C, F-14 and Su-27 themes display matching photographs and instrument overlays. Aircraft selection in the mission is independent of this preference.
 
-To use your own screenshot, select a tile, click **Choose Screenshot…** and choose a JPG, PNG or WebP file. **Apply Theme** saves the local file path for that theme. **Reset Image** restores its default background. **Cancel** discards pending image and style changes. Keep the file in place. If it moves or becomes unreadable, the default returns. **Show Photos** restores backgrounds if they were hidden. The Configurator never includes your theme screenshots in a mission export.
+To use your own screenshot, select a tile, click **Choose Screenshot…** and choose a JPG, PNG or WebP file. **Save Settings** saves the local file path for that theme. **Reset Image** restores its default background. **Cancel** discards pending image and style changes. Keep the file in place. If it moves or becomes unreadable, the default returns. **Show Photos** restores backgrounds if they were hidden. The Configurator never includes your theme screenshots in a mission export.
 
 ## Updating and Recovery
 
-The Windows app checks for published releases in the background at startup. Use **Check for Updates** below the version number to check manually or switch off startup checks. **Skip Version** hides automatic prompts for that release. **Remind me later** checks again on the next launch. An offline check never interrupts startup.
+The Windows app checks for published releases in the background at startup. Use **Check for Updates** above **App Settings** at the bottom of the sidebar to check manually or switch off startup checks. **Skip Version** hides automatic prompts for that release. **Remind me later** checks again on the next launch. An offline check never interrupts startup.
 
 Read the release notes before choosing **Download & install**. Save any mission and photo changes when prompted. A cancelled or failed save stops the update. Leave the app in a writable folder and close other copies before installing. For protected installations, use the launcher as described above.
 

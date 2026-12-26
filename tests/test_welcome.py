@@ -52,6 +52,30 @@ class WelcomeTests(unittest.TestCase):
         self.app.processEvents()
         self.assertTrue(w.welcome.open_miz.isVisible())
 
+    def test_skip_intro_and_open_app_settings(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from PySide6.QtCore import QSettings
+        with TemporaryDirectory() as folder:
+            prefs = QSettings(str(Path(folder)/'local.ini'), QSettings.IniFormat)
+            prefs.setValue('startup/intro', False)
+            prefs.setValue('appearance/interval', 60)
+            with patch('tti.flightdeck.QSettings', return_value=prefs):
+                w = Window()
+                try:
+                    w.show()
+                    self.app.processEvents()
+                    self.assertFalse(w.welcome.autoplay.isActive())
+                    self.assertTrue(w.welcome.photos.isVisible())
+                    self.assertEqual(w.deck.timer.interval(),60000)
+                    with patch('tti.themes.Gallery.exec', return_value=0) as opened:
+                        w.settings_button.click()
+                        opened.assert_called_once()
+                finally:
+                    w.close()
+                    w.deleteLater()
+                    self.app.sendPostedEvents(None, QEvent.DeferredDelete)
+
     def test_sidebar_before_open(self):
         from PySide6.QtWidgets import QPushButton
         home, w = self.home, self.window
