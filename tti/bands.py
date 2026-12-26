@@ -1,10 +1,10 @@
 """Stable Lua prefixes in display order. Missing bands never shift the map colors."""
 BANDS = (
-    ('MR', 'A2G Easy', '#69efac'),
-    ('AG', 'A2G Hard', '#ff853d'),
-    ('AGH', 'A2G Helo', '#ce9bff'),
-    ('INF', 'A2G Infantry Assault', '#ffbd62'),
-    ('SEAD', 'A2G SEAD', '#d5ab86'),
+    ('MR', 'A2G Easy', '#89c9b9'),
+    ('AG', 'A2G Hard', '#eca076'),
+    ('AGH', 'A2G Helo', '#afbbe7'),
+    ('INF', 'A2G Infantry Assault', '#e7c37a'),
+    ('SEAD', 'A2G SEAD', '#c7b3a0'),
 )
 BAND_NAMES = [(key, name) for key, name, _ in BANDS]
 COLORS = {name: color for _, name, color in BANDS}

@@ -880,8 +880,7 @@ class Window(QMainWindow):
         self.refresh_recap()
 
     def overview_changed(self,index):
-        self.deck.editing = index != 0 or self.nav.currentRow()!=0
-        self.deck.update()
+        self.deck.set_editing(index != 0 or self.nav.currentRow()!=0)
         self.refresh_recap()
 
     def profile_card(self,m):
@@ -1197,8 +1196,7 @@ class Window(QMainWindow):
             self.screens.setCurrentWidget(self.deck)
             if self.deck.mode == 'Rotate' and self.deck.wallpaper.isNull() and not self.deck.timer.isActive():
                 self.deck.timer.start()
-        self.deck.editing = i != 0 or self.overview_tabs.currentIndex() != 0
-        self.deck.update()
+        self.deck.set_editing(i != 0 or self.overview_tabs.currentIndex() != 0)
         self.header.setVisible(bool(self.model))
         if hasattr(self,'quick_bar'):
             themes.skins.update_shortcuts(self)

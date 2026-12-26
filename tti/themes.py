@@ -28,6 +28,7 @@ class Theme:
 
 
 THEMES = {
+    'ops': Theme('TTI Operations', '#1b2024', '#30383d', '#9bc7db', '#e4b971', 'Segoe UI', 2),
     'original': Theme('Original', '#091321', '#192f48', '#65caff', '#ffad24'),
     'dark': Theme('Dark', '#070709', '#232429', '#d5d9e1', '#a1b5cc'),
     'bright': Theme('Bright', '#14263e', '#284767', '#72cbff', '#ffc458', paper='#f3f8ff'),
@@ -71,7 +72,7 @@ THEMES = {
 
 
 GROUPS = (
-    ('ORIGINAL', ('original','dark','bright','red','redblack','green','blue','yellow','brown','pink')),
+    ('ORIGINAL', ('ops','original','dark','bright','red','redblack','green','blue','yellow','brown','pink')),
     ('SIMULATORS & LAUNCHERS', ('dcs','steam','msfs','bms','janes','arma','lomac','blizzard','cm')),
     ('AIRCRAFT', ('f18','f16','f14','su27')),
     ('GAMES', ('pip','cs','blocks','ron','wt','fort','arc','sky','lol')),
@@ -82,7 +83,7 @@ GROUPS = (
 
 def saved(settings=None):
     settings = settings or QSettings('Through The Inferno', 'Mission Configurator')
-    key = settings.value(KEY, 'original', type=str)
+    key = settings.value(KEY, 'ops', type=str)
     return key if key in THEMES else 'original'
 
 
@@ -158,6 +159,31 @@ def stylesheet(source, key):
         QFrame#panel QCheckBox,QWidget#settings QCheckBox,QFrame#panel QRadioButton,
         QFrame#panel QGroupBox,QWidget#settings QGroupBox {{color:{base};}}
         QFrame#panel QLabel#kicker,QFrame#panel QLabel#metricLabel {{color:#0063a0;}}
+        '''
+    if key == 'ops':
+        css += '''
+        QWidget#cardOptions {background:#252c30;border-left:1px solid #566168;}
+        QFrame#rail {background:#20262a;border-right:1px solid #424b50;}
+        QFrame#missionHeader {background:#293136;border:0;border-bottom:1px solid #68767c;}
+        QFrame#panel,QWidget#settings {background:#252c30;border:1px solid #424b50;}
+        QFrame#missionHeader,QFrame#panel,QWidget#settings,QListWidget#navigation::item {border-radius:0;}
+        QListWidget#navigation::item {padding:5px 7px;}
+        QListWidget#navigation::item:selected {background:#364c57;border-left:3px solid #e7bd75;color:white;}
+        QLabel#heading {font:600 22px "Segoe UI";letter-spacing:0;}
+        QLabel#missionHeading {font:600 18px "Segoe UI";letter-spacing:0;}
+        QLabel#kicker,QLabel#metricLabel {font-size:11px;color:#c7d3d9;letter-spacing:1px;}
+        QPushButton,QPushButton#photoControl,QPushButton#missions {background:#343e44;border:1px solid #566168;color:#f0f3f4;border-radius:2px;padding:5px 9px;font-weight:500;}
+        QPushButton:hover,QPushButton#photoControl:hover,QPushButton#missions:hover {background:#47565e;border-color:#8baab8;}
+        QPushButton:pressed,QPushButton:checked {background:#25353e;border-color:#98bbcd;}
+        QPushButton#primary {background:#a5cddd;color:#101c21;border:1px solid #bddcea;border-radius:2px;padding:6px 11px;}
+        QPushButton#primary:hover {background:#cce9f5;}
+        QPushButton:disabled,QPushButton#photoControl:disabled,QPushButton#primary:disabled {background:#293035;color:#939fa5;border-color:#40494e;}
+        QLineEdit,QComboBox,QSpinBox,QDoubleSpinBox {background:#181f23;border:1px solid #505b61;border-radius:2px;padding:5px;}
+        QLineEdit:focus,QComboBox:focus,QPushButton:focus,QSpinBox:focus,QDoubleSpinBox:focus {border:1px solid #f0c47b;}
+        QTabBar::tab {background:#292f33;border-bottom:2px solid #50595e;padding:7px 14px;}
+        QTabBar::tab:selected {background:#34434b;color:#fff;border-bottom:2px solid #e7bd75;}
+        QTableView,QTreeWidget,QTextEdit,QListView {background:#20272b;alternate-background-color:#262e33;gridline-color:#374146;selection-background-color:#355563;selection-color:white;}
+        QHeaderView::section {background:#374147;color:#e2e9ec;border-right:1px solid #4d595e;padding:6px;}
         '''
     return css + skins.rules(key,t)
 

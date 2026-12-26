@@ -94,6 +94,10 @@ class FieldScrollTests(unittest.TestCase):
         w.nav.setCurrentRow(3)
         QTest.qWait(150)
         table = w.table
+        # Compact layouts can show the entire fixture. Force a scrollable viewport.
+        table.setMaximumHeight(250)
+        QTest.qWait(150)
+        self.assertGreater(table.verticalScrollBar().maximum(), 0)
         row = next(i for i,(f,*_) in enumerate(w.rows) if f.key=='mission_era')
         field = table.cellWidget(row,0)
         field.setFocus()

@@ -99,5 +99,5 @@ class DefensePoolTests(unittest.TestCase):
         names = ['A2G Easy','A2G Hard','A2G Helo','A2G Infantry Assault','A2G SEAD']
         self.assertEqual([b[0] for b in bands],names)
         self.assertEqual([r.name for r in self.w.band_editor.active],names)
-        self.assertEqual([COLORS[n] for n in names],['#69efac','#ff853d','#ce9bff','#ffbd62','#d5ab86'])
+        self.assertEqual([COLORS[n] for n in names],['#89c9b9','#eca076','#afbbe7','#e7c37a','#c7b3a0'])
         self.assertEqual(self.w.band_editor.rows['MR'].solo.text(),'Focus')

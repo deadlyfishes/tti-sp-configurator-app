@@ -49,6 +49,22 @@ class BandTests(unittest.TestCase):
         QTest.mouseRelease(slider, Qt.LeftButton, pos=b)
         self.app.processEvents()
 
+    def test_overview_fits_zones_then_focus_fits_the_selected_range(self):
+        e = self.editor
+        e.change_view()
+        state = self.w.model.pending_state()
+        self.assertTrue(e.map.overview)
+        self.assertFalse(e.map.centered)
+        self.assertEqual(e.map.radius, 0)
+        self.row.solo.click()
+        self.assertEqual(e.map.solo, self.row.name)
+        self.assertEqual(e.map.radius, 60)
+        self.assertTrue(e.map.centered)
+        self.row.solo.click()
+        self.assertIsNone(e.map.solo)
+        self.assertEqual(e.map.radius, 0)
+        self.assertEqual(state, self.w.model.pending_state())
+
     def test_zone_count_tracks_limits(self):
         from tti.zone_map import zones_in_range
         self.assertEqual(zones_in_range(1), '1 Zone in Range')

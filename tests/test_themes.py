@@ -21,6 +21,11 @@ class ThemeTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.settings = QSettings(str(Path(temp.name)/'style.ini'),QSettings.IniFormat)
 
+    def test_operations_default_preserves_explicit_style(self):
+        self.assertEqual(themes.saved(self.settings), 'ops')
+        self.settings.setValue(themes.KEY, 'original')
+        self.assertEqual(themes.saved(self.settings), 'original')
+
     def test_credited_artwork(self):
         from PySide6.QtGui import QPixmap
         folder = ROOT/'assets'/'themes'
@@ -121,7 +126,7 @@ class ThemeTests(unittest.TestCase):
         gallery.show()
         before = w.theme_key
         self.assertEqual(set(gallery.tiles),set(themes.THEMES)-({'gun'} if before!='gun' else set()))
-        self.assertEqual(sum(len(keys) for _,keys in themes.GROUPS),38)
+        self.assertEqual(sum(len(keys) for _,keys in themes.GROUPS),39)
         for key,tile in gallery.tiles.items():
             with self.subTest(theme=key):
                 tile.click()

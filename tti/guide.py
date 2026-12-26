@@ -32,13 +32,14 @@ class Cover(QWidget):
     def __init__(self, pixmap):
         super().__init__()
         self.photo = pixmap
-        self.setFixedHeight(164)
+        self.setFixedHeight(126)
         self.setAccessibleName('F-16C Viper in DCS World by deadlyfishes')
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 16, 18, 12)
         layout.addStretch()
-        layout.addWidget(text('DCS WORLD    /    SINCE 2016', 'kicker'))
-        layout.addWidget(text('Through The Inferno', 'heading'))
+        title = text('Through The Inferno')
+        title.setStyleSheet('color:white;font:600 26px "Segoe UI";')
+        layout.addWidget(title)
         layout.addStretch()
         layout.addWidget(QLabel('F-16C Viper   •   deadlyfishes', objectName='muted'), 0, Qt.AlignRight)
 
@@ -138,11 +139,11 @@ class Guide(QWidget):
         self.index.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.index.setVerticalScrollMode(QListWidget.ScrollPerPixel)
         self.index.setStyleSheet("""
-          QListWidget {background:rgba(10,24,41,224); border:1px solid #344860; border-radius:7px;}
-          QListWidget::item {padding:7px 8px; border-left:3px solid transparent;}
-          QListWidget::item:disabled {color:#80cee9; font-size:11px; font-weight:bold;}
+          QListWidget {background:#232a2e;color:#e2e7eb;border:1px solid #414b51;}
+          QListWidget::item {padding:5px 8px; border-left:3px solid transparent;}
+          QListWidget::item:disabled {color:#e5c28b;font-size:11px;font-weight:bold;padding-top:12px;border-bottom:1px solid #424b51;}
           QListWidget::item:hover:enabled {background:#1b3047;}
-          QListWidget::item:selected {background:#194360; color:white; border-left:3px solid #65d2ff;}
+          QListWidget::item:selected {background:#364c57;color:white;border-left:3px solid #e7bd75;}
         """)
         row.addWidget(self.index)
         self.scroll = QScrollArea()
@@ -209,15 +210,26 @@ class Guide(QWidget):
         item = self.index.currentItem()
         topic = item.data(Qt.UserRole) if item else None
         self.active = topic.title if topic else None
-        panel = QFrame(objectName='panel')
-        panel.setStyleSheet('QFrame#panel {background:rgba(14,29,47,239);border:1px solid #354b62;border-radius:8px;}')
+        panel = QFrame(objectName='manual')
+        panel.setStyleSheet('''
+            QFrame#manual {background:#f1f1ea;border:0;}
+            QFrame#manual > QLabel {color:#222d31;font:15px "Segoe UI";}
+            QFrame#manual > QLabel#missionHeading {font:600 25px "Segoe UI";color:#172c38;}
+            QFrame#manual > QLabel#muted {font:italic 13px "Segoe UI";color:#41565d;}
+            QFrame#manual > QLabel#sectionTitle {font:600 17px "Segoe UI";color:#184960;}
+            QFrame#manual > QLabel#chapter {font:600 12px "Segoe UI";color:#405962;border-bottom:1px solid #859394;padding-bottom:6px;}
+            QFrame#manual > QPushButton#photoControl {background:#274a5b;color:white;border:none;border-radius:2px;padding:6px 10px;}
+            QFrame#manual > QPushButton#photoControl:hover {background:#35657d;}
+        ''')
         body = QVBoxLayout(panel)
-        body.setContentsMargins(21, 17, 21, 20)
-        body.setSpacing(7)
+        body.setContentsMargins(26, 18, 26, 24)
+        body.setSpacing(5)
         if topic is None:
             body.addWidget(text('No matching guides', 'missionHeading'))
             body.addWidget(text('Try a shorter search or clear the search box.'))
         else:
+            section = next(name for name,entry in self.entries if entry == topic)
+            body.addWidget(text('TTI  SP     /     '+section.upper(),'chapter'))
             header = QHBoxLayout()
             header.addWidget(text(topic.title, 'missionHeading'), 1)
             if topic.page is not None and self.owner.model:
@@ -230,18 +242,18 @@ class Guide(QWidget):
             body.addWidget(text(topic.intro))
             if topic.action:
                 body.addWidget(self.link_button(*topic.action), 0, Qt.AlignLeft)
-            if topic.shot:
-                self.add_shot(body, topic.shot, topic.title, 'Georgian Coast')
             shots = {step: (name, caption) for step, name, caption in topic.step_shots}
             for step, (heading, content) in enumerate(topic.steps, 1):
-                body.addSpacing(5)
-                title = text(heading)
-                title.setStyleSheet('color:#87dcff; font-weight:600; font-size:15px;')
+                body.addSpacing(10)
+                title = text(heading,'sectionTitle')
                 body.addWidget(title)
                 body.addWidget(text(content))
                 if step in shots:
                     filename, caption = shots[step]
                     self.add_shot(body, filename, caption, caption)
+            if topic.shot:
+                body.addSpacing(10)
+                self.add_shot(body, topic.shot, topic.title, 'Georgian Coast')
             if topic.links:
                 links = QHBoxLayout()
                 for caption, url in topic.links:

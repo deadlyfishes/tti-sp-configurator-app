@@ -16,7 +16,7 @@ def zones_in_range(count):
 
 
 NM=1852
-IN_RANGE = '#44ff88'
+IN_RANGE = '#8de4aa'
 OUTSIDE = '#8195a5'
 from tti.bands import COLORS, HELO_BANDS
 COASTS=json.loads((ROOT/'assets/terrain/coasts.json').read_text(encoding='utf8'))
@@ -38,6 +38,7 @@ class ZoneMap(QWidget):
         self.terrain=''
         self.bands=[]
         self.visible_bands=set()
+        self.overview=False
         self.radius=0
         self.hits={}
         self.centered=False
@@ -186,7 +187,7 @@ class ZoneMap(QWidget):
     def paintEvent(self,event):
         p=QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        p.fillRect(self.rect(),QColor('#081d30'))
+        p.fillRect(self.rect(),QColor('#152b39'))
         w,h=self.width(),self.height()
         (cx,cy),s=self.frame()
         def at(x,y):
@@ -194,12 +195,16 @@ class ZoneMap(QWidget):
         land=QPainterPath()
         for ring in COASTS.get(self.terrain,[]):
             land.addPolygon(QPolygonF([at(*point) for point in ring]))
-        p.setBrush(QColor('#223c42'))
-        p.setPen(QPen(QColor('#59838b'),1))
+        # A narrow water-side keyline keeps the coast distinct from the survey grid.
+        p.setPen(QPen(QColor('#234353'),5))
+        p.setBrush(Qt.NoBrush)
+        p.drawPath(land)
+        p.setBrush(QColor('#36443f'))
+        p.setPen(QPen(QColor('#93a79e'),1))
         p.drawPath(land)
         step=min([0.1,.25,.5,1,2,5,10,20,25,50,100,200,500,1000],key=lambda n:abs(n*s*NM-76))
         pixels=step*NM*s
-        p.setPen(QPen(QColor(158,202,228,30),1))
+        p.setPen(QPen(QColor(183,205,212,25),1))
         if pixels>4:
             x=(w/2-cy*s)%pixels
             while x<w:
@@ -218,13 +223,16 @@ class ZoneMap(QWidget):
             p.drawText(rect,Qt.AlignCenter,text)
             return rect
         labels=[]
+        # Keep the small overview clear. The full chart can compare several boundaries.
         for name,lo,hi,random in self.bands:
+            if self.overview:
+                continue
             ref=self.anchor(name)
             if not ref or random or name not in self.visible_bands or not 0<=lo<=hi:
                 continue
             center=at(*ref)
             tint=QColor(COLORS[name])
-            tint.setAlpha(42)
+            tint.setAlpha(24 if self.solo else 0)
             path=QPainterPath()
             edge=math.hypot(max(abs(center.x()),abs(w-center.x())),max(abs(center.y()),abs(h-center.y())))
             if lo*NM*s>edge:
@@ -238,8 +246,8 @@ class ZoneMap(QWidget):
             for r in sorted({lo,hi}):
                 if r<=0 or r*NM*s>edge:
                     continue
-                pen=QPen(QColor(COLORS[name]),1.8)
-                if name=='A2G Infantry Assault':
+                pen=QPen(QColor(COLORS[name]),1.5 if self.solo else 1)
+                if r == lo and lo != hi:
                     pen.setStyle(Qt.DashLine)
                 p.setPen(pen)
                 p.setBrush(Qt.NoBrush)
@@ -247,13 +255,25 @@ class ZoneMap(QWidget):
                 p.drawEllipse(center,rp,rp)
                 if 40<rp<h/2-10 and not any(abs(rp-old)<18 for old,_,_ in labels):
                     labels.append((rp,center,r))
-        used=[]
-        for rp,center,r in labels:
-            if not self.rect().contains((center+QPointF(0,-rp)).toPoint()):continue
-            used.append(badge(center+QPointF(4,-rp-10),f'{r:g} NM','#e2f5ff'))
+        used=[QRectF(0,0,46,34),QRectF(0,h-40,110,40)]
         origin=at(*self.center()) if self.center() else None
         if origin:
-            used.append(QRectF(origin.x()-10,origin.y()-30,130,50))
+            used.append(QRectF(origin.x()-10,origin.y()-20,130,40))
+        # Place labels in empty sectors. Zone centers must stay visible and clickable.
+        if self.bands:
+            for xy in self.points.values():
+                pt=at(*xy)
+                used.append(QRectF(pt.x()-6,pt.y()-6,12,12))
+        for rp,center,r in labels:
+            text=f'{r:g} NM'
+            width=p.fontMetrics().horizontalAdvance(text)+12
+            for degrees in (-90,90,180,0,135,-135,45,-45):
+                angle=math.radians(degrees)
+                pos=center+QPointF(math.cos(angle)*rp-width/2,math.sin(angle)*rp-10)
+                rect=QRectF(pos.x(),pos.y(),width,20)
+                if QRectF(self.rect()).contains(rect) and not any(rect.intersects(area) for area in used):
+                    used.append(badge(pos,text,'#e2f5ff'))
+                    break
         for _,name,x,y,_ in self.fields:
             pt=at(x,y)
             if name==self.center_label() or not (10<pt.x()<w-20 and 25<pt.y()<h-30):
@@ -262,8 +282,9 @@ class ZoneMap(QWidget):
             if rect.right()>w or any(r.intersects(rect) for r in used):
                 continue
             used.append(rect)
-            p.setPen(QColor('#abbfca'))
+            p.setPen(QColor('#c0ccc8'))
             p.drawText(pt+QPointF(7,4),name)
+            p.setPen(QPen(QColor('#cad4cf'),2))
             p.drawLine(pt+QPointF(-2,3),pt+QPointF(2,-3))
         self.hits={}
         bright = self.highlights()
@@ -279,7 +300,10 @@ class ZoneMap(QWidget):
                 else:
                     p.setBrush(QColor('#82e8fe' if not self.bands else '#e4f7ff'))
                     r = 2.9
-                p.drawEllipse(pt,r,r)
+                if solo and i not in bright:
+                    p.drawEllipse(pt,r,r)
+                else:
+                    p.drawRect(QRectF(pt.x()-r,pt.y()-r,2*r,2*r))
         if origin and self.rect().contains(origin.toPoint()):
             p.setBrush(QColor('#ffe08a'))
             p.setPen(QPen(QColor('#0d1723'),1))
@@ -289,12 +313,19 @@ class ZoneMap(QWidget):
             pt=self.hits[self.selected]
             p.setBrush(Qt.NoBrush)
             p.setPen(QPen(QColor('#ffac5a'),2))
-            p.drawEllipse(pt,6,6)
+            p.drawRect(QRectF(pt.x()-7,pt.y()-7,14,14))
             badge(pt+QPointF(-15,-29),'#'+str(self.selected),'#ffc587')
-        badge(QPointF(5,4),'↑ N','#b4d0df')
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor('#d3e1e5'))
+        p.drawPolygon(QPolygonF([QPointF(15,6),QPointF(21,23),QPointF(15,19),QPointF(9,23)]))
+        p.setPen(QColor('#d3e1e5'))
+        p.drawText(QPointF(25,20),'N')
         if 4<pixels<w-25:
-            p.setPen(QPen(QColor('#d5edf5'),2))
-            p.drawLine(12,h-9,12+int(pixels),h-9)
+            for n in range(4):
+                p.fillRect(QRectF(12+n*pixels/4,h-11,pixels/4,5),QColor('#d5edf5' if n%2==0 else '#15222b'))
+            p.setPen(QColor('#d5edf5'))
+            p.setBrush(Qt.NoBrush)
+            p.drawRect(QRectF(12,h-11,pixels,5))
             badge(QPointF(6,h-31),f'{step:g} NM','#d5edf5')
         p.end()
 
@@ -422,7 +453,7 @@ class BandDialog(QDialog):
         self.summary.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         side.addWidget(self.summary)
         side.addStretch()
-        legend=QLabel('◆  Starting reference\n●  Mission zone center\n\nDrag to pan. Scroll to zoom. Hover to see overlapping ranges. Click a dot to mark a zone.\n\n'+
+        legend=QLabel('◆  Starting reference\n■  Mission zone center\n\nDrag to pan. Scroll to zoom. Hover to see overlapping ranges. Click a marker to mark a zone.\n\n'+
                       (self.map.reference_note or ('Helicopter and infantry use the helicopter reference.' if self.map.helo else 'Using the main reference for all ranges.'))+
                       '\n\nApproximate coastline where available. Distances use DCS coordinates.')
         legend.setWordWrap(True)
@@ -441,7 +472,7 @@ class BandDialog(QDialog):
         selected = self.map.visible_bands
         self.map.solo = next(iter(selected)) if len(selected)==1 else None
         self.title.setText(self.map.center_label()+'   /   '+(self.map.solo or 'Distance bands'))
-        self.summary.setText(f'●  {zones_in_range(len(self.map.highlights()))}   •   Gray outside'
+        self.summary.setText(f'■  {zones_in_range(len(self.map.highlights()))}   •   Gray dots outside'
                              if self.map.solo else 'Show one range to highlight matching zones.')
         self.info.setText('Hover over a zone to measure distance.')
         self.zoom_changed()

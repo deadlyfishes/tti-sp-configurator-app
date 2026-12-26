@@ -246,7 +246,7 @@ def layout(window, key, t):
         window.skin_logo.setPixmap(masthead(key,t))
     if named:
         window.workspace_title.setText(FACES[key][3])
-    tight = key in ('janes','bms','arma','ru','lomac','gun','cm','wt','blocks','f18','f16','f14','su27','term','pip','cs','win95')
+    tight = key in ('ops','janes','bms','arma','ru','lomac','gun','cm','wt','blocks','f18','f16','f14','su27','term','pip','cs','win95')
     pad = 10 if tight else 18 if named else 24
     window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
     window.main_layout.setSpacing(6 if tight else 10)
@@ -276,7 +276,7 @@ def layout(window, key, t):
 def overview(window,key):
     if not window.ov.count():
         return
-    compact = key in ('bms','arma','steam','ru','lomac','gun','cm','arc','wt','f18','f16','f14','su27','pip','term','win95')
+    compact = key in ('ops','bms','arma','steam','ru','lomac','gun','cm','arc','wt','f18','f16','f14','su27','pip','term','win95')
     window.ov.setSpacing(5 if compact else 12)
     bottom = key in ('janes','ru','cm','win95','slack','term','cs')
     for index in range(window.ov.count()):

@@ -129,6 +129,10 @@ class FlightDeck(QWidget):
         bar.setContentsMargins(0, 0, 0, 0)
         strip = PhotoStrip([('Previous', lambda: self.advance(-1)), ('Next', self.advance),
                             ('Pause', self.toggle), ('Hide photos', self.hide_photos)])
+        self.footer_space = QWidget()
+        bar.addWidget(self.footer_space,1)
+        self.footer_space.hide()
+        self.strip = strip
         self.buttons, self.caption = strip.buttons, strip.caption
         bar.addWidget(strip, 1, Qt.AlignVCenter)
         self.links = []
@@ -169,11 +173,22 @@ class FlightDeck(QWidget):
         if not QDesktopServices.openUrl(QUrl(target)):
             QMessageBox.warning(self, 'Unable to open browser', target)
 
+    def set_editing(self, active):
+        self.editing = active
+        self.footer_space.setVisible(self.plain_workspace())
+        self.strip.setVisible(not self.plain_workspace())
+        self.update()
+
+    def plain_workspace(self):
+        return self.editing and getattr(self, 'operations', False) and self.wallpaper.isNull()
+
     def set_wallpaper(self, key, path=None):
+        self.operations = key == 'ops'
         from tti.instruments import wallpaper
         if path is None:
             path = self.settings.value('appearance/backgrounds/'+key,'',type=str)
         self.wallpaper, self.wallpaper_credit = wallpaper(key,path)
+        self.set_editing(self.editing)
         self.photo_focus = .464 if key == 'axolotl' and not path else None
         self.sync()
         if not self.isVisible() and not getattr(getattr(self.window(),'welcome',None),'finished',False):
@@ -231,7 +246,7 @@ class FlightDeck(QWidget):
 
     def draw_background(self, p, area, editing=False):
         p.fillRect(area, QColor(self.tint or '#0c1725'))
-        if self.mode == 'Off':
+        if self.mode == 'Off' or (editing and self.plain_workspace()):
             return
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         def draw(i):

@@ -18,6 +18,23 @@ Every theme should let a pilot answer three questions at a glance. Which mission
 3. Try the default theme and a visually different theme. Check text, selected rows, keyboard focus and warning contrast. Verify that meaning survives without color.
 4. Filter the list, apply an action and inspect the affected items. Test undo, cancellation and failed exports. Reopen a saved copy to check the result.
 
+## TTI Operations on Develop
+
+Choose **Themes → TTI Operations** to preview the graphite workspace. The default applies to new profiles. Existing theme choices stay in place. **Original** restores the previous window styling. Charts, guide pages and kneeboard print layouts are shared across themes.
+
+- In **Ground Mission Zones**, start with the zone distribution. Use **Focus** for one band. The inner dashed boundary and outer solid boundary correspond to the two stops on the ruler. Green squares fall in range, including both endpoints. Gray dots fall outside. For overlapping boundaries, use **Open full map**.
+- Keep place names visually secondary to editable tracks. Use one red spawn key for routes, retain local enemy warnings when choosing a destination and show the spawn ID on hover. A coast outline is approximate. Measure from mission coordinates.
+- Keep a common grid for both kneeboard pages. Read down the radio column to compare frequencies, then across to the matching callsign and channel. Check the shortest and longest supported cards at cockpit size.
+- Keep the guide index available while reading. Place the action for opening a workspace beside its topic title. Show examples in context and retain the enlarge command for fine detail.
+
+## Design reading and artwork
+
+[Tim Brown’s 2011 typography article](https://alistapart.com/article/more-meaningful-typography/) informed the small set of reading sizes. [Richard Rutter’s 2017 article on tables](https://alistapart.com/article/web-typography-tables/) informed numeric alignment and the weight of rules between rows. [John Allsopp’s 2000 article on adapting layouts](https://alistapart.com/article/dao/) informs our narrow-window checks.
+
+[Microsoft’s Windows slider guidance](https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-sliders) informed the tick placement and paired numeric controls. [Axis Maps on visual hierarchy](https://www.axismaps.com/guide/visual-hierarchy) informed the separation between terrain, ranges and markers.
+
+We reviewed [Mapbox Maki](https://github.com/mapbox/maki) and [Feather](https://github.com/feathericons/feather) for reusable map and interface symbols. The preview uses existing TTI artwork and shapes drawn in Qt. It bundles no new third-party artwork.
+
 ## References
 
 - [Nielsen Norman Group, 10 usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) covers feedback, recognition and error prevention.

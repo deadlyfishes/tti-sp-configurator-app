@@ -51,28 +51,31 @@ class RangeSlider(QWidget):
 
     def paintEvent(self, event):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        tint = self.color if self.isEnabled() else QColor('#708397')
-        y = 13
-        left, right = self.x(self.low), self.x(self.high)
-        p.setPen(QPen(QColor('#364e66'), 6, Qt.SolidLine, Qt.RoundCap))
-        p.drawLine(QPointF(self.x(0), y), QPointF(self.x(self.limit), y))
-        p.setPen(QPen(tint, 6, Qt.SolidLine, Qt.RoundCap))
-        p.drawLine(QPointF(left, y), QPointF(right, y))
+        tint = self.color if self.isEnabled() else QColor('#82909a')
+        left, right = round(self.x(self.low)), round(self.x(self.high))
+        y = 11
+        rail = self.width() - 2*self.margin
+        p.fillRect(self.margin, y-2, rail, 5, QColor('#0b1115'))
+        p.fillRect(self.margin, y, rail, 1, QColor('#667782'))
+        p.fillRect(left, y-2, right-left, 5, tint)
         font = p.font()
         font.setPixelSize(11)
         p.setFont(font)
-        ticks = 5 if self.width() > 330 else 2
-        for i in range(ticks + 1):
-            value = self.limit * i / ticks
-            x = self.x(value)
-            p.setPen(QColor('#a8bfd5'))
-            p.drawLine(QPointF(x, 19), QPointF(x, 22))
-            p.drawText(QRectF(x-23, 23, 46, 18), Qt.AlignCenter, f'{value:g}')
+        ticks = 5 if rail >= 270 else 2
+        p.setPen(QColor('#bfcbd2'))
+        for i in range(ticks*5+1):
+            value = self.limit * i / (ticks*5)
+            x = round(self.x(value))
+            p.drawLine(x, 19, x, 25 if i%5 == 0 else 21)
+            if i%5 == 0:
+                p.drawText(QRectF(x-24, 25, 48, 17), Qt.AlignCenter, f'{value:g}')
+        # Opposed stops share an edge at equal limits. The tick marks stay visible.
         for i, x in enumerate((left, right)):
-            p.setPen(QPen(tint, 2.5))
-            p.setBrush(QColor('#ffffff') if self.drag in (i, 2) else QColor('#11243a'))
-            p.drawEllipse(QPointF(x, y), 7, 7)
+            start = x if i else x-10
+            p.fillRect(start-1, 2, 12, 17, QColor('#10181c'))
+            p.fillRect(start, 3, 10, 15, QColor('#ffffff') if self.drag in (i,2) else tint)
+            for offset in (3,6):
+                p.fillRect(start+offset, 6, 1, 9, QColor('#344349'))
         p.end()
 
     def hit(self, x):
@@ -316,7 +319,6 @@ class BandEditor(QWidget):
         top.addWidget(self.map.reset_button())
         self.zoom.currentIndexChanged.connect(self.map.reset_view)
         self.map.picked.connect(self.select_zone)
-        self.map.centered = True
         panel.addWidget(self.map, 1)
         self.info = QLabel('', objectName='muted')
         self.info.setWordWrap(True)
@@ -366,7 +368,7 @@ class BandEditor(QWidget):
             self.view.setCurrentIndex(max(0, self.view.findData(previous)))
         if new:
             with QSignalBlocker(self.zoom):
-                self.zoom.setCurrentIndex(0)
+                self.zoom.setCurrentIndex(0 if self.view.currentData() else 1)
         self.map.selected = None
         self.map.fixed = (None, None, 'Zone data unavailable')
         self.map.helo = self.map.origin = None
@@ -431,7 +433,7 @@ class BandEditor(QWidget):
         self.map.reset_view()
         self.map.selected = None
         with QSignalBlocker(self.zoom):
-            self.zoom.setCurrentIndex(0)
+            self.zoom.setCurrentIndex(0 if self.view.currentData() else 1)
         self.scroll.verticalScrollBar().setValue(0)
         self.preview()
         self.filter()
@@ -510,6 +512,8 @@ class BandEditor(QWidget):
     def preview(self):
         solo = self.view.currentData()
         self.map.solo = solo
+        self.map.overview = not solo and self.zoom.currentData() == 0
+        self.map.centered = not self.map.overview
         self.map.bands = [(row.name, *row.values()) for row in self.active]
         self.map.visible_bands = {name for name,_,_,skip in self.map.bands
                                   if not skip and solo in (None,name) and self.map.anchor(name)}
@@ -529,12 +533,12 @@ class BandEditor(QWidget):
                 item.setData(Qt.UserRole, number)
             self.select_zone(self.map.selected)
         if solo and solo in self.map.visible_bands:
-            self.legend.setText(f'●  {zones_in_range(len(hits))}   /   {len(self.map.points)} total   •   Gray outside')
+            self.legend.setText(f'■  {zones_in_range(len(hits))}   /   {len(self.map.points)} total   •   Gray dots outside')
             self.legend.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         else:
             self.legend.setStyleSheet('color:#b2d1ea')
             self.legend.setText('Distance band limits ignored' if solo and self.map.center()
-                                else '●  Mission zone center   ◆  Starting reference')
+                                else '■  Zone center     ◆  Start     Focus a band for limits.')
         self.info.setText('No starting reference found. Distance rings are unavailable.' if not self.map.center()
                           else 'Drag to pan • Scroll to zoom • Hover to measure distance.')
         self.map.update()

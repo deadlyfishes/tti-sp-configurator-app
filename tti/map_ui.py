@@ -119,7 +119,7 @@ class Canvas(BullseyeMap):
             color=gold if i==self.selected_airport else sky
             p.setBrush(ink)
             p.setPen(QPen(color,2))
-            p.drawRoundedRect(QRectF(pt.x()-10,pt.y()-10,20,20),4,4)
+            p.drawRect(QRectF(pt.x()-10,pt.y()-10,20,20))
             p.setBrush(color)
             p.setPen(Qt.NoPen)
             p.drawPolygon(QPolygonF([pt+QPointF(x,y) for x,y in
@@ -138,6 +138,22 @@ class Canvas(BullseyeMap):
         font.setPixelSize(12)
         p.setFont(font)
         h=p.fontMetrics().height()+3
+        # One key for the entire threat layer leaves room for the route legs.
+        # On the airfield picker keep the explicit warnings at each possible conflict.
+        if self.spawns and not self.destinations:
+            labels = []
+            title='Enemy Air Spawn'
+            width=p.fontMetrics().horizontalAdvance(title)+32
+            key=QRectF(self.width()-width-6,5,width,h+6)
+            if not any(key.intersects(area) for area in used):
+                p.fillRect(key,QColor(18,28,33,230))
+                p.setPen(QPen(red,1.5))
+                p.setBrush(QColor(57,18,28))
+                dot=QPointF(key.left()+12,key.center().y())
+                p.drawEllipse(dot,6,6)
+                p.setBrush(red)
+                p.drawEllipse(dot,1.6,1.6)
+                p.drawText(key.adjusted(24,0,0,0),Qt.AlignVCenter,title)
         for pt,title,color in labels:
             w=p.fontMetrics().horizontalAdvance(title)+8
             r=11 if color==red else 14
@@ -171,6 +187,13 @@ class Canvas(BullseyeMap):
                 p.drawLine(start,end)
         used=[QRectF(self.screen(xy)-QPointF(10,10),self.screen(xy)+QPointF(10,10))
               for xy in self.spawns.values()]
+        for key in self.markers:
+            pos=self.screen(self.position(key))
+            size=18 if key==self.focus else 5
+            used.append(QRectF(pos.x()-size,pos.y()-size,2*size,2*size))
+        if self.origin:
+            pos=self.screen(self.origin)
+            used.append(QRectF(pos.x()-10,pos.y()-11,108,24))
         for key,pos in self.markers.items():
             point = self.screen(self.position(key))
             if not self.rect().contains(point.toPoint()):
@@ -182,7 +205,7 @@ class Canvas(BullseyeMap):
                 continue
             p.setBrush(QColor(color))
             p.setPen(QPen(QColor('#081929'),1))
-            p.drawEllipse(point,4,4)
+            p.drawRect(QRectF(point.x()-4,point.y()-4,8,8))
             if key=='ATIS relay':
                 p.setBrush(Qt.NoBrush)
                 p.setPen(QPen(QColor(color),2))
@@ -194,6 +217,10 @@ class Canvas(BullseyeMap):
             if len(self.markers)>10 and label.startswith('CPS'):
                 continue
             label=label.replace('tanker_','').replace('a2a_bombing_','').replace('_',' ')
+            if str(key).startswith('tanker_'):
+                # The selector retains the exact Lua ID. Keep chart labels short.
+                label=label.replace('boom fast','Fast boom').replace('boom slow','Slow boom').replace('basket','Drogue')
+                label=label.replace(' 01 init','').replace(' 01 wpt',' WP')
             width=p.fontMetrics().horizontalAdvance(label)
             # Put labels outside the track, especially for parallel tanker legs.
             prefer_left=any(key in path and len(path)>1 and
@@ -203,15 +230,25 @@ class Canvas(BullseyeMap):
             if (prefer_left and point.x()>width+10) or left+width+2>self.width():
                 left=point.x()-width-8
             top=point.y()-6 if point.y()>22 else point.y()+18
-            for offset in ((0,-18,18,-36,36) if self.spawns else (0,)):
-                box=QRectF(left-2,top+offset-p.fontMetrics().ascent(),width+4,p.fontMetrics().height())
-                if QRectF(self.rect()).contains(box) and not any(box.intersects(b) for b in used):
-                    top+=offset
+            right=point.x()+8
+            other=right if left<point.x() else point.x()-width-8
+            metrics=p.fontMetrics()
+            for offset in (0,18,-18,36,-36):
+                for x in (left,other):
+                    box=QRectF(x-2,top+offset-metrics.ascent(),width+4,metrics.height())
+                    if not QRectF(self.rect()).contains(box) or any(box.intersects(b) for b in used):
+                        continue
                     used.append(box)
+                    if abs(offset)>18:
+                        p.setPen(QPen(QColor(color),.8))
+                        p.drawLine(point,QPointF(box.right() if x<point.x() else box.left(),box.center().y()))
+                    p.fillRect(box,QColor(13,27,34,222))
+                    p.setPen(QColor(color))
+                    p.drawText(QPointF(x,top+offset),label)
                     break
-            p.fillRect(int(left)-2,int(top)-p.fontMetrics().ascent(),width+4,p.fontMetrics().height(),QColor(7,21,34,215))
-            p.setPen(QColor(color))
-            p.drawText(QPointF(left,top),label)
+                else:
+                    continue
+                break
         self.draw_context(p,used)
         p.end()
 
@@ -437,7 +474,7 @@ class MapEditor(QScrollArea):
             elif name in ('Tankers','AWACS'):
                 view.lines=track_paths(view.markers)
                 if name=='Tankers':
-                    self.hint.setText('All tanker tracks are visible. Cyan dots mark ground mission zones. The gold diamond marks Main Blue. Red rings mark Enemy Air Spawn points.')
+                    self.hint.setText('All tanker tracks are visible. Cyan squares mark ground mission zones. The gold diamond marks Main Blue. Red rings mark Enemy Air Spawn points.')
             elif name=='Enemy bombers':
                 view.lines,view.attacks=bomber_paths(view.markers)
                 self.hint.setText('Each possible spawn leads to waypoint 1. The dashed orange line links its bombing task to the target. The flight continues to waypoint 2.')

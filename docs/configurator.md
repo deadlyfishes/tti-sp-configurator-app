@@ -73,7 +73,7 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | General Mission Settings | Mission progression, support services, notifications and persistence. Search globally or show modified settings only. |
 | Air-to-Air Missions | Automatic starts, group sizes, difficulty, EWRS and aircraft spawn pools. |
 | Air-to-Ground Missions | Objectives, Troops in Contact, convoys, reinforcements, ground pools and Home Airfield Defenses. |
-| Ground Mission Zones | Focus one band to see green dots and the count in range. Switch to Check and manage zones for numbering and repairs. |
+| Ground Mission Zones | Focus one band to see green squares and the count in range. Switch to Check and manage zones for numbering and repairs. |
 | Random Air Traffic | Control activity and edit pools by coalition and era. |
 | Carrier Settings | Configure carrier services, recovery behavior and wind over deck. |
 | CTLD & CSAR | Set transport rules, construction costs, equipment and rescue encounters. |
@@ -110,7 +110,7 @@ Open **General Mission Settings → Mission map**. Select a layer and an object,
 
 ![All tanker legs with CAP spawns, ground zones and Main Blue](../assets/guide/tankers.jpg)
 
-* **Tankers and AWACS** show connected tracks as you drag. On the tanker map, cyan dots show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker aircraft types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
+* **Tankers and AWACS** show connected tracks as you drag. On the tanker map, cyan squares show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker aircraft types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
 * **Enemy bombers** shows the possible approaches to waypoint 1. The dashed orange line links the bombing task to its target. The flight continues to waypoint 2. Only CPS selections show a dashed line home.
 * **Blue bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. In Dynamic ATIS missions the main radio relay follows Main Blue.
 * **Carrier tracks** appear for supported missions. Cold War Germany supports carrier operations in Hannover. Ramstein is inland and excludes them. The mission map and kneeboard use the embedded map variant. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
@@ -207,7 +207,7 @@ The first tab opens a visual editor with a live map. Drag either handle or enter
 
 Counts show mission zone centers inside each range before runtime exclusions such as active or completed missions. Use **Settings table** for the original fields, or **Open full map** to see overlapping rings. Zoom to 15 NM for short ranges or fit all mission zones. Hover to measure distance and see which ranges include a location. Use the checkboxes to isolate ranges without changing the mission. Random ranges have no ring.
 
-Click **Focus** on a range to see green dots for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** restores the comparison view. Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The preview uses starting positions. Actual carrier movement and runtime zone availability can change the result.
+Click **Focus** on a range to see green squares for matching zone centers and gray dots outside the limits. Select a zone from the nearest-first list to locate it. **All bands** shows the zone layout. Choose **Open full map** to compare several boundaries. The dashed line marks the minimum and the solid line marks the maximum. Choose separate starting references for fixed-wing and helicopter missions and set the carrier update interval. The preview uses starting positions. Actual carrier movement and runtime zone availability can change the result.
 
 ### Check and Manage Zones
 
@@ -255,7 +255,7 @@ The export dialog shows playable slots, kneeboard mode, settings source and chan
 
 ![Choose a theme in the Configurator](../assets/guide/themes.jpg)
 
-Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. Choose **Original** to return to the default. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
+Select **Themes…** beside **Check for updates** in the sidebar. Click a tile to preview the welcome screen or your open mission. **Apply theme** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. **TTI Operations** is the default for a new profile. It reserves the rotating photography for Mission Overview. Existing theme choices are preserved. Choose **Original** for the earlier blue styling. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
 
 The gallery includes **Red & Black** in Original. Falcon BMS 4.37, Assetto Corsa · CM, War Thunder, ARC Raiders and League of Legends include a shortcut bar when a mission is open. Reference names identify styles in the picker. The workspace uses TTI branding throughout. Gun Nut remains available under Legacy while it is your saved selection. Applying another theme retires it from your picker.
 

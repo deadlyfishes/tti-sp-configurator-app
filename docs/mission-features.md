@@ -314,7 +314,7 @@ A clean rebuild is often faster than relocating a hundred zones. Ground mission 
 
 1. **Keep a seed** — Make a backup. In Check and manage zones choose Delete all except MissionZone-1. Undo restores the staged layout while the mission is open. Export the trimmed MIZ. Use the editor to relocate the remaining zone, then duplicate it and check each suffix.
 2. **Repair a gap** — If you only need a repair, use Add missing zones instead. For example, a new MissionZone-65 can be placed close to a numbered neighbor. It does not recover the old position. Export and inspect the repair in DCS.
-3. **Test overlapping ranges** — Use Distance Bands and focus one type. Green dots show centers in range. Try Easy at 15–35 NM and Hard at 30–60 NM. A center at 32 NM qualifies for either. Active or completed zones can still be unavailable in flight.
+3. **Test overlapping ranges** — Use Distance Bands and focus one type. Green squares show centers in range. Try Easy at 15–35 NM and Hard at 30–60 NM. A center at 32 NM qualifies for either. Active or completed zones can still be unavailable in flight.
 4. **Explain an unexpected location** — Ignore distance band limits applies to the selected family. Even with limits on, TEST v5 can fall back to any unused zone if the band is empty. For a controlled test, use a copy containing a single suitable zone, no saved progress and only one active task.
 
 ![Check the highlighted range and zone count after moving or rebuilding the layout.](../assets/guide/bands.jpg)
