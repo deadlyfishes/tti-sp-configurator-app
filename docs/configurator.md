@@ -84,12 +84,12 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
 | Kneeboard Workshop | Preview both pages, choose a fixed radio reference or preserve existing pages. |
 
-### Filter Spawn Pools and Set Opposition
+### Filter Units and Edit Red Pools
 
-The upper era selector chooses the roster you are editing. **All Eras** in Available Units filters by TTI recommendations. Neither changes the mission era. Choose one or more eras and countries, then narrow by aircraft or ground unit type. **Origin** uses the unit catalogue. **DCS Use** checks [pydcs country lists](https://github.com/pydcs/dcs/blob/master/dcs/countries.py). Those lists can be incomplete and include ahistorical combinations. **Origin or Use** accepts either match.
+**Pool Era** and **Spawn Pool** choose the roster you are editing. Choose **Filter Units** above Available Units to narrow the list by TTI recommendations. Neither changes the mission era. Choose one or more eras and countries, then narrow by aircraft or ground unit type. Choose **Show Units** to see the results. **Country of Origin** uses the unit catalogue. **DCS Country Availability** checks [pydcs country lists](https://github.com/pydcs/dcs/blob/master/dcs/countries.py). Those lists can be incomplete and include ahistorical combinations. **Origin or DCS Availability** accepts either match.
 
 - **Add All Shown** adds the visible eligible units to the current pool and keeps existing entries. Search and Modified Only affect this count.
-- **Set Opposition** previews Red pools for the current air, ground or convoy section and destination era. Only the selected eras and countries apply. By default, each pool keeps its existing matches. Including outside units can make Easy and Hard identical. Uncheck any pool you want to keep. Empty pools and pools without matches stay unchanged.
+- **Edit Red Pools** lets you choose eras and countries, then previews Red pools for the current air, ground or convoy section and destination era. Only the selected eras and countries apply. By default, each pool keeps its existing matches. Including outside units can make Easy and Hard identical. Uncheck any pool you want to keep. Empty pools and pools without matches stay unchanged.
 - **Aircraft Liveries → Match Country** suggests a skin for each visible AI entry on the selected side using catalogue names. Check the proposed IDs before applying. Existing edits start unchecked. Locked and unmatched entries stay unchanged. Pool edits never repaint aircraft automatically.
 
 Use Undo to reverse a batch. Export a new MIZ when ready.

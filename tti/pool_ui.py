@@ -1,7 +1,7 @@
 """Filters are view state. Only explicit add and review actions edit the mission."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QPushButton, QVBoxLayout, QCheckBox, QSizePolicy)
+    QListWidget, QListWidgetItem, QPushButton, QVBoxLayout, QCheckBox)
 from tti.dropdowns import MenuCombo
 from tti.pool_tools import (MARKINGS, apply_rosters, availability, matches, metadata,
                             opposition, parts, skin_matches)
@@ -24,64 +24,21 @@ def buttons(dialog, layout, title):
     return ok
 
 
-def choice(parent, title, values, selected):
-    dialog = QDialog(parent)
-    dialog.setWindowTitle(title)
-    layout = QVBoxLayout(dialog)
-    layout.addWidget(hint('Check one or more. Leave everything unchecked to show all.'))
-    search = QLineEdit(placeholderText='Find…')
-    search.setClearButtonEnabled(True)
-    layout.addWidget(search)
-    view = QListWidget()
-    layout.addWidget(view)
-    items = []
-    for value in values:
-        item = QListWidgetItem(value,view)
-        item.setCheckState(Qt.Checked if value in selected else Qt.Unchecked)
-        items.append(item)
-    def filter_items(text):
-        for item in items:
-            item.setHidden(text.casefold() not in item.text().casefold())
-    search.textChanged.connect(filter_items)
-    clear = QPushButton('Clear Selection')
-    clear.clicked.connect(lambda: [item.setCheckState(Qt.Unchecked) for item in items])
-    layout.addWidget(clear)
-    buttons(dialog,layout,'Show Matches')
-    dialog.resize(355,465 if len(items)>5 else 270)
-    result = {i.text() for i in items if i.checkState()==Qt.Checked} if dialog.exec() else selected
-    dialog.deleteLater()
-    return result
-
-
 class PoolFilters:
-    def __init__(self, owner, layout):
+    def __init__(self, owner, pool_bar):
         self.owner = owner
         self.eras = set()
         self.nations = set()
-        row = QHBoxLayout()
-        layout.addLayout(row)
-        row.addWidget(QLabel('Available Units',objectName='metricLabel'))
-        self.era = QPushButton('All Eras')
-        self.era.clicked.connect(self.pick_eras)
-        self.mode = MenuCombo()
-        self.mode.addItems(['Origin','DCS Use','Origin or Use'])
-        self.mode.setAccessibleName('Country matching')
-        self.mode.setToolTip('Origin uses the TTI catalogue. DCS Use checks simulator country lists, which may be incomplete and include nonhistorical units.')
-        self.mode.currentIndexChanged.connect(owner.refresh_roster)
-        self.country = QPushButton('All Countries')
-        self.country.clicked.connect(self.pick_countries)
-        self.clear = QPushButton('Clear Filters')
+        self.mode = 'Origin'
+        self.filter_button = QPushButton('Filter Units…')
+        self.filter_button.clicked.connect(lambda: self.choose(False))
+        self.clear = QPushButton('Clear')
+        self.clear.setToolTip('Clear the era, country and unit type filters.')
         self.clear.clicked.connect(lambda: self.reset())
-        self.preview = QPushButton('Set Opposition…')
-        self.preview.clicked.connect(lambda: owner.run(self.review))
-        for widget in (self.era,self.mode,self.country,owner.class_filter,self.clear,self.preview):
-            row.addWidget(widget)
-        self.era.setAccessibleName("Recommended eras for available units")
-        self.country.setAccessibleName("Countries for available units")
-        self.era.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Fixed)
-        self.country.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Fixed)
-        row.setStretch(1,3)
-        row.setStretch(3,4)
+        self.preview = QPushButton('Edit Red Pools…')
+        self.preview.clicked.connect(lambda: owner.run(lambda: self.choose(True)))
+        self.preview.setToolTip('Review changes to several enemy pools in this section.')
+        pool_bar.addWidget(self.preview)
         self.add = QPushButton('Add All Shown')
         self.add.setToolTip('Add every visible available unit to this pool. Existing entries stay in place.')
         self.add.clicked.connect(lambda: owner.run(self.add_visible))
@@ -89,40 +46,140 @@ class PoolFilters:
     def reset(self, refresh=True):
         self.eras.clear()
         self.nations.clear()
-        for combo in (self.mode,self.owner.class_filter):
-            combo.blockSignals(True)
-            combo.setCurrentIndex(0)
-            combo.blockSignals(False)
+        self.mode = 'Origin'
+        with QSignalBlocker(self.owner.class_filter):
+            self.owner.class_filter.setCurrentIndex(0)
         self.labels()
         if refresh:
             self.owner.refresh_roster()
 
     def labels(self):
-        for btn,values,title in [(self.country,self.nations,'Countries'),(self.era,self.eras,'Eras')]:
-            btn.setText(next(iter(values)) if len(values)==1 else f'{len(values)} {title}' if values else 'All '+title)
-            btn.setToolTip(', '.join(sorted(values)) or ('TTI recommended eras. The destination pool era above stays unchanged.' if btn==self.era else 'Select one or more countries.'))
         self.preview.setVisible(self.owner.nav.currentRow() in (4,5))
-        self.preview.setEnabled(bool(self.eras or self.nations))
-        self.preview.setToolTip('Choose eras or countries, then review changes to Red pools in this section. Type, search and Modified Only are ignored.')
+        kind = self.owner.class_filter
+        active = sorted(self.eras)
+        if self.nations:
+            active.append(self.mode+' • '+', '.join(sorted(self.nations)))
+        if kind.currentIndex():
+            active.append(kind.currentText())
+        self.clear.setVisible(bool(active))
+        self.filter_button.setText('Edit Filters…' if active else 'Filter Units…')
+        self.filter_button.setToolTip(' / '.join(active) or 'Filter available units by era, country or type.')
+        self.owner.available.setToolTip(self.filter_button.toolTip())
 
-    def pick_eras(self):
-        self.eras = choice(self.owner,'Recommended Eras',['Modern','Cold War','Korean War','WWII'],self.eras)
-        self.owner.refresh_roster()
+    def choose(self, red):
+        w = self.owner
+        dialog = QDialog(w)
+        dialog.setWindowTitle('Edit Red Pools' if red else 'Filter Available Units')
+        layout = QVBoxLayout(dialog)
+        layout.setSpacing(10)
+        layout.addWidget(QLabel(w.section.currentText()+' • '+w.era.currentText() if red else w.pool.currentText(),
+                                objectName='missionHeading'))
+        layout.addWidget(hint(
+            'Choose the units you want to face. You can review each Red pool before applying changes.'
+            if red else 'These filters only change the available list. Use Add Selected or Add All Shown to update this pool.'))
+        layout.addWidget(QLabel('Recommended Eras',objectName='metricLabel'))
+        line = QHBoxLayout()
+        layout.addLayout(line)
+        boxes = {}
+        for era in ('Modern','Cold War','Korean War','WWII'):
+            box = QCheckBox(era)
+            box.setChecked(era in self.eras)
+            line.addWidget(box)
+            boxes[era] = box
+        layout.addWidget(hint('Leave all unchecked for any era. The mission era stays the same.'))
+        if not red:
+            line = QHBoxLayout()
+            layout.addLayout(line)
+            line.addWidget(QLabel('Unit Type'))
+            kind = MenuCombo()
+            kind.addItem('All Types')
+            for i in range(1,w.class_filter.count()):
+                name = w.class_filter.itemText(i)
+                kind.addItem('Fighter (CAP)' if name=='CAP' else name)
+            kind.setCurrentIndex(w.class_filter.currentIndex())
+            line.addWidget(kind,1)
+        line = QHBoxLayout()
+        layout.addLayout(line)
+        line.addWidget(QLabel('Match Countries By'))
+        mode = MenuCombo()
+        for name,key in [('Country of Origin','Origin'),('DCS Country Availability','DCS Use'),('Origin or DCS Availability','Origin or Use')]:
+            mode.addItem(name,key)
+        mode.setCurrentIndex(mode.findData(self.mode))
+        line.addWidget(mode,1)
+        search = QLineEdit(placeholderText='Find a country…')
+        search.setClearButtonEnabled(True)
+        layout.addWidget(search)
+        view = QListWidget()
+        view.setStyleSheet('QListWidget::indicator:unchecked {border:1px solid #8199ae;border-radius:3px;width:13px;height:13px;}')
+        layout.addWidget(view,1)
+        selected = hint('')
+        layout.addWidget(selected)
+        foot = QHBoxLayout()
+        layout.addLayout(foot)
+        clear = QPushButton('Clear All')
+        foot.addWidget(clear)
+        foot.addStretch()
+        ok = buttons(dialog,foot,'Review Red Pools…' if red else 'Show Units')
+        clear.setAutoDefault(False)
+        ok.setDefault(True)
+        origins = set()
+        for key in w.model.database:
+            origins.update(parts(metadata(w,key)[3]))
+        origins.discard('Not catalogued')
+        users = {c for names in availability().values() for c in names}
+        items = {}
+        for name in sorted(origins | users | self.nations):
+            item = QListWidgetItem(name,view)
+            item.setCheckState(Qt.Checked if name in self.nations else Qt.Unchecked)
+            items[name] = item
 
-    def pick_countries(self):
-        values = set(self.nations)
-        if self.mode.currentText() != 'Origin':
-            values.update(c for names in availability().values() for c in names)
-        if self.mode.currentText() != 'DCS Use':
-            for key in self.owner.model.database:
-                values.update(parts(metadata(self.owner,key)[3]))
-        values.discard('Not catalogued')
-        self.nations = choice(self.owner,'Countries • '+self.mode.currentText(),sorted(values),self.nations)
-        self.owner.refresh_roster()
+        def choices():
+            return ({name for name,box in boxes.items() if box.isChecked()},
+                    {name for name,item in items.items() if item.checkState()==Qt.Checked})
+
+        def update():
+            eras,nations = choices()
+            names = ', '.join(sorted(nations))
+            selected.setText((names if len(names)<85 else f'{len(nations)} countries selected') or 'All countries')
+            selected.setToolTip(names)
+            ok.setEnabled(not red or bool(eras or nations))
+            allowed = origins if mode.currentData()=='Origin' else users if mode.currentData()=='DCS Use' else origins | users
+            for name,item in items.items():
+                item.setHidden((name not in allowed and name not in nations) or search.text().casefold() not in name.casefold())
+
+        def reset():
+            for box in boxes.values():
+                box.setChecked(False)
+            with QSignalBlocker(view):
+                for item in items.values():
+                    item.setCheckState(Qt.Unchecked)
+            search.clear()
+            if not red:
+                kind.setCurrentIndex(0)
+            update()
+
+        for box in boxes.values():
+            box.toggled.connect(update)
+        mode.currentIndexChanged.connect(update)
+        search.textChanged.connect(update)
+        view.itemChanged.connect(update)
+        clear.clicked.connect(reset)
+        update()
+        dialog.resize(535,min(565,w.height()-55))
+        if dialog.exec():
+            eras,nations = choices()
+            if red:
+                self.review(eras,nations,mode.currentData())
+            else:
+                self.eras,self.nations,self.mode = eras,nations,mode.currentData()
+                with QSignalBlocker(w.class_filter):
+                    w.class_filter.setCurrentIndex(kind.currentIndex())
+                w.refresh_roster()
+        dialog.deleteLater()
 
     def accepts(self,info):
         kind = self.owner.class_filter
-        return matches(info,self.eras,self.nations,self.mode.currentText(),kind.currentText() if kind.currentIndex() else '')
+        return matches(info,self.eras,self.nations,self.mode,kind.currentText() if kind.currentIndex() else '')
 
     def add_visible(self):
         w = self.owner
@@ -138,15 +195,15 @@ class PoolFilters:
         w.capture_edits()
         w.refresh_roster()
 
-    def review(self):
+    def review(self, eras, nations, mode):
         w = self.owner
-        if not (self.eras or self.nations):
+        if not (eras or nations):
             return
         dialog = QDialog(w)
-        dialog.setWindowTitle('Set Opposition • '+w.section.currentText())
+        dialog.setWindowTitle('Review Red Pools • '+w.section.currentText())
         layout = QVBoxLayout(dialog)
-        summary = '  •  '.join([w.era.currentText()+' pools', 'Recommended eras: '+(', '.join(sorted(self.eras)) or 'All'),
-                               self.mode.currentText()+': '+(', '.join(sorted(self.nations)) or 'All countries')])
+        summary = '  •  '.join([w.era.currentText()+' pools', 'Recommended eras: '+(', '.join(sorted(eras)) or 'All'),
+                               mode+': '+(', '.join(sorted(nations)) or 'All countries')])
         layout.addWidget(hint(summary))
         layout.addWidget(hint('Only checked Red pools change. Empty pools and pools without matches stay unchanged. Search, type and Modified Only do not apply. DCS availability does not verify historical service.'))
         expand = QCheckBox('Include eligible units outside each current roster')
@@ -164,7 +221,7 @@ class PoolFilters:
             changes.clear()
             view.clear()
             tables = [w.pool.itemData(i) for i in range(w.pool.count())]
-            for table,before,after in opposition(w,w.roster_source,tables,self.eras,self.nations,self.mode.currentText(),expand.isChecked()):
+            for table,before,after in opposition(w,w.roster_source,tables,eras,nations,mode,expand.isChecked()):
                 status = 'No matches • kept' if not after else 'Unchanged' if after==before else f'{len(before)} → {len(after)}    +{len(after-before)} / −{len(before-after)}'
                 item = QListWidgetItem(pool_name(table)+'    '+status,view)
                 if after and before!=after:

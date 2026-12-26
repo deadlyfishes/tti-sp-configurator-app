@@ -156,18 +156,6 @@ class WorkspaceStack(QStackedWidget):
         return page.minimumSizeHint().expandedTo(page.minimumSize()) if page else QSize()
 
 
-class WorkspaceList(QListWidget):
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        # Preserve the full-size theme when space permits. Reduce padding first.
-        room = self.viewport().height() // max(1, self.count())
-        padding = max(0, (room-22)//2)
-        style = '' if room >= 34 else (
-            f'QListWidget#navigation::item {{padding-top:{padding}px;padding-bottom:{padding}px;}}')
-        if self.styleSheet() != style:
-            self.setStyleSheet(style)
-
-
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
     order=(0,1,16,2,3,4,5,13,6,7,8,9,10,11,14,12,15)
@@ -204,7 +192,7 @@ class Window(QMainWindow):
         super().__init__()
         self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
         screen = self.screen().availableGeometry()
-        self.resize(min(1350, screen.width()-24), min(980, screen.height()-48))
+        self.resize(min(1350, screen.width()-24), min(990, screen.height()-48))
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.pack = empty()
         # A sidecar data pack works with both source and PyInstaller builds.
@@ -266,7 +254,10 @@ class Window(QMainWindow):
         self.workspace_title=label('WORKSPACE','kicker')
         side.addWidget(self.workspace_title)
         self.workspace_title.setVisible(not short)
-        navigation=WorkspaceList()
+        navigation=QListWidget()
+        # Pick a fixed density at startup. Manual resizing never changes row spacing.
+        if screen.height() < 970:
+            navigation.setStyleSheet('QListWidget#navigation::item {padding-top:1px;padding-bottom:1px;}')
         navigation.setObjectName('navigation')
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
@@ -483,7 +474,7 @@ class Window(QMainWindow):
         fl.addWidget(self.band_view)
         fl.addWidget(self.band_table)
         fl.addWidget(self.band_button)
-        fl.addWidget(self.era); fl.addWidget(self.collapse); fl.addStretch()
+        fl.addWidget(self.collapse); fl.addStretch()
         self.pin_button = QPushButton('☆ Pin')
         self.pin_button.setToolTip('Add or remove the selected setting in Favorites (Ctrl+D).')
         self.pin_button.clicked.connect(lambda:self.toggle_pin(self.selected_setting()))
@@ -517,7 +508,7 @@ class Window(QMainWindow):
         move_aircraft.setToolTip('Mission zones and assets are placed around the original Blue base. Moving a slot can change flight times and exposure to enemy spawns.')
         move_aircraft.clicked.connect(self.open_airbase_map)
         bl.addWidget(move_aircraft)
-        self.class_filter=MenuCombo(); self.class_filter.addItems(['All Classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
+        self.class_filter=MenuCombo(self); self.class_filter.hide(); self.class_filter.addItems(['All Classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
         self.stack=WorkspaceStack(); self.stack.currentChanged.connect(lambda _: self.stack.updateGeometry()); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
         self.recap_trees=[]; self.recap_details=[]
@@ -557,6 +548,9 @@ class Window(QMainWindow):
         self.roster_page=QWidget(); rl=QVBoxLayout(self.roster_page); rl.setContentsMargins(0,0,0,0)
         self.pool=SectionCombo()
         pool_bar=QHBoxLayout()
+        self.pool_era_label = label('POOL ERA','muted')
+        pool_bar.addWidget(self.pool_era_label)
+        pool_bar.addWidget(self.era)
         pool_bar.addWidget(label('SPAWN POOL','muted'))
         pool_bar.addWidget(self.pool,1)
         self.roster_order=MenuCombo()
@@ -568,10 +562,21 @@ class Window(QMainWindow):
         self.pool.currentIndexChanged.connect(self.refresh_roster)
         self.roster_info=label('','muted'); rl.addWidget(self.roster_info); self.convoy_controls=QWidget(); self.convoy_layout=QFormLayout(self.convoy_controls); rl.addWidget(self.convoy_controls)
         from tti.pool_ui import PoolFilters
-        self.pool_filters = PoolFilters(self,rl)
+        self.pool_filters = PoolFilters(self,pool_bar)
         lists=QHBoxLayout(); rl.addLayout(lists,1)
-        for attr,title in [('included','CURRENT ROSTER'),('available','AVAILABLE DATABASE UNITS')]:
-            col=QVBoxLayout(); lists.addLayout(col,1); col.addWidget(label(title,'muted')); box=QListWidget(); box.setSelectionMode(QAbstractItemView.ExtendedSelection); box.setObjectName("compactRoster"); box.setIconSize(QSize(76,32)); box.setWordWrap(True); box.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); box.currentItemChanged.connect(lambda item,old:self.roster_detail(item)); setattr(self,attr,box); col.addWidget(box,1)
+        for attr,title in [('included','CURRENT ROSTER'),('available','AVAILABLE UNITS')]:
+            col=QVBoxLayout()
+            lists.addLayout(col,1)
+            header=QHBoxLayout()
+            heading = label(title,'muted')
+            header.addWidget(heading,1)
+            if attr=='available':
+                header.addWidget(self.pool_filters.filter_button)
+                header.addWidget(self.pool_filters.clear)
+            else:
+                heading.setMinimumHeight(self.pool_filters.filter_button.sizeHint().height())
+            col.addLayout(header)
+            box=QListWidget(); box.setSelectionMode(QAbstractItemView.ExtendedSelection); box.setObjectName("compactRoster"); box.setIconSize(QSize(76,32)); box.setWordWrap(True); box.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); box.currentItemChanged.connect(lambda item,old:self.roster_detail(item)); setattr(self,attr,box); col.addWidget(box,1)
             b=QPushButton('− Remove Selected' if attr=='included' else '+ Add Selected'); b.clicked.connect(lambda _,a=attr:self.change_roster(a=='available')); actions = QHBoxLayout()
             actions.addWidget(b,1)
             if attr=='available':
@@ -1259,7 +1264,6 @@ class Window(QMainWindow):
             self.section.addItems(SECTIONS.get(i,[]))
             self.section.blockSignals(False); self.section.update_height()
             self.section.update_height()
-        self.class_filter.setVisible(i in SECTIONS and self.is_roster())
         self.rat_side.setVisible(i==6)
         self.rat_era.setVisible(i==6 and self.is_roster())
         defenses=i==5 and self.section.currentText()=='Home Airfield Defenses' and bool(self.model)
@@ -1295,6 +1299,7 @@ class Window(QMainWindow):
                 self.rat_era.setCurrentIndex(0)
                 self.rat_era.blockSignals(False)
         self.title.setText(self.nav.item(i).text()); self.filters.setVisible(i in SECTIONS and not editing_zones); self.era.setVisible(i in (4,5,8) and self.is_roster())
+        self.pool_era_label.setVisible(not self.era.isHidden())
         self.search.setVisible(2<=i<9 or bands)
         if i != 2 or not self.model:
             self.bulk.hide()
@@ -1571,7 +1576,7 @@ class Window(QMainWindow):
             self.pool.addItem(pool_name(t) if i!=6 else pool_name(t).replace('Rat Red ','').replace('Rat ','').replace('Large Civ','Large civilian').replace('Large Mil','Large military'),t)
         self.pool.setCurrentIndex(max(0,self.pool.findData(previous))); self.pool.blockSignals(False); self.pool.update_height()
         self.pool.update_height()
-        self.subtitle.setText('Browse by coalition and era. Carrier pools are shared across eras and appear under Blue.' if i==6 else 'Select a mission type, then add or remove units in its roster.'); self.refresh_roster(); self.update_collapse()
+        self.subtitle.setText('Browse by coalition and era. Carrier pools are shared across eras and appear under Blue.' if i==6 else 'Choose a spawn pool. Add units from the right or remove them from the left.'); self.refresh_roster(); self.update_collapse()
     def refresh_roster(self,*args):
         if not self.model or not hasattr(self,'roster_source'):return
         self.pool_filters.labels()
@@ -1584,7 +1589,7 @@ class Window(QMainWindow):
         n,t=self.roster_source,self.pool.currentData()
         current=self.model.roster(n,t); candidates=self.model.roster_candidates(n,t); baseline=original_roster(self.model,n,t); self.build_convoy_controls()
         side=pool_side(t,[f.key for f in fields(self.model.scripts[n]) if f.table==t])
-        self.roster_info.setText(f'{(side or "Unknown").upper()} coalition  •  {len(current)} current templates  •  {len(candidates-current)} eligible database additions' + (f'  •  {len(current-self.model.database.keys())} unavailable' if current-self.model.database.keys() else ''))
+        unavailable = len(current-self.model.database.keys())
         search=self.search.text().casefold()
         for widget,keys in [(self.included,current),(self.available,candidates-current)]:
             widget.clear()
@@ -1598,6 +1603,14 @@ class Window(QMainWindow):
                 item=RosterItem(self.unit_icon(artwork_class(cls,typ),country),text)
                 item.setToolTip(text+'\n'+role+' • '+era+'\nActual DCS type: '+unit_type(self.model,k))
                 item.setData(Qt.UserRole,k); widget.addItem(item)
+        summary = [f'{(side or "Unknown").title()} coalition',f'{len(current)} in this pool',
+                   f'{self.available.count()} of {len(candidates-current)} available units shown']
+        if unavailable:
+            summary.append(f'{unavailable} unavailable')
+        if not self.pool_filters.clear.isHidden():
+            filters = self.pool_filters.filter_button.toolTip()
+            summary.append(filters if len(filters)<75 else 'Filters active')
+        self.roster_info.setText('  •  '.join(summary))
         self.pool_filters.add.setText(f'Add All Shown ({self.available.count()})')
         self.pool_filters.add.setEnabled(bool(self.available.count()))
         if self.roster_order.currentIndex():

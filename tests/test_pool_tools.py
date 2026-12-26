@@ -47,6 +47,11 @@ class PoolChecks(unittest.TestCase):
                 w.section.setCurrentText(title)
                 app.processEvents()
                 self.assertEqual(w.nav.view.verticalScrollBar().maximum(),0)
+                row_height = w.nav.view.sizeHintForRow(0)
+                w.resize(1350,810)
+                app.processEvents()
+                self.assertEqual(w.nav.view.sizeHintForRow(0),row_height)
+                w.resize(1350,980)
                 pf = w.pool_filters
                 count = w.included.count()
                 pf.eras = {'Modern'}
