@@ -58,6 +58,18 @@ _NAV_PATHS = {
 }
 
 
+def settings_icon():
+    # Use a vector gear so the button is independent of installed symbol fonts.
+    svg = b"""<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+      <g stroke="#9ddfff" stroke-width="1.8" stroke-linejoin="round" fill="none">
+        <path d="M10 1.5h4l.5 2.7 1.3.55 2.3-1.55 2.7 2.7-1.55 2.3.55 1.3 2.7.5v4l-2.7.5-.55 1.3 1.55 2.3-2.7 2.7-2.3-1.55-1.3.55-.5 2.7h-4l-.5-2.7-1.3-.55-2.3 1.55-2.7-2.7 1.55-2.3-.55-1.3-2.7-.5v-4l2.7-.5.55-1.3-1.55-2.3 2.7-2.7 2.3 1.55 1.3-.55z"/>
+        <circle cx="12" cy="12" r="3.5"/>
+      </g></svg>"""
+    gear = QPixmap()
+    gear.loadFromData(svg, 'SVG')
+    return QIcon(gear)
+
+
 def decorate_navigation(view, order, normal='#a7bed4', selected='#7edbff'):
     view.nav_colors = normal, selected
     view.setIconSize(QSize(16, 16))

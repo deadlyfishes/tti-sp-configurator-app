@@ -253,11 +253,11 @@ The export dialog shows playable slots, kneeboard mode, settings source and chan
 
 ## App Settings and Themes
 
-Open **App Settings…** at the bottom of the sidebar or press **Ctrl+,**. Preferences stay on this computer and leave the mission, presets and exported MIZ files unchanged.
+Open **App Settings** at the bottom of the sidebar or press **Ctrl+,**. Preferences stay on this computer and leave the mission, presets and exported MIZ files unchanged.
 
 ![General preferences in App Settings](../assets/guide/app-settings.jpg)
 
-- **Text** — Preview a font and choose Compact, Standard or Large. Theme Default uses each theme’s own fonts. TTI Classic uses DM Sans.
+- **Text** — Preview a font and choose Compact, Standard or Large. New profiles use **Inter** and **Compact**. **Restore General Defaults** returns to these choices. Select **Theme Default** to use each theme’s own fonts.
 - **Backgrounds** — Rotate photos, keep the current photo or hide photos. The rotation interval applies when the theme has no fixed background.
 - **Startup** — Choose whether to play the intro video and check for updates when the Windows app starts. You can still replay the video and check for updates manually.
 
@@ -267,7 +267,7 @@ Open **App Settings…** at the bottom of the sidebar or press **Ctrl+,**. Prefe
 
 ![Choose a theme in the Configurator](../assets/guide/themes.jpg)
 
-Select **Themes** in **App Settings**. Click a tile to preview the welcome screen or your open mission. **Save Settings** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. **TTI Classic** is the original blue theme with rounded controls and DM Sans throughout. New profiles use Classic. Existing theme choices are preserved. **TTI Operations** is available in the gallery. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art Credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
+Select **Themes** in **App Settings**. Click a tile to preview the welcome screen or your open mission. **Save Settings** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. **TTI Classic** is the original blue theme with rounded controls. New profiles use Classic. Existing theme choices are preserved. **TTI Operations** is available in the gallery. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art Credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
 
 The gallery includes **Red & Black** in Original. Falcon BMS 4.37, Assetto Corsa · CM, War Thunder, ARC Raiders and League of Legends include a shortcut bar when a mission is open. Reference names identify styles in the picker. The workspace uses TTI branding throughout. Gun Nut remains available under Legacy while it is your saved selection. Applying another theme retires it from your picker.
 

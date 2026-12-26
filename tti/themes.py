@@ -211,14 +211,16 @@ def stylesheet(source, key):
 
 FONTS = ('', 'DM Sans', 'Inter', 'Rubik', 'Space Grotesk', 'Segoe UI')
 SIZES = ('Compact', 'Standard', 'Large')
+DEFAULT_FONT = 'Inter'
+DEFAULT_SIZE = 'Compact'
 
 
 def configured_style(source, key, settings=None, *, font=None, size=None):
     prefs = settings or QSettings('Through The Inferno', 'Mission Configurator')
     if font is None:
-        font = prefs.value('appearance/font', '', type=str)
+        font = prefs.value('appearance/font', DEFAULT_FONT, type=str)
     if size is None:
-        size = prefs.value('appearance/size', 'Standard', type=str)
+        size = prefs.value('appearance/size', DEFAULT_SIZE, type=str)
     css = stylesheet(source, key)
     if font in FONTS and font:
         css += f"""
@@ -455,9 +457,9 @@ class Gallery(QDialog):
 
         form = section('TEXT')
         self.font_choice = choice(form, 'Interface Font', [(name or 'Theme Default', name) for name in FONTS],
-                                  self.prefs.value('appearance/font', '', type=str), '')
+                                  self.prefs.value('appearance/font', DEFAULT_FONT, type=str), DEFAULT_FONT)
         self.size_choice = choice(form, 'Text Size', [(s,s) for s in SIZES],
-                                  self.prefs.value('appearance/size', 'Standard', type=str), 'Standard')
+                                  self.prefs.value('appearance/size', DEFAULT_SIZE, type=str), DEFAULT_SIZE)
         sample = QLabel('Gudauta    •    F/A-18C    •    16–60 NM    •    251.000 MHz')
         sample.setWordWrap(True)
         form.addRow('Preview', sample)
@@ -491,8 +493,8 @@ class Gallery(QDialog):
         return panel
 
     def reset_general(self):
-        self.font_choice.setCurrentIndex(0)
-        self.size_choice.setCurrentText('Standard')
+        self.font_choice.setCurrentText(DEFAULT_FONT)
+        self.size_choice.setCurrentText(DEFAULT_SIZE)
         self.background.setCurrentIndex(0)
         self.interval.setCurrentIndex(self.interval.findData(45))
         self.intro.setChecked(True)

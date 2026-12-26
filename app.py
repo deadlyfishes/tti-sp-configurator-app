@@ -72,7 +72,7 @@ QScrollBar:horizontal {background:#162231;height:11px;margin:0;border:none;}
 QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
-from tti.appearance import configure_fonts, decorate_navigation, shadow
+from tti.appearance import configure_fonts, decorate_navigation, settings_icon, shadow
 from tti.flightdeck import FlightDeck, THEME
 from tti import themes
 STYLE += THEME
@@ -293,7 +293,7 @@ class Window(QMainWindow):
         self.update_button = QPushButton('Check for Updates', objectName='photoControl')
         self.update_button.clicked.connect(self.updates)
         side.addWidget(self.update_button)
-        self.settings_button = QPushButton('App Settings…', objectName='photoControl')
+        self.settings_button = QPushButton(settings_icon(), 'App Settings', objectName='photoControl')
         self.settings_button.setToolTip('Themes, text size, backgrounds and startup preferences (Ctrl+,)')
         self.settings_button.clicked.connect(self.app_settings)
         QShortcut('Ctrl+,', self).activated.connect(self.app_settings)
