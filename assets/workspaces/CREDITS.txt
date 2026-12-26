@@ -13,8 +13,6 @@ general.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/tune/
 air-combat.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/radar/
 ground-attack.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/crosshairs-gps/
 traffic.svg  |  Michael Irigoyen  |  https://pictogrammers.com/library/mdi/icon/airport/
-carrier.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/ferry/
-loadouts.svg  |  Michael Irigoyen  |  https://pictogrammers.com/library/mdi/icon/rocket-launch/
 liveries.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/format-paint/
 weather.svg  |  Austin Andrews  |  https://pictogrammers.com/library/mdi/icon/weather-partly-cloudy/
 zeus.svg  |  Austin Andrews  |  https://pictogrammers.com/library/mdi/icon/console/
@@ -30,3 +28,15 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Adjusted render dimensions and colors for TTI.
 
 Player Aircraft uses the Configurator’s existing Fighter (CAP) artwork.
+
+carrier.svg  |  Flugzeugträger Silhouette (version 2), TheFrenchKing, CC BY-SA 4.0.
+https://commons.wikimedia.org/wiki/File:Flugzeugtr%C3%A4ger_Silhouette_(version_2).svg
+Recolored and vertically enlarged, with a thicker outline and departing aircraft.
+This adapted carrier icon is shared under https://creativecommons.org/licenses/by-sa/4.0/
+Aircraft detail from Material Design Icons 7.4.47, airplane-takeoff (Apache-2.0).
+https://pictogrammers.com/library/mdi/icon/airplane-takeoff/
+Runway removed, aircraft scaled and recolored. See Apache-2.0.txt and Pictogrammers-LICENSE.txt.
+
+loadouts.svg  |  AIM-9X Sidewinder, Col. Mark Werth, USAF, public domain in the US.
+https://commons.wikimedia.org/wiki/File:AIM-9X_Sidewinder.svg
+Simplified vector interpretation with enlarged fins and body, rotated and recolored.
