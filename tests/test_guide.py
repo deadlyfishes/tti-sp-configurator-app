@@ -48,6 +48,21 @@ class GuideTests(unittest.TestCase):
             link.click()
             open_link.assert_called_once_with(url)
 
+    def test_data_pack_requires_developer_mode(self):
+        w = self.w
+        self.assertTrue(w.data_pack_button.isHidden())
+        w.nav.setCurrentRow(1)
+        w.doc.dev.click()
+        self.assertTrue(w.data_pack_button.isVisible())
+        self.assertIn('Load data pack', [a.text() for a in w.data_pack_button.menu().actions()])
+        w.import_path(self.fixture)
+        w.nav.setCurrentRow(3)
+        self.assertTrue(w.data_pack_button.isVisible())
+        w.nav.setCurrentRow(1)
+        w.doc.dev.click()
+        self.assertTrue(w.data_pack_button.isHidden())
+        self.assertFalse(w.has_pending_edits())
+
     def test_offline_guide_and_reports(self):
         w = self.w
         w.nav.setCurrentRow(1)

@@ -279,7 +279,8 @@ class Window(QMainWindow):
             button.clicked.connect(lambda _, redo=forward: self.step_history(redo))
         side.addWidget(self.edit_tools)
         self.edit_tools.hide()
-        data=QPushButton('Data pack')
+        self.data_pack_button = data = QPushButton('Data pack')
+        data.hide()
         menu=QMenu(data)
         for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load data pack',self.load_pack)]:
             menu.addAction(title,fn)
@@ -531,6 +532,7 @@ class Window(QMainWindow):
         dl.insertWidget(2,self.slot_options)
         from tti.guide import Guide
         self.doc = Guide(self)
+        self.doc.dev.toggled.connect(self.data_pack_button.setVisible)
         self.stack.addWidget(self.doc)
         self.roster_page=QWidget(); rl=QVBoxLayout(self.roster_page); rl.setContentsMargins(0,0,0,0)
         self.pool=SectionCombo()

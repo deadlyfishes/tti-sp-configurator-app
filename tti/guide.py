@@ -129,7 +129,7 @@ class Guide(QWidget):
         self.pdf.setMenu(menu)
         top.addWidget(self.pdf)
         self.dev = QCheckBox('Developer mode')
-        self.dev.setToolTip('Include the bundled audit and catalogue snapshots in this guide.')
+        self.dev.setToolTip('Show the Data pack menu in the sidebar and include audit and catalogue reports in this guide.')
         top.addWidget(self.dev)
         row = QHBoxLayout()
         layout.addLayout(row, 1)

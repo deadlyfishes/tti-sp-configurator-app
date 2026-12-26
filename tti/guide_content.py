@@ -90,7 +90,7 @@ def chapters(model):
         'Select Check for updates under the sidebar version. The Windows app looks for a newer published GitHub release. It sends no mission data.',
         (('Choose when to check', 'Turn startup checks on or off in this window. Remind me later waits until the next launch. Skip version hides that release during startup. You can still check manually.'),
          ('Download and restart', 'Read the release notes, close any other copies and select Download & install. Save your edited mission or data pack when prompted. Cancel keeps your session open. The app checks the ZIP and restarts automatically.'),
-         ('Keep your files', 'The updater carries over custom photos in your saved data pack and keeps your presets and missions. If the replacement fails to launch, the updater restores the previous version. Updates need write access. For Program Files, close the app and use Reinstall in the launcher to approve the update. If v0.20 reports an is_reserved error, use the launcher or a fresh portable ZIP.')))
+         ('Keep your files', 'To open the Data pack menu, enable Developer mode in Documentation. The updater carries over custom photos in your saved data pack and keeps your presets and missions. If the replacement fails to launch, the updater restores the previous version. Updates need write access. For Program Files, close the app and use Reinstall in the launcher to approve the update. If v0.20 reports an is_reserved error, use the launcher or a fresh portable ZIP.')))
 
     yield FLY, Topic('Mission Overview',
         'Use this as your checklist before flying. The summary reflects the mission you opened and the edits you have made in this session.',
