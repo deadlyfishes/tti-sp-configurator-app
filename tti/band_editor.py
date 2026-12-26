@@ -32,6 +32,7 @@ class RangeSlider(QWidget):
         self.color = QColor(color)
         self.low, self.high, self.limit = 0, 1, 1
         self.drag = None
+        self.hover_part = None
         self.setMinimumWidth(160)
         self.setFixedHeight(43)
         self.setMouseTracking(True)
@@ -57,7 +58,12 @@ class RangeSlider(QWidget):
         rail = self.width() - 2*self.margin
         p.fillRect(self.margin, y-2, rail, 5, QColor('#0b1115'))
         p.fillRect(self.margin, y, rail, 1, QColor('#667782'))
-        p.fillRect(left, y-2, right-left, 5, tint)
+        hover = self.hover_part if self.isEnabled() and self.drag is None else None
+        glow = QColor(tint)
+        glow.setAlpha(65)
+        if hover == 2:
+            p.fillRect(left, y-5, right-left, 11, glow)
+        p.fillRect(left, y-2, right-left, 5, tint.lighter(130) if hover == 2 else tint)
         font = p.font()
         font.setPixelSize(11)
         p.setFont(font)
@@ -72,8 +78,10 @@ class RangeSlider(QWidget):
         # Opposed stops share an edge at equal limits. The tick marks stay visible.
         for i, x in enumerate((left, right)):
             start = x if i else x-10
+            if hover == i:
+                p.fillRect(start-4, 0, 18, 21, glow)
             p.fillRect(start-1, 2, 12, 17, QColor('#10181c'))
-            p.fillRect(start, 3, 10, 15, QColor('#ffffff') if self.drag in (i,2) else tint)
+            p.fillRect(start, 3, 10, 15, QColor('#ffffff') if self.drag in (i,2) or hover == i else tint)
             for offset in (3,6):
                 p.fillRect(start+offset, 6, 1, 9, QColor('#344349'))
         p.end()
@@ -88,6 +96,7 @@ class RangeSlider(QWidget):
         if event.button() != Qt.LeftButton:
             return
         x = event.position().x()
+        self.hover_part = None
         self.drag = self.hit(x)
         self.initial = (self.low, self.high)
         self.start = x
@@ -105,10 +114,21 @@ class RangeSlider(QWidget):
                 self.move_to(x)
         self.update()
 
+    def leaveEvent(self, event):
+        self.hover_part = None
+        self.update()
+        super().leaveEvent(event)
+
     def mouseMoveEvent(self, event):
         x = event.position().x()
         if self.drag is None:
-            self.setCursor(Qt.OpenHandCursor if self.hit(x) == 2 else Qt.SizeHorCursor)
+            part = self.hit(x)
+            self.setCursor(Qt.OpenHandCursor if part == 2 else Qt.SizeHorCursor)
+            if event.position().y() > 21 or not self.x(self.low)-11 <= x <= self.x(self.high)+11:
+                part = None
+            if part != self.hover_part:
+                self.hover_part = part
+                self.update()
         else:
             self.move_to(x)
 
@@ -305,19 +325,28 @@ class BandEditor(QWidget):
         top.addWidget(QLabel('MAP RADIUS', objectName='metricLabel'))
         top.addStretch()
         self.zoom = Choice()
+        self.zoom.setToolTip('Fit ranges frames the distance rings once. Fit zones shows all mission zones. '
+                             'Choose a distance for a fixed radius.')
         self.zoom.addItem('Fit ranges', None)
         self.zoom.addItem('Fit zones', 0)
         for n in (15, 30, 60, 100, 200, 350):
             self.zoom.addItem(f'{n} NM', n)
-        self.zoom.currentIndexChanged.connect(self.preview)
+        self.zoom.currentIndexChanged.connect(self.choose_scale)
         top.addWidget(self.zoom)
+        self.fit_zone = QCheckBox('Fit zone in view')
+        self.fit_zone.setToolTip(
+            'Zoom to keep the visible distance rings in view as you edit. '
+            'Turn off to keep the map steady. Manual zoom or pan also turns this off.')
+        self.fit_zone.toggled.connect(self.toggle_fit)
+        panel.addWidget(self.fit_zone)
         self.legend = QLabel()
         self.legend.setWordWrap(True)
         self.legend.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         panel.addWidget(self.legend)
         self.map = ZoneMap()
         top.addWidget(self.map.reset_button())
-        self.zoom.currentIndexChanged.connect(self.map.reset_view)
+        self.map.navigated.connect(lambda: self.fit_zone.setChecked(False))
+        self.map.reset_requested.connect(self.fit_scale)
         self.map.picked.connect(self.select_zone)
         panel.addWidget(self.map, 1)
         self.info = QLabel('', objectName='muted')
@@ -367,8 +396,9 @@ class BandEditor(QWidget):
                 self.view.addItem(r.name, r.name)
             self.view.setCurrentIndex(max(0, self.view.findData(previous)))
         if new:
+            self.fit_zone.setChecked(False)
             with QSignalBlocker(self.zoom):
-                self.zoom.setCurrentIndex(0 if self.view.currentData() else 1)
+                self.zoom.setCurrentIndex(0)
         self.map.selected = None
         self.map.fixed = (None, None, 'Zone data unavailable')
         self.map.helo = self.map.origin = None
@@ -378,7 +408,7 @@ class BandEditor(QWidget):
         except (ValueError, KeyError, IndexError):
             self.map.base = 'Zone data unavailable'
         self.bind_refs()
-        self.preview()
+        self.preview(refit=new)
         self.filter()
         return True
 
@@ -413,7 +443,7 @@ class BandEditor(QWidget):
             if prefix+key in self.values:
                 self.owner.store(SOURCE, self.fields[prefix+key], 'true' if selected==key else 'false')
         self.bind_refs()
-        self.preview()
+        self.preview(refit=True)
         self.filter()
 
     def update_interval(self, value):
@@ -424,8 +454,27 @@ class BandEditor(QWidget):
         for key in self.values:
             reset_field(self.model, SOURCE, self.fields[key])
         self.bind_refs()
-        self.preview()
+        self.preview(refit=True)
         self.filter()
+
+    def fit_scale(self):
+        radius = self.zoom.currentData()
+        self.map.radius = self.map.auto_radius() if radius is None else radius
+        self.map.update()
+
+    def choose_scale(self):
+        if not hasattr(self, 'active'):
+            return
+        if self.zoom.currentData() is not None:
+            self.fit_zone.setChecked(False)
+        self.map.reset_view()
+        self.preview(refit=True)
+
+    def toggle_fit(self, enabled):
+        if enabled:
+            with QSignalBlocker(self.zoom):
+                self.zoom.setCurrentIndex(0)
+            self.choose_scale()
 
     def change_view(self):
         if not hasattr(self, 'active'):
@@ -433,9 +482,9 @@ class BandEditor(QWidget):
         self.map.reset_view()
         self.map.selected = None
         with QSignalBlocker(self.zoom):
-            self.zoom.setCurrentIndex(0 if self.view.currentData() else 1)
+            self.zoom.setCurrentIndex(0)
         self.scroll.verticalScrollBar().setValue(0)
-        self.preview()
+        self.preview(refit=True)
         self.filter()
 
     def mark(self, item):
@@ -509,7 +558,7 @@ class BandEditor(QWidget):
             self.owner.refresh_page()
             self.owner.statusBar().showMessage(row.name + ' restored to imported settings')
 
-    def preview(self):
+    def preview(self, *, refit=False):
         solo = self.view.currentData()
         self.map.solo = solo
         self.map.overview = not solo and self.zoom.currentData() == 0
@@ -521,8 +570,9 @@ class BandEditor(QWidget):
             count = len(self.map.zones_in_band(row.name))
             row.count.setText('' if row.any_zone.isChecked() or not self.map.anchor(row.name)
                               else zones_in_range(count))
-        radius = self.zoom.currentData()
-        self.map.radius = self.map.auto_radius() if radius is None else radius
+        # A range edit changes the geometry, not the camera, unless explicitly linked.
+        if refit or self.fit_zone.isChecked():
+            self.fit_scale()
         hits = self.map.highlights()
         self.result_title.setText('IN RANGE   /   NEAREST FIRST' if hits else
                                   'No zones in range. TTI may use any unused zone.')
@@ -533,12 +583,12 @@ class BandEditor(QWidget):
                 item.setData(Qt.UserRole, number)
             self.select_zone(self.map.selected)
         if solo and solo in self.map.visible_bands:
-            self.legend.setText(f'■  {zones_in_range(len(hits))}   /   {len(self.map.points)} total   •   Gray dots outside')
+            self.legend.setText(f'■  {len(hits)} of {len(self.map.points)} in range   •   Gray dots outside')
             self.legend.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         else:
             self.legend.setStyleSheet('color:#b2d1ea')
             self.legend.setText('Distance band limits ignored' if solo and self.map.center()
-                                else '■  Zone center     ◆  Start     Focus a band for limits.')
+                                else '■  Zone center     ◆  Start     Focus shows one range.')
         self.info.setText('No starting reference found. Distance rings are unavailable.' if not self.map.center()
                           else 'Drag to pan • Scroll to zoom • Hover to measure distance.')
         self.map.update()

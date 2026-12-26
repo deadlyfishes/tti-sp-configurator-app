@@ -1,7 +1,7 @@
 """Searchable, offline Documentation workspace."""
 from PySide6.QtCore import Qt, QSignalBlocker, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QMenu, QMessageBox
+from PySide6.QtWidgets import QMenu, QMessageBox, QGraphicsDropShadowEffect
 from tti.manuals import MANUALS, document
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel,
@@ -39,6 +39,11 @@ class Cover(QWidget):
         layout.addStretch()
         title = text('Through The Inferno')
         title.setStyleSheet('color:white;font:600 26px "Segoe UI";')
+        shadow = QGraphicsDropShadowEffect(title)
+        shadow.setOffset(0, 1)
+        shadow.setBlurRadius(5)
+        shadow.setColor(QColor(0, 0, 0, 195))
+        title.setGraphicsEffect(shadow)
         layout.addWidget(title)
         layout.addStretch()
         layout.addWidget(QLabel('F-16C Viper   •   deadlyfishes', objectName='muted'), 0, Qt.AlignRight)

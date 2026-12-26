@@ -24,6 +24,8 @@ COASTS=json.loads((ROOT/'assets/terrain/coasts.json').read_text(encoding='utf8')
 
 class ZoneMap(QWidget):
     picked=Signal(int)
+    navigated=Signal()
+    reset_requested=Signal()
     readout=Signal(str)
 
     def __init__(self):
@@ -50,6 +52,7 @@ class ZoneMap(QWidget):
         self.reset_view()
 
     def reset_view(self):
+        self.hovered=None
         self.view_center=None
         self.zoom_factor=1.0
         self.drag=None
@@ -60,6 +63,7 @@ class ZoneMap(QWidget):
         button=QPushButton('Reset view',objectName='photoControl')
         button.setToolTip('Restore map framing. Drag to pan, scroll to zoom or double-click to reset.')
         button.clicked.connect(self.reset_view)
+        button.clicked.connect(lambda: self.reset_requested.emit())
         return button
 
     def bind(self,model,zones):
@@ -223,7 +227,7 @@ class ZoneMap(QWidget):
             p.drawText(rect,Qt.AlignCenter,text)
             return rect
         labels=[]
-        # Keep the small overview clear. The full chart can compare several boundaries.
+        # Fit zones hides range rings to make individual zone centers easier to pick.
         for name,lo,hi,random in self.bands:
             if self.overview:
                 continue
@@ -309,6 +313,14 @@ class ZoneMap(QWidget):
             p.setPen(QPen(QColor('#0d1723'),1))
             p.drawPolygon(QPolygonF([origin+QPointF(x,y) for x,y in [(0,-8),(8,0),(0,8),(-8,0)]]))
             badge(origin+QPointF(10,-9),self.center_label(),'#ffe08a')
+        if self.hovered in self.hits and self.hovered != self.selected:
+            pt=self.hits[self.hovered]
+            p.setPen(QPen(QColor('#a7edff'),2))
+            for dx in (-8,8):
+                for dy in (-8,8):
+                    corner=pt+QPointF(dx,dy)
+                    p.drawLine(corner,corner-QPointF(dx/2,0))
+                    p.drawLine(corner,corner-QPointF(0,dy/2))
         if self.selected in self.hits:
             pt=self.hits[self.selected]
             p.setBrush(Qt.NoBrush)
@@ -327,6 +339,12 @@ class ZoneMap(QWidget):
             p.setBrush(Qt.NoBrush)
             p.drawRect(QRectF(12,h-11,pixels,5))
             badge(QPointF(6,h-31),f'{step:g} NM','#d5edf5')
+        if self.bands and s > 0:
+            span=w/(NM*s)
+            text=(f'{span:,.1f}' if span<100 else f'{span:,.0f}')+' NM across'
+            left=w-p.fontMetrics().horizontalAdvance(text)-18
+            if left>pixels+20:
+                badge(QPointF(left,h-27),text,'#d5edf5')
         p.end()
 
     def closest(self,pt):
@@ -343,12 +361,15 @@ class ZoneMap(QWidget):
         self.zoom_factor=max(.1,min(100,self.zoom_factor*1.25**max(-5,min(5,delta/120))))
         diff=1/scale-1/self.frame()[1]
         self.view_center=(x-(pos.y()-self.height()/2)*diff,y+(pos.x()-self.width()/2)*diff)
+        self.hovered=None
+        self.navigated.emit()
         self.update()
         event.accept()
 
     def mouseDoubleClickEvent(self,event):
         if event.button()==Qt.LeftButton:
             self.reset_view()
+            self.reset_requested.emit()
 
     def mousePressEvent(self,event):
         if event.button()==Qt.LeftButton:
@@ -360,6 +381,9 @@ class ZoneMap(QWidget):
         start,((x,y),scale)=self.drag
         offset=pos-start
         if self.panning or offset.manhattanLength()>=4:
+            if not self.panning:
+                self.hovered=None
+                self.navigated.emit()
             self.panning=True
             self.view_center=(x+offset.y()/scale,y-offset.x()/scale)
             self.update()
@@ -377,6 +401,11 @@ class ZoneMap(QWidget):
                 self.picked.emit(i)
                 self.update()
 
+    def leaveEvent(self,event):
+        self.hovered=None
+        self.update()
+        super().leaveEvent(event)
+
     def mouseMoveEvent(self,event):
         if self.drag:
             self.pan(event.position())
@@ -384,6 +413,9 @@ class ZoneMap(QWidget):
         if not self.center():
             return
         i=self.closest(event.position())
+        if self.bands and self.hovered!=i:
+            self.hovered=i
+            self.update()
         (x,y),s=self.frame()
         pt=event.position()
         xy=self.points[i] if i is not None else (x-(pt.y()-self.height()/2)/s,y+(pt.x()-self.width()/2)/s)
