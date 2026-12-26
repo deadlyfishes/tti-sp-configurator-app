@@ -89,7 +89,7 @@ def chapters(model):
                ('Patreon', 'https://www.patreon.com/throughtheinferno'), ('Ko-fi', 'https://ko-fi.com/throughtheinferno')))
     yield START, Topic('Updating the Configurator',
         'Select Check for Updates above App Settings at the bottom of the sidebar. The Windows app looks for a newer published GitHub release. It sends no mission data.',
-        (('Choose When to Check', 'Turn startup checks on or off in this window. Remind me later waits until the next launch. Skip Version hides that release during startup. You can still check manually.'),
+        (('Choose When to Check', 'Turn startup checks on or off in this window. Remind Me Later waits until the next launch. Skip Version hides that release during startup. You can still check manually.'),
          ('Download and Restart', 'Read the release notes, close any other copies and select Download & install. Save your edited mission or data pack when prompted. Cancel keeps your session open. The app checks the ZIP and restarts automatically.'),
          ('Keep Your Files', 'To open the Data Pack menu, enable Developer Mode in Documentation. The updater carries over custom photos in your saved data pack and keeps your presets and missions. If the replacement fails to launch, the updater restores the previous version. Updates need write access. For Program Files, close the app and use Reinstall in the launcher to approve the update. If v0.20 reports an is_reserved error, use the launcher or a fresh portable ZIP.')))
 
@@ -138,13 +138,13 @@ def chapters(model):
          ('Manage Early Warning', 'The EWRS system switch controls the service. Its attention warning sound has a separate switch. Turn off the sound alone if you still want reports.'),
          ('Edit Aircraft Spawn Pools', 'Choose an era and pool, then move aircraft between the available and included lists. Check the coalition and keep eligible entries for each enabled role. CAP here refers to combat air patrol.'),
          ('Filter Available Units', 'Choose Filter Units above Available Units. Pick eras, countries or a type, then choose Show Units. DCS country availability can differ from historical service. Add All Shown keeps existing entries.'),
-         ('Edit Red Pools', 'Choose Edit Red Pools. Select eras or countries, then preview the Red pools in this section. Check the rows you want. By default this only narrows existing rosters. Pools with no matches stay unchanged.')), 4, 'air')
+         ('Quick Spawn Pool Filtering Wizard', 'Choose countries manually or select a conflict and the side to face. Pool Era controls which conflicts appear. WWII offers Western Europe, the Eastern Front and the Pacific. Review the checked Red pools. Pools without matches keep their existing units. The suggested aircraft and vehicles are approximate.')), 4, 'air')
     yield FLY, Topic('Air-to-Ground Missions',
         'Set the objectives, timing and ground units you want to encounter. Use the section menu to switch between mission systems.',
         (('Choose Missions', 'Use Automatic Starts to set timing. Mission Sequence mode and its limits are hidden. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Zones workspace to choose how far you want to fly.'),
          ('Set Up Troops in Contact', 'Choose Troops in Contact for the enable switch and automatic start timing. The F10 menu can remain available for manual requests when automatic starts are off. Check whether the reference is the player, a point or a named zone such as TroopsInContactZone-1.'),
          ('Choose Ground Forces', 'Set convoy behavior and rosters separately from reinforcement settings. In Ground Unit Spawn Pools pick an era and role before moving units. Open Home Airfield Defenses to change the anti-air units at your starting base.'),
-         ('Filter Ground Units', 'Choose Filter Units to select eras, countries and a unit type. Add All Shown adds the visible results to one pool. Edit Red Pools previews Red pools for this section and destination era using only the era and country filters. It skips pools with no matches.')), 5, 'ground')
+         ('Filter Ground Units', 'Choose Filter Units to select eras, countries and a unit type. Add All Shown adds the visible results to one pool. Use the Quick Spawn Pool Filtering Wizard to choose opponents manually or by conflict. Review the Red pools in this section before applying. Pools with no matches stay unchanged.')), 5, 'ground')
     yield FLY, Topic('Home Airfield Defenses',
         'Under Air-to-Ground Missions, choose Home Airfield Defenses to edit the friendly anti-air groups at the starting airfield. These controls apply to the base, independently of ground mission distance bands.',
         (('Enable a Position', 'Each switch controls one group across all eras. Turn it on to allow assignments. Both groups can be active at once.'),
@@ -163,7 +163,7 @@ def chapters(model):
     yield FLY, Topic('Check and Manage Zones',
         'Open Ground Mission Zones and select Check and Manage Zones. Use the Distance Bands tab to review how your edits affect each range. Use sidebar Undo or Redo to restore staged changes during this session. Keep the backup and export to a new MIZ.',
         (('Check the Sequence', 'Run Verify Numbering. MissionZone-1 through the last number must be consecutive. For example, MissionZone-64 followed by MissionZone-66 leaves a gap at 65.'),
-         ('Repair or Trim', 'Add Missing Zones places each new zone near a close numbered neighbor. Delete Zones removes the highest numbers first. For a rebuild, keep MissionZone-1 with Delete all except MissionZone-1. Check the backup location before confirming.'),
+         ('Repair or Trim', 'Add Missing Zones places each new zone near a close numbered neighbor. Delete Zones removes the highest numbers first. For a rebuild, keep MissionZone-1 with Delete All Except MissionZone-1. Check the backup location before confirming.'),
          ('Place Numbered Zones in the DCS Mission Editor', 'Open the exported copy and move, resize or reshape zones to suit the terrain. Copy and paste MissionZone-1 to create more. Confirm the new names, avoid unsuitable terrain and verify the saved copy again here.')), 13, 'zones', 'Check and Manage Zones')
     yield FLY, Topic('Random Air Traffic',
         'RAT adds background flights. Use it to make the airspace busier or free up performance for the missions you fly.',
@@ -273,8 +273,8 @@ def chapters(model):
          ('Check the Range and Coordinates', 'The yellow diamond marks the start. Distance in nautical miles and coordinates update as you drag. For precise placement, select the start, an airfield or a mission zone, or enter DCS X (north) and Y (east) in metres. The point stays fixed if a carrier moves.'),
          ('Apply and Verify', 'Choose Apply Position before leaving the section. Review Mission Overview → Changes and the second kneeboard page. Choose Restore Original to cancel. Export New MIZ and check the Blue point in the DCS Mission Editor.'),
          ('Keep Map Edits Local', 'Presets and the external Lua folder omit bullseye edits. If the control is unavailable, check the Blue coalition point in the editor. The configurator only modifies an existing unambiguous position.')),3,'bullseye','Blue Bullseye')
-    yield 'Optional Setup', Topic('Weather & navigation',
-        'Open Kneeboard Workshop and choose 2 Weather & navigation. Select Enlarge for a closer look. This snapshot uses the edited mission weather and starting references.',
+    yield 'Optional Setup', Topic('Weather & Navigation',
+        'Open Kneeboard Workshop and choose 2 Weather & Navigation. Select Enlarge for a closer look. This snapshot uses the edited mission weather and starting references.',
         (('Read the Weather', 'Check the mission clock, temperature, visibility, cloud base and QNH. Winds show where the wind comes from in degrees and speed in knots. The upper layers are at 2,000 and 8,000 metres. These values describe the MIZ at export.'),
          ('Identify the Start', 'The main reference is mainBlueAirbase or the selected carrier at mission start. A single identifiable player airfield can supply an estimate when the zone is missing. A parking spot or separate helicopter reference can be different.'),
          ('Choose the Right Format', 'DDM uses degrees and decimal minutes. DMS uses degrees, minutes and seconds. DD uses signed decimal degrees. MGRS gives the grid square and two five-digit values. UTM lists zone, hemisphere, easting and northing. DCS X / Y uses local metres.'),

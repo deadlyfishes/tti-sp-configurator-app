@@ -130,7 +130,7 @@ class LiveryDialog(QDialog):
         self.choice.editTextChanged.connect(self.show_id)
         help_row = QHBoxLayout()
         help_row.addWidget(note('Search by name or ID, or enter a custom ID. CJTF includes every country.'), 1)
-        self.custom_help = QPushButton('Where to find custom downloaded livery names')
+        self.custom_help = QPushButton('Find Custom Livery Names…')
         self.custom_help.setAutoDefault(False)
         self.custom_help.clicked.connect(self.show_custom_help)
         help_row.addWidget(self.custom_help)

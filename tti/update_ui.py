@@ -79,7 +79,7 @@ def startup(window, args):
             (work / ('ready' if ok else 'restored')).write_text(VERSION)
             QTimer.singleShot(15000, lambda: shutil.rmtree(work, ignore_errors=True))
             if ok:
-                window.statusBar().showMessage(f'Updated to v{VERSION}', 12000)
+                window.notice.showMessage(f'Updated to v{VERSION}', 12000)
             else:
                 QMessageBox.warning(window, 'Update rolled back',
                     'The new version could not start. Your previous installation has been restored.')
@@ -229,7 +229,7 @@ class UpdateDialog(QDialog):
             self.reject()
             return
         self.installing = False
-        self.title.setText('Update unavailable')
+        self.title.setText('Update Unavailable')
         self.status.setText('Your installation is unchanged. Close this window and try again later.\n' + reason[:280])
         self.bar.hide()
         self.action.hide()
@@ -252,7 +252,7 @@ class UpdateDialog(QDialog):
             self.title.setText('No newer release available')
             return
         self.release = release
-        self.title.setText('Update available')
+        self.title.setText('Update Available')
         version = f"v{VERSION}   →   v{release.tag.lstrip('vV')}"
         self.notes.setPlainText(release.notes)
         self.notes.show()
@@ -265,7 +265,7 @@ class UpdateDialog(QDialog):
             return
         self.action.show()
         self.skip.show()
-        self.later.setText('Remind me later')
+        self.later.setText('Remind Me Later')
         for button in (self.skip, self.action, self.link, self.later):
             button.ensurePolished()
             button.setMinimumWidth(button.sizeHint().width() + 6)

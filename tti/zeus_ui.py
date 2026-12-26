@@ -32,12 +32,12 @@ class ZeusPanel(QWidget):
         self.search.setClearButtonEnabled(True)
         filters.addWidget(self.search,1)
         self.side = MenuCombo()
-        self.side.addItems(['Both sides','Blue','Red'])
+        self.side.addItems(['Both Sides','Blue','Red'])
         filters.addWidget(self.side)
         self.pool = QCheckBox('Era Pool Only')
         filters.addWidget(self.pool)
         self.kind = MenuCombo()
-        self.kind.addItems(['All commands','Missions','Support','Signals','JTAC','Airbases','Area effects','Help'])
+        self.kind.addItems(['All Commands','Missions','Support','Signals','JTAC','Airbases','Area Effects','Help'])
         filters.addWidget(self.kind)
         self.code_label = QLabel('JTAC code')
         filters.addWidget(self.code_label)
@@ -166,7 +166,7 @@ class ZeusPanel(QWidget):
                     cell.setIcon(QIcon(unit_pixmap(artwork_class(cls,e.keywords),26)))
                 if e.blocked:
                     cell.setForeground(QColor('#95a4b8'))
-                elif e.category=='Area effects':
+                elif e.category=='Area Effects':
                     cell.setForeground(QColor('#ffb375'))
                 elif c==1 and e.side:
                     cell.setForeground(QColor('#6cc8ff' if e.side=='Blue' else '#ff9494'))

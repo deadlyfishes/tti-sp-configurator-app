@@ -360,7 +360,7 @@ class Gallery(QDialog):
         options = QHBoxLayout()
         layout.addLayout(options)
         self.sections = Choice()
-        self.sections.addItem('All themes')
+        self.sections.addItem('All Themes')
         self.sections.setAccessibleName('Theme category')
         options.addWidget(self.sections,1)
         self.photo_button = QPushButton('Choose Screenshot…')
@@ -545,7 +545,7 @@ class Gallery(QDialog):
     def art_credits(self):
         from PySide6.QtWidgets import QPlainTextEdit
         dialog = QDialog(self)
-        dialog.setWindowTitle('Theme artwork and licenses')
+        dialog.setWindowTitle('Theme Artwork and Licenses')
         layout = QVBoxLayout(dialog)
         text = QPlainTextEdit()
         text.setReadOnly(True)

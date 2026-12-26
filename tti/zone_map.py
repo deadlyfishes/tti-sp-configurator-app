@@ -456,8 +456,8 @@ class BandDialog(QDialog):
         side.addWidget(QLabel('MAP RADIUS',objectName='muted'))
         self.zoom=Choice()
         full=max([hi for _,lo,hi,skip in bands if not skip and 0<=lo<=hi]+[1])
-        self.zoom.addItem('Fit selected ranges',None)
-        self.zoom.addItem('Fit mission zones',0)
+        self.zoom.addItem('Fit Selected Ranges',None)
+        self.zoom.addItem('Fit Mission Zones',0)
         for n in (15,30,60,100,200,350):
             self.zoom.addItem(f'{n} NM',n)
         self.zoom.currentIndexChanged.connect(self.zoom_changed)

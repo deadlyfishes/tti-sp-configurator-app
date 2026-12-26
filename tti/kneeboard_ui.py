@@ -178,7 +178,7 @@ class Workshop(QWidget):
         caption('Preview page').setObjectName('metricLabel')
         self.pages = Choice()
         self.pages.setAccessibleName('Preview kneeboard page')
-        self.pages.addItems(['1   Radio & TACAN', '2   Weather & navigation'])
+        self.pages.addItems(['1   Radio & TACAN', '2   Weather & Navigation'])
         self.pages.currentIndexChanged.connect(lambda _: self.bind(self.model))
         panel.addWidget(self.pages)
         panel.addSpacing(10)

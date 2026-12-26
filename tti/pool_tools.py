@@ -44,7 +44,7 @@ def matches(info, eras, nations, mode, kind=''):
     return bool(nations & choices)
 
 
-def opposition(owner, source, tables, eras, nations, mode, expand=False):
+def opposition(owner, source, tables, eras, nations, mode, expand=False, force=None):
     """One entry per Red pool. No matches means keep the entire pool."""
     model = owner.model
     originals = list(fields(model.scripts[source]))
@@ -62,7 +62,10 @@ def opposition(owner, source, tables, eras, nations, mode, expand=False):
         for key in eligible if expand else eligible & before:
             if key not in cache:
                 cache[key] = metadata(owner,key)
-            if matches(cache[key],eras,nations,mode):
+            if force is not None:
+                if cache[key][0] in force.types:
+                    selected.add(key)
+            elif matches(cache[key],eras,nations,mode):
                 selected.add(key)
         yield table,before,selected
 

@@ -35,8 +35,8 @@ class PoolFilters:
         self.clear = QPushButton('Clear')
         self.clear.setToolTip('Clear the era, country and unit type filters.')
         self.clear.clicked.connect(lambda: self.reset())
-        self.preview = QPushButton('Edit Red Pools…')
-        self.preview.clicked.connect(lambda: owner.run(lambda: self.choose(True)))
+        self.preview = QPushButton('Quick Spawn Pool Filtering Wizard…')
+        self.preview.clicked.connect(lambda: owner.run(self.wizard))
         self.preview.setToolTip('Review changes to several enemy pools in this section.')
         pool_bar.addWidget(self.preview)
         self.add = QPushButton('Add All Shown')
@@ -65,6 +65,86 @@ class PoolFilters:
         self.filter_button.setText('Edit Filters…' if active else 'Filter Units…')
         self.filter_button.setToolTip(' / '.join(active) or 'Filter available units by era, country or type.')
         self.owner.available.setToolTip(self.filter_button.toolTip())
+
+    def wizard(self):
+        from tti.conflicts import MATCHUPS
+        w = self.owner
+        era = w.era.currentText()
+        choices = MATCHUPS.get(era, ())
+        dialog = QDialog(w)
+        dialog.setWindowTitle('Quick Spawn Pool Filtering Wizard')
+        layout = QVBoxLayout(dialog)
+        layout.setSpacing(12)
+        layout.addWidget(QLabel('Quick Spawn Pool Filtering Wizard',objectName='missionHeading'))
+        era_label = 'WWII' if era == 'WW2' else era
+        layout.addWidget(hint(f'{w.section.currentText()}  •  {era_label}  •  Red pools only'))
+        layout.addWidget(QLabel('Choose a Conflict or Select Countries Manually'))
+        conflict = MenuCombo()
+        conflict.setAccessibleName('Historical matchup or manual country selection')
+        conflict.addItem('Choose Countries and Eras Manually')
+        for title,_,_ in choices:
+            conflict.addItem(title)
+        layout.addWidget(conflict)
+        side = MenuCombo()
+        side.setAccessibleName('Opposing countries')
+        side_label = QLabel('Opposing Countries')
+        layout.addWidget(side_label)
+        layout.addWidget(side)
+        status = hint('')
+        layout.addWidget(status)
+        help_text = hint('')
+        layout.addWidget(help_text)
+        ok = buttons(dialog,layout,'Choose Countries…')
+        tables = [w.pool.itemData(i) for i in range(w.pool.count())]
+
+        def selected():
+            return choices[conflict.currentIndex()-1][side.currentIndex()+1]
+
+        def counts():
+            if not conflict.currentIndex():
+                return
+            force = selected()
+            pools = list(opposition(w,w.roster_source,tables,set(),set(),'',True,force))
+            hits = sum(bool(after) for _,_,after in pools)
+            existing = sum(bool(before & after) for _,before,after in pools)
+            if hits:
+                status.setText(f'{existing} of {len(pools)} active Red pools already contain matching units. '
+                               f'{hits} can match if you include additional eligible units.')
+            else:
+                status.setText('No eligible matches in these Red pools. Try the other side, another conflict or manual selection.')
+            ok.setEnabled(bool(hits))
+
+        def change():
+            index = conflict.currentIndex()
+            side.setVisible(bool(index))
+            side_label.setVisible(bool(index))
+            ok.setEnabled(True)
+            if not index:
+                ok.setText('Choose Countries…')
+                status.setText('Pick one or more countries, eras or both. You can review each pool before applying changes.')
+                help_text.setText('For a suggested matchup, open the list above. Suggestions follow Pool Era.')
+            else:
+                ok.setText('Review Red Pools…')
+                with QSignalBlocker(side):
+                    side.clear()
+                    for force in choices[index-1][1:]:
+                        side.addItem(force.countries)
+                help_text.setText('These suggestions use representative DCS units. Variants and dates may differ. '
+                                  'Pools without matches keep their original units. Blue units, liveries and the mission era stay unchanged.')
+                counts()
+            dialog.adjustSize()
+
+        conflict.currentIndexChanged.connect(change)
+        side.currentIndexChanged.connect(counts)
+        dialog.setFixedWidth(570)
+        change()
+        while dialog.exec():
+            if not conflict.currentIndex():
+                if self.choose(True):
+                    break
+            elif self.review(set(),set(),'',selected(),conflict.currentText()):
+                break
+        dialog.deleteLater()
 
     def choose(self, red):
         w = self.owner
@@ -166,16 +246,18 @@ class PoolFilters:
         clear.clicked.connect(reset)
         update()
         dialog.resize(535,min(565,w.height()-55))
+        accepted = False
         if dialog.exec():
             eras,nations = choices()
             if red:
-                self.review(eras,nations,mode.currentData())
+                accepted = self.review(eras,nations,mode.currentData())
             else:
                 self.eras,self.nations,self.mode = eras,nations,mode.currentData()
                 with QSignalBlocker(w.class_filter):
                     w.class_filter.setCurrentIndex(kind.currentIndex())
                 w.refresh_roster()
         dialog.deleteLater()
+        return accepted
 
     def accepts(self,info):
         kind = self.owner.class_filter
@@ -195,15 +277,17 @@ class PoolFilters:
         w.capture_edits()
         w.refresh_roster()
 
-    def review(self, eras, nations, mode):
+    def review(self, eras, nations, mode, force=None, title=None):
         w = self.owner
-        if not (eras or nations):
+        if not (eras or nations or force):
             return
         dialog = QDialog(w)
         dialog.setWindowTitle('Review Red Pools • '+w.section.currentText())
         layout = QVBoxLayout(dialog)
         summary = '  •  '.join([w.era.currentText()+' pools', 'Recommended eras: '+(', '.join(sorted(eras)) or 'All'),
                                mode+': '+(', '.join(sorted(nations)) or 'All countries')])
+        if force:
+            summary = f'{title}  •  Red forces from {force.countries}'
         layout.addWidget(hint(summary))
         layout.addWidget(hint('Only checked Red pools change. Empty pools and pools without matches stay unchanged. Search, type and Modified Only do not apply. DCS availability does not verify historical service.'))
         expand = QCheckBox('Include eligible units outside each current roster')
@@ -214,6 +298,7 @@ class PoolFilters:
         detail = hint('')
         layout.addWidget(detail)
         ok = buttons(dialog,layout,'Apply to Checked Pools')
+        ok.parentWidget().button(QDialogButtonBox.Cancel).setText('Back')
         changes = {}
         def update():
             ok.setEnabled(any(view.item(i).checkState()==Qt.Checked for i in changes))
@@ -221,7 +306,7 @@ class PoolFilters:
             changes.clear()
             view.clear()
             tables = [w.pool.itemData(i) for i in range(w.pool.count())]
-            for table,before,after in opposition(w,w.roster_source,tables,eras,nations,mode,expand.isChecked()):
+            for table,before,after in opposition(w,w.roster_source,tables,eras,nations,mode,expand.isChecked(),force):
                 status = 'No matches • kept' if not after else 'Unchanged' if after==before else f'{len(before)} → {len(after)}    +{len(after-before)} / −{len(before-after)}'
                 item = QListWidgetItem(pool_name(table)+'    '+status,view)
                 if after and before!=after:
@@ -235,9 +320,11 @@ class PoolFilters:
         expand.toggled.connect(refresh)
         dialog.resize(650,550)
         refresh()
-        if dialog.exec():
+        accepted = dialog.exec()
+        if accepted:
             self.commit([edit for i,edit in changes.items() if view.item(i).checkState()==Qt.Checked])
         dialog.deleteLater()
+        return accepted
 
 
 def review_skins(panel):

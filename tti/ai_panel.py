@@ -14,9 +14,9 @@ class AIPanel(QWidget):
         l=QVBoxLayout(self)
         top=QHBoxLayout();l.addLayout(top)
         self.side=MenuCombo();self.side.addItems(['Blue','Red']);top.addWidget(self.side)
-        self.search=QLineEdit();self.search.setPlaceholderText('Search aircraft or template');top.addWidget(self.search)
+        self.search=QLineEdit();self.search.setPlaceholderText('Search aircraft or template…');top.addWidget(self.search)
         self.order = MenuCombo()
-        self.order.addItems(['Default order', 'Aircraft A–Z', 'Aircraft Z–A'])
+        self.order.addItems(['Default Order', 'Aircraft A–Z', 'Aircraft Z–A'])
         self.order.setAccessibleName('Sort AI aircraft')
         self.order.currentIndexChanged.connect(self.refresh)
         self.order.currentIndexChanged.connect(lambda _: self.list.scrollToTop())
@@ -34,8 +34,8 @@ class AIPanel(QWidget):
         self.list=QListWidget();self.list.setMinimumWidth(180);split.addWidget(self.list)
         right=QWidget();r=QVBoxLayout(right);r.setContentsMargins(0,0,0,0);split.addWidget(right)
         split.setStretchFactor(0,1);split.setStretchFactor(1,3);split.setSizes([240,720])
-        self.title=QLabel('Select template');self.title.setWordWrap(True);r.addWidget(self.title)
-        self.table=QTableWidget();self.table.setColumnCount(2);self.table.setHorizontalHeaderLabels(['Station','Compatible simulator store'])
+        self.title=QLabel('Select a template');self.title.setWordWrap(True);r.addWidget(self.title)
+        self.table=QTableWidget();self.table.setColumnCount(2);self.table.setHorizontalHeaderLabels(['Station','Compatible Simulator Store'])
         self.table.verticalHeader().hide();self.table.verticalHeader().setDefaultSectionSize(32)
         self.table.horizontalHeader().setSectionResizeMode(0,QHeaderView.Fixed);self.table.setColumnWidth(0,76)
         self.table.horizontalHeader().setStretchLastSection(True);self.table.setMinimumHeight(100)
@@ -82,7 +82,7 @@ class AIPanel(QWidget):
             w=self.form.takeAt(0).widget()
             if w:w.deleteLater()
         if not self.key:
-            self.title.setText('Select template');return
+            self.title.setText('Select a template');return
         k=self.key;t=self.model.templates[k];p=self.model.current(k);self.title.setText(self.aircraft_name(t.aircraft)+' • '+t.name)
         station_ids = self.model.station_ids(k)
         if not station_ids:

@@ -26,7 +26,7 @@ class ReviewProfile(QDialog):
             note.setToolTip('\n'.join(skipped))
             layout.addWidget(note)
         t=self.table=QTableWidget(len(changes),4)
-        t.setHorizontalHeaderLabels(['Copy section / field','Property','Current','Profile'])
+        t.setHorizontalHeaderLabels(['Copy Section / Field','Property','Current','Profile'])
         t.verticalHeader().hide()
         t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -42,7 +42,7 @@ class ReviewProfile(QDialog):
                 t.setItem(row,col,item)
         layout.addWidget(t)
         buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText('Copy selected values')
+        buttons.button(QDialogButtonBox.Ok).setText('Copy Selected Values')
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         for title,state in [('Select all',Qt.Checked),('Clear selection',Qt.Unchecked)]:
@@ -89,7 +89,7 @@ class PlayerOptions(QDialog):
         bar.addWidget(self.section)
         bar.addWidget(self.search,1)
         self.table=t=QTableWidget(0,4)
-        t.setHorizontalHeaderLabels(['Section','Property','Original','New value'])
+        t.setHorizontalHeaderLabels(['Section','Property','Original','New Value'])
         t.verticalHeader().hide()
         t.verticalHeader().setDefaultSectionSize(39)
         t.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -103,7 +103,7 @@ class PlayerOptions(QDialog):
         self.widgets=[]
         previous={(o.start,o.end,o.station):v for o,v in model.player_options.get(slot.group_id,[])}
         t.setRowCount(len(self.options))
-        self.section.addItem('All options')
+        self.section.addItem('All Options')
         self.section.addItems(sorted({o.section for o in self.options}))
         for i,o in enumerate(self.options):
             old=o.value()
@@ -130,7 +130,7 @@ class PlayerOptions(QDialog):
         self.search.textChanged.connect(self.filter)
         self.section.currentIndexChanged.connect(self.filter)
         buttons=QDialogButtonBox(QDialogButtonBox.Save|QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Save).setText('Apply to aircraft')
+        buttons.button(QDialogButtonBox.Save).setText('Apply to Aircraft')
         buttons.accepted.connect(self.apply)
         buttons.rejected.connect(self.reject)
         restore=buttons.addButton('Restore All Values',QDialogButtonBox.ResetRole)

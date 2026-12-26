@@ -449,7 +449,7 @@ class MapEditor(QScrollArea):
             self.hint.setText('The first point moves the ship, escorts and linked deck starts. Other waypoints stay fixed. Check water depth, land and wind-over-deck routing in DCS.')
         elif name==TYPES:
             self.status.setText('The track is shown for reference. Use the Tankers layer to move the route.')
-            self.apply.setText('Apply tanker type')
+            self.apply.setText('Apply Tanker Type')
             options=['KC130','KC135MPRS','S-3B Tanker','IL-78M'] if 'mprs' in key else ['KC-135']
             fill(self.plane,[(s,s) for s in options])
             self.plane.setEditText(p.tankers.get(key,p.types[key]))

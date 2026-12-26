@@ -167,5 +167,5 @@ def actions(model,script,code):
     for suffix,label in [('', 'Fixed-wing'),('_helo','Helicopter')]:
         for prefix in ('-set_main_airbase','-set_main_blue_airbase'):
             yield from add('Airbases',label+' reference point',prefix+suffix,'Moves the Blue reference point for this session.')
-    yield from add('Area effects','Destroy nearby objects','-destroy','250 m radius • includes both sides and static objects.')
-    yield from add('Area effects','Clear a large area','-nuke','8,050 m radius • both sides and statics. RQ-1A Predator units are exempt.')
+    yield from add('Area Effects','Destroy nearby objects','-destroy','250 m radius • includes both sides and static objects.')
+    yield from add('Area Effects','Clear a large area','-nuke','8,050 m radius • both sides and statics. RQ-1A Predator units are exempt.')

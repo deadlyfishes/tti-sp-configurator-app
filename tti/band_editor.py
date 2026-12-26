@@ -556,7 +556,7 @@ class BandEditor(QWidget):
             for key in keys(row.prefix):
                 reset_field(self.model, SOURCE, self.fields[key])
             self.owner.refresh_page()
-            self.owner.statusBar().showMessage(row.name + ' restored to imported settings')
+            self.owner.notice.showMessage(row.name + ' restored to imported settings')
 
     def preview(self, *, refit=False):
         solo = self.view.currentData()

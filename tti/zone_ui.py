@@ -62,7 +62,7 @@ class ZonePanel(QWidget):
         left.addWidget(self.table)
         right=QVBoxLayout()
         content.addLayout(right,2)
-        self.map_title=QLabel('Zone centers',objectName='muted')
+        self.map_title=QLabel('Zone Centers',objectName='muted')
         self.preview=ZoneMap()
         map_controls=QHBoxLayout()
         map_controls.addWidget(self.map_title,1)
@@ -90,7 +90,7 @@ class ZonePanel(QWidget):
         self.delete=QPushButton('Delete Zones…')
         self.delete.clicked.connect(lambda:self.confirm(self.count.value()))
         tools.addWidget(self.delete)
-        self.keep=QPushButton('Delete all except MissionZone-1…')
+        self.keep=QPushButton('Delete All Except MissionZone-1…')
         self.keep.clicked.connect(lambda:self.confirm(len(self.zones.by_number)-1))
         tools.addWidget(self.keep)
         self.deletion=QLabel()
@@ -140,7 +140,7 @@ class ZonePanel(QWidget):
         self.preview.origin=None
         self.preview.fields=[]
         self.preview.terrain=''
-        self.map_title.setText('Zone centers')
+        self.map_title.setText('Zone Centers')
         self.preview.update()
         self.detail.clear()
         self.deletion.clear()

@@ -84,15 +84,27 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
 | Kneeboard Workshop | Preview both pages, choose a fixed radio reference or preserve existing pages. |
 
-### Filter Units and Edit Red Pools
+### Filter Units and Choose Opponents
 
 **Pool Era** and **Spawn Pool** choose the roster you are editing. Choose **Filter Units** above Available Units to narrow the list by TTI recommendations. Neither changes the mission era. Choose one or more eras and countries, then narrow by aircraft or ground unit type. Choose **Show Units** to see the results. **Country of Origin** uses the unit catalogue. **DCS Country Availability** checks [pydcs country lists](https://github.com/pydcs/dcs/blob/master/dcs/countries.py). Those lists can be incomplete and include ahistorical combinations. **Origin or DCS Availability** accepts either match.
 
 - **Add All Shown** adds the visible eligible units to the current pool and keeps existing entries. Search and Modified Only affect this count.
-- **Edit Red Pools** lets you choose eras and countries, then previews Red pools for the current air, ground or convoy section and destination era. Only the selected eras and countries apply. By default, each pool keeps its existing matches. Including outside units can make Easy and Hard identical. Uncheck any pool you want to keep. Empty pools and pools without matches stay unchanged.
+- **Quick Spawn Pool Filtering Wizard** edits Red pools in the current air, ground or convoy section. Pick countries and eras manually, or choose a suggested conflict and the side you want to face. **Pool Era** controls which suggestions appear. Blue forces, liveries and the mission era stay unchanged.
+- **Review Red Pools** shows which rosters would change. Hover over a row for unit names. By default, each pool keeps its existing matches. Including additional eligible units can make Easy and Hard identical. Uncheck any pool you want to keep. Empty pools and pools without matches stay unchanged.
 - **Aircraft Liveries → Match Country** suggests a skin for each visible AI entry on the selected side using catalogue names. Check the proposed IDs before applying. Existing edits start unchecked. Locked and unmatched entries stay unchanged. Pool edits never repaint aircraft automatically.
 
 Use Undo to reverse a batch. Export a new MIZ when ready.
+
+#### Suggested Matchups
+
+| Pool Era | Conflicts |
+|---|---|
+| WWII (WW2) | Western Europe, Eastern Front, Pacific |
+| Korean War | Korea |
+| Cold War | 1973 Arab–Israeli War, Iran–Iraq War |
+| Modern | 1991 Gulf War, Russia–Ukraine in 2022 |
+
+Suggestions use small lists of representative DCS types. Exact dates, variants and participating forces can differ. Check the preview for gaps. For example, a Pacific mission may have Japanese ground units but no matching Japanese aircraft. The wizard leaves those air pools untouched. Use manual selection to build your own matchup.
 
 ### Saved Games and Persistence
 
@@ -135,7 +147,7 @@ In **Player Aircraft**, choose an eligible single-aircraft land slot and select 
 
 1. Choose **Player Aircraft → Aircraft Options**. Edit the available module settings, stores, radios, fuel, countermeasures or livery. **Save Aircraft Profile** writes a JSON file with all editable values or only your edits.
 2. Open another MIZ and select the same aircraft type. Use **Load Aircraft Profile**. Review the differences and any skipped fields. Check callsigns, tail numbers and datalink IDs before copying them.
-3. Choose **Copy selected values → Apply to aircraft**, then **Export New MIZ**. Ordinary mission presets omit these aircraft options. Select **Export number** and enter a label such as Viper for a name like `Mission_[Viper-001].miz`. Date and time, random ID and label only are also available.
+3. Choose **Copy Selected Values → Apply to Aircraft**, then **Export New MIZ**. Ordinary mission presets omit these aircraft options. Select **Export number** and enter a label such as Viper for a name like `Mission_[Viper-001].miz`. Date and time, random ID and label only are also available.
 
 **My Modules** reads a local DCS installation or `autoupdate.cfg` with your permission. Check the results manually. Installed files can include trials and disabled modules and cannot verify purchases. Filtering the view leaves the roster unchanged. **Enable only checked aircraft** changes it after confirmation.
 
@@ -163,7 +175,7 @@ Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limit
 
 ## Kneeboard Workshop & Mission Guide
 
-**Refresh your two kneeboard pages without changing the mission.** Load a MIZ and select **Export New MIZ**. Give the copy a new name. In the default **Mission Settings** mode, even a zero-edit export updates Radio & TACAN and Weather & navigation. Open **Kneeboard Workshop** to preview either page or save the selected JPG.
+**Refresh your two kneeboard pages without changing the mission.** Load a MIZ and select **Export New MIZ**. Give the copy a new name. In the default **Mission Settings** mode, even a zero-edit export updates Radio & TACAN and Weather & Navigation. Open **Kneeboard Workshop** to preview either page or save the selected JPG.
 
 Page two shows start time, clouds, temperature, visibility, QNH and three wind layers, plus the home reference and Blue Bullseye in DDM, DMS, decimal degrees, MGRS, UTM and DCS X/Y. The start uses the main Blue reference or the selected carrier at mission start. Unsupported projections retain DCS X/Y.
 
@@ -224,7 +236,7 @@ Click **Focus** on a range to see green squares for matching zone centers and gr
 Open a TTI MIZ and select **Ground Mission Zones → Check and Manage Zones**. Verify Numbering checks for a continuous sequence starting at MissionZone-1, regardless of the order of trigger entries. Search the list or select a row to locate its center in the north-up preview. See **How to Edit Ground Mission Zones** for DCS editing instructions.
 
 - **Add Missing Zones** fills gaps up to the highest existing number. Each new zone gets a unique ID and copies the nearest numbered original, preferring the lower number on ties. Review each new position in DCS for terrain, roads, other triggers and mission logic. The map shows zone centers. Click a point to select its numbered zone.
-- **Delete Zones** removes the requested count from the highest numbers down. **Delete all except MissionZone-1** keeps one template for a rebuild. Filters never change which numbers are removed. Check the confirmation list before proceeding.
+- **Delete Zones** removes the requested count from the highest numbers down. **Delete All Except MissionZone-1** keeps one template for a rebuild. Filters never change which numbers are removed. Check the confirmation list before proceeding.
 - **Use sidebar Undo and Redo to restore staged zone edits in this session.** Each confirmed operation first exports a timestamped backup MIZ of the current state, including pending edits, to TTI Zone Backups beside the source or a folder you choose. If backup fails, nothing changes. Open that file to recover. Use Export New MIZ to save the edited layout to a new file. Presets and Saved Games Lua exports exclude zone changes.
 - Keep your persistence files separate. Check old saved progress and any custom trigger references before using a different layout. No scripts or persistence files are automatically rewritten to match zone changes.
 
@@ -287,7 +299,7 @@ To use your own screenshot, select a tile, click **Choose Screenshot…** and ch
 
 ## Updating and Recovery
 
-The Windows app checks for published releases in the background at startup. Use **Check for Updates** above **App Settings** at the bottom of the sidebar to check manually or switch off startup checks. **Skip Version** hides automatic prompts for that release. **Remind me later** checks again on the next launch. An offline check never interrupts startup.
+The Windows app checks for published releases in the background at startup. Use **Check for Updates** above **App Settings** at the bottom of the sidebar to check manually or switch off startup checks. **Skip Version** hides automatic prompts for that release. **Remind Me Later** checks again on the next launch. An offline check never interrupts startup.
 
 Read the release notes before choosing **Download & install**. Save any mission and photo changes when prompted. A cancelled or failed save stops the update. Leave the app in a writable folder and close other copies before installing. For protected installations, use the launcher as described above.
 

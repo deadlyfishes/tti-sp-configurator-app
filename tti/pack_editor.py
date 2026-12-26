@@ -13,7 +13,7 @@ class PackEditor(QDialog):
         self.pack=merge(defaults(model,index),copy.deepcopy(pack)); layout=QVBoxLayout(self)
         layout.addWidget(QLabel('Edit presentation fields only. Blank era = use TTI defaults. Photo = catalogue image or imported local photo.'))
         self.tabs=QTabWidget();layout.addWidget(self.tabs);self.tables={}
-        self.search=QLineEdit();self.search.setPlaceholderText('Search all data pack fields');layout.insertWidget(1,self.search);self.search.textChanged.connect(self.filter)
+        self.search=QLineEdit();self.search.setPlaceholderText('Search all data pack fields…');layout.insertWidget(1,self.search);self.search.textChanged.connect(self.filter)
         for section,cols in COLS.items():
             t=QTableWidget();t.setColumnCount(len(cols)+1);t.setHorizontalHeaderLabels(['Stable ID',*cols]);self.tables[section]=t;self.tabs.addTab(t,section.title())
             t.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive);t.horizontalHeader().setStretchLastSection(True);t.setColumnWidth(0,280)
@@ -31,11 +31,11 @@ class PackEditor(QDialog):
                 item=QTableWidgetItem(key);item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable);t.setItem(i,0,item)
                 for j,c in enumerate(cols,1):
                     if c=='classification':
-                        combo=MenuCombo(); combo.addItem('Automatic / inferred',''); [combo.addItem(x,x) for x in CLASSES]; combo.setCurrentIndex(max(0,combo.findData(r.get(c,'')))); t.setCellWidget(i,j,combo)
+                        combo=MenuCombo(); combo.addItem('Automatic / Inferred',''); [combo.addItem(x,x) for x in CLASSES]; combo.setCurrentIndex(max(0,combo.findData(r.get(c,'')))); t.setCellWidget(i,j,combo)
                     elif c=='photo':
-                        combo=MenuCombo();combo.addItem('Automatic / default','');v=r.get(c,'')
+                        combo=MenuCombo();combo.addItem('Automatic / Default','');v=r.get(c,'')
                         for name in sorted(MANIFEST):combo.addItem(name,name)
-                        if v and combo.findData(v)<0:combo.addItem('Custom uploaded photo' if v.startswith(PREFIX) else v,v)
+                        if v and combo.findData(v)<0:combo.addItem('Custom Uploaded Photo' if v.startswith(PREFIX) else v,v)
                         combo.setCurrentIndex(max(0,combo.findData(v)));t.setCellWidget(i,j,combo)
                     else:t.setItem(i,j,QTableWidgetItem(r.get(c,'')))
         self.filter(self.search.text())
@@ -58,7 +58,7 @@ class PackEditor(QDialog):
             value=choose_photo(self)
             if value is not None:
                 combo=t.cellWidget(i,len(COLS['units']))
-                combo.addItem('Custom uploaded photo',value);combo.setCurrentIndex(combo.count()-1)
+                combo.addItem('Custom Uploaded Photo',value);combo.setCurrentIndex(combo.count()-1)
         except Exception as e:QMessageBox.critical(self,'Photo import',str(e))
     def import_pack(self):
         p,_=QFileDialog.getOpenFileName(self,'Import data pack','','JSON (*.json)')

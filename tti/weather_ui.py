@@ -144,7 +144,7 @@ class WeatherPanel(QWidget):
         self.percent.setValue(self.settings.value('wind/percent',50,type=int))
         form.addRow('Surface wind multiplier',self.percent)
         form.addRow(message('50% turns 18 kt into 9 kt before limits. Use 100% for full speed.'))
-        box = QGroupBox('Maximum speeds')
+        box = QGroupBox('Maximum Speeds')
         layout.addWidget(box)
         grid = QGridLayout(box)
         for i,title in enumerate(('Limit layer','Maximum','Current → limited')):

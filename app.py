@@ -191,17 +191,38 @@ class Window(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
-        screen = self.screen().availableGeometry()
-        self.resize(min(1350, screen.width()-24), min(990, screen.height()-48))
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
+        self.notice = QStatusBar()
+        self.notice.setSizeGripEnabled(False)
+        self.notice.hide()
+        self.notice.messageChanged.connect(lambda text: self.notice.setVisible(bool(text)))
         self.pack = empty()
         # A sidecar data pack works with both source and PyInstaller builds.
         sidecar=data_pack_path()
         if sidecar.is_file():
             try:self.pack=load(sidecar)
-            except Exception as e:self.statusBar().showMessage("Data Pack ignored: "+str(e))
+            except Exception as e:self.notice.showMessage("Data Pack ignored: "+str(e))
         self.saved_pack = copy.deepcopy(self.pack)
         self.build_workspace()
+        self.fit_opening_window()
+
+    def fit_opening_window(self):
+        # Measure once with the post-import controls present, before the first paint.
+        screen = self.screen().availableGeometry()
+        nav = self.nav.view
+        self.edit_tools.show()
+        self.reset_all.show()
+        self.ensurePolished()
+        for widget in self.rail.findChildren(QWidget):
+            widget.ensurePolished()
+        layout = self.rail.layout()
+        layout.invalidate()
+        fixed = layout.sizeHint().height() - nav.sizeHint().height()
+        rows = sum(nav.sizeHintForRow(i) for i in range(nav.count()))
+        self.edit_tools.hide()
+        self.reset_all.hide()
+        height = fixed + rows + 2*nav.frameWidth()
+        self.resize(min(1350,screen.width()-24), min(height,screen.height()-48))
 
     def build_workspace(self):
         self.model = None
@@ -287,8 +308,8 @@ class Window(QMainWindow):
         for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load Data Pack',self.load_pack)]:
             menu.addAction(title,fn)
         menu.addSeparator()
-        menu.addAction('Edit supplied AI Liveries…',lambda: self.standalone_liveries(False))
-        menu.addAction('Open AI livery Lua…',lambda: self.standalone_liveries(True))
+        menu.addAction('Edit Supplied AI Liveries…',lambda: self.standalone_liveries(False))
+        menu.addAction('Open AI Livery Lua…',lambda: self.standalone_liveries(True))
         data.setMenu(menu)
         side.addWidget(data)
 
@@ -314,7 +335,11 @@ class Window(QMainWindow):
         self.screens = WorkspaceStack()
         self.screens.addWidget(self.welcome)
         self.screens.addWidget(self.deck)
-        layout.addWidget(self.screens, 1)
+        right = QVBoxLayout()
+        right.setSpacing(0)
+        right.addWidget(self.screens,1)
+        right.addWidget(self.notice)
+        layout.addLayout(right,1)
         main=QVBoxLayout(self.deck)
         main.setContentsMargins(24,18,24,14)
         main.setSpacing(10)
@@ -516,7 +541,7 @@ class Window(QMainWindow):
             panel=QWidget(); lay=QVBoxLayout(panel); tools=QHBoxLayout(); lay.addLayout(tools)
             for text,fn in [('Expand all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].expandAll()),('Collapse all',lambda checked=False:self.recap_trees[self.overview_tabs.currentIndex()-1].collapseAll()),('Copy summary',self.copy_recap),('Export text report…',self.export_recap)]:
                 b=QPushButton(text);b.clicked.connect(fn);tools.addWidget(b)
-            tree=QTreeWidget(); tree.setHeaderLabels(['Setting / mission type','Configured value','Details']); tree.setAlternatingRowColors(True); tree.setWordWrap(True);tree.itemActivated.connect(self.recap_jump);lay.addWidget(tree,1);self.recap_trees.append(tree)
+            tree=QTreeWidget(); tree.setHeaderLabels(['Setting / Mission Type','Configured Value','Details']); tree.setAlternatingRowColors(True); tree.setWordWrap(True);tree.itemActivated.connect(self.recap_jump);lay.addWidget(tree,1);self.recap_trees.append(tree)
             detail=QPlainTextEdit();detail.setReadOnly(True);detail.setMaximumHeight(110);detail.setPlaceholderText('Select a row for details. Press Enter or double-click a linked entry to edit.')
             tree.currentItemChanged.connect(lambda item,old,d=detail:d.setPlainText(item.toolTip(2) or item.text(2) if item else ''))
             lay.addWidget(detail);self.recap_details.append(detail)
@@ -554,7 +579,7 @@ class Window(QMainWindow):
         pool_bar.addWidget(label('SPAWN POOL','muted'))
         pool_bar.addWidget(self.pool,1)
         self.roster_order=MenuCombo()
-        self.roster_order.addItems(['Default order','Unit A–Z','Unit Z–A'])
+        self.roster_order.addItems(['Default Order','Unit A–Z','Unit Z–A'])
         self.roster_order.setAccessibleName('Sort both roster lists')
         self.roster_order.currentIndexChanged.connect(self.sort_rosters)
         pool_bar.addWidget(self.roster_order)
@@ -650,7 +675,7 @@ class Window(QMainWindow):
         source=self.model.source.paths.get('Mission Settings.lua','Embedded DO SCRIPT')
         details=f'{self.model.path}\nSettings source: {source}\n{c.detail}'
         if self.model.revision_warning:
-            self.compatibility_status.setText('Test revision mismatch   •   See Validate Mission')
+            self.compatibility_status.setText('Test revision mismatch  •  See Validate Mission')
             details += '\n' + self.model.revision_warning
         self.compatibility_status.setToolTip(details)
         self.mission_name.setToolTip(str(self.model.path))
@@ -802,7 +827,7 @@ class Window(QMainWindow):
         super().closeEvent(event)
 
     def open(self):
-        p,_=QFileDialog.getOpenFileName(self,'Import TTI mission','','DCS mission (*.miz)')
+        p,_=QFileDialog.getOpenFileName(self,'Import TTI Mission','','DCS mission (*.miz)')
         if p and self.confirm_changes('Open another mission'):
             self.run(lambda:self.import_path(p))
 
@@ -818,11 +843,12 @@ class Window(QMainWindow):
         # Recreate all bound panels together. Keep this window and its custom
         # data pack, and drop mission-specific timers, filters and callbacks.
         self.table_resize.stop()
+        self.notice.clearMessage()
         old = self.takeCentralWidget()
         old.hide()
         old.deleteLater()
         self.build_workspace()
-        self.statusBar().showMessage('Mission unloaded', 3500)
+        self.notice.showMessage('Mission unloaded', 3500)
 
     def import_path(self,p):
         destination = self.nav.currentRow() if self.model is None and self.nav.currentRow() > 1 else 0
@@ -900,8 +926,8 @@ class Window(QMainWindow):
         line.addWidget(edit_map)
         photo=QPushButton('Mission Image')
         menu=QMenu(photo)
-        menu.addAction('Change mission image…',self.change_mission_image)
-        menu.addAction('Restore default image',self.reset_mission_image)
+        menu.addAction('Change Mission Image…',self.change_mission_image)
+        menu.addAction('Restore Default Image',self.reset_mission_image)
         photo.setMenu(menu)
         line.addWidget(photo)
         self.ov.addWidget(hero)
@@ -945,7 +971,7 @@ class Window(QMainWindow):
         if not self.model or not hasattr(self,'recap_trees'):return
         entries,bands,warnings=snapshot(self.model,self.pack)
         for ix,tree in enumerate(self.recap_trees):
-            tree.clear(); tree.setHeaderLabels(['Setting / mission type','Imported default' if ix else 'Configured value','Current value / details' if ix else 'Details'])
+            tree.clear(); tree.setHeaderLabels(['Setting / Mission Type','Imported Default' if ix else 'Configured Value','Current Value / Details' if ix else 'Details'])
             tree.setColumnWidth(0,390);tree.setColumnWidth(1,200)
             if not ix:
                 if warnings:
@@ -1135,7 +1161,7 @@ class Window(QMainWindow):
     def standalone_liveries(self, choose):
         path=None
         if choose:
-            name,_=QFileDialog.getOpenFileName(self,'Open AI livery file','','TTI livery script (*.lua)')
+            name,_=QFileDialog.getOpenFileName(self,'Open AI Livery File','','TTI livery script (*.lua)')
             if not name:
                 return
             path=pathlib.Path(name)
@@ -1377,7 +1403,7 @@ class Window(QMainWindow):
             self.weather_panel.bind(self.model)
             return
         if i==10:
-            self.subtitle.setText('Blue and Red AI aircraft   /   All Countries available')
+            self.subtitle.setText('Choose liveries from any country for Blue or Red AI aircraft.')
             if self.livery_panel is None:
                 self.livery_panel = LiveryDialog(self)
                 self.livery_panel.setWindowFlags(Qt.Widget)
@@ -1645,7 +1671,7 @@ class Window(QMainWindow):
                 for widget in (self.included,self.available):
                     for i in range(widget.count()):
                         if widget.item(i).data(Qt.UserRole)==key:widget.setCurrentRow(i);break
-            self.statusBar().showMessage('Photo updated. Export your data pack to retain or share it.')
+            self.notice.showMessage('Photo updated. Export your data pack to retain or share it.')
         self.run(work)
     def change_roster(self,add):
         if not self.pool.currentData():return
@@ -1898,7 +1924,7 @@ class Window(QMainWindow):
         self.sync_edit_status()
         self.validation_timer.stop()
         self.refresh_validation()
-        self.statusBar().showMessage(('Redid ' if forward else 'Undid ') + title, 3500)
+        self.notice.showMessage(('Redid ' if forward else 'Undid ') + title, 3500)
 
     def refresh_validation(self):
         if not self.model:
@@ -2037,7 +2063,7 @@ class Window(QMainWindow):
         if not self.model:return
         p,_=QFileDialog.getSaveFileName(self,'Save Settings Preset','','TTI preset (*.json)')
         if p and self.run(lambda:pathlib.Path(p).write_text(json.dumps(self.model.preset(),indent=2),encoding='utf-8')):
-            self.statusBar().showMessage('Settings preset saved. Use Save Aircraft Profile for aircraft options.', 5500)
+            self.notice.showMessage('Settings preset saved. Use Save Aircraft Profile for aircraft options.', 5500)
     def load(self):
         if not self.model:return
         p,_=QFileDialog.getOpenFileName(self,'Load Preset','','TTI preset (*.json)')

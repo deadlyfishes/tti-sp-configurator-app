@@ -33,13 +33,29 @@ class PoolChecks(unittest.TestCase):
         self.assertEqual(list(skin_matches(skins,['locked','ok'],'United States')),[('ok',['skin'])])
         self.assertFalse(list(skin_matches(skins,['ok'],'Russia')))
 
+    def test_historical_suggestions(self):
+        from tti.conflicts import MATCHUPS
+        self.assertEqual(set(MATCHUPS),{'WW2','Korean War','Cold War','Modern'})
+        self.assertEqual(len(MATCHUPS['WW2']),3)
+        for title,left,right in MATCHUPS['WW2']:
+            self.assertNotEqual(left.countries,right.countries)
+            self.assertFalse((left.types | right.types) & {'Mi-28N','Hummer','UH-60A'})
+        self.assertIn('Bf-109K-4',MATCHUPS['WW2'][0][1].types)
+        self.assertIn('Type_98_Ke_Ni',MATCHUPS['WW2'][2][1].types)
+
     def test_bulk_and_export(self):
         app = QApplication.instance() or QApplication([])
-        w = Window()
+        from PySide6.QtCore import QRect
+        from unittest.mock import patch
+        with patch.object(Window, 'screen') as screen:
+            screen.return_value.availableGeometry.return_value = QRect(0,0,1920,1040)
+            w = Window()
         try:
-            w.resize(1350,980)
+            needed = sum(w.nav.view.sizeHintForRow(i) for i in range(w.nav.view.count()))
             w.show()
             w.import_path(next((Path(__file__).parent/'fixtures').glob('*.miz')))
+            app.processEvents()
+            self.assertEqual(w.nav.view.viewport().height(),needed)
             model = w.model
             original = model.pending_state()
             for page,title in [(4,'Aircraft Spawn Pools'),(5,'Ground Unit Spawn Pools')]:
@@ -71,6 +87,20 @@ class PoolChecks(unittest.TestCase):
                     self.assertEqual(model.roster(source,table),after or before)
                 w.step_history()
                 self.assertEqual(model.pending_state(),original)
+            from tti.conflicts import MATCHUPS
+            w.nav.setCurrentRow(4)
+            w.section.setCurrentText('Aircraft Spawn Pools')
+            w.era.setCurrentText('WW2')
+            tables = [w.pool.itemData(i) for i in range(w.pool.count())]
+            germany = MATCHUPS['WW2'][0][1]
+            rows = list(opposition(w,w.roster_source,tables,set(),set(),'',True,germany))
+            self.assertTrue(any(new for _,_,new in rows))
+            self.assertTrue(all(model.database[k][2] in germany.types
+                                for _,_,new in rows for k in new))
+            w.nav.setCurrentRow(5)
+            w.section.setCurrentText('Ground Unit Spawn Pools')
+            w.era.setCurrentText('Modern')
+            source = w.roster_source
             pf.reset()
             w.search.setText(w.available.item(0).data(Qt.UserRole))
             visible = {w.available.item(i).data(Qt.UserRole) for i in range(w.available.count())}

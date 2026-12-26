@@ -100,7 +100,7 @@ class Modules(QDialog):
         self.search.setPlaceholderText('Find an aircraft or slot…')
         layout.addWidget(self.search)
         t=self.table=QTableWidget(len(self.types),3)
-        t.setHorizontalHeaderLabels(['I fly this','Mission slot','Installation hint'])
+        t.setHorizontalHeaderLabels(['I Fly This','Mission Slot','Installation Hint'])
         t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.verticalHeader().hide()
         t.setColumnWidth(0,195)
