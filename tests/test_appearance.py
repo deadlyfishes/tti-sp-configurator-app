@@ -44,6 +44,26 @@ class AppearanceTests(unittest.TestCase):
         self.assertGreater(pixels.count(255), len(pixels) // 2)
         self.assertLess(min(pixels), 30)
 
+    def test_workspace_art_and_warning_priority(self):
+        from tti.appearance import decorate_navigation, workspace_pixmap
+        from tti.unit_icons import unit_pixmap
+        from PySide6.QtWidgets import QListWidget
+        from app import WorkspaceNavigation
+        view = QListWidget()
+        nav = WorkspaceNavigation(view)
+        nav.addItems([str(i) for i in nav.order])
+        for page in nav.order:
+            for light in (True, False):
+                self.assertFalse(workspace_pixmap(page, light).isNull(), page)
+        self.assertEqual(workspace_pixmap(2).toImage(), unit_pixmap('CAP', 72).toImage())
+        original = nav.item(2).icon().pixmap(18, 18).toImage()
+        view.validation_pages = {2}
+        decorate_navigation(view, nav.order)
+        self.assertNotEqual(nav.item(2).icon().pixmap(18, 18).toImage(), original)
+        view.validation_pages.clear()
+        decorate_navigation(view, nav.order)
+        self.assertEqual(nav.item(2).icon().pixmap(18, 18).toImage(), original)
+
     def test_workspace_icons_and_compact_editor(self):
         w = Window()
         self.addCleanup(w.close)
