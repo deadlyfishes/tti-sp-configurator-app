@@ -1,6 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24">
-<g fill="#ffd27a">
-<path d="M12 1L4 14H11L8 23L21 9H13L17 1Z"/>
-<path fill="#daf4ff" d="M4 2L5 5L8 6L5 7L4 10L3 7L0 6L3 5Z"/>
-</g>
-</svg>
+<!-- Material Design Icons 7.4.47 / lightning-bolt / Apache-2.0. Adjusted color and render size for TTI. -->
+<svg width="72" height="72" fill="#ffd27a" xmlns="http://www.w3.org/2000/svg" id="mdi-lightning-bolt" viewBox="0 0 24 24"><path d="M11 15H6L13 1V9H18L11 23V15Z" /></svg>

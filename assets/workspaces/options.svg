@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24">
-<g fill="#70cfff">
-<path fill="none" stroke="#70cfff" stroke-width="2.5" d="M2 6L5 9L10 3M2 17L5 20L10 14"/>
-<path stroke="#daf4ff" stroke-width="2.5" d="M13 6H23M13 17H23"/>
-</g>
+<!-- Material Design Icons 7.4.47 / format-list-checks / Apache-2.0. Adjusted color and render size for TTI. -->
+<svg width="72" height="72" fill="#70cfff" xmlns="http://www.w3.org/2000/svg" id="mdi-format-list-checks" viewBox="0 0 24 24">
+  <path d="M3,5H9V11H3V5M5,7V9H7V7H5M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"/>
+  <path fill="#daf4ff" d="M11,7H21V9H11V7M11,15H21V17H11V15"/>
 </svg>

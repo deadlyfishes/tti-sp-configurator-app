@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24">
-<g fill="#70cfff">
-<path d="M2 3H12V13H2Z M2 15H12V21H2Z"/>
-<path fill="#daf4ff" d="M14 3H22V8H14Z M14 10H22V21H14Z"/>
-</g>
+<!-- Material Design Icons 7.4.47 / view-dashboard / Apache-2.0. Adjusted color and render size for TTI. -->
+<svg width="72" height="72" fill="#70cfff" xmlns="http://www.w3.org/2000/svg" id="mdi-view-dashboard" viewBox="0 0 24 24">
+  <path d="M3,21H11V15H3M3,13H11V3H3V13Z"/>
+  <path fill="#daf4ff" d="M13,3V9H21V3M13,21H21V11H13"/>
 </svg>
