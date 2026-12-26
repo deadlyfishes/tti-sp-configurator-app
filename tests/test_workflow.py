@@ -67,7 +67,7 @@ class WorkflowTests(unittest.TestCase):
     def test_status_and_export_summary(self):
         w = self.w
         m = w.model
-        self.assertEqual(w.edit_status.text(), 'Review changes')
+        self.assertEqual(w.edit_status.text(), 'Review Changes')
         self.assertFalse(w.edit_status.styleSheet())
         self.assertIn('imported mission — None', export_summary(m))
         self.assertIn('Requires matching Lua files', export_summary(m, companion=True))

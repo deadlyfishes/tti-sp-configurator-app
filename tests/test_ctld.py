@@ -86,7 +86,7 @@ class CtldTests(unittest.TestCase):
         w.show()
         w.nav.setCurrentRow(8)
         keys=set()
-        for section in ('Logistics settings','FARP, FOB & repair','CSAR settings'):
+        for section in ('Logistics Settings','FARP, FOB & Repair','CSAR Settings'):
             w.section.setCurrentText(section)
             keys.update(f.key for r,(f,_,n) in enumerate(w.rows) if n==SOURCE and not w.table.isRowHidden(r))
         self.assertEqual(keys,{f.key for f in fields(w.model.scripts[SOURCE]) if not f.table})

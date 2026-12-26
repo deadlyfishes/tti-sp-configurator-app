@@ -122,7 +122,7 @@ class DefensePool(QWidget):
         top.addStretch()
         self.kind = MenuCombo()
         self.kind.setAccessibleName('Filter air defense type')
-        self.kind.addItems(['All types', 'AAA', 'SAM', 'EWR'])
+        self.kind.addItems(['All Types', 'AAA', 'SAM', 'EWR'])
         top.addWidget(self.kind)
         left.addLayout(top)
         self.table = QTableWidget(0, 4)

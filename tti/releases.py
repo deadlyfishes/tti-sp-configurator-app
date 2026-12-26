@@ -83,7 +83,7 @@ def check():
 def download(release, path, progress):
     # Resolve again in case a release has been withdrawn or its asset replaced.
     if not release.url or check() != release:
-        raise ValueError('Release information changed. Check for updates again.')
+        raise ValueError('Release information changed. Check for Updates again.')
     digest = hashlib.sha256()
     received = 0
     with fetch(release.url) as stream, path.open('xb') as out:

@@ -54,7 +54,7 @@ class GuideTests(unittest.TestCase):
         w.nav.setCurrentRow(1)
         w.doc.dev.click()
         self.assertTrue(w.data_pack_button.isVisible())
-        self.assertIn('Load data pack', [a.text() for a in w.data_pack_button.menu().actions()])
+        self.assertIn('Load Data Pack', [a.text() for a in w.data_pack_button.menu().actions()])
         w.import_path(self.fixture)
         w.nav.setCurrentRow(3)
         self.assertTrue(w.data_pack_button.isVisible())
@@ -78,7 +78,7 @@ class GuideTests(unittest.TestCase):
         guide.dev.click()
         self.assertIsNone(guide.active)
         guide.search.setText('lfs.writedir')
-        self.assertEqual(guide.active, 'DCS file access')
+        self.assertEqual(guide.active, 'DCS File Access')
         self.assertFalse(any('briefing' in topic.title.lower() for _, topic in guide.entries))
 
     def test_download_and_fly_before_opening_a_mission(self):
@@ -87,11 +87,11 @@ class GuideTests(unittest.TestCase):
         guide = self.w.doc
         guide.search.setText('My Missions')
         self.app.processEvents()
-        self.assertEqual(guide.active, 'Download & fly in DCS')
+        self.assertEqual(guide.active, 'Download & Fly in DCS')
         panel = guide.scroll.widget()
         body = ' '.join(x.text() for x in panel.findChildren(QLabel))
         for term in (r'%USERPROFILE%\Saved Games\DCS\Missions', 'Extract All',
-                     'Export new MIZ', 'My Missions', 'pilot slot', 'Fly Mission'):
+                     'Export New MIZ', 'My Missions', 'pilot slot', 'Fly Mission'):
             self.assertIn(term, body)
         shots = panel.findChildren(Screenshot)
         self.assertEqual(len(shots), 3)
@@ -123,7 +123,7 @@ class GuideTests(unittest.TestCase):
         self.app.processEvents()
         self.assertIsNotNone(guide.scroll.widget().findChild(Screenshot))
         guide.open_page(guide.index.currentItem().data(Qt.UserRole))
-        self.assertEqual((w.nav.currentRow(), w.section.currentText()), (13, 'Distance bands'))
+        self.assertEqual((w.nav.currentRow(), w.section.currentText()), (13, 'Distance Bands'))
         self.assertIs(w.stack.currentWidget(), w.band_editor)
         for _, topic in chapters(w.model):
             if topic.shot in ('zones','defenses'):
@@ -158,7 +158,7 @@ class GuideTests(unittest.TestCase):
         self.assertIs(w.model, model)
         self.assertTrue(w.model.start_changes)
         QTimer.singleShot(0, lambda: next(b for b in self.app.activeModalWidget().buttons()
-                                        if b.text() == 'Discard changes').click())
+                                        if b.text() == 'Discard Changes').click())
         w.unload_button.click()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
         self.assertIsNone(w.model)
@@ -176,7 +176,7 @@ class GuideTests(unittest.TestCase):
         w = self.w
         w.import_path(self.fixture)
         w.nav.setCurrentRow(6)
-        w.section.setCurrentText('Traffic spawn pools')
+        w.section.setCurrentText('Traffic Spawn Pools')
         w.nav.setCurrentRow(0)
         w.overview_tabs.setCurrentIndex(1)
         with patch.object(QMessageBox, 'question') as ask:
@@ -202,4 +202,4 @@ class GuideTests(unittest.TestCase):
         w.nav.setCurrentRow(0)
         buttons = {b.text() for b in w.findChildren(QPushButton)}
         self.assertNotIn('Performance preset', buttons)
-        self.assertTrue({'Validate mission', 'Load preset…', 'Save settings preset…'} <= buttons)
+        self.assertTrue({'Validate Mission', 'Load Preset…', 'Save Settings Preset…'} <= buttons)

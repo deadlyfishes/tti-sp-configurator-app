@@ -20,11 +20,11 @@ TANKERS = {'tanker_kc135_fast_type':'Boom • fast', 'tanker_kc135_slow_type':'B
 FUEL = {'KC-135':90700, 'KC135MPRS':90700, 'KC130':30000, 'IL-78M':112000, 'S-3B Tanker':6887}
 CATEGORIES = {
     'Enemy CAP':r'CPS(?:-\d+)?|a2a_wpt_(?:init|\d+)',
-    'Enemy helicopters':r'CPS_HELO|a2a_helo_wpt_\d+',
-    'Enemy bombers':r'CPS_bomb\d+|a2a_bombing_(?:target|wpt)_\d+',
+    'Enemy Helicopters':r'CPS_HELO|a2a_helo_wpt_\d+',
+    'Enemy Bombers':r'CPS_bomb\d+|a2a_bombing_(?:target|wpt)_\d+',
     'AWACS':r'awacs_\d+_(?:init|wpt\d*)',
     'Tankers':r'tanker_(?:basket|boom_fast|boom_slow)_\d+_(?:init|wpt\d*)',
-    'Blue bases':r'mainBlueAirbase(?:_helo)?|(?:farpNoPad|noFarp|farpNoFarp)-1',
+    'Blue Bases':r'mainBlueAirbase(?:_helo)?|(?:farpNoPad|noFarp|farpNoFarp)-1',
 }
 
 

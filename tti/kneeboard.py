@@ -10,7 +10,7 @@ from tti.zones import tables, VALUE
 from tti.weather import describe
 
 PAGE = 'KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP.jpg'
-MODES = ('Mission settings', 'Standard TTI reference', 'Keep original')
+MODES = ('Mission Settings', 'Standard TTI reference', 'Keep original')
 ERAS = {'modern':'Modern', 'cold_war':'Cold War', 'korean_war':'Korean War', 'ww2':'WWII'}
 
 
@@ -356,5 +356,5 @@ def weather_card(model):
     return Card(terrain or 'Mission', (
         ('Weather', [('QNH',pressure),('Clouds',clouds), *winds]),
         ('Start   /   '+home,formats(terrain,point)),
-        ('Blue bullseye',formats(terrain,blue))),
+        ('Blue Bullseye',formats(terrain,blue))),
         'Mission start only. Wind is FROM. Coordinates are for DCS simulation.', snapshot)

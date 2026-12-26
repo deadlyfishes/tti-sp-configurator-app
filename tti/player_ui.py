@@ -14,7 +14,7 @@ from tti.player_options import options
 class ReviewProfile(QDialog):
     def __init__(self,parent,changes,skipped):
         super().__init__(parent)
-        self.setWindowTitle('Review aircraft profile')
+        self.setWindowTitle('Review Aircraft Profile')
         self.resize(820,540)
         layout=QVBoxLayout(self)
         hint=QLabel(f'{len(changes)} differences for {parent.slot.aircraft}. Select the values to copy. '
@@ -58,7 +58,7 @@ class ReviewProfile(QDialog):
 class PlayerOptions(QDialog):
     def __init__(self,parent,model,slot):
         super().__init__(parent)
-        self.setWindowTitle('Player aircraft options')
+        self.setWindowTitle('Player Aircraft Options')
         self.resize(900,640)
         self.model=model
         self.slot=slot
@@ -70,7 +70,7 @@ class PlayerOptions(QDialog):
         layout.addWidget(hint)
         profiles=QHBoxLayout()
         layout.addLayout(profiles)
-        for title,action in [('Load aircraft profile…',self.load_profile),('Save aircraft profile…',self.save_profile)]:
+        for title,action in [('Load Aircraft Profile…',self.load_profile),('Save Aircraft Profile…',self.save_profile)]:
             button=QPushButton(title)
             button.clicked.connect(action)
             tip = ('Save options for this aircraft type to reuse in another mission. Slot availability, location and start type stay separate.'
@@ -78,7 +78,7 @@ class PlayerOptions(QDialog):
             button.setToolTip(tip)
             button.setAccessibleDescription(tip)
             profiles.addWidget(button)
-        self.only_edits=QCheckBox('Save only edited values')
+        self.only_edits=QCheckBox('Save Only Edited Values')
         profiles.addWidget(self.only_edits)
         profiles.addStretch()
         bar=QHBoxLayout()
@@ -133,7 +133,7 @@ class PlayerOptions(QDialog):
         buttons.button(QDialogButtonBox.Save).setText('Apply to aircraft')
         buttons.accepted.connect(self.apply)
         buttons.rejected.connect(self.reject)
-        restore=buttons.addButton('Restore all values',QDialogButtonBox.ResetRole)
+        restore=buttons.addButton('Restore All Values',QDialogButtonBox.ResetRole)
         restore.clicked.connect(self.restore)
         layout.addWidget(buttons)
 
@@ -143,10 +143,10 @@ class PlayerOptions(QDialog):
             return
         doc=profile(self.slot.aircraft,self.options,values,self.only_edits.isChecked())
         if not doc['fields']:
-            QMessageBox.information(self,'Aircraft profile','No values to save. Uncheck Save only edited values to save the full setup.')
+            QMessageBox.information(self,'Aircraft profile','No values to save. Uncheck Save Only Edited Values to save the full setup.')
             return
         name=re.sub(r'[^A-Za-z0-9_.-]','_',self.slot.aircraft)+'-aircraft.json'
-        path,_=QFileDialog.getSaveFileName(self,'Save aircraft profile',name,'Aircraft profile (*.json)')
+        path,_=QFileDialog.getSaveFileName(self,'Save Aircraft Profile',name,'Aircraft profile (*.json)')
         if path:
             try:
                 Path(path).write_text(json.dumps(doc,indent=2),encoding='utf8')
@@ -154,7 +154,7 @@ class PlayerOptions(QDialog):
                 QMessageBox.warning(self,'Aircraft profile',str(exc))
 
     def load_profile(self):
-        path,_=QFileDialog.getOpenFileName(self,'Load aircraft profile','','Aircraft profile (*.json)')
+        path,_=QFileDialog.getOpenFileName(self,'Load Aircraft Profile','','Aircraft profile (*.json)')
         if not path:
             return
         try:

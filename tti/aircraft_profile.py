@@ -26,7 +26,7 @@ def differences(filename,aircraft,options,values):
         raise ValueError('Aircraft profiles must be under 1 MB.')
     doc=json.loads(data.decode('utf-8-sig'))
     if not isinstance(doc,dict) or doc.get('format')!='tti-aircraft' or doc.get('version')!=1:
-        raise ValueError('Choose a JSON file created with Save aircraft profile.')
+        raise ValueError('Choose a JSON file created with Save Aircraft Profile.')
     if doc.get('aircraft')!=aircraft:
         raise ValueError(f"This profile is for {doc.get('aircraft')}. Select that aircraft type instead of {aircraft}.")
     if not isinstance(doc.get('fields'),list):

@@ -37,8 +37,8 @@ class PlayerTypeFilter(QFrame):
             self.boxes[name] = box
             line.addWidget(box)
         line.addStretch()
-        self.all = QPushButton('All types', objectName='photoControl')
-        self.all.setToolTip('Clear the type filter. Search and Modified only still apply.')
+        self.all = QPushButton('All Types', objectName='photoControl')
+        self.all.setToolTip('Clear the type filter. Search and Modified Only still apply.')
         self.all.clicked.connect(self.clear)
         line.addWidget(self.all)
 

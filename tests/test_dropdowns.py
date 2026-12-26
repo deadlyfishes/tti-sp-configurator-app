@@ -28,7 +28,7 @@ class DropdownTests(unittest.TestCase):
         combo.showPopup()
         self.app.processEvents()
         view = combo.view()
-        label = 'Ground unit spawn pools'
+        label = 'Ground Unit Spawn Pools'
         row = combo.findText(label)
         self.assertGreater(row, 0)
         self.assertGreater(view.sizeHintForRow(row), view.sizeHintForRow(0))

@@ -4,10 +4,10 @@ Every theme should let a pilot answer three questions at a glance. Which mission
 
 ## Design for the Next Decision
 
-- **Keep the primary action obvious.** Highlight Export new MIZ. Keep settings presets, aircraft profiles and external Lua visually secondary. Label each action by the result it produces.
-- **Keep important choices visible.** A player should be able to find Mission map and Blue bullseye without opening each dropdown. Put advanced controls one level deeper and keep them searchable.
-- **Explain scope before a click.** Use “Disable visible slots” for a filtered bulk edit. Show the zone names before deletion. Put optional detail in a tooltip and repeat critical exclusions in the relevant workflow.
-- **Distinguish a preview, a pending edit and a saved file.** On a map, show the proposed marker, the Apply position action and the path to export. A successful export should clear the pending warning. Modified entries should still describe differences from the imported mission.
+- **Keep the primary action obvious.** Highlight Export New MIZ. Keep settings presets, aircraft profiles and external Lua visually secondary. Label each action by the result it produces.
+- **Keep important choices visible.** A player should be able to find Mission Map and Blue Bullseye without opening each dropdown. Put advanced controls one level deeper and keep them searchable.
+- **Explain scope before a click.** Use “Disable Visible Slots” for a filtered bulk edit. Show the zone names before deletion. Put optional detail in a tooltip and repeat critical exclusions in the relevant workflow.
+- **Distinguish a preview, a pending edit and a saved file.** On a map, show the proposed marker, the Apply Position action and the path to export. A successful export should clear the pending warning. Modified entries should still describe differences from the imported mission.
 - **Keep the pilot oriented.** Pair map colors with shapes or labels. Use consistent symbols for friendly airfields and enemy spawns. Include units for distances, speeds and elevations. Preserve familiar DCS names such as CAP, SEAD and F10.
 - **Offer a safe exit.** Allow cancellation before losing work. Keep the current session if saving fails. Use confirmation for consequential actions and immediate feedback for reversible ones.
 
@@ -18,11 +18,11 @@ Every theme should let a pilot answer three questions at a glance. Which mission
 3. Try the default theme and a visually different theme. Check text, selected rows, keyboard focus and warning contrast. Verify that meaning survives without color.
 4. Filter the list, apply an action and inspect the affected items. Test undo, cancellation and failed exports. Reopen a saved copy to check the result.
 
-## TTI Operations on Develop
+## TTI Classic on Develop
 
-Choose **Themes → TTI Operations** to preview the graphite workspace. The default applies to new profiles. Existing theme choices stay in place. **Original** restores the previous window styling. Charts, guide pages and kneeboard print layouts are shared across themes.
+**TTI Classic** is the default. Keep its rounded blue panels, DM Sans typography and blue guide headings. **TTI Operations** remains an optional graphite theme. Preserve saved choices.
 
-- In **Ground Mission Zones**, start with the zone distribution. Use **Focus** for one band. The inner dashed boundary and outer solid boundary correspond to the two stops on the ruler. Green squares fall in range, including both endpoints. Gray dots fall outside. For overlapping boundaries, use **Open full map**.
+- In **Ground Mission Zones**, start with all distance rings visible and hold the scale steady while editing unless **Fit Zone in View** is enabled. Use **Focus** for one band. The inner dashed boundary and outer solid boundary correspond to the two stops on the ruler. Green squares fall in range, including both endpoints. Gray dots fall outside. For overlapping boundaries, use **Open Full Map**.
 - Keep place names visually secondary to editable tracks. Use one red spawn key for routes, retain local enemy warnings when choosing a destination and show the spawn ID on hover. A coast outline is approximate. Measure from mission coordinates.
 - Keep a common grid for both kneeboard pages. Read down the radio column to compare frequencies, then across to the matching callsign and channel. Check the shortest and longest supported cards at cockpit size.
 - Keep the guide index available while reading. Place the action for opening a workspace beside its topic title. Show examples in context and retain the enlarge command for fine detail.

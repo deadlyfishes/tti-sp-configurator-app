@@ -60,7 +60,7 @@ class ZoneMap(QWidget):
         self.update()
 
     def reset_button(self):
-        button=QPushButton('Reset view',objectName='photoControl')
+        button=QPushButton('Reset View',objectName='photoControl')
         button.setToolTip('Restore map framing. Drag to pan, scroll to zoom or double-click to reset.')
         button.clicked.connect(self.reset_view)
         button.clicked.connect(lambda: self.reset_requested.emit())
@@ -227,7 +227,7 @@ class ZoneMap(QWidget):
             p.drawText(rect,Qt.AlignCenter,text)
             return rect
         labels=[]
-        # Fit zones hides range rings to make individual zone centers easier to pick.
+        # Fit Zones hides range rings to make individual zone centers easier to pick.
         for name,lo,hi,random in self.bands:
             if self.overview:
                 continue
@@ -431,7 +431,7 @@ class ZoneMap(QWidget):
 class BandDialog(QDialog):
     def __init__(self,parent,bands,solo=None):
         super().__init__(parent)
-        self.setWindowTitle('Ground mission distance bands')
+        self.setWindowTitle('Ground Mission Distance Bands')
         self.resize(1030,685)
         layout=QVBoxLayout(self)
         self.map=ZoneMap()
@@ -503,7 +503,7 @@ class BandDialog(QDialog):
     def refresh(self):
         selected = self.map.visible_bands
         self.map.solo = next(iter(selected)) if len(selected)==1 else None
-        self.title.setText(self.map.center_label()+'   /   '+(self.map.solo or 'Distance bands'))
+        self.title.setText(self.map.center_label()+'   /   '+(self.map.solo or 'Distance Bands'))
         self.summary.setText(f'■  {zones_in_range(len(self.map.highlights()))}   •   Gray dots outside'
                              if self.map.solo else 'Show one range to highlight matching zones.')
         self.info.setText('Hover over a zone to measure distance.')

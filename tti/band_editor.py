@@ -1,4 +1,4 @@
-"""Distance bands in nautical miles, with a shared DCS zone preview."""
+"""Distance Bands in nautical miles, with a shared DCS zone preview."""
 
 from tti.inputs import DecimalField, Choice
 from PySide6.QtCore import Qt, QPointF, QRectF, Signal, QSignalBlocker, QLocale
@@ -187,9 +187,9 @@ class BandRow(QFrame):
         coverage = QHBoxLayout()
         layout.addLayout(coverage)
         coverage.addWidget(self.count, 1)
-        self.any_zone = QCheckBox('Ignore distance band limits')
+        self.any_zone = QCheckBox('Ignore Distance Band Limits')
         self.any_zone.setStyleSheet('font-size:12px')
-        self.any_zone.setAccessibleName(name + ' • Ignore distance band limits')
+        self.any_zone.setAccessibleName(name + ' • Ignore Distance Band Limits')
         self.any_zone.setToolTip('Ignore both limits and keep their values for later.')
         self.any_zone.toggled.connect(self.update_values)
         coverage.addWidget(self.any_zone)
@@ -292,7 +292,7 @@ class BandEditor(QWidget):
         self.interval.setKeyboardTracking(False)
         self.interval.valueChanged.connect(self.update_interval)
         self.interval.setFixedWidth(116)
-        grid.addWidget(QLabel('Carrier update'), 1, 2)
+        grid.addWidget(QLabel('Carrier Update'), 1, 2)
         grid.addWidget(self.interval, 2, 2)
         self.note = QLabel(objectName='muted')
         self.note.setWordWrap(True)
@@ -325,15 +325,15 @@ class BandEditor(QWidget):
         top.addWidget(QLabel('MAP RADIUS', objectName='metricLabel'))
         top.addStretch()
         self.zoom = Choice()
-        self.zoom.setToolTip('Fit ranges frames the distance rings once. Fit zones shows all mission zones. '
+        self.zoom.setToolTip('Fit Ranges frames the distance rings once. Fit Zones shows all mission zones. '
                              'Choose a distance for a fixed radius.')
-        self.zoom.addItem('Fit ranges', None)
-        self.zoom.addItem('Fit zones', 0)
+        self.zoom.addItem('Fit Ranges', None)
+        self.zoom.addItem('Fit Zones', 0)
         for n in (15, 30, 60, 100, 200, 350):
             self.zoom.addItem(f'{n} NM', n)
         self.zoom.currentIndexChanged.connect(self.choose_scale)
         top.addWidget(self.zoom)
-        self.fit_zone = QCheckBox('Fit zone in view')
+        self.fit_zone = QCheckBox('Fit Zone in View')
         self.fit_zone.setToolTip(
             'Zoom to keep the visible distance rings in view as you edit. '
             'Turn off to keep the map steady. Manual zoom or pan also turns this off.')
@@ -391,7 +391,7 @@ class BandEditor(QWidget):
         with QSignalBlocker(self.view):
             previous = None if new else self.view.currentData()
             self.view.clear()
-            self.view.addItem('All bands', None)
+            self.view.addItem('All Bands', None)
             for r in self.active:
                 self.view.addItem(r.name, r.name)
             self.view.setCurrentIndex(max(0, self.view.findData(previous)))
@@ -418,7 +418,7 @@ class BandEditor(QWidget):
         for prefix, box in zip(GROUPS, self.starts):
             with QSignalBlocker(box):
                 box.clear()
-                box.addItem('Fixed airbase', '')
+                box.addItem('Fixed Airbase', '')
                 for key, name in CARRIERS.items():
                     if prefix+key in self.values:
                         box.addItem(name, key)
@@ -524,7 +524,7 @@ class BandEditor(QWidget):
             row.reset.setEnabled(dirty)
             show = search in (row.name.casefold() + ' ' + row.search) and (dirty or not self.owner.modified.isChecked())
             show = show and self.view.currentData() in (None, row.name)
-            row.solo.setText('All bands' if self.view.currentData() else 'Focus')
+            row.solo.setText('All Bands' if self.view.currentData() else 'Focus')
             row.setVisible(show)
             visible |= show
         if self.selected and self.selected.isHidden():

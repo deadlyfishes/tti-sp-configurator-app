@@ -47,31 +47,31 @@ def snapshot(model,pack):
     for index in range(max(len(menu.rows),len(menu.original))):
         old=menu.original[index].summary() if index<len(menu.original) else 'Empty'
         new=menu.rows[index].summary() if index<len(menu.rows) else 'Empty'
-        entries.append(Entry(8,'CTLD buildables',f'F10 slot {index+1}',old,new,
+        entries.append(Entry(8,'CTLD Buildables',f'F10 slot {index+1}',old,new,
                              'Blue ground construction menu',('ctld',index),old!=new))
     if model.map_plan:
         for label,old,new in model.map_plan.summary():
-            entries.append(Entry(3,'Mission map',label,old,new,'MIZ only',('map',),True))
+            entries.append(Entry(3,'Mission Map',label,old,new,'MIZ only',('map',),True))
     if model.bullseye is not None:
         from tti.navigation import original
         def xy(point):
             return f'X {point[0]:.1f} / Y {point[1]:.1f} m'
-        entries.append(Entry(3,'Blue bullseye','Blue bullseye',xy(original(model)),xy(model.bullseye),
+        entries.append(Entry(3,'Blue Bullseye','Blue Bullseye',xy(original(model)),xy(model.bullseye),
                              'Fixed DCS map position. MIZ only.',('bullseye',),True))
     if model.zone_edit:
         from tti.zones import ZoneList
         a,b,body=model.zone_edit
         initial=ZoneList(model.m[a:b])
         final=ZoneList(body)
-        entries.append(Entry(13,'Check and manage zones','Numbered zones',str(len(initial.by_number)),
+        entries.append(Entry(13,'Check and Manage Zones','Numbered zones',str(len(initial.by_number)),
                              str(len(final.by_number)),'MIZ only. Review placement and references in DCS.',('zones',),True))
     modes=('Inside MIZ','Saved Games')
-    entries.append(Entry(3,'Mission settings','Load mission settings from',
+    entries.append(Entry(3,'Mission Settings','Load mission settings from',
                          modes[model.source.original],modes[model.use_saved],
                          model.source.directory if model.use_saved else 'Embedded settings',
                          ('source',),model.use_saved!=model.source.original))
     for key,value in model.liveries.changes.items():
-        entries.append(Entry(10,'AI liveries',key,unquote(model.liveries.entries[key].value),value,
+        entries.append(Entry(10,'AI Liveries',key,unquote(model.liveries.entries[key].value),value,
                              'Shared AI variable',('livery',key),True))
     from tti.mission_options import NAMES,describe as option_text
     for key,value in model.options.changes.items():
@@ -85,7 +85,7 @@ def snapshot(model,pack):
     if model.wind:
         from tti.operations import WIND
         for key,value in model.wind.items():
-            entries.append(Entry(7,'Wind over deck',WIND[key],'Imported script',value,
+            entries.append(Entry(7,'Wind over Deck',WIND[key],'Imported script',value,
                                  'Wind settings',('wind',key),True))
     from tti.ai_loadouts import stations,values
     for k,t in model.ai.templates.items():
@@ -99,7 +99,7 @@ def snapshot(model,pack):
     for s in model.slots:
         if s.group_id not in model.disabled:
             for option,value in model.player_options.get(s.group_id,[]):
-                entries.append(Entry(2,'Aircraft options',s.name+' / '+option.name,option.value() or 'Empty',value or 'Empty',
+                entries.append(Entry(2,'Aircraft Options',s.name+' / '+option.name,option.value() or 'Empty',value or 'Empty',
                                      option.section,('slot',s.group_id),True))
         if s.group_id in model.start_changes:
             start=model.starts[s.group_id]
@@ -122,7 +122,7 @@ def snapshot(model,pack):
     for n,t in sorted(before.keys()|after.keys()):
         old,new=before[n,t],after[n,t]
         p=4 if n.startswith('Air Mission') else 5 if n.startswith('Ground Mission') else 6 if n.startswith('RAT') else 8
-        sec='Aircraft spawn pools' if p==4 else 'Convoy settings & rosters' if p==5 and 'CONVOY' in t.upper() else 'Ground unit spawn pools' if p==5 else 'Traffic spawn pools' if p==6 else 'CSAR hostile spawn pools'
+        sec='Aircraft Spawn Pools' if p==4 else 'Convoy Settings & Rosters' if p==5 and 'CONVOY' in t.upper() else 'Ground Unit Spawn Pools' if p==5 else 'Traffic Spawn Pools' if p==6 else 'CSAR Hostile Spawn Pools'
         active=('Other era' if 'Mission Spawns' in n and not n.endswith(era+'.lua') else 'Configured roster')
         count=f'{len(new)} templates'
         note=f'{active}; permitted template types, not simultaneous spawned units.\n'+', '.join(sorted(new))

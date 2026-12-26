@@ -75,7 +75,7 @@ def favorites():
 class Modules(QDialog):
     def __init__(self,parent,model):
         super().__init__(parent)
-        self.setWindowTitle('My modules')
+        self.setWindowTitle('My Modules')
         self.resize(740,580)
         self.model=model
         self.saved=favorites()

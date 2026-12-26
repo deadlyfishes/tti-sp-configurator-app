@@ -21,7 +21,7 @@ class BullseyeMap(ZoneMap):
         self.fitted = None
         self.moving = False
         self.setMinimumSize(290, 310)
-        self.setAccessibleName('Blue bullseye placement map')
+        self.setAccessibleName('Blue Bullseye placement map')
 
     def frame_points(self):
         points = super().frame_points()
@@ -129,7 +129,7 @@ class Bullseye(QScrollArea):
         row.addLayout(side)
         side.addWidget(QLabel('Position reference'))
         self.choice = Choice()
-        self.choice.setAccessibleName('Blue bullseye reference')
+        self.choice.setAccessibleName('Blue Bullseye reference')
         self.choice.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.choice.setMinimumContentsLength(20)
         side.addWidget(self.choice)
@@ -156,8 +156,8 @@ class Bullseye(QScrollArea):
             side.addLayout(line)
             self.axes.append(field)
         side.addStretch()
-        self.apply = QPushButton('Apply position')
-        self.restore = QPushButton('Restore original')
+        self.apply = QPushButton('Apply Position')
+        self.restore = QPushButton('Restore Original')
         side.addWidget(self.apply)
         side.addWidget(self.restore)
         self.status = QLabel()
@@ -186,9 +186,9 @@ class Bullseye(QScrollArea):
             self.choice.clear()
             self.choice.addItem('Custom DCS X / Y')
             if self.initial:
-                self.choice.addItem('Original Blue bullseye', self.initial)
+                self.choice.addItem('Original Blue Bullseye', self.initial)
                 if model.bullseye:
-                    self.choice.addItem('Edited Blue bullseye', model.bullseye)
+                    self.choice.addItem('Edited Blue Bullseye', model.bullseye)
                 if view.origin:
                     self.choice.addItem('Start  /  '+view.base, view.origin)
                 for _, name, x, y, *_ in sorted(view.fields, key=lambda r: r[1]):
@@ -202,7 +202,7 @@ class Bullseye(QScrollArea):
             self.preview.clear()
             self.distance.clear()
             self.set_axes((0, 0))
-            self.status.setText('No unambiguous Blue bullseye in this MIZ. Check the point in the DCS Mission Editor.')
+            self.status.setText('No unambiguous Blue Bullseye in this MIZ. Check the point in the DCS Mission Editor.')
 
     def set_axes(self, xy):
         for field, value in zip(self.axes, xy):
@@ -241,9 +241,9 @@ class Bullseye(QScrollArea):
         changed = self.pending != (self.model.bullseye or self.initial)
         self.apply.setEnabled(changed)
         self.restore.setEnabled(bool(self.model.bullseye) or changed)
-        self.status.setText('Preview only. Select Apply position before leaving this section.' if changed else
+        self.status.setText('Preview only. Select Apply Position before leaving this section.' if changed else
                             'Position applied. Use Export MIZ to save a new copy.' if self.model.bullseye else
-                            'Using the original Blue bullseye.')
+                            'Using the original Blue Bullseye.')
 
     def commit(self):
         self.model.bullseye = None if self.pending == self.initial else self.pending

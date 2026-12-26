@@ -62,7 +62,7 @@ class MapAndAircraftTests(unittest.TestCase):
         self.assertEqual(set(v.points.values()),{xy for k,xy in zone_points(self.m).items() if k.startswith('MissionZone-')})
         self.assertTrue(v.points)
         self.assertEqual(v.origin,self.plan.position(MAIN))
-        for layer in ('Tankers','AWACS','Enemy bombers'):
+        for layer in ('Tankers','AWACS','Enemy Bombers'):
             panel.layer.setCurrentText(layer)
             paths=v.lines+v.attacks
             self.assertEqual(set(v.markers),{k for path in paths for k in path})
@@ -118,7 +118,7 @@ class MapAndAircraftTests(unittest.TestCase):
         panel.layer.setCurrentText(AIR)
         self.assertFalse(panel.layout_note.isHidden())
         self.assertIn('original Blue',panel.layout_note.text())
-        panel.layer.setCurrentText('Blue bases')
+        panel.layer.setCurrentText('Blue Bases')
         for key in (MAIN,HELO):
             panel.item.setCurrentText(key)
             self.assertFalse(panel.layout_note.isHidden())
@@ -176,7 +176,7 @@ class MapAndAircraftTests(unittest.TestCase):
             panel=MapEditor()
             self.addCleanup(panel.close)
             panel.bind(self.m)
-            panel.layer.setCurrentText('Blue bases')
+            panel.layer.setCurrentText('Blue Bases')
             panel.item.setCurrentText(MAIN)
             panel.airport.setCurrentIndex(panel.airport.findData(airport))
             self.assertEqual(panel.relay_preview,free[0])
@@ -341,7 +341,7 @@ class MapAndAircraftTests(unittest.TestCase):
                 source.save_profile()
             doc=json.loads(file.read_text())
             self.assertEqual(len(doc['fields']),2)
-            with self.assertRaisesRegex(ValueError,'Aircraft options'):
+            with self.assertRaisesRegex(ValueError,'Aircraft Options'):
                 self.m.load_preset(doc)
             with patch.object(QFileDialog,'getOpenFileName',return_value=(str(file),'')):
                 with patch.object(ReviewProfile,'exec',return_value=0):

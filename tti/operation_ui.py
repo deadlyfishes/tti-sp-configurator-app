@@ -20,10 +20,10 @@ class WindDialog(QDialog):
     def __init__(self, window):
         super().__init__(window)
         self.model = m = window.model
-        self.setWindowTitle('Carrier settings • Wind over deck')
+        self.setWindowTitle('Carrier Settings • Wind over Deck')
         self.resize(540, 410)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel('Wind over deck', objectName='missionHeading'))
+        layout.addWidget(QLabel('Wind over Deck', objectName='missionHeading'))
         layout.addWidget(note('CVN-7X adjusts course and speed to meet the target when safe. '
                               'The existing player proximity hold still applies.'))
         current = wind_values(m.edited()[CARRIER])
@@ -42,11 +42,11 @@ class WindDialog(QDialog):
             form.addRow(title,widget)
         if m.controller == 'legacy':
             layout.addWidget(note('Applying these settings upgrades the original AIRBOSS script '
-                                  'in your exported MIZ. Restore imported settings to cancel the upgrade.'))
+                                  'in your exported MIZ. Restore Imported Settings to cancel the upgrade.'))
         elif m.controller!='native':
             layout.addWidget(note('This mission has no recognized AIRBOSS controller. '
                                   'Install the supplied wind-capable script in the mission first.'))
-        reset = QPushButton('Restore imported settings')
+        reset = QPushButton('Restore Imported Settings')
         reset.clicked.connect(self.restore)
         layout.addWidget(reset)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -87,12 +87,12 @@ class WindDialog(QDialog):
 class LiveryDialog(QDialog):
     def __init__(self, window, standalone=None):
         super().__init__(window)
-        self.setWindowTitle('AI liveries • Blue and Red')
+        self.setWindowTitle('AI Liveries • Blue and Red')
         self.resize(750, 560)
         self.skins = standalone or window.model.liveries
         self.window = window
         layout = QVBoxLayout(self)
-        self.heading = QLabel('AI liveries', objectName='missionHeading')
+        self.heading = QLabel('AI Liveries', objectName='missionHeading')
         layout.addWidget(self.heading)
         layout.addWidget(note('Changes apply to every AI template using the selected Lua variable. '
                               'Templates with fixed liveries and player slots are unchanged.'))
@@ -108,7 +108,7 @@ class LiveryDialog(QDialog):
         self.search.setPlaceholderText('Search aircraft, variable or livery…')
         self.search.setClearButtonEnabled(True)
         row.addWidget(self.search,1)
-        self.modified = QCheckBox('Modified only')
+        self.modified = QCheckBox('Modified Only')
         row.addWidget(self.modified)
         self.list = QListWidget()
         layout.addWidget(self.list,1)
@@ -132,9 +132,9 @@ class LiveryDialog(QDialog):
         layout.addLayout(help_row)
         actions = QHBoxLayout()
         layout.addLayout(actions)
-        self.apply_button = QPushButton('Apply livery')
+        self.apply_button = QPushButton('Apply Livery')
         self.apply_button.setObjectName('primary')
-        self.reset = QPushButton('Restore original')
+        self.reset = QPushButton('Restore Original')
         export = QPushButton('Export Lua…')
         self.close_button = close = QPushButton('Close')
         for button,fn in [(self.apply_button,self.apply),(self.reset,self.restore),
@@ -151,7 +151,7 @@ class LiveryDialog(QDialog):
 
     def show_custom_help(self):
         guide = QDialog(self)
-        guide.setWindowTitle('Custom livery names')
+        guide.setWindowTitle('Custom Livery Names')
         guide.setMinimumWidth(490)
         layout = QVBoxLayout(guide)
         layout.setSpacing(14)
@@ -169,7 +169,7 @@ class LiveryDialog(QDialog):
             '<b>3. Enter the livery ID</b><br>'
             'For a custom skin, paste the folder name into the livery field. '
             'In this example, enter <b>TTI_Blue</b> without quotes or the path. '
-            'Keep the spelling and spaces, then click <b>Apply livery</b>.<br><br>'
+            'Keep the spelling and spaces, then click <b>Apply Livery</b>.<br><br>'
             'If you’re unsure, select the skin in the DCS Mission Editor and save a test '
             'mission. The aircraft’s <code>livery_id</code> in the mission file gives the exact ID.')
         text.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
@@ -252,6 +252,6 @@ class LiveryDialog(QDialog):
         self.refresh()
 
     def export(self):
-        path,_ = QFileDialog.getSaveFileName(self,'Export AI liveries',SKINS,'Lua (*.lua)')
+        path,_ = QFileDialog.getSaveFileName(self,'Export AI Liveries',SKINS,'Lua (*.lua)')
         if path:
             self.window.run(lambda: Path(path).write_bytes(self.skins.render()))

@@ -160,7 +160,7 @@ class Mission:
             self.runtime_findings = runtime_checks(z, self.ai.sources)
             if self.compatibility.blocked:
                 raise ValueError(self.compatibility.state+' • '+self.compatibility.detail+
-                                 '\nUse Check for updates on the welcome screen.')
+                                 '\nUse Check for Updates on the welcome screen.')
         self.slots=groups(self.m)
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}
@@ -441,15 +441,15 @@ class Mission:
         added = sum(len(keys) for tables in self.additions.values() for keys in tables.values())
         slot_edits = sum(len(items) for gid,items in self.player_options.items() if gid not in self.disabled)
         return {
-            'Mission settings': len(self.changed_settings()) + added + int(self.ctld.changed),
+            'Mission Settings': len(self.changed_settings()) + added + int(self.ctld.changed),
             'Settings source': int(self.use_saved != self.source.original),
             'Player slots and options': slot_edits + len(self.disabled) + len(self.start_changes),
             'Map and zones': (self.map_plan.count() if self.map_plan else 0) + int(bool(self.zone_edit)) + int(self.bullseye is not None),
             'DCS options': len(self.options.changes),
             'Weather and time': len(self.weather.changes),
-            'Wind over deck': int(bool(self.wind)),
+            'Wind over Deck': int(bool(self.wind)),
             'AI loadouts': len(self.ai.changes),
-            'AI liveries': len(self.liveries.changes),
+            'AI Liveries': len(self.liveries.changes),
             'Kneeboard': int(include_kneeboard and self.kneeboard not in (None, MODES[0])),
         }
 
@@ -460,7 +460,7 @@ class Mission:
         return {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):
         if isinstance(p,dict) and p.get("format")=="tti-aircraft":
-            raise ValueError("Select a matching slot under Player Aircraft, then use Aircraft options > Load aircraft profile.")
+            raise ValueError("Select a matching slot under Player Aircraft, then use Aircraft Options > Load Aircraft Profile.")
         changes={}
         for n, items in p['settings'].items():
             if n not in self.scripts: raise ValueError(n)

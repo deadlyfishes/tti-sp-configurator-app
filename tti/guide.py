@@ -32,13 +32,14 @@ class Cover(QWidget):
     def __init__(self, pixmap):
         super().__init__()
         self.photo = pixmap
-        self.setFixedHeight(126)
+        self.setFixedHeight(164)
         self.setAccessibleName('F-16C Viper in DCS World by deadlyfishes')
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 16, 18, 12)
         layout.addStretch()
+        layout.addWidget(text('DCS WORLD    /    SINCE 2016', 'kicker'))
         title = text('Through The Inferno')
-        title.setStyleSheet('color:white;font:600 26px "Segoe UI";')
+        title.setStyleSheet('color:white;font:600 26px "DM Sans";')
         shadow = QGraphicsDropShadowEffect(title)
         shadow.setOffset(0, 1)
         shadow.setBlurRadius(5)
@@ -127,28 +128,28 @@ class Guide(QWidget):
         self.search.setAccessibleName('Search documentation')
         self.search.setMinimumWidth(260)
         top.addWidget(self.search, 1)
-        self.pdf = QPushButton('PDF guides')
+        self.pdf = QPushButton('PDF Guides')
         menu = QMenu(self.pdf)
         for label,name in zip(('Quick Start Guide','TTI SP Mission Features Guide','Setup and Configuration Guide'), MANUALS):
             menu.addAction(button_text(label)).triggered.connect(lambda checked=False,n=name: self.open_pdf(n))
         self.pdf.setMenu(menu)
         top.addWidget(self.pdf)
-        self.dev = QCheckBox('Developer mode')
-        self.dev.setToolTip('Show the Data pack menu in the sidebar and include audit and catalogue reports in this guide.')
+        self.dev = QCheckBox('Developer Mode')
+        self.dev.setToolTip('Show the Data Pack menu in the sidebar and include audit and catalogue reports in this guide.')
         top.addWidget(self.dev)
         row = QHBoxLayout()
         layout.addLayout(row, 1)
         self.index = QListWidget()
         self.index.setAccessibleName('Documentation topics')
-        self.index.setFixedWidth(234)
+        self.index.setFixedWidth(260)
         self.index.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.index.setVerticalScrollMode(QListWidget.ScrollPerPixel)
         self.index.setStyleSheet("""
-          QListWidget {background:#232a2e;color:#e2e7eb;border:1px solid #414b51;}
-          QListWidget::item {padding:5px 8px; border-left:3px solid transparent;}
-          QListWidget::item:disabled {color:#e5c28b;font-size:11px;font-weight:bold;padding-top:12px;border-bottom:1px solid #424b51;}
+          QListWidget {background:rgba(10,24,41,224); border:1px solid #344860; border-radius:7px;}
+          QListWidget::item {padding:7px 8px; border-left:3px solid transparent;}
+          QListWidget::item:disabled {color:#80cee9; font-size:11px; font-weight:bold;}
           QListWidget::item:hover:enabled {background:#1b3047;}
-          QListWidget::item:selected {background:#364c57;color:white;border-left:3px solid #e7bd75;}
+          QListWidget::item:selected {background:#194360; color:white; border-left:3px solid #65d2ff;}
         """)
         row.addWidget(self.index)
         self.scroll = QScrollArea()
@@ -163,7 +164,7 @@ class Guide(QWidget):
     def open_pdf(self,name):
         path = document(name)
         if not path.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-            QMessageBox.warning(self,'PDF guides',f'Open the PDF with a local viewer or reinstall if missing.\n{path}')
+            QMessageBox.warning(self,'PDF Guides',f'Open the PDF with a local viewer or reinstall if missing.\n{path}')
 
     def sync(self):
         self.entries = list(chapters(self.owner.model))
@@ -215,30 +216,19 @@ class Guide(QWidget):
         item = self.index.currentItem()
         topic = item.data(Qt.UserRole) if item else None
         self.active = topic.title if topic else None
-        panel = QFrame(objectName='manual')
-        panel.setStyleSheet('''
-            QFrame#manual {background:#f1f1ea;border:0;}
-            QFrame#manual > QLabel {color:#222d31;font:15px "Segoe UI";}
-            QFrame#manual > QLabel#missionHeading {font:600 25px "Segoe UI";color:#172c38;}
-            QFrame#manual > QLabel#muted {font:italic 13px "Segoe UI";color:#41565d;}
-            QFrame#manual > QLabel#sectionTitle {font:600 17px "Segoe UI";color:#184960;}
-            QFrame#manual > QLabel#chapter {font:600 12px "Segoe UI";color:#405962;border-bottom:1px solid #859394;padding-bottom:6px;}
-            QFrame#manual > QPushButton#photoControl {background:#274a5b;color:white;border:none;border-radius:2px;padding:6px 10px;}
-            QFrame#manual > QPushButton#photoControl:hover {background:#35657d;}
-        ''')
+        panel = QFrame(objectName='panel')
+        panel.setStyleSheet('QFrame#panel {background:rgba(14,29,47,239);border:1px solid #354b62;border-radius:8px;}')
         body = QVBoxLayout(panel)
-        body.setContentsMargins(26, 18, 26, 24)
-        body.setSpacing(5)
+        body.setContentsMargins(21, 17, 21, 20)
+        body.setSpacing(7)
         if topic is None:
             body.addWidget(text('No matching guides', 'missionHeading'))
             body.addWidget(text('Try a shorter search or clear the search box.'))
         else:
-            section = next(name for name,entry in self.entries if entry == topic)
-            body.addWidget(text('TTI  SP     /     '+section.upper(),'chapter'))
             header = QHBoxLayout()
             header.addWidget(text(topic.title, 'missionHeading'), 1)
             if topic.page is not None and self.owner.model:
-                jump = QPushButton('Open workspace  →', objectName='photoControl')
+                jump = QPushButton('Open Workspace  →', objectName='photoControl')
                 jump.clicked.connect(lambda: self.open_page(topic))
                 header.addWidget(jump)
             body.addLayout(header)
@@ -250,7 +240,8 @@ class Guide(QWidget):
             shots = {step: (name, caption) for step, name, caption in topic.step_shots}
             for step, (heading, content) in enumerate(topic.steps, 1):
                 body.addSpacing(10)
-                title = text(heading,'sectionTitle')
+                title = text(heading)
+                title.setStyleSheet('color:#87dcff; font-weight:600; font-size:15px;')
                 body.addWidget(title)
                 body.addWidget(text(content))
                 if step in shots:
@@ -288,7 +279,7 @@ class Guide(QWidget):
     def open_page(self, topic):
         self.owner.nav.setCurrentRow(topic.page)
         if topic.page==13:
-            self.owner.zone_tabs.setCurrentIndex(int(topic.section=='Check and manage zones'))
+            self.owner.zone_tabs.setCurrentIndex(int(topic.section=='Check and Manage Zones'))
             if not topic.section:
                 self.owner.band_table.setChecked(False)
         elif topic.section:

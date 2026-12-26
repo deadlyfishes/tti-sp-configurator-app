@@ -21,12 +21,12 @@ class AIPanel(QWidget):
         self.order.currentIndexChanged.connect(self.refresh)
         self.order.currentIndexChanged.connect(lambda _: self.list.scrollToTop())
         top.addWidget(self.order)
-        self.modified=QCheckBox('Modified only');top.addWidget(self.modified)
+        self.modified=QCheckBox('Modified Only');top.addWidget(self.modified)
         self.reference = None
-        self.reference_button = QPushButton('CLSID reference…')
+        self.reference_button = QPushButton('CLSID Reference…')
         self.reference_button.clicked.connect(self.show_reference)
         top.addWidget(self.reference_button)
-        self.livery_button=QPushButton('AI liveries…')
+        self.livery_button=QPushButton('AI Liveries…')
         self.livery_button.setObjectName('primary')
         self.livery_button.clicked.connect(window.edit_liveries)
         top.addWidget(self.livery_button)
@@ -44,7 +44,7 @@ class AIPanel(QWidget):
         self.extra_panel=QWidget();self.form=QGridLayout(self.extra_panel);self.form.setContentsMargins(0,0,0,0);self.form.setSpacing(6);r.addWidget(self.extra_panel)
         self.extra_panel.hide();self.extra.toggled.connect(self.extra_panel.setVisible);self.extra.toggled.connect(lambda checked:self.extra.setArrowType(Qt.DownArrow if checked else Qt.RightArrow))
         actions=QHBoxLayout();r.addLayout(actions)
-        for label,tip,fn in [('Restore defaults','Restore the imported template',self.reset),('Copy loadout…','Copy a same-aircraft template',self.copy),('Export databases…','Export both AI Lua databases',self.export)]:
+        for label,tip,fn in [('Restore Defaults','Restore the imported template',self.reset),('Copy loadout…','Copy a same-aircraft template',self.copy),('Export databases…','Export both AI Lua databases',self.export)]:
             b=QPushButton(label);b.setToolTip(tip);b.clicked.connect(fn);actions.addWidget(b)
         self.side.currentIndexChanged.connect(self.refresh);self.search.textChanged.connect(self.refresh);self.modified.toggled.connect(self.refresh);self.list.currentItemChanged.connect(self.select)
     def show_reference(self):

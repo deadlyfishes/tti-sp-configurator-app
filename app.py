@@ -196,7 +196,7 @@ class Window(QMainWindow):
         sidecar=data_pack_path()
         if sidecar.is_file():
             try:self.pack=load(sidecar)
-            except Exception as e:self.statusBar().showMessage("Data pack ignored: "+str(e))
+            except Exception as e:self.statusBar().showMessage("Data Pack ignored: "+str(e))
         self.saved_pack = copy.deepcopy(self.pack)
         self.build_workspace()
 
@@ -238,7 +238,7 @@ class Window(QMainWindow):
         version = label(f'v{VERSION}', 'muted')
         version.setAlignment(Qt.AlignCenter)
         side.addWidget(version)
-        updates = QPushButton('Check for updates')
+        updates = QPushButton('Check for Updates')
         updates.setObjectName('photoControl')
         updates.clicked.connect(self.updates)
         tools=QHBoxLayout()
@@ -247,7 +247,7 @@ class Window(QMainWindow):
         self.theme_button.clicked.connect(self.choose_theme)
         tools.addWidget(self.theme_button)
         side.addLayout(tools)
-        self.open_button = launch = QPushButton('Open mission…')
+        self.open_button = launch = QPushButton('Open Mission…')
         launch.setObjectName('primary')
         shadow(launch, 12)
         launch.clicked.connect(self.welcome.choose_mission)
@@ -266,7 +266,7 @@ class Window(QMainWindow):
         self.edit_tools = QWidget()
         edit_layout = QVBoxLayout(self.edit_tools)
         edit_layout.setContentsMargins(0,0,0,0)
-        self.find_button = QPushButton('★ Favorites and recent…')
+        self.find_button = QPushButton('★ Favorites and Recent…')
         self.find_button.setToolTip('Search all settings, pinned settings and recent changes (Ctrl+Shift+F).')
         self.find_button.clicked.connect(self.browse_settings)
         edit_layout.addWidget(self.find_button)
@@ -279,13 +279,13 @@ class Window(QMainWindow):
             button.clicked.connect(lambda _, redo=forward: self.step_history(redo))
         side.addWidget(self.edit_tools)
         self.edit_tools.hide()
-        self.data_pack_button = data = QPushButton('Data pack')
+        self.data_pack_button = data = QPushButton('Data Pack')
         data.hide()
         menu=QMenu(data)
-        for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load data pack',self.load_pack)]:
+        for title,fn in [('Edit / export data pack',self.edit_pack),('Save data pack',self.save_pack),('Load Data Pack',self.load_pack)]:
             menu.addAction(title,fn)
         menu.addSeparator()
-        menu.addAction('Edit supplied AI liveries…',lambda: self.standalone_liveries(False))
+        menu.addAction('Edit supplied AI Liveries…',lambda: self.standalone_liveries(False))
         menu.addAction('Open AI livery Lua…',lambda: self.standalone_liveries(True))
         data.setMenu(menu)
         side.addWidget(data)
@@ -295,7 +295,7 @@ class Window(QMainWindow):
         self.footer_download.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.deck.controls.layout().addWidget(self.footer_download)
         QWidget.setTabOrder(self.deck.support, self.footer_download)
-        self.reset_all = QPushButton('Reset all edits')
+        self.reset_all = QPushButton('Reset All Edits')
         self.reset_all.clicked.connect(self.reset)
         side.addWidget(self.reset_all)
 
@@ -321,12 +321,12 @@ class Window(QMainWindow):
         self.current_era_combo = MenuCombo()
         for k,v in ERAS.items():self.current_era_combo.addItem(v,k)
         self.current_era_combo.setEnabled(False); self.current_era_combo.currentIndexChanged.connect(self.change_current_era); era_box.addWidget(self.current_era_combo); hh.addLayout(era_box)
-        self.unload_button = QPushButton('Unload mission')
+        self.unload_button = QPushButton('Unload Mission')
         self.unload_button.setToolTip('Close this mission and return to the welcome screen.')
         self.unload_button.clicked.connect(self.unload_mission)
         mission_tools = QVBoxLayout()
         mission_tools.setSpacing(4)
-        self.edit_status = QPushButton('Review changes', objectName='photoControl')
+        self.edit_status = QPushButton('Review Changes', objectName='photoControl')
         self.edit_status.clicked.connect(self.review_changes)
         mission_tools.addWidget(self.edit_status)
         mission_tools.addWidget(self.unload_button)
@@ -344,13 +344,13 @@ class Window(QMainWindow):
             QShortcut(shortcut, header).activated.connect(callback)
         self.header=header; main.addWidget(header)
         shadow(header)
-        top=QHBoxLayout(); self.title=label('Mission overview','heading'); self.title.setWordWrap(True); top.addWidget(self.title,1)
+        top=QHBoxLayout(); self.title=label('Mission Overview','heading'); self.title.setWordWrap(True); top.addWidget(self.title,1)
         self.mission_actions = []
         actions = [
-            ('Load preset…', self.load, 'Replace reusable settings with a compatible JSON preset. For aircraft profiles, use Player Aircraft → Aircraft options.'),
-            ('Save settings preset…', self.save, 'Save reusable settings, slot availability and start types. Map edits, AI loadouts and kneeboard choices are excluded. For aircraft options, use Save aircraft profile.'),
+            ('Load Preset…', self.load, 'Replace reusable settings with a compatible JSON preset. For aircraft profiles, use Player Aircraft → Aircraft Options.'),
+            ('Save Settings Preset…', self.save, 'Save reusable settings, slot availability and start types. Map edits, AI loadouts and kneeboard choices are excluded. For aircraft options, use Save Aircraft Profile.'),
             ('Export Lua to Saved Games…', self.saved, 'Write external Lua settings for DCS and optionally create a companion MIZ. Lua files alone exclude aircraft and map edits.'),
-            ('Export new MIZ…', self.export, 'Create a new mission copy with your edits. The original stays intact. External settings require matching Lua files.'),
+            ('Export New MIZ…', self.export, 'Create a new mission copy with your edits. The original stays intact. External settings require matching Lua files.'),
         ]
         for name,fn,tip in actions:
             b=QPushButton(name)
@@ -366,14 +366,14 @@ class Window(QMainWindow):
         self.zone_tabs=QTabBar()
         self.zone_tabs.setExpanding(False)
         self.zone_tabs.addTab('Distance Bands')
-        self.zone_tabs.addTab('Check and manage zones')
+        self.zone_tabs.addTab('Check and Manage Zones')
         self.zone_tabs.currentChanged.connect(self.refresh_page)
         main.addWidget(self.zone_tabs)
         self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
         self.source_panel = QFrame(objectName='panel')
         source_layout = QHBoxLayout(self.source_panel)
         source_layout.setContentsMargins(12, 6, 12, 6)
-        self.source_check = QCheckBox('Use external Lua settings in DCS')
+        self.source_check = QCheckBox('Use External Lua Settings in DCS')
         self.source_check.setToolTip('Choose where DCS reads settings when the mission starts. This does not import files into the Configurator.')
         self.source_check.clicked.connect(self.toggle_source)
         source_layout.addWidget(self.source_check)
@@ -382,25 +382,25 @@ class Window(QMainWindow):
         self.source_hint.setTextFormat(Qt.PlainText)
         self.source_hint.setTextInteractionFlags(Qt.TextSelectableByMouse)
         source_layout.addWidget(self.source_hint, 1)
-        setup = QPushButton('Setup instructions')
+        setup = QPushButton('Setup Instructions')
         setup.clicked.connect(self.source_help)
         source_layout.addWidget(setup)
         main.addWidget(self.source_panel)
         self.search=QLineEdit(); self.search.setPlaceholderText('Search by setting, template, aircraft, or description…'); self.search.textChanged.connect(self.filter); main.addWidget(self.search)
         self.settings_toolbar=QWidget(); toolbar=QHBoxLayout(self.settings_toolbar); toolbar.setContentsMargins(0,0,0,0); main.addWidget(self.settings_toolbar)
-        self.advanced=QCheckBox('Advanced settings'); self.advanced.setChecked(self.deck.settings.value('settings/advanced',False,type=bool))
+        self.advanced=QCheckBox('Advanced Settings'); self.advanced.setChecked(self.deck.settings.value('settings/advanced',False,type=bool))
         self.advanced.toggled.connect(self.refresh_page)
         self.advanced.toggled.connect(self.update_advanced)
         self.advanced.clicked.connect(self.change_advanced)
         toolbar.addWidget(self.advanced)
-        self.modified=QCheckBox('Modified only'); self.modified.toggled.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.modified)
-        for name,fn in [('Global search…',self.global_search),('Reset selected',self.reset_selected),('Reset section',self.reset_section)]:
+        self.modified=QCheckBox('Modified Only'); self.modified.toggled.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.modified)
+        for name,fn in [('Global Search…',self.global_search),('Reset Selected',self.reset_selected),('Reset Section',self.reset_section)]:
             b=QPushButton(name); b.clicked.connect(fn); toolbar.addWidget(b)
-            if name=='Reset selected':self.reset_selected_button=b
-        self.my_modules=QPushButton('My modules…')
+            if name=='Reset Selected':self.reset_selected_button=b
+        self.my_modules=QPushButton('My Modules…')
         self.my_modules.clicked.connect(self.choose_modules)
         toolbar.addWidget(self.my_modules)
-        self.my_only=QCheckBox('My aircraft only')
+        self.my_only=QCheckBox('My Aircraft Only')
         self.my_only.toggled.connect(lambda _:self.filter(self.search.text()))
         toolbar.addWidget(self.my_only)
         self.quick_bar = QFrame(objectName='quickBar')
@@ -419,7 +419,7 @@ class Window(QMainWindow):
         self.main_layout = main
         self.search_index = main.indexOf(self.search)
         toolbar.addStretch()
-        self.collapse=QPushButton('Collapse section'); self.collapse.clicked.connect(self.toggle_section)
+        self.collapse=QPushButton('Collapse Section'); self.collapse.clicked.connect(self.toggle_section)
         self.filters=QWidget(); fl=QHBoxLayout(self.filters); fl.setContentsMargins(0,0,0,0)
         self.section=SectionCombo(); self.section.setFixedWidth(165); self.era=MenuCombo(); self.era.addItems(['Modern','Cold War','Korean War','WW2']); self.era.setToolTip('Browse a different era without changing the mission era'); self.section.currentTextChanged.connect(self.refresh_page); self.era.currentTextChanged.connect(self.refresh_page)
         self.rat_side=MenuCombo()
@@ -431,17 +431,17 @@ class Window(QMainWindow):
         self.rat_era.setToolTip('Browse pools without changing the mission era. Carrier pools are shared across eras.')
         self.rat_side.currentIndexChanged.connect(self.refresh_page)
         self.rat_era.currentIndexChanged.connect(self.refresh_page)
-        self.wind_button=QPushButton('Wind over deck…')
+        self.wind_button=QPushButton('Wind over Deck…')
         self.wind_button.setObjectName('primary')
         self.wind_button.clicked.connect(self.edit_wind)
         from tti.defenses import DefensePool
         self.defense_pool=DefensePool(self)
-        self.defense_table=QPushButton('Settings table', checkable=True)
+        self.defense_table=QPushButton('Settings Table', checkable=True)
         self.defense_table.toggled.connect(lambda _: self.search.clear())
         self.defense_table.toggled.connect(self.refresh_page)
         fl.addWidget(self.section)
         self.map_shortcuts=[]
-        for section in ('Mission map', 'Blue bullseye'):
+        for section in ('Mission Map', 'Blue Bullseye'):
             button=QPushButton(section)
             button.clicked.connect(lambda _, name=section: self.section.setCurrentText(name))
             fl.addWidget(button)
@@ -451,9 +451,9 @@ class Window(QMainWindow):
         fl.addWidget(self.rat_side)
         fl.addWidget(self.rat_era)
         fl.addWidget(self.wind_button)
-        self.band_button=QPushButton('Open full map…',objectName='primary')
+        self.band_button=QPushButton('Open Full Map…',objectName='primary')
         self.band_button.clicked.connect(self.show_bands)
-        self.band_table = QPushButton('Settings table')
+        self.band_table = QPushButton('Settings Table')
         self.band_table.setCheckable(True)
         self.band_table.toggled.connect(self.refresh_page)
         self.band_view = MenuCombo()
@@ -467,7 +467,7 @@ class Window(QMainWindow):
         self.pin_button = QPushButton('☆ Pin')
         self.pin_button.setToolTip('Add or remove the selected setting in Favorites (Ctrl+D).')
         self.pin_button.clicked.connect(lambda:self.toggle_pin(self.selected_setting()))
-        self.help_button = QPushButton('Setting help…')
+        self.help_button = QPushButton('Setting Help…')
         self.help_button.setToolTip('Review the selected setting, original value and requirements (F1).')
         self.help_button.setShortcut('F1')
         self.help_button.clicked.connect(lambda:self.global_search(selected=self.selected_setting()))
@@ -481,23 +481,23 @@ class Window(QMainWindow):
         self.player_types.hide()
         self.availability_buttons = []
         self.bulk=QWidget(); bl=QHBoxLayout(self.bulk); bl.setContentsMargins(0,0,0,0)
-        for title,enabled in [("Enable visible slots",True),("Disable visible slots",False)]:
+        for title,enabled in [("Enable Visible Slots",True),("Disable Visible Slots",False)]:
             b = QPushButton(title)
             b.clicked.connect(lambda _, v=enabled: self.bulk_slots(v))
             b.setToolTip('Change availability only for visible, editable slots.')
             self.availability_buttons.append(b)
             bl.addWidget(b)
-        bl.addWidget(QLabel('Visible starts'))
+        bl.addWidget(QLabel('Visible Starts'))
         for mode in ('Cold','Hot','Original'):
-            b=QPushButton('Restore original' if mode=='Original' else mode)
+            b=QPushButton('Restore Original' if mode=='Original' else mode)
             b.setToolTip('Apply to visible player starts only. Locations stay unchanged.')
             b.clicked.connect(lambda _,value=mode:self.bulk_temperature(value))
             bl.addWidget(b)
-        move_aircraft = QPushButton('Move to airbase…')
+        move_aircraft = QPushButton('Move to Airbase…')
         move_aircraft.setToolTip('Mission zones and assets are placed around the original Blue base. Moving a slot can change flight times and exposure to enemy spawns.')
         move_aircraft.clicked.connect(self.open_airbase_map)
         bl.addWidget(move_aircraft)
-        self.class_filter=MenuCombo(); self.class_filter.addItems(['All classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
+        self.class_filter=MenuCombo(); self.class_filter.addItems(['All Classifications',*CLASSES]); self.class_filter.currentTextChanged.connect(lambda _:self.filter(self.search.text())); toolbar.addWidget(self.class_filter); self.slot_count=label(""); bl.addWidget(self.slot_count,1); main.addWidget(self.bulk); self.bulk.hide()
         self.stack=WorkspaceStack(); self.stack.currentChanged.connect(lambda _: self.stack.updateGeometry()); main.addWidget(self.stack,1); main.addWidget(self.deck.controls)
         self.overview=QWidget(); self.ov=QVBoxLayout(self.overview); self.overview_scroll=QScrollArea(); self.overview_scroll.setWidgetResizable(True); self.overview_scroll.setFrameShape(QFrame.NoFrame); self.overview_scroll.setWidget(self.overview); self.overview_tabs=QTabWidget(); self.overview_tabs.addTab(self.overview_scroll,'Overview')
         self.recap_trees=[]; self.recap_details=[]
@@ -525,8 +525,8 @@ class Window(QMainWindow):
         self.sorts = {}
         self.table.horizontalHeader().setSectionsClickable(True)
         self.table.horizontalHeader().sectionClicked.connect(self.sort_column)
-        self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
-        self.slot_options=QPushButton('Aircraft options…')
+        self.detail=QFrame(); self.detail.setObjectName('panel'); self.detail.setFixedWidth(240); dl=QVBoxLayout(self.detail); dl.addWidget(label('AIRCRAFT INTELLIGENCE','muted')); self.detail_name=label('Select an aircraft','heading'); dl.addWidget(self.detail_name); self.detail_image=QLabel(); self.detail_image.setAlignment(Qt.AlignCenter); self.detail_image.setPixmap(QPixmap(str(ROOT/'assets/aircraft.svg')).scaled(180,180,Qt.KeepAspectRatio,Qt.SmoothTransformation)); dl.addWidget(self.detail_image); self.detail_credit=label('','muted'); dl.addWidget(self.detail_credit); self.air_photo=QPushButton('Change Photo…'); self.air_photo.clicked.connect(lambda:self.change_photo(True)); dl.addWidget(self.air_photo); self.detail_flags=QLabel(); dl.addWidget(self.detail_flags); self.detail_info=label(''); dl.addWidget(self.detail_info); dl.addStretch(); self.detail_scroll=QScrollArea(); self.detail_scroll.setFixedWidth(250); self.detail_scroll.setWidgetResizable(True); self.detail_scroll.setFrameShape(QFrame.NoFrame); self.detail_scroll.setWidget(self.detail); tl.addWidget(self.detail_scroll); self.table.itemSelectionChanged.connect(self.detail_update); self.stack.addWidget(self.table_page)
+        self.slot_options=QPushButton('Aircraft Options…')
         self.slot_options.setEnabled(False)
         self.slot_options.clicked.connect(self.open_slot_options)
         dl.insertWidget(2,self.slot_options)
@@ -549,8 +549,8 @@ class Window(QMainWindow):
         lists=QHBoxLayout(); rl.addLayout(lists,1)
         for attr,title in [('included','CURRENT ROSTER'),('available','AVAILABLE DATABASE UNITS')]:
             col=QVBoxLayout(); lists.addLayout(col,1); col.addWidget(label(title,'muted')); box=QListWidget(); box.setSelectionMode(QAbstractItemView.ExtendedSelection); box.setObjectName("compactRoster"); box.setIconSize(QSize(76,32)); box.setWordWrap(True); box.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); box.currentItemChanged.connect(lambda item,old:self.roster_detail(item)); setattr(self,attr,box); col.addWidget(box,1)
-            b=QPushButton('− Remove selected' if attr=='included' else '+ Add selected'); b.clicked.connect(lambda _,a=attr:self.change_roster(a=='available')); col.addWidget(b)
-        self.unit_panel=QFrame(); self.unit_panel.setObjectName("panel"); ul=QVBoxLayout(self.unit_panel); self.unit_panel.setFixedWidth(250); self.unit_title=label("Select a unit","heading"); ul.addWidget(self.unit_title); self.unit_image=QLabel(); self.unit_image.setAlignment(Qt.AlignCenter); ul.addWidget(self.unit_image); self.unit_flags=QLabel(); ul.addWidget(self.unit_flags); self.unit_text=label(""); ul.addWidget(self.unit_text); self.unit_credit=label("","muted"); ul.addWidget(self.unit_credit); self.ground_photo=QPushButton('Change photo…'); self.ground_photo.clicked.connect(lambda:self.change_photo(False)); ul.addWidget(self.ground_photo); ul.addStretch(); self.unit_scroll=QScrollArea(); self.unit_scroll.setFixedWidth(260); self.unit_scroll.setWidgetResizable(True); self.unit_scroll.setFrameShape(QFrame.NoFrame); self.unit_scroll.setWidget(self.unit_panel); lists.addWidget(self.unit_scroll)
+            b=QPushButton('− Remove Selected' if attr=='included' else '+ Add Selected'); b.clicked.connect(lambda _,a=attr:self.change_roster(a=='available')); col.addWidget(b)
+        self.unit_panel=QFrame(); self.unit_panel.setObjectName("panel"); ul=QVBoxLayout(self.unit_panel); self.unit_panel.setFixedWidth(250); self.unit_title=label("Select a unit","heading"); ul.addWidget(self.unit_title); self.unit_image=QLabel(); self.unit_image.setAlignment(Qt.AlignCenter); ul.addWidget(self.unit_image); self.unit_flags=QLabel(); ul.addWidget(self.unit_flags); self.unit_text=label(""); ul.addWidget(self.unit_text); self.unit_credit=label("","muted"); ul.addWidget(self.unit_credit); self.ground_photo=QPushButton('Change Photo…'); self.ground_photo.clicked.connect(lambda:self.change_photo(False)); ul.addWidget(self.ground_photo); ul.addStretch(); self.unit_scroll=QScrollArea(); self.unit_scroll.setFixedWidth(260); self.unit_scroll.setWidgetResizable(True); self.unit_scroll.setFrameShape(QFrame.NoFrame); self.unit_scroll.setWidget(self.unit_panel); lists.addWidget(self.unit_scroll)
         self.stack.addWidget(self.roster_page)
         from tti.ai_panel import AIPanel
         from tti.weather_ui import WeatherPanel
@@ -618,7 +618,7 @@ class Window(QMainWindow):
         source=self.model.source.paths.get('Mission Settings.lua','Embedded DO SCRIPT')
         details=f'{self.model.path}\nSettings source: {source}\n{c.detail}'
         if self.model.revision_warning:
-            self.compatibility_status.setText('Test revision mismatch   •   See Validate mission')
+            self.compatibility_status.setText('Test revision mismatch   •   See Validate Mission')
             details += '\n' + self.model.revision_warning
         self.compatibility_status.setToolTip(details)
         self.mission_name.setToolTip(str(self.model.path))
@@ -709,7 +709,7 @@ class Window(QMainWindow):
             colors = ('#71e6a0', '#103526', '#174a33')
             hint = f'Current edits match {self.last_export}.'
         else:
-            title = 'Review changes'
+            title = 'Review Changes'
             colors = None
             hint = 'No changes from the imported mission.'
         tip = hint + '\nReview differences from the imported mission (Ctrl+Shift+R).'
@@ -752,8 +752,8 @@ class Window(QMainWindow):
             return True
         box = QMessageBox(QMessageBox.Warning, action, 'Export your changes before continuing?', parent=self)
         box.setInformativeText('Continuing will discard changes that haven’t been exported to a MIZ. Your original mission and previous exports will stay on disk.')
-        export = box.addButton('Export new MIZ…', QMessageBox.AcceptRole)
-        discard = box.addButton('Discard changes', QMessageBox.DestructiveRole)
+        export = box.addButton('Export New MIZ…', QMessageBox.AcceptRole)
+        discard = box.addButton('Discard Changes', QMessageBox.DestructiveRole)
         cancel = box.addButton(QMessageBox.Cancel)
         box.setDefaultButton(cancel)
         box.setEscapeButton(cancel)
@@ -775,7 +775,7 @@ class Window(QMainWindow):
             self.run(lambda:self.import_path(p))
 
     def unload_mission(self):
-        if not self.model or not self.confirm_changes('Unload mission'):
+        if not self.model or not self.confirm_changes('Unload Mission'):
             return
         QApplication.instance().removeEventFilter(self)
         self.status_timer.stop()
@@ -862,10 +862,10 @@ class Window(QMainWindow):
             info.addWidget(path)
         info.addWidget(label(self.image_credit(),'muted'))
         line.addLayout(info,1)
-        edit_map=QPushButton('Edit mission map…')
+        edit_map=QPushButton('Edit Mission Map…')
         edit_map.clicked.connect(self.open_mission_map)
         line.addWidget(edit_map)
-        photo=QPushButton('Mission image')
+        photo=QPushButton('Mission Image')
         menu=QMenu(photo)
         menu.addAction('Change mission image…',self.change_mission_image)
         menu.addAction('Restore default image',self.reset_mission_image)
@@ -897,13 +897,13 @@ class Window(QMainWindow):
         findings = notices(m)
         summary = 'Structural checks passed'
         if findings:
-            summary = f'Validate mission to review {len(findings)} Lua notice(s)'
+            summary = f'Validate Mission to review {len(findings)} Lua notice(s)'
         if m.validate():
             summary = 'Review validation issues'
         info.addWidget(label(summary))
         info.addWidget(label(f'Persistence  {state}     •     Added templates  {added}','muted'))
         row.addLayout(info,1)
-        validate = QPushButton('Validate mission')
+        validate = QPushButton('Validate Mission')
         validate.clicked.connect(lambda: self.run(self.validate))
         row.addWidget(validate)
         panel.setToolTip('At least one player slot must remain for export. Verify mission behavior in DCS.')
@@ -962,17 +962,17 @@ class Window(QMainWindow):
             return
         if target[0]=='ctld':
             self.nav.setCurrentRow(8)
-            self.section.setCurrentText('CTLD buildables')
+            self.section.setCurrentText('CTLD Buildables')
             self.collapsed.discard(self.section_key())
             self.refresh_page()
             return
         if target[0]=='map':
             self.nav.setCurrentRow(3)
-            self.section.setCurrentText('Mission map')
+            self.section.setCurrentText('Mission Map')
             return
         if target[0]=='bullseye':
             self.nav.setCurrentRow(3)
-            self.section.setCurrentText('Blue bullseye')
+            self.section.setCurrentText('Blue Bullseye')
             return
         if target[0]=='zones':
             self.nav.setCurrentRow(13)
@@ -1031,7 +1031,7 @@ class Window(QMainWindow):
                     if f.key==k and source==n:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
         else:
             _,n,t=target;p=4 if n.startswith('Air Mission') else 5 if n.startswith('Ground Mission') else 6 if n.startswith('RAT') else 8
-            sec='Aircraft spawn pools' if p==4 else 'Convoy settings & rosters' if p==5 and 'CONVOY' in t.upper() else 'Ground unit spawn pools' if p==5 else 'Traffic spawn pools' if p==6 else 'CSAR hostile spawn pools'
+            sec='Aircraft Spawn Pools' if p==4 else 'Convoy Settings & Rosters' if p==5 and 'CONVOY' in t.upper() else 'Ground Unit Spawn Pools' if p==5 else 'Traffic Spawn Pools' if p==6 else 'CSAR Hostile Spawn Pools'
             self.nav.setCurrentRow(p);self.section.setCurrentText(sec);self.collapsed.discard((p,sec))
             if p==6:
                 side,era=rat_group(t)
@@ -1144,13 +1144,13 @@ class Window(QMainWindow):
 
     def open_mission_map(self):
         self.nav.setCurrentRow(3)
-        self.section.setCurrentText('Mission map')
+        self.section.setCurrentText('Mission Map')
 
     def open_airbase_map(self):
         r=self.table.currentRow()
         gid=self.rows[r][0].group_id if 0<=r<len(self.rows) else None
         self.open_mission_map()
-        self.map_panel.layer.setCurrentText('Move aircraft to airbase')
+        self.map_panel.layer.setCurrentText('Move Aircraft to Airbase')
         if gid is not None:
             self.map_panel.item.setCurrentIndex(self.map_panel.item.findData(gid))
 
@@ -1234,7 +1234,7 @@ class Window(QMainWindow):
         defenses=i==5 and self.section.currentText()=='Home Airfield Defenses' and bool(self.model)
         pool=defenses and not self.defense_table.isChecked()
         self.defense_table.setVisible(defenses)
-        self.defense_table.setText('Unit pool' if self.defense_table.isChecked() else 'Settings table')
+        self.defense_table.setText('Unit pool' if self.defense_table.isChecked() else 'Settings Table')
         self.defense_pool.era.setVisible(pool)
         self.modified.setVisible(not pool)
         self.reset_selected_button.setVisible(not pool)
@@ -1253,10 +1253,10 @@ class Window(QMainWindow):
         self.band_view.setVisible(bands and not self.band_table.isChecked())
         self.band_button.setVisible(bands)
         self.band_table.setVisible(bands)
-        self.band_table.setText('Visual editor' if self.band_table.isChecked() else 'Settings table')
+        self.band_table.setText('Visual editor' if self.band_table.isChecked() else 'Settings Table')
         self.wind_button.setVisible(i==7)
         self.wind_button.setEnabled(bool(self.model))
-        self.wind_button.setText('Wind over deck • edited' if self.model and self.model.wind else 'Wind over deck…')
+        self.wind_button.setText('Wind over Deck • edited' if self.model and self.model.wind else 'Wind over Deck…')
         if i==6:
             self.rat_era.model().item(4).setEnabled(self.rat_side.currentIndex()==0)
             if self.rat_side.currentIndex() and self.rat_era.currentIndex()==4:
@@ -1280,30 +1280,30 @@ class Window(QMainWindow):
             self.stack.setCurrentWidget(self.quickstart)
             self.quickstart.bind()
             return
-        if i==3 and self.section.currentText()=='Mission map':
+        if i==3 and self.section.currentText()=='Mission Map':
             self.source_panel.hide()
-            self.title.setText('Mission map')
+            self.title.setText('Mission Map')
             self.settings_toolbar.hide()
             self.search.hide()
             self.collapse.hide()
             self.stack.show()
-            self.subtitle.setText('Move a marker, choose Apply position, then export a new MIZ. Presets and Lua files exclude map edits.')
+            self.subtitle.setText('Move a marker, choose Apply Position, then export a new MIZ. Presets and Lua files exclude map edits.')
             self.stack.setCurrentWidget(self.map_panel)
             self.map_panel.bind(self.model)
             return
-        if i==3 and self.section.currentText()=='Blue bullseye':
+        if i==3 and self.section.currentText()=='Blue Bullseye':
             self.source_panel.hide()
-            self.title.setText('Blue bullseye')
+            self.title.setText('Blue Bullseye')
             self.settings_toolbar.hide()
             self.search.hide()
-            self.subtitle.setText('Choose Apply position, then export a new MIZ. Presets and Lua files exclude bullseye edits.')
+            self.subtitle.setText('Choose Apply Position, then export a new MIZ. Presets and Lua files exclude bullseye edits.')
             self.stack.setCurrentWidget(self.blue_panel)
             self.blue_panel.bind(self.model)
             self.update_collapse()
             return
         if i==8:
             self.advanced.hide()
-            if self.section.currentText()=='CTLD buildables':
+            if self.section.currentText()=='CTLD Buildables':
                 self.detail_scroll.hide()
                 self.search.hide()
                 self.modified.hide()
@@ -1314,7 +1314,7 @@ class Window(QMainWindow):
                 self.update_collapse()
                 return
         if i==15:
-            self.subtitle.setText('Select a page to preview or save as JPG. Export new MIZ includes both pages in Mission settings mode.')
+            self.subtitle.setText('Select a page to preview or save as JPG. Export New MIZ includes both pages in Mission Settings mode.')
             self.stack.setCurrentWidget(self.kneeboard_panel)
             self.kneeboard_panel.bind(self.model)
             return
@@ -1334,12 +1334,12 @@ class Window(QMainWindow):
             self.zeus_panel.bind(self.model,self.pack)
             return
         if i==11:
-            self.subtitle.setText('Export new MIZ saves these edits. Weather reports never change mission date or time.')
+            self.subtitle.setText('Export New MIZ saves these edits. Weather reports never change mission date or time.')
             self.stack.setCurrentWidget(self.weather_panel)
             self.weather_panel.bind(self.model)
             return
         if i==10:
-            self.subtitle.setText('Blue and Red AI aircraft   /   All countries available')
+            self.subtitle.setText('Blue and Red AI aircraft   /   All Countries available')
             if self.livery_panel is None:
                 self.livery_panel = LiveryDialog(self)
                 self.livery_panel.setWindowFlags(Qt.Widget)
@@ -1357,7 +1357,7 @@ class Window(QMainWindow):
         self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
             self.subtitle.setText(ERA_NOTE)
-            headers=['Available','Aircraft','Era','Start location','Origin','Type']
+            headers=['Available','Aircraft','Era','Start Location','Origin','Type']
             for slot in self.model.slots:
                 name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era)
                 start=self.model.starts.get(slot.group_id)
@@ -1370,11 +1370,11 @@ class Window(QMainWindow):
             self.player_types.show()
         else:
             sec=self.section.currentText()
-            self.subtitle.setText('Select a setting for help or pin it to Favorites. Modified only shows changes from the imported mission.')
+            self.subtitle.setText('Select a setting for help or pin it to Favorites. Modified Only shows changes from the imported mission.')
             if i==8:
-                self.subtitle.setText('All logistics controls are visible. Choose CTLD buildables to edit the F10 unit menu.')
+                self.subtitle.setText('All logistics controls are visible. Choose CTLD Buildables to edit the F10 unit menu.')
             if i==6:
-                self.subtitle.setText('Shared traffic rules appear for both coalitions. Choose Traffic spawn pools to browse by era.')
+                self.subtitle.setText('Shared traffic rules appear for both coalitions. Choose Traffic Spawn Pools to browse by era.')
             names={13:['Mission Settings.lua'],3:['Mission Era.lua','Mission Settings.lua'],4:['Mission Settings.lua'],5:['Mission Settings.lua'],6:['RAT Settings.lua'],7:['Carrier and Airboss Settings.lua','Mission Settings.lua'],8:['CTLD and CSAR Settings.lua','Mission Settings.lua']}[i]
             headers=['Value','Setting','Category','Description']
             for n in names:
@@ -1417,7 +1417,7 @@ class Window(QMainWindow):
             if self.band_editor.bind(self.model, self.rows):
                 self.table.blockSignals(False)
                 self.stack.setCurrentWidget(self.band_editor)
-                self.subtitle.setText('Drag a handle or move the entire range. Choose Focus to highlight zones in range.')
+                self.subtitle.setText('How far from your airbase or carrier should TTI look for ground missions? Drag either limit or move the entire range.')
                 self.update_collapse()
                 return
             self.band_table.hide()
@@ -1532,7 +1532,7 @@ class Window(QMainWindow):
         for t in dict.fromkeys(f.table for f in fields(self.model.scripts[self.roster_source]) if f.kind=='pool'):
             if i==6 and rat_group(t)!=(self.rat_side.currentText(),self.rat_era.currentText()):
                 continue
-            if i==5 and ('CONVOY' in t.upper()) != (self.section.currentText()=='Convoy settings & rosters'):continue
+            if i==5 and ('CONVOY' in t.upper()) != (self.section.currentText()=='Convoy Settings & Rosters'):continue
             if i==8 and not t.endswith(self.era.currentText().replace(' ','').upper()):continue
             self.pool.addItem(pool_name(t) if i!=6 else pool_name(t).replace('Rat Red ','').replace('Rat ','').replace('Large Civ','Large civilian').replace('Large Mil','Large military'),t)
         self.pool.setCurrentIndex(max(0,self.pool.findData(previous))); self.pool.blockSignals(False); self.pool.update_height()
@@ -1558,7 +1558,7 @@ class Window(QMainWindow):
                 if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
                 cls=self.unit_class(unit_type(self.model,k),role,domain,k)
                 text=f'{name} — {cls}\n{origin_text(country)}'
-                if self.class_filter.currentText() not in ('All classifications',cls):continue
+                if self.class_filter.currentText() not in ('All Classifications',cls):continue
                 if search and search not in (text+" "+country+" "+role+" "+era+" "+k).casefold():continue
                 item=RosterItem(self.unit_icon(cls,country),text)
                 item.setToolTip(text+'\n'+role+' • '+era+'\nActual DCS type: '+unit_type(self.model,k))
@@ -1619,7 +1619,7 @@ class Window(QMainWindow):
         if self.nav.currentRow()!=2 or not 0<=r<len(self.rows) or self.table.isRowHidden(r):return
         self.air_photo.setEnabled(True); slot=self.rows[r][0]; name,role,country=player_info(slot)
         self.slot_options.setEnabled(slot.safe and slot.count==1)
-        self.slot_options.setText('Aircraft options…' + (' • edited' if self.model.player_options.get(slot.group_id) else ''))
+        self.slot_options.setText('Aircraft Options…' + (' • edited' if self.model.player_options.get(slot.group_id) else ''))
         name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,player_era(self.model,slot,self.era_index))
         image, credit = player_picture(self.pack, slot.aircraft, self.player_class(slot))
         image.setDevicePixelRatio(self.devicePixelRatioF())
@@ -1702,11 +1702,11 @@ class Window(QMainWindow):
             if obj.kind in ('bool','pool'):self.store(n,obj,'true' if item.checkState()==Qt.Checked else 'false')
             elif obj.kind=='string' and not choices(obj.key):self.store(n,obj,quote(item.text()))
     def is_roster(self):
-        return 'spawn pools' in self.section.currentText() or self.section.currentText()=='Convoy settings & rosters'
+        return self.section.currentText().casefold().endswith('spawn pools') or self.section.currentText()=='Convoy Settings & Rosters'
     def section_key(self):return (self.nav.currentRow(),self.section.currentText())
     def update_collapse(self):
         collapsed=self.section_key() in self.collapsed
-        self.collapse.setText('Expand section' if collapsed else 'Collapse section')
+        self.collapse.setText('Expand Section' if collapsed else 'Collapse Section')
         self.stack.setVisible(not collapsed)
     def toggle_section(self):
         k=self.section_key()
@@ -1745,13 +1745,13 @@ class Window(QMainWindow):
         return set()
     def build_convoy_controls(self):
         while self.convoy_layout.rowCount():self.convoy_layout.removeRow(0)
-        visible=self.section.currentText()=='Convoy settings & rosters'; self.convoy_controls.setVisible(visible)
+        visible=self.section.currentText()=='Convoy Settings & Rosters'; self.convoy_controls.setVisible(visible)
         if not visible:return
         n='Mission Settings.lua'
         self.convoy_layout.addRow(label('Shared mission settings • apply to all eras','muted'))
         pool=self.pool.currentData() or ''
         for f in fields(self.model.scripts[n]):
-            if f.kind=='pool' or (location(n,f.key)!=(5,'Convoy settings & rosters') and f.key not in ('convoy_missions_autostart','ship_convoy_missions_autostart')):continue
+            if f.kind=='pool' or (location(n,f.key)!=(5,'Convoy Settings & Rosters') and f.key not in ('convoy_missions_autostart','ship_convoy_missions_autostart')):continue
             if f.key not in self.convoy_field_keys(pool):continue
             if self.modified.isChecked() and not different(self.model,n,f):continue
             if not self.advanced.isChecked() and advanced(f.key):continue
@@ -1785,10 +1785,10 @@ class Window(QMainWindow):
             self.refresh_page()
     def reset_section(self):
         if not self.model or self.nav.currentRow()<2:return
-        prompt = ('Restore slot availability and start types? Aircraft options and map positions will stay as edited.' if self.nav.currentRow()==2
+        prompt = ('Restore slot availability and start types? Aircraft Options and map positions will stay as edited.' if self.nav.currentRow()==2
                   else 'Restore all distance bands and starting references, including hidden bands?' if self.nav.currentRow()==13
                   else 'Restore this section to the imported mission values?')
-        if QMessageBox.question(self,'Reset section',prompt)!=QMessageBox.Yes:return
+        if QMessageBox.question(self,'Reset Section',prompt)!=QMessageBox.Yes:return
         if self.stack.currentWidget()==self.ctld_panel:
             self.model.ctld.reset()
             self.ctld_panel.refresh()
@@ -1799,7 +1799,7 @@ class Window(QMainWindow):
             for f in fields(self.model.scripts[n]):
                 if f.table==t:reset_field(self.model,n,f)
             self.model.additions.get(n,{}).pop(t,None)
-            if self.section.currentText()=='Convoy settings & rosters':
+            if self.section.currentText()=='Convoy Settings & Rosters':
                 for f in fields(self.model.scripts['Mission Settings.lua']):
                     if f.key in self.convoy_field_keys(t):reset_field(self.model,'Mission Settings.lua',f)
         else:
@@ -1824,7 +1824,7 @@ class Window(QMainWindow):
 
     def update_advanced(self):
         hidden = list(self.session.hidden_advanced()) if self.session and not self.advanced.isChecked() else []
-        self.advanced.setText('Advanced settings' + (f' ({len(hidden)} hidden)' if hidden else ''))
+        self.advanced.setText('Advanced Settings' + (f' ({len(hidden)} hidden)' if hidden else ''))
         self.advanced.setToolTip('Hidden edits across this mission\n' +
             '\n'.join(self.session.describe(ref,self.pack)[0] for ref in hidden) if hidden else
             'Show technical settings. This preference is saved on this computer.')
@@ -1885,7 +1885,7 @@ class Window(QMainWindow):
         if not ref:
             return
         menu = QMenu(self.table)
-        menu.addAction('Setting help…', lambda: self.global_search(selected=ref))
+        menu.addAction('Setting Help…', lambda: self.global_search(selected=ref))
         menu.addAction('Remove from favorites' if favorite_id(ref) in self.pins else 'Add to favorites',
                        lambda: self.toggle_pin(ref))
         menu.exec(self.table.viewport().mapToGlobal(point))
@@ -1920,8 +1920,8 @@ class Window(QMainWindow):
             if key == 'zones':
                 self.zone_tabs.setCurrentIndex(1)
             elif key in ('positions', 'bullseye', 'buildables'):
-                self.section.setCurrentText({'positions':'Mission map', 'bullseye':'Blue bullseye',
-                                             'buildables':'CTLD buildables'}[key])
+                self.section.setCurrentText({'positions':'Mission Map', 'bullseye':'Blue Bullseye',
+                                             'buildables':'CTLD Buildables'}[key])
             elif key == 'wind':
                 self.edit_wind()
             elif key == 'use_saved':
@@ -1929,7 +1929,7 @@ class Window(QMainWindow):
             return
         if source == 'CTLD':
             self.nav.setCurrentRow(8)
-            self.section.setCurrentText('CTLD buildables')
+            self.section.setCurrentText('CTLD Buildables')
             self.collapsed.discard(self.section_key())
             self.refresh_page()
             self.ctld_panel.grid.setCurrentCell(int(key), 0)
@@ -1984,12 +1984,12 @@ class Window(QMainWindow):
             self.sync_edit_status()
     def save(self):
         if not self.model:return
-        p,_=QFileDialog.getSaveFileName(self,'Save settings preset','','TTI preset (*.json)')
+        p,_=QFileDialog.getSaveFileName(self,'Save Settings Preset','','TTI preset (*.json)')
         if p and self.run(lambda:pathlib.Path(p).write_text(json.dumps(self.model.preset(),indent=2),encoding='utf-8')):
-            self.statusBar().showMessage('Settings preset saved. Use Save aircraft profile for aircraft options.', 5500)
+            self.statusBar().showMessage('Settings preset saved. Use Save Aircraft Profile for aircraft options.', 5500)
     def load(self):
         if not self.model:return
-        p,_=QFileDialog.getOpenFileName(self,'Load preset','','TTI preset (*.json)')
+        p,_=QFileDialog.getOpenFileName(self,'Load Preset','','TTI preset (*.json)')
         if not p:return
         if self.has_pending_edits() and QMessageBox.question(self, 'Load settings preset',
             'Replace settings, slot availability and start types with this preset? Map edits and aircraft options will stay as edited.',
@@ -2006,7 +2006,7 @@ class Window(QMainWindow):
         if m.source.issue:
             hint = m.source.issue
         elif m.use_saved:
-            hint = f'{len(m.scripts)} Lua files required • DCS file access required\n{m.source.directory}'
+            hint = f'{len(m.scripts)} Lua files required • DCS File Access required\n{m.source.directory}'
         else:
             hint = 'Current source • Embedded MIZ settings' if m.source.paths else 'Current source • Embedded DO SCRIPT settings'
         self.source_hint.setText(hint)
@@ -2029,7 +2029,7 @@ class Window(QMainWindow):
         location = ('This mission uses a manual folder override.' if m.source.manual else
                     'Use your active DCS profile. For DCS.openbeta, replace DCS with DCS.openbeta.')
         box = QMessageBox(self)
-        box.setWindowTitle('Saved Games setup')
+        box.setWindowTitle('Saved Games Setup')
         box.setIcon(QMessageBox.Warning)
         box.setTextFormat(Qt.PlainText)
         box.setText(f'All {len(m.scripts)} Lua files must be directly inside this folder\n\n'
@@ -2037,7 +2037,7 @@ class Window(QMainWindow):
         box.setInformativeText(
             '1. Before loading external settings, enable the file access used for TTI persistence '
             'in DCS Scripts\\MissionScripting.lua (desanitization). The default loader needs '
-            'lfs.writedir() and dofile. See Documentation → DCS file access. '
+            'lfs.writedir() and dofile. See Documentation → DCS File Access. '
             'Only run trusted scripts. This app never changes DCS security settings. '
             'Saving mission progress is optional.\n\n'
             '2. Click Export Lua to Saved Games and select the parent profile folder. '

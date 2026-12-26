@@ -128,7 +128,7 @@ class FlightDeck(QWidget):
         bar = QHBoxLayout(self.controls)
         bar.setContentsMargins(0, 0, 0, 0)
         strip = PhotoStrip([('Previous', lambda: self.advance(-1)), ('Next', self.advance),
-                            ('Pause', self.toggle), ('Hide photos', self.hide_photos)])
+                            ('Pause', self.toggle), ('Hide Photos', self.hide_photos)])
         self.footer_space = QWidget()
         bar.addWidget(self.footer_space,1)
         self.footer_space.hide()
@@ -144,14 +144,14 @@ class FlightDeck(QWidget):
             link.clicked.connect(lambda _, target=url: self.open_link(target))
             bar.addWidget(link)
             self.links.append(link)
-        self.support=QPushButton('Support this project',objectName='photoControl')
+        self.support=QPushButton('Support This Project',objectName='photoControl')
         self.support.clicked.connect(self.show_support)
         bar.addWidget(self.support)
         self.sync()
 
     def show_support(self):
         box=QMessageBox(self)
-        box.setWindowTitle('Support this project')
+        box.setWindowTitle('Support This Project')
         box.setText('<h3>Support Through The Inferno</h3>')
         url='https://www.patreon.com/throughtheinferno'
         kofi_url='https://ko-fi.com/throughtheinferno'
@@ -211,7 +211,7 @@ class FlightDeck(QWidget):
         for b in self.buttons[:3]:
             b.setVisible(active and self.wallpaper.isNull())
         self.buttons[2].setText('Pause' if self.mode == 'Rotate' else 'Resume')
-        self.buttons[3].setText('Hide photos' if active else 'Show photos')
+        self.buttons[3].setText('Hide Photos' if active else 'Show Photos')
         self.changed.emit()
         self.update()
 
@@ -285,7 +285,7 @@ class FlightDeck(QWidget):
             overlay(p, area, self.skin)
 
 THEME = """
-QWidget {background:transparent;color:#e9f1fb;font-family:"Inter","Segoe UI","Arial";font-size:14px;}
+QWidget {background:transparent;color:#e9f1fb;font-family:"DM Sans","Inter","Segoe UI","Arial";font-size:14px;}
 QMainWindow,QDialog,QMessageBox,QMenu,QComboBox QAbstractItemView,QStatusBar {background:#0e1b2c;}
 QToolTip {background-color:#ffffff;color:#000000;border:1px solid #a9baca;padding:6px 9px;font-size:13px;font-weight:400;opacity:255;}
 QFrame#rail {background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #101f33,stop:0.5 #0a1626,stop:1 #091321);border-right:1px solid #304259;}

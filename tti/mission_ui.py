@@ -21,7 +21,7 @@ class OptionsPanel(QWidget):
         tools.addWidget(self.search,1)
         self.count=QLabel()
         tools.addWidget(self.count)
-        reset=QPushButton('Restore mission options')
+        reset=QPushButton('Restore Mission Options')
         reset.clicked.connect(self.restore)
         tools.addWidget(reset)
         scroll=QScrollArea()

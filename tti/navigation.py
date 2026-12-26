@@ -103,7 +103,7 @@ def formats(theatre, xy):
 
 
 def blue_point(source):
-    """Extract only direct numeric fields of one unambiguous Blue bullseye."""
+    """Extract only direct numeric fields of one unambiguous Blue Bullseye."""
     points = [(a,b) for path,a,b in tables(source) if path == ('','coalition','blue','bullseye')]
     if len(points) != 1:
         return {}
@@ -139,7 +139,7 @@ def edits(model):
     xy = model.bullseye
     if (not original(model) or len(xy)!=2 or
             not all(type(v) in (int,float) and abs(v)<=5000000 for v in xy)):
-        raise ValueError('Invalid Blue bullseye. Restore the original position.')
+        raise ValueError('Invalid Blue Bullseye. Restore the original position.')
     return [(a,b,repr(float(v))) for (a,b,old),v in zip(
             (model._blue[k] for k in ('"x"','"y"')),xy) if v != old]
 

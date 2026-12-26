@@ -107,7 +107,7 @@ def jpeg(model, mode, saved=None, navigation=False):
     if mode not in MODES[:2]:
         raise ValueError('Unknown kneeboard export mode')
     if navigation and mode != MODES[0]:
-        raise ValueError('Page two requires Mission settings.')
+        raise ValueError('Page two requires Mission Settings.')
     card = weather_card(model) if navigation else standard() if mode == MODES[1] else mission_card(model, saved)
     cache = '_last_weather_card' if navigation else '_last_card'
     # Re-read the settings for every export. Reuse the exact preview bytes only
@@ -186,7 +186,7 @@ class Workshop(QWidget):
         heading.setStyleSheet('font-size:16px;font-weight:600')
         self.buttons = []
         for mode, description in zip(MODES, (
-                'Generate both pages from this mission. The navigation sheet includes the weather, start position and Blue bullseye.',
+                'Generate both pages from this mission. The navigation sheet includes the weather, start position and Blue Bullseye.',
                 'Use the same radio sheet on every map and omit the generated navigation sheet.',
                 'Leave every existing kneeboard page unchanged.')):
             button = QRadioButton(mode)

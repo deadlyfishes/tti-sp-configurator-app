@@ -74,10 +74,7 @@ class Quickstart(QWidget):
         copy.setSpacing(3)
         copy.addWidget(QLabel('Recommended Experience',objectName='kicker'))
         copy.addWidget(label(
-            'Try the TTI mission defaults first for a balanced, immersive flight. '
-            'No single preset fits every pilot’s hardware, flying style and preferences. '
-            'This optional wizard gives you a starting point as you learn TTI. '
-            'You can review and customize every suggestion before exporting your mission.'))
+            'I recommend trying TTI with its default settings first. Every pilot has different preferences, hardware and expectations. This optional wizard gives you a starting point while you get familiar with the settings.'))
         guidance.addLayout(copy,1)
         root.addWidget(info)
         choice=QHBoxLayout()
@@ -140,7 +137,7 @@ class Quickstart(QWidget):
             if i==3:
                 layout.addSpacing(8)
                 layout.addWidget(label('Before reducing activity','kicker'))
-                layout.addWidget(label('Disabling traffic, deck crews and background aircraft can make the living world feel much quieter. These are suggestions, not measured performance estimates. Try one level at a time. High-end leaves performance settings untouched.'))
+                layout.addWidget(label('Part of what makes TTI feel alive is everything happening around you. Reducing traffic and background activity may improve performance, but you’ll see fewer aircraft and less activity on deck. Try one level at a time. High-end leaves performance settings untouched.'))
             layout.addStretch()
             scroll.setWidget(body)
             self.pages.addWidget(scroll)
@@ -165,7 +162,7 @@ class Quickstart(QWidget):
         root.addWidget(self.pages,1)
         bar=QHBoxLayout()
         root.addLayout(bar)
-        self.reset_button=QPushButton('Clear answers')
+        self.reset_button=QPushButton('Clear Answers')
         self.reset_button.clicked.connect(self.reset)
         bar.addWidget(self.reset_button)
         bar.addStretch()
@@ -183,7 +180,7 @@ class Quickstart(QWidget):
         self.form.setEnabled(active)
         self.fade.setOpacity(1.0 if active else 0.55)
         self.fade.setEnabled(not active)
-        self.status.setText('Wizard on' if active else 'Wizard off')
+        self.status.setText('Wizard On' if active else 'Wizard Off')
         self.status.setToolTip('Turning the wizard off clears your answers. All edits already in the editor stay in place.')
         if not active:
             self.reset()
@@ -214,9 +211,9 @@ class Quickstart(QWidget):
         self.back.setEnabled(n>0)
         self.next.setEnabled(True)
         if n<len(PAGES):
-            self.next.setText('Review changes' if n==len(PAGES)-1 else 'Next  →')
+            self.next.setText('Review Changes' if n==len(PAGES)-1 else 'Next  →')
             return
-        self.next.setText('Apply to editor')
+        self.next.setText('Apply to Editor')
         self.next.setEnabled(False)
         self.plan=None
         self.table.setRowCount(0)
@@ -240,7 +237,7 @@ class Quickstart(QWidget):
         self.summary.setText('\n'.join([*p.errors,title,*p.notes]))
         if p.errors:
             self.summary.setStyleSheet('color:#ffbc87')
-            self.next.setText('Check choices')
+            self.next.setText('Check Choices')
         else:
             self.summary.setStyleSheet('')
         self.next.setEnabled(bool(p.rows) and not p.errors)

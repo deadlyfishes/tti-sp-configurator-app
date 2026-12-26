@@ -22,7 +22,7 @@ class AppearanceTests(unittest.TestCase):
             self.assertIn('Inter', QFontDatabase.applicationFontFamilies(font_id))
             QFontDatabase.removeApplicationFont(font_id)
         self.assertTrue((ROOT / 'assets' / 'fonts' / 'OFL.txt').is_file())
-        self.assertEqual(QFontInfo(self.app.font()).family(), 'Inter')
+        self.assertEqual(QFontInfo(self.app.font()).family(), 'DM Sans')
 
     def test_actual_tooltip_contrast(self):
         p = QToolTip.palette()

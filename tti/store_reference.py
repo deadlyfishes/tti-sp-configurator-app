@@ -27,13 +27,13 @@ class StoreReference(QDialog):
     def __init__(self, panel):
         super().__init__(panel)
         self.panel = panel
-        self.setWindowTitle('TTI  /  CLSID reference')
+        self.setWindowTitle('TTI  /  CLSID Reference')
         self.resize(960, 580)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 18, 18, 18)
         layout.setSpacing(12)
-        layout.addWidget(QLabel('CLSID reference', objectName='missionHeading'))
-        warning = QLabel('All aircraft • Compatibility is unchecked. A mismatched store may fail to load in DCS.')
+        layout.addWidget(QLabel('CLSID Reference', objectName='missionHeading'))
+        warning = QLabel('All Aircraft • Compatibility is unchecked. A mismatched store may fail to load in DCS.')
         warning.setWordWrap(True)
         warning.setStyleSheet('color:#ffcb80')
         layout.addWidget(warning)

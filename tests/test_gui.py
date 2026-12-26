@@ -13,7 +13,7 @@ class GuiSmoke(unittest.TestCase):
         w.import_path(fixture); w.show()
         for i in range(w.nav.count()):
             w.nav.setCurrentRow(i); app.processEvents()
-        w.nav.setCurrentRow(8); w.section.setCurrentText('CSAR hostile spawn pools')
+        w.nav.setCurrentRow(8); w.section.setCurrentText('CSAR Hostile Spawn Pools')
         self.assertEqual(w.roster_source,'CTLD and CSAR Settings.lua')
         self.assertTrue(w.pool.currentData().endswith('MODERN'))
         w.era.setCurrentText('Cold War');self.assertTrue(w.pool.currentData().endswith('COLDWAR'))
@@ -44,13 +44,13 @@ class GuiSmoke(unittest.TestCase):
         from PySide6.QtWidgets import QSpinBox
         w.table.cellWidget(row,0).findChild(QSpinBox).setValue(25)
         self.assertIn('MR_MissionDist_Min = 25',w.model.edited()['Mission Settings.lua'])
-        w.nav.setCurrentRow(5); w.section.setCurrentText('Ground unit spawn pools'); w.era.setCurrentText('Modern'); w.search.setText('BMD-1'); w.included.setCurrentRow(0); app.processEvents(); self.assertIn('Family reference photo',w.unit_credit.text()); self.assertFalse(w.unit_image.pixmap().isNull()); w.search.clear(); w.nav.setCurrentRow(4); w.section.setCurrentText('Aircraft spawn pools'); w.era.setCurrentText('Cold War')
+        w.nav.setCurrentRow(5); w.section.setCurrentText('Ground Unit Spawn Pools'); w.era.setCurrentText('Modern'); w.search.setText('BMD-1'); w.included.setCurrentRow(0); app.processEvents(); self.assertIn('Family reference photo',w.unit_credit.text()); self.assertFalse(w.unit_image.pixmap().isNull()); w.search.clear(); w.nav.setCurrentRow(4); w.section.setCurrentText('Aircraft Spawn Pools'); w.era.setCurrentText('Cold War')
         self.assertEqual(w.roster_source,'Air Mission Spawns - Cold War.lua')
         self.assertGreater(w.available.count(),0)
         self.assertEqual(w.included.iconSize().height(),32)
         w.class_filter.setCurrentText('CAP')
         self.assertTrue(all('— CAP' in w.available.item(i).text() for i in range(w.available.count())))
-        w.class_filter.setCurrentText('All classifications')
+        w.class_filter.setCurrentText('All Classifications')
         key=w.available.item(0).data(256);w.available.item(0).setSelected(True);w.change_roster(True)
         self.assertIn(key,w.model.roster(w.roster_source,w.pool.currentData()))
         # v0.9 section controls, dependency and modified filtering
@@ -60,7 +60,7 @@ class GuiSmoke(unittest.TestCase):
         w.modified.setChecked(True); self.assertFalse(w.table.isRowHidden(r))
         w.table.selectRow(r); w.reset_selected(); self.assertTrue(w.table.isRowHidden(r))
         w.modified.setChecked(False); w.toggle_section(); self.assertTrue(w.stack.isHidden()); w.toggle_section(); self.assertFalse(w.stack.isHidden())
-        w.nav.setCurrentRow(5); w.section.setCurrentText('Convoy settings & rosters')
+        w.nav.setCurrentRow(5); w.section.setCurrentText('Convoy Settings & Rosters')
         for i in range(w.pool.count()):
             if 'RED_GROUNDCONVOY' in w.pool.itemData(i):w.pool.setCurrentIndex(i);break
         from PySide6.QtWidgets import QSpinBox

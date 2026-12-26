@@ -8,13 +8,13 @@ Try the original mission first. The optional [Quickstart Config Wizard](configur
 
 ## Moving Aircraft, Bases and Mission Objects
 
-**Start in the Configurator.** Use **General Mission Settings → Mission map** for Blue bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply position** and repeat for each point. For a player slot, use **Player Aircraft → Move to airbase**. Save a copy with **Export new MIZ**.
+**Start in the Configurator.** Use **General Mission Settings → Mission Map** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
 
-**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones → Distance bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
+**Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones → Distance Bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
 
-**Move the ATIS relay with Main Blue.** In **General Mission Settings → Mission map → Blue bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply position** and **Undo** affect the base and relay together. If no stand is available, free one or choose another field.
+**Move the ATIS relay with Main Blue.** In **General Mission Settings → Mission Map → Blue Bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply Position** and **Undo** affect the base and relay together. If no stand is available, free one or choose another field.
 
-Use **Export new MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
+Use **Export New MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
 **When to use the DCS Mission Editor.** Use it if you prefer, or when adding new slots, reshaping numbered ground zones or rebuilding convoy routes. Open a copy and save it under a new name. Reopen that MIZ in the Configurator to review your changes.
 
@@ -161,7 +161,7 @@ EWR gives text reports. AI AWACS is a radio aircraft. A quiet radio and missing 
 
 1. **Ask for one picture** — Under F10 Other → AWACS (EWR) Reports & Settings, choose Contact Report. Use Friendly Picture to identify the friendly picture separately. Read the report header for reference, units and column order.
 2. **Tune recurring reports** — Open Preferences and select the contact report setting. Adjust frequency, distance cutoff, units and line count where offered. A short cutoff or a small display count may hide contacts. Enable header help if the columns are unfamiliar.
-3. **Check the mission controls** — The EWR script switch, ongoing report preference and attention sound are distinct. Turning the tone off leaves the text system available. Some older missions override settings. Use Validate mission to check for warnings.
+3. **Check the mission controls** — The EWR script switch, ongoing report preference and attention sound are distinct. Turning the tone off leaves the text system available. Some older missions override settings. Use Validate Mission to check for warnings.
 4. **Use the radio aircraft** — For a supported era, read the AWACS entry on the generated kneeboard and tune the indicated radio. Open the DCS communications menu for that aircraft. The example MIZ uses Overlord 1-1, while older reference cards say Focus.
 
 ![An EWR report with the display header enabled.](../assets/guide/04image11.jpg)
@@ -178,7 +178,7 @@ Decide whether the mission should generate work continuously, wait for acceptanc
 
 1. **Inspect current state** — Open MISSION SPAWNING MENU → Display current Air/Ground Mission Auto-Spawn Settings. If available, open Air/Ground Mission Auto-Spawn Settings → A2A or A2G Missions Auto-Spawn Settings. Choose the category and Set TRUE or Set FALSE.
 2. **Accept the next task** — If the mission requires acceptance, open MISSION ACCEPT LIST MENU and select the offered task. A separate option can require acceptance of the first automatic mission. Single random mode can hide the normal ground family menus.
-3. **Check automatic starts** — In Air-to-Ground Missions, open Automatic starts to choose which tasks start on their own. The configurator hides Mission Sequence mode and its limits. Older presets skip those settings.
+3. **Check automatic starts** — In Air-to-Ground Missions, open Automatic Starts to choose which tasks start on their own. The configurator hides Mission Sequence mode and its limits. Older presets skip those settings.
 4. **Keep or reset progress** — Completed-zone persistence can exclude a zone on a later launch. Preserve your existing save before testing a rebuilt layout. For a clean test, turn persistence off in a separate mission copy and restart it.
 
 ![Check the current automatic settings before requesting another mission.](../assets/guide/04image2.jpg)
@@ -191,16 +191,16 @@ Check the current automatic settings before requesting another mission.
 
 ## 9. Radio Card & Tankers
 
-In Mission settings mode, Export new MIZ refreshes both pages even without edits. Save JPG writes just the page in the preview.
+In Mission Settings mode, Export New MIZ refreshes both pages even without edits. Save JPG writes just the page in the preview.
 
-1. **Choose the page** — Page one lists radios. Page two shows weather, the mission start and Blue bullseye. Standard TTI reference replaces both with one fixed radio sheet. Keep original leaves every page untouched.
+1. **Choose the page** — Page one lists radios. Page two shows weather, the mission start and Blue Bullseye. Standard TTI reference replaces both with one fixed radio sheet. Keep original leaves every page untouched.
 2. **Read the columns** — Radio values are MHz AM unless marked otherwise. TACAN gives channel and band. A/A identifies an air-to-air beacon. ICLS is a separate landing channel. Use the DCS kneeboard page controls to find Radio & TACAN.
 3. **Find the right tanker** — Choose boom or basket to match your module. The mission sheet shows configured true airspeed in KTAS when known. The standard sheet carries the earlier reference speeds. A listed tanker can wait for a compatible player unless forced to start.
-4. **Check changes** — Open General Mission Settings → Blue bullseye. Click the map or drag the orange target. Select Apply position and use Export new MIZ in Mission settings mode to refresh the second kneeboard page.
+4. **Check changes** — Open General Mission Settings → Blue Bullseye. Click the map or drag the orange target. Select Apply Position and use Export New MIZ in Mission Settings mode to refresh the second kneeboard page.
 
-![The preview and Export new MIZ use the same radio page renderer.](../assets/guide/kneeboard.jpg)
+![The preview and Export New MIZ use the same radio page renderer.](../assets/guide/kneeboard.jpg)
 
-The preview and Export new MIZ use the same radio page renderer.
+The preview and Export New MIZ use the same radio page renderer.
 
 [Back to contents](#contents)
 
@@ -263,7 +263,7 @@ CTLD moves troops and builds equipment from crates. Its radio options depend on 
 
 1. **Check the loading area** — If CTLD is set to load on helicopter spawn, take a suitable slot before looking for the menu. Check the load-zone smoke setting. The example uses white smoke. Land in the zone or meet the configured hover requirements.
 2. **Move a team** — Use the CTLD troop menu to select an available team, then confirm the load before leaving. At a suitable destination use the troop deployment option. Dropped units may move toward a nearby mission zone if that setting is on.
-3. **Build from crates** — Choose a buildable, request the required crates, load and transport them, then unload the matching set close together. Use the build option and wait for completion. In the example, SAM-Hawk takes three crates. Check the current quantity and weight in CTLD & CSAR → CTLD buildables.
+3. **Build from crates** — Choose a buildable, request the required crates, load and transport them, then unload the matching set close together. Use the build option and wait for completion. In the example, SAM-Hawk takes three crates. Check the current quantity and weight in CTLD & CSAR → CTLD Buildables.
 4. **Troubleshoot a missing build** — Check crate distance, move-before-build, restrictions inside load zones, aircraft capacity and build time. FARPs and FOBs have separate enable switches and crate counts. Use dry, open ground with room for the supporting objects.
 
 ![Buildables show the menu name, template and crate requirements for this mission.](../assets/guide/logistics.jpg)
@@ -298,11 +298,11 @@ Start in Ground Mission Zones to check coverage. Use the DCS Mission Editor to p
 1. **Find the right object** — In the DCS Mission Editor, open your copy and select the Trigger Zones tool. Find an existing MissionZone-1 or another numbered MissionZone. Confirm the exact name in the zone panel. Leave support, convoy and CPS objects alone.
 2. **Move and size it** — Drag the center onto clear, usable land. Adjust the radius or the points of a supported polygon. Leave room for vehicles, structures and separation between groups. Avoid water, steep slopes and dense scenery. The center determines distance eligibility.
 3. **Add or remove areas** — Copy an existing MissionZone with Ctrl+C and paste with Ctrl+V at the new location. Check the assigned name every time. Keep MissionZone-1 through the last number consecutive. Removing 65 from a set of 100 leaves a gap. Delete from the high end for a smaller set.
-4. **Verify the copy** — Save As a new MIZ, open it in the configurator and run Ground Mission Zones → Check and manage zones → Verify numbering. Check Distance Bands next. Test a mission in DCS to confirm terrain and placement.
+4. **Verify the copy** — Save As a new MIZ, open it in the configurator and run Ground Mission Zones → Check and Manage Zones → Verify Numbering. Check Distance Bands next. Test a mission in DCS to confirm terrain and placement.
 
-![Verify the edited copy in Check and manage zones before changing distance limits.](../assets/guide/zones.jpg)
+![Verify the edited copy in Check and Manage Zones before changing distance limits.](../assets/guide/zones.jpg)
 
-Verify the edited copy in Check and manage zones before changing distance limits.
+Verify the edited copy in Check and Manage Zones before changing distance limits.
 
 [Back to contents](#contents)
 
@@ -312,10 +312,10 @@ Verify the edited copy in Check and manage zones before changing distance limits
 
 A clean rebuild is often faster than relocating a hundred zones. Ground mission zones are shared by Easy, Hard, Helo, Infantry Assault and SEAD.
 
-1. **Keep a seed** — Make a backup. In Check and manage zones choose Delete all except MissionZone-1. Undo restores the staged layout while the mission is open. Export the trimmed MIZ. Use the editor to relocate the remaining zone, then duplicate it and check each suffix.
-2. **Repair a gap** — If you only need a repair, use Add missing zones instead. For example, a new MissionZone-65 can be placed close to a numbered neighbor. It does not recover the old position. Export and inspect the repair in DCS.
+1. **Keep a seed** — Make a backup. In Check and Manage Zones choose Delete all except MissionZone-1. Undo restores the staged layout while the mission is open. Export the trimmed MIZ. Use the editor to relocate the remaining zone, then duplicate it and check each suffix.
+2. **Repair a gap** — If you only need a repair, use Add Missing Zones instead. For example, a new MissionZone-65 can be placed close to a numbered neighbor. It does not recover the old position. Export and inspect the repair in DCS.
 3. **Test overlapping ranges** — Use Distance Bands and focus one type. Green squares show centers in range. Try Easy at 15–35 NM and Hard at 30–60 NM. A center at 32 NM qualifies for either. Active or completed zones can still be unavailable in flight.
-4. **Explain an unexpected location** — Ignore distance band limits applies to the selected family. Even with limits on, TEST v5 can fall back to any unused zone if the band is empty. For a controlled test, use a copy containing a single suitable zone, no saved progress and only one active task.
+4. **Explain an unexpected location** — Ignore Distance Band Limits applies to the selected family. Even with limits on, TEST v5 can fall back to any unused zone if the band is empty. For a controlled test, use a copy containing a single suitable zone, no saved progress and only one active task.
 
 ![Check the highlighted range and zone count after moving or rebuilding the layout.](../assets/guide/bands.jpg)
 
@@ -329,7 +329,7 @@ Check the highlighted range and zone count after moving or rebuilding the layout
 
 Missions are designed around the original Blue base. Moving the reference can change which zones qualify. Player slots, objectives and support tracks stay in place.
 
-1. **Find both anchors** — In General Mission Settings → Mission map → Blue bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.
+1. **Find both anchors** — In General Mission Settings → Mission Map → Blue Bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.
 2. **Try it without editing** — In flight use MISSION SPAWNING MENU → Ground Mission Spawn Reference Point Settings. Choose the regular or HELOS MY CURRENT POS. command. Request a new ground task and compare its bearing and range.
 3. **Follow a carrier** — In the same branch choose TO MOVING CARRIER POS. and an available ship for the desired reference. The STOP update commands stop following the ship. Use MY CURRENT POS. again to establish a particular fixed reference.
 4. **Cross-check** — For a permanent configuration set the carrier references and refresh interval in the configurator. The preview uses starting positions. Once the ship moves, the eligible set can change. Test with a fresh request, not an existing assignment.
@@ -380,7 +380,7 @@ Example crossing between independently selected ship start and destination zones
 
 CPS zones determine where air groups can appear. Waypoint zones influence the route after spawning. Move both sets if you want the whole encounter in a different part of the map.
 
-1. **Move the fighter pool** — In General Mission Settings → Mission map → Enemy CAP, drag each CPS point and select Apply position. Check CPS-1 through CPS-10 and the separate CPS zone. Use the DCS Mission Editor to change radii.
+1. **Move the fighter pool** — In General Mission Settings → Mission Map → Enemy CAP, drag each CPS point and select Apply Position. Check CPS-1 through CPS-10 and the separate CPS zone. Use the DCS Mission Editor to change radii.
 2. **Check the exceptions** — CPS_HELO is used for helicopter spawns and for the WWII fighter pool in this build. CPS_bomb1, CPS_bomb2 and CPS_bomb3 serve bomber and anti-ship air spawns. Review a2a_bombing_target_1 separately. Preserve underscores and hyphens.
 3. **Move the patrol area** — Inspect a2a_wpt_init and a2a_wpt_1 through a2a_wpt_5. Reposition the route references as needed. The script can shuffle waypoints and vary the route. Do not count on numerical order. Check terrain clearance and starting altitude.
 4. **Test multiple requests** — Start with automatic fighters off. Request an Easy flight and check the initial position, then the subsequent path. Repeat across several spawns. Test a bomber and a helicopter separately. A random air traffic flight is not a CPS test.
@@ -395,7 +395,7 @@ Select a CPS point to see its distance from Main Blue.
 
 ## 21. Move Support Tracks
 
-In the Configurator, open General Mission Settings → Mission map. Choose Tankers or AWACS. Drag each endpoint and select Apply position after each move.
+In the Configurator, open General Mission Settings → Mission Map. Choose Tankers or AWACS. Drag each endpoint and select Apply Position after each move.
 
 1. **Move a boom track** — Select tanker_boom_fast_01_init and tanker_boom_fast_01_wpt. Move both centers into the desired area. The slower boom track uses tanker_boom_slow_01_init and tanker_boom_slow_01_wpt.
 2. **Move basket and AWACS** — Use tanker_basket_01_init and tanker_basket_01_wpt for the basket tanker. Move awacs_01_init and awacs_01_wpt for AWACS. Keep the names intact and allow room for turns away from other tracks and terrain.
@@ -429,9 +429,9 @@ Assign the two home airfield groups separately from the random SAM areas.
 
 ## 23. Move Carrier Routes
 
-In General Mission Settings → Mission map, select an enabled carrier. Hannover supports carriers. Ramstein excludes them.
+In General Mission Settings → Mission Map, select an enabled carrier. Hannover supports carriers. Ramstein excludes them.
 
-1. **Locate the carrier** — Choose Ship position and drag the start in the Configurator. Select Apply position. The escorts and linked deck starts move with the ship.
+1. **Locate the carrier** — Choose Ship position and drag the start in the Configurator. Select Apply Position. The escorts and linked deck starts move with the ship.
 2. **Reposition the formation** — Select and apply each waypoint separately. Keep the formation in deep water. Use the DCS Mission Editor if you prefer it or need to change tasks or beacon actions.
 3. **Isolate scripted behavior** — First test the route in a copy with hold and wind-over-deck control off. Then restore the desired options and repeat. A 25 kt wind-over-deck target is relative airflow, not a fixed ship speed. Course, wind, speed limits and player proximity matter.
 4. **Confirm the deck** — Join an appropriate carrier slot. Check spawn position, room to taxi, ship movement, AIRBOSS messages and beacon reception. Recheck any carrier-based ground mission reference after the ship has moved.
@@ -448,7 +448,7 @@ Keep the carrier group, escorts and linked aircraft together when reviewing the 
 
 Start in the Configurator and export a new MIZ. Use the DCS Mission Editor if you prefer it or need to add aircraft groups or edit unsupported objects.
 
-1. **Choose the correct tool** — Use General Mission Settings → Mission map for bases, spawns and support routes. Use Player Aircraft → Move to airbase for an existing land slot. Apply each move and review the distance bands.
+1. **Choose the correct tool** — Use General Mission Settings → Mission Map for bases, spawns and support routes. Use Player Aircraft → Move to Airbase for an existing land slot. Apply each move and review the distance bands.
 2. **Save the right files** — For a self-contained copy turn off loading settings from Saved Games, validate and export a new MIZ. With external loading enabled, export the matching Lua set to the exact folder shown in the app. External files alone cannot move an editor object or refresh a kneeboard image.
 3. **Test the exported copy** — Reopen the exported file and verify the era, slots, counts and card. Fly that same filename. Request one task, check intel and confirm completion. If a menu is absent, check aircraft eligibility, map, settings, startup messages and script status first.
 4. **Report a problem** — Keep a clean comparison file. Note terrain, TTI version, configurator version, aircraft, precise menu path and whether you loaded external files. Include the first relevant script error from the active DCS profile’s Logs folder when asking for help.

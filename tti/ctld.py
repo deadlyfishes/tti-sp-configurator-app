@@ -4,7 +4,7 @@ import re
 from tti.core import quote, unquote, patches, STR
 
 SOURCE = 'CTLD and CSAR Settings.lua'
-SECTION = 'CTLD buildables'
+SECTION = 'CTLD Buildables'
 LIMIT = 8
 KEYS = ('MenuName','CtldTemplate','CrateRequired','CrateKg','CrateStock')
 TOKENS = re.compile(r'--\[(=*)\[.*?\]\1\]|--[^\n]*|' + STR + r"|(?:'(?:\\.|[^'\\])*')|\w+|[^\s]", re.S)
@@ -38,7 +38,7 @@ def read(source):
     def take(expected=None):
         nonlocal pos
         if pos >= len(tokens) or (expected and tokens[pos][0] != expected):
-            raise ValueError('Unsupported CTLD buildables syntax.')
+            raise ValueError('Unsupported CTLD Buildables syntax.')
         pos += 1
         return tokens[pos-1]
 

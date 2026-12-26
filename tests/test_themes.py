@@ -21,10 +21,10 @@ class ThemeTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.settings = QSettings(str(Path(temp.name)/'style.ini'),QSettings.IniFormat)
 
-    def test_operations_default_preserves_explicit_style(self):
-        self.assertEqual(themes.saved(self.settings), 'ops')
-        self.settings.setValue(themes.KEY, 'original')
+    def test_classic_default_preserves_explicit_style(self):
         self.assertEqual(themes.saved(self.settings), 'original')
+        self.settings.setValue(themes.KEY, 'ops')
+        self.assertEqual(themes.saved(self.settings), 'ops')
 
     def test_credited_artwork(self):
         from PySide6.QtGui import QPixmap

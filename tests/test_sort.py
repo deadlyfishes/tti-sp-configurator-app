@@ -71,7 +71,7 @@ class SortTest(unittest.TestCase):
         names = [p.list.item(i).text().split(' — ')[0].casefold() for i in range(p.list.count())]
         self.assertEqual(names,sorted(names))
         w.nav.setCurrentRow(4)
-        w.section.setCurrentText('Aircraft spawn pools')
+        w.section.setCurrentText('Aircraft Spawn Pools')
         w.roster_order.setCurrentIndex(1)
         for box in (w.available,w.included):
             self.assertGreater(box.count(),0)

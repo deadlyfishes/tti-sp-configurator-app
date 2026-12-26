@@ -15,7 +15,7 @@ class SettingFinder(QDialog):
         super().__init__(owner)
         self.owner = owner
         self.session = session = owner.session
-        self.setWindowTitle('Find settings and help')
+        self.setWindowTitle('Find Settings and Help')
         self.resize(790, 590)
         layout = QVBoxLayout(self)
         self.tabs = QTabBar()
@@ -45,7 +45,7 @@ class SettingFinder(QDialog):
         self.pin.clicked.connect(self.toggle)
         row.addWidget(self.pin)
         row.addStretch()
-        self.go = QPushButton('Go to setting', objectName='primary')
+        self.go = QPushButton('Go to Setting', objectName='primary')
         self.go.setDefault(True)
         self.go.clicked.connect(self.accept)
         row.addWidget(self.go)
@@ -55,7 +55,7 @@ class SettingFinder(QDialog):
             name, desc = session.describe(ref, owner.pack)
             self.entries[ref] = (name, desc, page, section)
         for i, unit in enumerate(owner.model.ctld.rows):
-            self.entries['CTLD', str(i)] = (unit.name, unit.summary(), 8, 'CTLD buildables')
+            self.entries['CTLD', str(i)] = (unit.name, unit.summary(), 8, 'CTLD Buildables')
         self.results.currentItemChanged.connect(self.explain)
         self.results.itemActivated.connect(lambda _: self.accept())
         self.query.textChanged.connect(self.populate)
@@ -104,7 +104,7 @@ class SettingFinder(QDialog):
         self.go.setEnabled(ref is not None)
         self.pin.setEnabled(ref in self.session.index)
         self.pin.setText('Remove from favorites' if ref and favorite_id(ref) in self.owner.pins else 'Add to favorites')
-        self.go.setText('Open workspace' if ref and not ref[0] else 'Go to setting')
+        self.go.setText('Open Workspace' if ref and not ref[0] else 'Go to Setting')
         if ref is None:
             self.help.clear()
         elif ref not in self.session.index:

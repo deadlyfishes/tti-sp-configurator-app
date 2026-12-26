@@ -50,7 +50,7 @@ class WeatherPanel(QWidget):
         bar.addWidget(self.time)
         self.status = message('')
         bar.addWidget(self.status,1)
-        reset = QPushButton('Restore weather && time')
+        reset = QPushButton('Restore Weather && Time')
         reset.clicked.connect(self.restore)
         bar.addWidget(reset)
         columns = QHBoxLayout()
@@ -58,7 +58,7 @@ class WeatherPanel(QWidget):
         self.tabs = QTabWidget()
         columns.addWidget(self.tabs,3)
         gallery = QWidget()
-        self.tabs.addTab(gallery,'Cloud presets')
+        self.tabs.addTab(gallery,'Cloud Presets')
         left = QVBoxLayout(gallery)
         search = QLineEdit()
         search.setPlaceholderText('Filter by name, description or cloud cover…')
@@ -123,18 +123,18 @@ class WeatherPanel(QWidget):
                         form.addRow(self.wind_status)
                 else:
                     form.addRow(name,spin)
-        manual.addWidget(message('Manual edits are included in Export new MIZ. Wind direction is where the air moves. METAR reports where it comes from.'))
+        manual.addWidget(message('Manual edits are included in Export New MIZ. Wind direction is where the air moves. METAR reports where it comes from.'))
         manual.addStretch()
 
     def build_limits(self):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        self.limits_index = self.tabs.addTab(scroll, 'Wind limits')
+        self.limits_index = self.tabs.addTab(scroll, 'Wind Limits')
         panel = QWidget()
         scroll.setWidget(panel)
         layout = QVBoxLayout(panel)
         layout.addWidget(message('Saved on this computer. The MIZ stores only the resulting winds.'))
-        scale = QGroupBox('Live weather / METAR')
+        scale = QGroupBox('Live Weather / METAR')
         layout.addWidget(scale)
         form = QFormLayout(scale)
         self.percent = IntegerField()
@@ -172,7 +172,7 @@ class WeatherPanel(QWidget):
         self.cap_warning = message('25 kt at the surface is high. DCS can more than double it at 1,600 ft.')
         self.cap_warning.setStyleSheet('color: #ffca7c')
         layout.addWidget(self.cap_warning)
-        self.apply_limits = QPushButton('Apply limits to current winds')
+        self.apply_limits = QPushButton('Apply Limits to Current Winds')
         self.apply_limits.clicked.connect(self.cap_current)
         layout.addWidget(self.apply_limits)
         layout.addWidget(message('Limits apply to manual edits and imported surface wind. Applying limits to current winds skips the multiplier.'))
@@ -211,7 +211,7 @@ class WeatherPanel(QWidget):
         self.apply_limits.setEnabled(bool(reductions))
         warning = wind_warning(values.get(SURFACE))
         if reductions:
-            warning += ' Open Wind limits to reduce existing speeds above the maximum.'
+            warning += ' Open Wind Limits to reduce existing speeds above the maximum.'
         self.wind_status.setText(' '.join((notice,warning)).strip())
         self.wind_status.setVisible(bool(self.wind_status.text()))
 
@@ -226,7 +226,7 @@ class WeatherPanel(QWidget):
         scroll.setWidgetResizable(True)
         panel = QWidget()
         scroll.setWidget(panel)
-        self.tabs.addTab(scroll,'Live weather / METAR')
+        self.tabs.addTab(scroll,'Live Weather / METAR')
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(8,4,8,4)
         layout.setSpacing(4)
@@ -269,7 +269,7 @@ class WeatherPanel(QWidget):
         self.report_warning = message('')
         self.report_warning.setStyleSheet('color: #ffca7c')
         layout.addWidget(self.report_warning)
-        self.apply_btn = QPushButton('Apply preview to mission')
+        self.apply_btn = QPushButton('Apply Preview to Mission')
         self.apply_btn.setObjectName('primary')
         self.apply_btn.clicked.connect(self.apply_report)
         layout.addWidget(self.apply_btn)
@@ -455,5 +455,5 @@ class WeatherPanel(QWidget):
             self.pending = {}
             self.apply_btn.setEnabled(False)
             self.report_warning.hide()
-            self.summary.appendPlainText('\nApplied. Export new MIZ to save.')
+            self.summary.appendPlainText('\nApplied. Export New MIZ to save.')
 

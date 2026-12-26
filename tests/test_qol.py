@@ -10,11 +10,11 @@ class QolTests(unittest.TestCase):
    for f in fields(s):
     if f.kind!='pool':
      page,section=location(n,f.key);self.assertIn(section,SECTIONS[page])
-  self.assertNotIn('Distance bands', SECTIONS[5])
-  self.assertEqual(SECTIONS[13],['Distance bands'])
-  self.assertEqual(location('Mission Settings.lua','convoy_missions_autostart'),(5,'Automatic starts'))
-  self.assertEqual(location('Mission Settings.lua','redGroundConvoyMaxUnits'),(5,'Convoy settings & rosters'))
-  self.assertEqual(location('Mission Settings.lua','redGroundResupplyMaxUnits'),(5,'Reinforcement settings'))
+  self.assertNotIn('Distance Bands', SECTIONS[5])
+  self.assertEqual(SECTIONS[13],['Distance Bands'])
+  self.assertEqual(location('Mission Settings.lua','convoy_missions_autostart'),(5,'Automatic Starts'))
+  self.assertEqual(location('Mission Settings.lua','redGroundConvoyMaxUnits'),(5,'Convoy Settings & Rosters'))
+  self.assertEqual(location('Mission Settings.lua','redGroundResupplyMaxUnits'),(5,'Reinforcement Settings'))
  def test_diff_reset_and_dependencies(self):
   n='Mission Settings.lua';f=next(f for f in fields(self.m.scripts[n]) if f.key=='MR_MissionDist_Min')
   self.m.changes={n:{f.line:str(float(f.value))}};self.assertFalse(different(self.m,n,f))

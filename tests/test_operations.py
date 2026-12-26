@@ -80,7 +80,7 @@ class Operations(unittest.TestCase):
         w=Window()
         w.import_path(FIXTURE)
         w.nav.setCurrentRow(6)
-        w.section.setCurrentText('Traffic spawn pools')
+        w.section.setCurrentText('Traffic Spawn Pools')
         seen=set()
         for side in ('Blue','Red'):
             w.rat_side.setCurrentText(side)

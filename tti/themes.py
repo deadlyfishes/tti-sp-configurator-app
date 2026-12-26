@@ -28,8 +28,8 @@ class Theme:
 
 
 THEMES = {
+    'original': Theme('TTI Classic', '#091321', '#192f48', '#65caff', '#ffad24', 'DM Sans'),
     'ops': Theme('TTI Operations', '#1b2024', '#30383d', '#9bc7db', '#e4b971', 'Segoe UI', 2),
-    'original': Theme('Original', '#091321', '#192f48', '#65caff', '#ffad24'),
     'dark': Theme('Dark', '#070709', '#232429', '#d5d9e1', '#a1b5cc'),
     'bright': Theme('Bright', '#14263e', '#284767', '#72cbff', '#ffc458', paper='#f3f8ff'),
     'red': Theme('Red', '#190c11', '#43212b', '#ff8282', '#ffc399'),
@@ -72,7 +72,7 @@ THEMES = {
 
 
 GROUPS = (
-    ('ORIGINAL', ('ops','original','dark','bright','red','redblack','green','blue','yellow','brown','pink')),
+    ('ORIGINAL', ('original','ops','dark','bright','red','redblack','green','blue','yellow','brown','pink')),
     ('SIMULATORS & LAUNCHERS', ('dcs','steam','msfs','bms','janes','arma','lomac','blizzard','cm')),
     ('AIRCRAFT', ('f18','f16','f14','su27')),
     ('GAMES', ('pip','cs','blocks','ron','wt','fort','arc','sky','lol')),
@@ -83,7 +83,7 @@ GROUPS = (
 
 def saved(settings=None):
     settings = settings or QSettings('Through The Inferno', 'Mission Configurator')
-    key = settings.value(KEY, 'ops', type=str)
+    key = settings.value(KEY, 'original', type=str)
     return key if key in THEMES else 'original'
 
 
@@ -278,7 +278,7 @@ class Tile(QPushButton):
 class Gallery(QDialog):
     def __init__(self, window, source):
         super().__init__(window)
-        self.setWindowTitle('Configurator themes')
+        self.setWindowTitle('Configurator Themes')
         self.source = source
         self.window = window
         self.before = window.theme_key
@@ -294,10 +294,10 @@ class Gallery(QDialog):
         self.sections.addItem('All themes')
         self.sections.setAccessibleName('Theme category')
         options.addWidget(self.sections,1)
-        self.photo_button = QPushButton('Choose screenshot…')
+        self.photo_button = QPushButton('Choose Screenshot…')
         self.photo_button.setToolTip('Use a local JPG, PNG or WebP file for the selected theme.')
         self.photo_button.clicked.connect(self.choose_photo)
-        self.reset_photo = QPushButton('Reset image')
+        self.reset_photo = QPushButton('Reset Image')
         self.reset_photo.clicked.connect(lambda:self.set_photo(''))
         options.addWidget(self.photo_button)
         options.addWidget(self.reset_photo)
@@ -338,11 +338,11 @@ class Gallery(QDialog):
         layout.addLayout(footer)
         self.current = QLabel(THEMES[self.before].name)
         footer.addWidget(self.current,1)
-        credits = QPushButton('Art credits')
+        credits = QPushButton('Art Credits')
         credits.setAutoDefault(False)
         credits.clicked.connect(self.art_credits)
         footer.addWidget(credits)
-        for name,action in [('Cancel',self.reject),('Apply theme',self.accept)]:
+        for name,action in [('Cancel',self.reject),('Apply Theme',self.accept)]:
             button = QPushButton(name)
             button.clicked.connect(action)
             footer.addWidget(button)

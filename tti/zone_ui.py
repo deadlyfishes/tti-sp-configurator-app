@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButto
     QMessageBox,QFileDialog,QLineEdit)
 from tti.zones import current,apply,PREFIX
 
-HELP = """Use General Mission Settings → Mission map in the Configurator for bases, enemy air spawns and support tracks. Check ground mission coverage and numbering here. To move or reshape a numbered MissionZone, open the exported copy in the DCS Mission Editor and select Trigger Zones. Choose usable terrain for the units you expect to spawn.
+HELP = """Use General Mission Settings → Mission Map in the Configurator for bases, enemy air spawns and support tracks. Check ground mission coverage and numbering here. To move or reshape a numbered MissionZone, open the exported copy in the DCS Mission Editor and select Trigger Zones. Choose usable terrain for the units you expect to spawn.
 
 Keep the names consecutive from MissionZone-1. For example, a set ending at MissionZone-100 must include MissionZone-65. The order in the file does not matter.
 
@@ -16,7 +16,7 @@ For a complete overhaul, keep MissionZone-1 and remove the rest. Move that zone 
 
 Repair fills internal gaps through the highest existing number. It copies the nearest numbered zone, preferring the lower number on ties. Check every new position in DCS. The preview cannot check roads, water, slopes or custom trigger references.
 
-Sidebar Undo and Redo restore staged zone edits without removing backup files. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export new MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
+Sidebar Undo and Redo restore staged zone edits without removing backup files. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export New MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
 
 
 class ZonePanel(QWidget):
@@ -32,10 +32,10 @@ class ZonePanel(QWidget):
         layout.addLayout(top)
         self.summary=QLabel()
         top.addWidget(self.summary,1)
-        self.verify=QPushButton('Verify numbering')
+        self.verify=QPushButton('Verify Numbering')
         self.verify.clicked.connect(self.refresh)
         top.addWidget(self.verify)
-        guide=QPushButton('How to edit ground mission zones…')
+        guide=QPushButton('How to Edit Ground Mission Zones…')
         guide.clicked.connect(lambda:QMessageBox.information(self,'Editing ground mission zones',HELP))
         top.addWidget(guide)
         self.status=QLabel()
@@ -75,7 +75,7 @@ class ZonePanel(QWidget):
         right.addWidget(self.detail)
         tools=QHBoxLayout()
         layout.addLayout(tools)
-        self.repair=QPushButton('Add missing zones…',objectName='primary')
+        self.repair=QPushButton('Add Missing Zones…',objectName='primary')
         self.repair.setStyleSheet('QPushButton:disabled {background:#192b3d;color:#7c96ae;border:1px solid #344d64;}')
         self.repair.clicked.connect(lambda:self.confirm(None))
         tools.addWidget(self.repair)
@@ -87,7 +87,7 @@ class ZonePanel(QWidget):
         self.count.setAccessibleName('Number of zones to delete')
         self.count.valueChanged.connect(self.preview_deletion)
         tools.addWidget(self.count)
-        self.delete=QPushButton('Delete zones…')
+        self.delete=QPushButton('Delete Zones…')
         self.delete.clicked.connect(lambda:self.confirm(self.count.value()))
         tools.addWidget(self.delete)
         self.keep=QPushButton('Delete all except MissionZone-1…')
@@ -105,15 +105,15 @@ class ZonePanel(QWidget):
         self.backup=QLabel()
         self.backup.setMinimumWidth(0)
         bottom.addWidget(self.backup,1)
-        choose=QPushButton('Choose backup folder…')
+        choose=QPushButton('Choose Backup Folder…')
         choose.clicked.connect(self.choose)
         bottom.addWidget(choose)
-        self.open=QPushButton('Show last backup')
+        self.open=QPushButton('Show Last Backup')
         self.open.clicked.connect(lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.model.zone_backup.parent))))
         bottom.addWidget(self.open)
 
     def choose(self):
-        name=QFileDialog.getExistingDirectory(self,'Choose backup folder',str(self.folder.parent))
+        name=QFileDialog.getExistingDirectory(self,'Choose Backup Folder',str(self.folder.parent))
         if name:
             from pathlib import Path
             self.folder=Path(name)

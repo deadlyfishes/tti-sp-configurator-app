@@ -1,4 +1,4 @@
-"""Mission map panel for the TTI Configurator."""
+"""Mission Map panel for the TTI Configurator."""
 import math
 from PySide6.QtCore import Qt, QPointF, QRectF, QSignalBlocker
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
@@ -9,8 +9,8 @@ from tti.inputs import Choice, DecimalField
 from tti.map_plan import MapPlan, TANKERS, MAIN, HELO
 from tti.navigation import formats, zone_points
 
-AIR = 'Move aircraft to airbase'
-TYPES = 'Tanker aircraft types'
+AIR = 'Move Aircraft to Airbase'
+TYPES = 'Tanker Aircraft Types'
 LAYOUT_NOTE = ('The mission designer placed zones and support assets around the original Blue airbase. '
                'Moving your start can change flight times and bring you closer to enemy spawns.')
 WARNING = (LAYOUT_NOTE + '\n\nMoving this slot leaves Main Blue and its distance bands in place. '
@@ -285,7 +285,7 @@ class MapEditor(QScrollArea):
         self.item=combo()
         self.item.setAccessibleName('Object or aircraft')
         top.addWidget(self.item,1)
-        self.undo=QPushButton('Undo map move')
+        self.undo=QPushButton('Undo Map Move')
         self.undo.setToolTip('Revert the latest map edit. Sidebar Undo and Redo cover the whole mission.')
         top.addWidget(self.undo)
         self.view=Canvas()
@@ -334,7 +334,7 @@ class MapEditor(QScrollArea):
         self.info.setTextInteractionFlags(Qt.TextSelectableByMouse)
         side.addWidget(self.info)
         side.addStretch()
-        self.apply=QPushButton('Apply position')
+        self.apply=QPushButton('Apply Position')
         side.addWidget(self.apply)
         self.status=QLabel()
         self.status.setWordWrap(True)
@@ -418,8 +418,7 @@ class MapEditor(QScrollArea):
         if name==AIR:
             self.layout_note.setText(LAYOUT_NOTE+' Moving a slot leaves the distance reference in place.')
         elif key in (MAIN,HELO):
-            self.layout_note.setText('Mission zones and assets are placed around the original Blue base. Moving this reference '
-                                     'can change which zones qualify by distance. Slots stay put. Check flight times and enemy spawns.')
+            self.layout_note.setText('TTI missions are designed around the original Blue airbase. Moving this reference can change which zones qualify, how far you fly and when you encounter enemies. Player aircraft stay in place.')
         self.airport.setVisible(key==MAIN or name==AIR)
         self.stand.setVisible(name==AIR)
         self.relay_stand.setVisible(key==MAIN and p.has_mobile_relay())
@@ -429,7 +428,7 @@ class MapEditor(QScrollArea):
             field.setVisible(name not in (AIR,TYPES) and key!=MAIN)
         self.apply.setEnabled(key is not None)
         view.setEnabled(key is not None)
-        self.apply.setText('Apply position')
+        self.apply.setText('Apply Position')
         view.target=None
         self.pending=None
         if key is None:
@@ -438,7 +437,7 @@ class MapEditor(QScrollArea):
             return
         if name==AIR:
             self.status.setText('Click a plane icon to select an airfield. Zoom in to separate nearby icons. Check for conflicts with scenery and other aircraft.')
-            self.apply.setText('Move aircraft to airbase…')
+            self.apply.setText('Move Aircraft to Airbase…')
             self.hint.setText('Plane icons mark Blue or neutral airfields. Gold marks your selection. Red rings mark Enemy Air Spawn points. Choose a free ramp stand before applying.')
             view.destinations={i:p.fields[i] for i in p.owners}
             view.extra=[p.groups[key].xy()]
@@ -465,7 +464,7 @@ class MapEditor(QScrollArea):
         else:
             view.markers={k:p.position(k) for k in p.layers[name]}
             self.hint.setText('Move the selected trigger zone. Its name, size and shape stay unchanged.')
-            if name=='Blue bases':
+            if name=='Blue Bases':
                 if p.relay:
                     view.markers['ATIS relay']=p.relay
                 self.hint.setText('The main base snaps to Blue airfields. Moving the helo reference carries its FARP offset. Select the FARP to fine-tune it. Carrier references can override land starts.')
@@ -475,7 +474,7 @@ class MapEditor(QScrollArea):
                 view.lines=track_paths(view.markers)
                 if name=='Tankers':
                     self.hint.setText('All tanker tracks are visible. Cyan squares mark ground mission zones. The gold diamond marks Main Blue. Red rings mark Enemy Air Spawn points.')
-            elif name=='Enemy bombers':
+            elif name=='Enemy Bombers':
                 view.lines,view.attacks=bomber_paths(view.markers)
                 self.hint.setText('Each possible spawn leads to waypoint 1. The dashed orange line links its bombing task to the target. The flight continues to waypoint 2.')
         view.extra.extend(view.markers.values())
@@ -530,7 +529,7 @@ class MapEditor(QScrollArea):
         self.relay_preview=self.relay_stand.currentData() or (self.relay_free[0] if self.relay_free else None)
         if self.relay_preview:
             self.view.markers['ATIS relay']=tuple(self.relay_preview[2:4])
-            self.status.setText('Purple ring = relay stand. Apply position saves both moves together. Check clearance in DCS.')
+            self.status.setText('Purple ring = relay stand. Apply Position saves both moves together. Check clearance in DCS.')
         else:
             self.view.markers['ATIS relay']=self.plan.relay
             self.status.setText('No compatible free relay stand at this Blue ATIS field. Choose another field or free a stand first.')
@@ -562,7 +561,7 @@ class MapEditor(QScrollArea):
         lines=[v for k,v in formats(p.terrain,pos) if k in ('DDM','MGRS','DCS X / Y')]
         if self.view.origin:
             lines.append(f'{math.dist(pos,self.view.origin)/1852:.1f} NM from main Blue')
-        if self.layer.currentText()=='Blue bases':
+        if self.layer.currentText()=='Blue Bases':
             lines.append(p.atis_note(pos,preview_main=self.item.currentData()==MAIN,stand=self.relay_preview))
             if p.pad=='farpNoFarp-1':
                 lines.append('Legacy farpNoFarp-1 name preserved. Verify CTLD support in DCS.')
@@ -598,7 +597,7 @@ class MapEditor(QScrollArea):
             if name==AIR:
                 message=(WARNING+'\n\n'+self.item.currentText()+' → '+self.airport.currentText()+
                          '\n'+self.stand.currentText()+'\nThis changes the start to ramp parking. The hot/cold setting stays the same. Continue?')
-                if QMessageBox.question(self,'Move aircraft to airbase',message,QMessageBox.Yes|QMessageBox.Cancel,QMessageBox.Cancel)!=QMessageBox.Yes:
+                if QMessageBox.question(self,'Move Aircraft to Airbase',message,QMessageBox.Yes|QMessageBox.Cancel,QMessageBox.Cancel)!=QMessageBox.Yes:
                     return
                 p.park(key,self.airport.currentData(),self.stand.currentData())
             elif name==TYPES:
@@ -606,7 +605,7 @@ class MapEditor(QScrollArea):
             else:
                 p.move(key,self.pending,relay_stand=self.relay_preview)
             self.select_item()
-            self.status.setText('Applied to this mission. Export new MIZ saves a new copy. Undo map move reverses the last map edit.')
+            self.status.setText('Applied to this mission. Export New MIZ saves a new copy. Undo Map Move reverses the last map edit.')
         except ValueError as exc:
             QMessageBox.warning(self,'Map edit unavailable',str(exc))
 
