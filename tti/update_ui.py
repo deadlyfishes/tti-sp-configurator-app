@@ -66,6 +66,8 @@ def stage(release, send, cancelled):
 
 def startup(window, args):
     """Run once per app launch, never on mission unload or UI reconstruction."""
+    window.header_updates.started = True
+    window.header_updates.opened()
     if installed() and len(args) == 2 and args[0] in ('--tti-updated', '--tti-restored'):
         if not re.fullmatch(re.escape(PREFIX) + r'[a-z0-9_]{8}', args[1]):
             return
@@ -88,7 +90,7 @@ def startup(window, args):
         QTimer.singleShot(1800, lambda: show_updates(window, automatic=True))
 
 
-def show_updates(window, automatic=False):
+def show_updates(window, automatic=False, offer=None):
     dialog = getattr(window, 'update_dialog', None)
     if dialog is not None:
         if not automatic:
@@ -96,14 +98,14 @@ def show_updates(window, automatic=False):
             dialog.show()
             dialog.raise_()
         return
-    dialog = window.update_dialog = UpdateDialog(window, automatic)
+    dialog = window.update_dialog = UpdateDialog(window, automatic, offer)
     dialog.setWindowModality(Qt.WindowModal)
     if not automatic:
         dialog.show()
 
 
 class UpdateDialog(QDialog):
-    def __init__(self, parent, automatic=False):
+    def __init__(self, parent, automatic=False, offer=None):
         super().__init__(parent)
         self.window = parent
         self.automatic = automatic
@@ -166,7 +168,10 @@ class UpdateDialog(QDialog):
             b.setAutoDefault(False)
         self.timer = QTimer(self, interval=100)
         self.timer.timeout.connect(self.poll)
-        self.run_job('check', releases.check)
+        if offer:
+            self.display(offer)
+        else:
+            self.run_job('check', releases.check)
 
     def run_job(self, kind, fn):
         events = self.events
@@ -237,8 +242,11 @@ class UpdateDialog(QDialog):
         self.later.setText('Close')
 
     def display(self, release):
+        if not self.automatic or self.settings.value(AUTO, True, type=bool):
+            self.window.header_updates.app = release
+            self.window.header_updates.refresh()
         if self.automatic:
-            if (not release or not release.url or self.settings.value(SKIP) == release.tag or
+            if (self.window.model or not release or not release.url or self.settings.value(SKIP) == release.tag or
                     not self.settings.value(AUTO, True, type=bool)):
                 self.reject()
                 return
@@ -252,14 +260,14 @@ class UpdateDialog(QDialog):
             self.title.setText('No newer release available')
             return
         self.release = release
-        self.title.setText('Update Available')
+        self.title.setText('Update the Configurator?')
         version = f"v{VERSION}   →   v{release.tag.lstrip('vV')}"
         self.notes.setPlainText(release.notes)
         self.notes.show()
         if not release.url:
             self.status.setText(version + '\nNo verifiable Windows ZIP is attached to this release.')
             return
-        self.status.setText(version + f'    •    {release.size / 1048576:.1f} MB')
+        self.status.setText(version + f'    •    {release.size / 1048576:.1f} MB\nThe app will restart after installation.')
         if not installed():
             self.status.setText(self.status.text() + '\nSource builds can download the Windows app from GitHub Releases.')
             return
@@ -273,6 +281,7 @@ class UpdateDialog(QDialog):
 
     def skip_version(self):
         self.settings.setValue(SKIP, self.release.tag)
+        self.window.header_updates.refresh()
         self.reject()
 
     def confirm(self):

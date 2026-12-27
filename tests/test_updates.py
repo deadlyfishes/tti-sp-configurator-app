@@ -210,6 +210,53 @@ class DialogTests(unittest.TestCase):
             QTest.qWait(40)
         self.fail('Update check did not finish')
 
+    def test_independent_header_alerts(self):
+        from dataclasses import replace
+        from tti.welcome import MISSIONS
+        from tti import mission_releases
+        from tti.header_updates import AUTO_MISSIONS
+        w=self.w
+        w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+        h=w.header_updates
+        self.assertNotIn('Format ',w.compatibility_status.text())
+        self.assertFalse(h.mission_button.isVisible())
+        w.model.compatibility=replace(w.model.compatibility,version='2.9.1a',status='RELEASE')
+        with patch.object(mission_releases,'latest',return_value='2.9.1c') as latest:
+            h.started=True
+            w.deck.settings.setValue(AUTO_MISSIONS,False)
+            h.opened()
+            latest.assert_not_called()
+            w.deck.settings.setValue(AUTO_MISSIONS,True)
+            h.opened()
+            for _ in range(50):
+                if not h.running:
+                    break
+                QTest.qWait(20)
+            h.opened()
+            latest.assert_called_once_with()
+        self.assertTrue(h.mission_button.isVisible())
+        with patch.object(w.deck,'open_link') as browser:
+            h.mission_button.click()
+            browser.assert_called_once_with(MISSIONS)
+        with patch.object(ui,'installed',return_value=True), patch.object(r,'check',return_value=r.candidate(release())), \
+                patch.object(ui,'stage') as stage:
+            ui.show_updates(w,True)
+            self.wait_for_reply()
+            self.assertIsNone(w.update_dialog)
+            self.assertTrue(h.app_button.isVisible())
+            h.app_button.click()
+            self.assertTrue(w.update_dialog.action.isVisible())
+            stage.assert_not_called()
+            w.update_dialog.skip.click()
+            self.assertFalse(h.app_button.isVisible())
+            self.assertTrue(h.mission_button.isVisible())
+        for status,version in [('TEST','2.8.1'),('RELEASE','2.9.1c'),('RELEASE','2.10.0')]:
+            w.model.compatibility=replace(w.model.compatibility,status=status,version=version)
+            h.opened()
+            self.assertFalse(h.mission_button.isVisible())
+        w.unload_mission()
+        self.assertFalse(h.mission_button.isVisible())
+
     def test_skip_manual_override_and_disabled_startup(self):
         with patch.object(ui,'installed', return_value=True), patch.object(r, 'check', return_value=r.candidate(release())) as check:
             ui.show_updates(self.w, True)

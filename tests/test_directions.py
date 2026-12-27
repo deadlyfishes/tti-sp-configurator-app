@@ -15,7 +15,7 @@ from tti.direction_map import offset
 from tti.core import Mission, ROOT
 from tti.bands import BAND_NAMES
 from tti.directions import (CPS, NM, SECTORS, STRENGTH, apply_cap, cap_layout,
-                            cap_unavailable, direction_key, parse, sector)
+                            cap_unavailable, direction_key, parse, sector, preferred, spans, direction_errors)
 from tti.direction_ui import BandDirections, CapDirections
 from tti.map_plan import MAIN, MapPlan
 from tti.map_ui import MapEditor
@@ -51,6 +51,17 @@ class DirectionTests(unittest.TestCase):
             point = math.cos(math.radians(angle)),math.sin(math.radians(angle))
             self.assertEqual(sector((0,0),point),SECTORS[math.floor((angle+22.5)/45)%8])
         self.assertIsNone(sector((0,0),(0,0)))
+
+    def test_free_bearings(self):
+        self.assertEqual(spans(parse('NW,N,NE')), ((292.5,135),))
+        self.assertEqual(spans(parse('350:17.5,10:20')), ((350,30),))
+        for bad in ('0:360','1:1','-1:45','5:','1e2:10'):
+            with self.assertRaises(ValueError):
+                parse(bad)
+        for angle,expected in [(345.25,True),(344.99,False),(15.5,False),(0,True)]:
+            a=math.radians(angle)
+            self.assertEqual(preferred((0,0),(math.cos(a),math.sin(a)),('345.25:15.5',)),expected)
+        self.assertTrue(list(direction_errors({'MR_MissionDirections':'"350:17.5"'},False)))
 
     def test_cap_batch(self):
         p=self.original.map_plan
@@ -122,13 +133,23 @@ class DirectionTests(unittest.TestCase):
         center,scale=view.geometry_nm()
         r=view.limits[1]*scale
         drag(view,center+offset(7,r*.6),center+offset(1,r*.6))
-        self.assertEqual(view.preferred,('N','NE','NW'))
-        drag(view,center+offset(0,r*.6),center+offset(2,r*.6))
-        self.assertEqual(view.preferred,('NE','E','SE'))
+        def bounds():
+            ((start,width),)=spans(view.preferred)
+            return start,width
+        a,width=bounds()
+        self.assertAlmostEqual(a,315,delta=1)
+        self.assertAlmostEqual(width,90,delta=1)
+        drag(view,center+offset(0,r*.6),center+offset(2.21,r*.6))
+        start,new_width=bounds()
+        self.assertAlmostEqual(start,54.45,delta=1)
+        self.assertAlmostEqual(new_width,width,places=3)
         drag(view,handle(view,'left'),center+offset(1.5,r))
-        self.assertEqual(view.preferred,('E','SE'))
+        moved,changed=bounds()
+        self.assertAlmostEqual(moved,67.5,delta=1)
+        self.assertAlmostEqual(moved+changed,start+new_width,places=3)
         drag(view,handle(view,'right'),center+offset(4.5,r))
-        self.assertEqual(view.preferred,('E','SE','S'))
+        self.assertAlmostEqual(bounds()[0],moved,places=3)
+        self.assertAlmostEqual(sum(bounds()),202.5,delta=1)
         self.assertEqual(view.geometry_nm(),(center,scale))
         for k,xy in view.proposal.items():
             self.assertAlmostEqual(math.dist(view.origin,xy),math.dist(view.origin,view.original[k]))
@@ -191,6 +212,19 @@ class DirectionTests(unittest.TestCase):
                     editor.choose_directions(row)
                 self.assertEqual(row.values(),initial)
                 self.assertEqual(row.directions,())
+                self.assertFalse(w.model.free_angles)
+                w.model.free_angles=True
+                def set_exact(dialog):
+                    dialog.compass.select(('N',))
+                    dialog.edges[0].setValue(348.5)
+                    dialog.edges[1].setValue(43.25)
+                    return True
+                with patch.object(BandDirections,'exec',set_exact):
+                    editor.choose_directions(row)
+                self.assertEqual(row.directions,('348.5:43.25',))
+                self.assertIn('MR_MissionDirections = "348.5:43.25"',w.model.edited()[SOURCE])
+                row.reset.click()
+                w.model.free_angles=False
                 def select(dialog):
                     dialog.set_range(initial[0],initial[1]+7)
                     for k in ('N','NE','E'):

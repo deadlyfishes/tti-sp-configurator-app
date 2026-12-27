@@ -203,6 +203,8 @@ class Window(QMainWindow):
             try:self.pack=load(sidecar)
             except Exception as e:self.notice.showMessage("Data Pack ignored: "+str(e))
         self.saved_pack = copy.deepcopy(self.pack)
+        from tti.header_updates import HeaderUpdates
+        self.header_updates = HeaderUpdates(self)
         self.build_workspace()
         self.fit_opening_window()
 
@@ -358,6 +360,7 @@ class Window(QMainWindow):
         self.compatibility_status.setProperty('compatibility',True)
         self.compatibility_status.setTextFormat(Qt.PlainText)
         info.addWidget(self.compatibility_status)
+        hh.addLayout(self.header_updates.controls(header))
         era_box = QVBoxLayout()
         self.era_heading = label('CURRENT MISSION ERA', 'metricLabel')
         self.era_heading.setWordWrap(False)
@@ -426,6 +429,10 @@ class Window(QMainWindow):
         self.source_hint.setTextFormat(Qt.PlainText)
         self.source_hint.setTextInteractionFlags(Qt.TextSelectableByMouse)
         source_layout.addWidget(self.source_hint, 1)
+        access = QPushButton('DCS File Access…')
+        access.setToolTip('Review, enable or restore the DCS installation settings for trusted missions.')
+        access.clicked.connect(self.file_access)
+        source_layout.addWidget(access)
         setup = QPushButton('Setup Instructions')
         setup.clicked.connect(self.source_help)
         source_layout.addWidget(setup)
@@ -889,6 +896,7 @@ class Window(QMainWindow):
             self.advanced.setChecked(self.deck.settings.value('settings/advanced', False, type=bool))
         self.pool_filters.reset(refresh=False)
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
+        self.header_updates.opened()
         self.session = EditSession(m)
         self.validation_timer.stop()
         self.edit_tools.show()
@@ -911,6 +919,16 @@ class Window(QMainWindow):
     def launch_dcs(self):
         from tti.dcs import launch
         launch(self)
+
+    def file_access(self):
+        from tti import dcs, dcs_access
+        folder = self.deck.settings.value(dcs.FOLDER, '', type=str)
+        if not dcs.executable(folder):
+            folder = dcs.choose(self,folder)
+            if not folder:
+                return
+            self.deck.settings.setValue(dcs.FOLDER,folder)
+        dcs_access.open_access(self,folder)
 
     def mission_updates(self):
         from tti.mission_updates import MissionUpdates
@@ -2141,11 +2159,9 @@ class Window(QMainWindow):
         box.setText(f'All {len(m.scripts)} Lua files must be directly inside this folder\n\n'
                     +m.source.directory+'\\\n\n'+location)
         box.setInformativeText(
-            '1. Before loading external settings, enable the file access used for TTI persistence '
-            'in DCS Scripts\\MissionScripting.lua (desanitization). The default loader needs '
-            'lfs.writedir() and dofile. See Documentation → DCS File Access. '
-            'Only run trusted scripts. This app never changes DCS security settings. '
-            'Saving mission progress is optional.\n\n'
+            '1. For trusted missions only, close DCS and review DCS File Access. The default '
+            'loader needs lfs. Saving progress also needs io. Enabling these affects every mission '
+            'in the selected DCS installation. See Documentation → DCS File Access.\n\n'
             '2. Click Export Lua to Saved Games and select the parent profile folder. '
             'If you export elsewhere, copy the entire settings folder to the path above.\n\n'
             '3. Fly the exported MIZ with this option enabled. External files override the '

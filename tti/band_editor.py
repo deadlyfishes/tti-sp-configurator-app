@@ -1,7 +1,7 @@
 """Distance Bands in nautical miles, with a shared DCS zone preview."""
 
 from tti.inputs import DecimalField, Choice
-from tti.directions import direction_key, parse, STRENGTH, direction_errors, sector
+from tti.directions import direction_key, parse, STRENGTH, direction_errors, preferred, caption as direction_text
 from tti.core import quote, unquote
 from PySide6.QtCore import Qt, QPointF, QRectF, Signal, QSignalBlocker, QLocale
 from PySide6.QtGui import QColor, QPainter, QPen
@@ -454,12 +454,14 @@ class BandEditor(QWidget):
 
     def direction_caption(self, row):
         selected = row.directions
-        caption = ', '.join(selected[:2])
-        if len(selected)>2:
+        caption = direction_text(selected[:2])
+        if any(':' in s for s in selected):
+            caption = direction_text(selected) if len(selected)==1 else 'Custom Directions'
+        elif len(selected)>2:
             caption += f' +{len(selected)-2}'
         row.compass.setText(caption or 'Any Direction')
         row.compass.setToolTip('Direction is ignored while distance limits are off.' if row.any_zone.isChecked()
-            else 'Choose preferred sectors • '+(', '.join(selected) or 'Any Direction'))
+            else 'Choose preferred directions • '+(direction_text(selected) or 'Any Direction'))
 
     def choose_directions(self, row):
         from tti.direction_ui import BandDirections
@@ -669,7 +671,7 @@ class BandEditor(QWidget):
         if solo and solo in self.map.visible_bands:
             self.legend.setText(f'■  {len(hits)} of {len(self.map.points)} in range   •   Gray dots outside')
             if self.map.preferred:
-                n = sum(sector(self.map.center(),self.map.points[i]) in self.map.preferred for i in hits)
+                n = sum(preferred(self.map.center(),self.map.points[i],self.map.preferred) for i in hits)
                 self.legend.setText(f'{n} preferred (gold) • {len(hits)} in range • Gray outside')
             self.legend.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         else:

@@ -153,6 +153,9 @@ class Mission:
             self.source = SettingsSource(z,self.m,self.anchors,self.tokens)
             self.use_saved = self.source.original
             self.scripts = self.source.scripts
+            ground_script = 'l10n/DEFAULT/Ground Missions.lua'
+            self.free_angles = (ground_script in z.namelist() and z.getinfo(ground_script).file_size < 4*1024**2
+                                and b'-- TTI clockwise bearings.' in z.read(ground_script))
             from tti.ctld import Buildables, SOURCE
             self.ctld = Buildables(self.scripts.get(SOURCE,''),self.database)
             self.compatibility=compatibility_info(self.scripts.get(SETTINGS,''))
@@ -242,7 +245,7 @@ class Mission:
                     report(5, f'{f.key} requires a Blue air defense template from this mission.')
         for message in tic.errors(vals): report(5, message)
         from tti.directions import direction_errors
-        for message in direction_errors(vals): report(13, message)
+        for message in direction_errors(vals,self.free_angles): report(13, message)
         for k,v in vals.items():
             if k.endswith('Min') and k[:-3]+'Max' in vals:
                 try:

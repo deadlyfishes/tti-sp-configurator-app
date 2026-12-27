@@ -485,6 +485,10 @@ class Gallery(QDialog):
         self.auto.setChecked(self.prefs.value(AUTO, True, type=bool))
         form.addRow(self.intro)
         form.addRow(self.auto)
+        self.auto_missions = QCheckBox('Check the TTI website when opening a mission')
+        self.auto_missions.setToolTip('Compare the open mission with the public release. Saved Games is scanned only on request.')
+        self.auto_missions.setChecked(self.window.header_updates.automatic())
+        form.addRow(self.auto_missions)
         form = section('DCS WORLD')
         self.dcs_path = QLabel()
         self.dcs_path.setTextFormat(Qt.PlainText)
@@ -494,13 +498,16 @@ class Gallery(QDialog):
         controls = QHBoxLayout()
         controls.setSpacing(8)
         browse = QPushButton('Choose DCS Folder…')
+        self.access_button = QPushButton('DCS File Access…')
+        self.access_button.setToolTip('Review the installation change and backup options. This is separate from Save Settings.')
         self.clear_dcs = QPushButton('Forget Path')
-        for button in (browse, self.clear_dcs):
+        for button in (browse, self.access_button, self.clear_dcs):
             button.setAutoDefault(False)
             controls.addWidget(button)
         controls.addStretch()
         form.addRow('', controls)
         browse.clicked.connect(self.choose_dcs)
+        self.access_button.clicked.connect(self.dcs_access)
         self.clear_dcs.clicked.connect(lambda: self.set_dcs_folder(''))
         self.set_dcs_folder(self.prefs.value(dcs.FOLDER, '', type=str))
         bottom = QHBoxLayout()
@@ -523,6 +530,13 @@ class Gallery(QDialog):
         if folder:
             self.set_dcs_folder(folder)
 
+    def dcs_access(self):
+        from tti.dcs_access import open_access
+        if not self.dcs_folder:
+            self.choose_dcs()
+        if self.dcs_folder:
+            open_access(self,self.dcs_folder)
+
     def reset_general(self):
         self.set_dcs_folder('')
         self.font_choice.setCurrentText(DEFAULT_FONT)
@@ -532,6 +546,7 @@ class Gallery(QDialog):
         self.interval.setCurrentIndex(self.interval.findData(45))
         self.intro.setChecked(True)
         self.auto.setChecked(True)
+        self.auto_missions.setChecked(True)
 
     def sync_interval(self):
         fixed = not self.window.deck.wallpaper.isNull()
@@ -612,6 +627,9 @@ class Gallery(QDialog):
             self.window.apply_map_background()
             prefs.setValue('startup/intro', self.intro.isChecked())
             prefs.setValue(AUTO, self.auto.isChecked())
+            from tti.header_updates import AUTO_MISSIONS
+            self.prefs.setValue(AUTO_MISSIONS, self.auto_missions.isChecked())
+            self.window.header_updates.opened()
             if self.dcs_folder:
                 prefs.setValue(dcs.FOLDER, self.dcs_folder)
             else:

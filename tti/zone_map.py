@@ -20,7 +20,7 @@ NM=1852
 IN_RANGE = '#8de4aa'
 OUTSIDE = '#8195a5'
 from tti.bands import COLORS, HELO_BANDS, BAND_NAMES
-from tti.directions import sector, SECTORS, STRENGTH, direction_key, parse
+from tti.directions import preferred, spans, STRENGTH, direction_key, parse
 COASTS=json.loads((ROOT/'assets/terrain/coasts.json').read_text(encoding='utf8'))
 
 
@@ -255,14 +255,14 @@ class ZoneMap(QWidget):
                     path.addEllipse(center,r*NM*s,r*NM*s)
             p.fillPath(path,tint)
             if self.solo and self.preferred:
-                # The same 45-degree, grid-north slices used by SelectMissionZone.
+                # Use the same grid-north bearings as SelectMissionZone.
                 radius = min(edge+2, hi*NM*s)
                 bounds = QRectF(center.x()-radius,center.y()-radius,radius*2,radius*2)
                 p.save()
                 p.setClipPath(path)
-                for direction in self.preferred:
+                for start,width in spans(self.preferred):
                     wedge = QPainterPath(center)
-                    wedge.arcTo(bounds,112.5-45*SECTORS.index(direction),-45)
+                    wedge.arcTo(bounds,90-start,-width)
                     wedge.closeSubpath()
                     p.fillPath(wedge,QColor(254,197,73,58))
                 p.restore()
@@ -321,7 +321,7 @@ class ZoneMap(QWidget):
                 self.hits[i]=pt
                 p.setPen(QPen(QColor('#081722'),.8))
                 if solo:
-                    favored = i in bright and self.preferred and sector(self.center(),xy) in self.preferred
+                    favored = i in bright and self.preferred and preferred(self.center(),xy,self.preferred)
                     p.setBrush(QColor('#ffce61' if favored else IN_RANGE if i in bright else OUTSIDE))
                     r = 4.4 if i in bright else 2.7
                 else:

@@ -1,11 +1,11 @@
 """Direction previews for band selection and one-time CAP placement."""
 import math
-from PySide6.QtCore import Qt, Signal, QPointF
+from PySide6.QtCore import Qt, Signal, QPointF, QSignalBlocker
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel,
                                 QPushButton, QVBoxLayout, QWidget, QMessageBox)
-from tti.directions import SECTORS, NM, CPS, sector, cap_layout, apply_cap
-from tti.inputs import IntegerField
+from tti.directions import SECTORS, NM, CPS, sector, cap_layout, apply_cap, preferred, spans, caption
+from tti.inputs import IntegerField, DecimalField
 from tti.map_plan import MAIN
 from tti.direction_map import DirectionMap
 from tti.zones import current
@@ -19,6 +19,7 @@ class Compass(QWidget):
         super().__init__()
         self.setFixedSize(284, 252)
         self.buttons = {}
+        self.custom = tuple(s for s in selected if ':' in s)
         for i, name in enumerate(SECTORS):
             angle = math.radians(45*i)
             btn = QPushButton(name, self)
@@ -39,18 +40,19 @@ class Compass(QWidget):
         self.sync()
 
     def selection(self):
-        return tuple(s for s,btn in self.buttons.items() if btn.isChecked())
+        return tuple(s for s,btn in self.buttons.items() if btn.isChecked()) + self.custom
 
     def clear(self):
         self.select(())
 
     def select(self, names):
+        self.custom = tuple(s for s in names if ':' in s)
         for name, b in self.buttons.items():
             b.setChecked(name in names)
         self.sync()
 
     def sync(self):
-        if len(self.selection()) == 8:
+        if spans(self.selection()) == ((0,360),):
             self.clear()
             return
         self.any.setChecked(not self.selection())
@@ -84,6 +86,23 @@ class DirectionDialog(QDialog):
         self.compass=Compass(selected)
         self.left.addWidget(self.compass,0,Qt.AlignHCenter)
         self.compass.changed.connect(self.update_preview)
+        self.angles=QWidget()
+        bearings=QHBoxLayout(self.angles)
+        bearings.setContentsMargins(0,0,0,0)
+        self.edges=[]
+        for name in ('From','To'):
+            edge=DecimalField()
+            edge.setDecimals(3)
+            edge.setRange(0,359.999)
+            edge.setWrapping(True)
+            edge.setPrefix(name+' ')
+            edge.setSuffix('°')
+            edge.setAccessibleName(name+' grid bearing in degrees')
+            edge.setKeyboardTracking(False)
+            edge.valueChanged.connect(self.set_edges)
+            self.edges.append(edge)
+            bearings.addWidget(edge)
+        self.left.addWidget(self.angles)
         self.summary=text()
         self.summary.setStyleSheet('color:#96e3bc;font-weight:600')
         self.left.addWidget(self.summary)
@@ -108,6 +127,23 @@ class DirectionDialog(QDialog):
         self.apply.clicked.connect(self.accept)
         self.actions.addWidget(self.apply)
 
+    def show_edges(self):
+        ranges=spans(self.compass.selection())
+        self.angles.setVisible(self.map.free_angles and len(ranges)==1)
+        if len(ranges)==1:
+            start,width=ranges[0]
+            for box,val in zip(self.edges,(start,(start+width)%360)):
+                with QSignalBlocker(box):
+                    box.setValue(val)
+                box.setToolTip(f'Clockwise span {width:g}° from grid north. Use Any Direction for 360°.')
+
+    def set_edges(self):
+        a,b=(box.value() for box in self.edges)
+        if a==b:
+            self.show_edges()
+        else:
+            self.compass.select((f'{a:g}:{b:g}',))
+
 
 class BandDirections(DirectionDialog):
     def __init__(self, parent, row, chance):
@@ -124,6 +160,7 @@ class BandDirections(DirectionDialog):
         self.map.bands=[(name,*row.values())]
         self.map.limits=row.values()[:2]
         self.map.edit_range=True
+        self.map.free_angles=parent.model.free_angles
         self.map.visible_bands={name} if self.map.anchor(name) else set()
         self.map.radius=row.high.value()*1.05
         self.left.addWidget(text(f'{chance:g}% of picks draw from your preferred sectors when available. Other picks use the full band.',True))
@@ -144,6 +181,7 @@ class BandDirections(DirectionDialog):
 
     def update_preview(self):
         selected=self.compass.selection()
+        self.show_edges()
         origin=self.map.center()
         self.map.preferred=selected
         self.map.update()
@@ -156,7 +194,7 @@ class BandDirections(DirectionDialog):
         for k,b in self.compass.buttons.items():
             b.setText(k+'  '+str(counts[k]))
             b.setAccessibleName(f'{k}, {counts[k]} zones')
-        n=sum(counts[k] for k in selected)
+        n=sum(preferred(origin,self.map.points[i],selected) for i in hits)
         self.summary.setText(f'{n} of {len(hits)} zones preferred' if selected else f'Any direction • {len(hits)} in range')
         if not origin:
             detail='No reference available for preview.'
@@ -175,6 +213,7 @@ class BandDirections(DirectionDialog):
 class CapMap(DirectionMap):
     def __init__(self, editor):
         super().__init__()
+        self.free_angles=True
         plan=editor.plan
         self.origin=plan.position(MAIN)
         self.base='Main Blue'
@@ -261,6 +300,7 @@ class CapDirections(DirectionDialog):
 
     def update_preview(self):
         selected=self.compass.selection()
+        self.show_edges()
         custom=self.ranges.isChecked()
         self.map.preferred=selected
         self.map.edit_range=bool(selected and custom and self.low.value()<=self.high.value())
@@ -273,7 +313,7 @@ class CapDirections(DirectionDialog):
         self.summary.setText('Current positions • No changes')
         self.detail.setText('Click or drag on the map to choose directions from Main Blue. Each spawn keeps its distance unless you set a range.')
         if selected:
-            self.summary.setText('10 spawns • '+', '.join(selected))
+            self.summary.setText('10 spawns • '+caption(selected))
             try:
                 limits=(self.low.value(),self.high.value()) if custom else None
                 proposal=cap_layout(self.plan,selected,limits)

@@ -133,6 +133,8 @@ class MissionUpdates(QDialog):
         except Empty:
             return
         self.results[key] = result
+        if key == 'site':
+            self.parent().header_updates.mission_result(result)
         if len(self.results) == 2:
             self.timer.stop()
             self.browse.setEnabled(True)

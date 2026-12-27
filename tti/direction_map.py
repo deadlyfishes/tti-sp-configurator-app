@@ -1,21 +1,22 @@
-"""Direct manipulation for the two compass previews. Angles are in 45° steps."""
+"""Direct manipulation for the compass previews. One drawing unit is 45°."""
 import math
 
 from PySide6.QtCore import Qt, QPointF, QRectF, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 
-from tti.directions import NM, SECTORS
+from tti.directions import NM, SECTORS, spans
 from tti.zone_map import ZoneMap
 
 
 def arcs(selection):
     """Return contiguous runs with the north crossing kept intact."""
-    for i, name in enumerate(SECTORS):
-        if name in selection and SECTORS[i-1] not in selection:
-            length = 1
-            while SECTORS[(i+length) % 8] in selection:
-                length += 1
-            yield i, length
+    for start,width in spans(selection):
+        yield start/45+.5, width/45
+
+
+def bearings(first, width):
+    a, b = (round(value*45, 3) % 360 for value in (first, first+width))
+    return f'{a:g}:{b:g}'
 
 
 def offset(angle, radius):
@@ -31,6 +32,7 @@ class DirectionMap(ZoneMap):
         super().__init__()
         self.limits = (0, 0)
         self.edit_range = False
+        self.free_angles = False
         self.gesture = None
         self.setToolTip('Click or sweep to select. Drag gold to rotate, round handles to widen or narrow, '
                         'and blue squares to change distance. Shift + drag to pan. Scroll to zoom.')
@@ -45,31 +47,38 @@ class DirectionMap(ZoneMap):
         center, scale = self.geometry_nm()
         lo, hi = (n*scale for n in self.limits)
         for start, length in arcs(self.preferred):
+            crowded = abs(math.sin(length*math.pi/8))*hi < 13
             for mode, angle in [('left', start-.5), ('right', start+length-.5)]:
-                yield mode, start, length, center + offset(angle, hi)
+                radius = max(0,hi-23) if crowded and mode == 'left' else hi
+                yield mode, start, length, center + offset(angle, radius)
             if self.edit_range:
                 mid = start + (length-1)/2
                 # Separate the handles even if the near and far radii are equal.
                 shift = .18 if hi-lo < 24 else 0
+                if length < .35:
+                    mid += .32
                 yield 'far', start, length, center + offset(mid+shift, hi)
                 yield 'near', start, length, center + offset(mid-shift, max(17, lo))
 
     def hit(self, pos):
         if not self.center() or not self.limits[1]:
             return None
-        for mode, start, length, point in self.handles():
-            if math.hypot((pos-point).x(), (pos-point).y()) <= 11:
-                return mode, start, length
+        def distance(handle):
+            delta = pos-handle[-1]
+            return math.hypot(delta.x(),delta.y())
+        nearest = min(self.handles(), key=distance, default=None)
+        if nearest and distance(nearest) <= 11:
+            return nearest[:3]
         center, scale = self.geometry_nm()
         d = pos - center
         radius = math.hypot(d.x(), d.y())
         if not max(12, self.limits[0]*scale) <= radius <= self.limits[1]*scale:
             return None
-        index = math.floor(math.atan2(d.x(), -d.y())*4/math.pi + .5) % 8
+        index = (math.atan2(d.x(), -d.y())*4/math.pi + .5) % 8
         for start, length in arcs(self.preferred):
             if (index-start) % 8 < length:
                 return 'turn', start, length
-        return 'draw', index, 1
+        return 'draw', math.floor(index), 1
 
     def paintEvent(self, event):
         super().paintEvent(event)
@@ -117,7 +126,7 @@ class DirectionMap(ZoneMap):
         center, scale = self.geometry_nm()
         d = event.position() - center
         angle = math.atan2(d.x(), -d.y())*4/math.pi
-        self.gesture = (mode, start, length, set(self.preferred), center, angle,
+        self.gesture = (mode, start, length, self.preferred, center, angle,
                         math.hypot(d.x(), d.y()), scale, self.limits)
         self.sweep = 0
         self.setCursor(Qt.ClosedHandCursor)
@@ -143,8 +152,36 @@ class DirectionMap(ZoneMap):
         current = math.atan2(d.x(), -d.y())*4/math.pi
         # Unwrap across north and south, including sweeps over 180 degrees.
         self.sweep += (current-angle-self.sweep+4) % 8 - 4
+        if self.free_angles:
+            # Recompute from the press, never from the last rounded cursor position.
+            if mode != 'draw' and abs(self.sweep) < 1e-8:
+                if self.preferred != selection:
+                    self.selection_changed.emit(selection)
+                return
+            untouched = [bearings(a-.5,n) for a,n in arcs(selection)
+                         if mode=='draw' or (a,n)!=(start,length)]
+            first = start-.5
+            width = length
+            if mode=='turn':
+                first += self.sweep
+            elif mode=='draw':
+                if abs(self.sweep)*radius*math.pi/4 < 4:
+                    first, width = angle-.5, 1
+                else:
+                    width = min(359.9/45,max(.1/45,abs(self.sweep)))
+                    first = angle-width if self.sweep<0 else angle
+            elif mode=='left':
+                width = min(359.9/45,max(.1/45,length-self.sweep))
+                first += length-width
+            else:
+                width = min(359.9/45,max(.1/45,length+self.sweep))
+            updated = tuple(untouched+[bearings(first,width)])
+            if updated != self.preferred:
+                self.selection_changed.emit(updated)
+            return
         steps = round(self.sweep)
-        remaining = selection - {SECTORS[i % 8] for i in range(start,start+length)}
+        start, length = round(start), round(length)
+        remaining = set(selection) - {SECTORS[i % 8] for i in range(start,start+length)}
         if mode == 'turn':
             start += steps
         elif mode == 'draw':

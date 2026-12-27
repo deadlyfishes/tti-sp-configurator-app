@@ -79,7 +79,7 @@ def inspect(source):
         return invalid
     version=version.lstrip('vV')
     minimum=minimum.lstrip('vV')
-    detail=f'Requires configurator v{minimum} or later  •  Format {schema}'
+    detail=f'Requires Configurator v{minimum} or later'
     if old or schema>max(FORMATS):
         state='Update configurator'
     elif schema not in FORMATS:
