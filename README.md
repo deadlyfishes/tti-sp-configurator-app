@@ -1,4 +1,4 @@
-![TTI SP - Mission Configurator • Dynamic Mission Editor App](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@1159ee05fd3a787ad2d9e173dd949074e5d267cb/hero.jpg)
+![TTI SP - Mission Configurator • Dynamic Mission Editor App](docs/assets/hero.jpg)
 
 # TTI SP - Mission Configurator
 
@@ -14,7 +14,7 @@ For everyday edits, you can go straight from a TTI mission to a playable copy in
 
 | Standard Mission Options | Player Aircraft → Aircraft Options → Module Options |
 | --- | --- |
-| ![Enforce Allies only on the F10 map and No labels](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@1159ee05fd3a787ad2d9e173dd949074e5d267cb/mission-rules.jpg) | ![F-16C Module options showing Allow JHMCS changed from On to Off](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@1159ee05fd3a787ad2d9e173dd949074e5d267cb/f16-options.jpg) |
+| ![Enforce Allies only on the F10 map and No labels](docs/assets/mission-rules.jpg) | ![F-16C Module options showing Allow JHMCS changed from On to Off](docs/assets/f16-options.jpg) |
 | Check **Enforce** beside **F10 view options** and choose **Allies only**. Set **Labels** to **No labels** and check **Enforce** there too. Leave the rest unchecked to keep your pilot preferences. | Select your F-16C slot and change **Allow JHMCS** from **On** to **Off**. Choose **Apply to aircraft**. The change applies only to that slot. Available properties depend on the aircraft and mission. |
 
 In **Aircraft options**, you can also adjust fuel, weapons, radio presets and countermeasures. Choose **Export new MIZ** to save the mission and aircraft edits together, then open the copy in DCS.
@@ -27,13 +27,13 @@ Only have time for a short flight? Pick a helicopter slot, set a hot start and l
 
 | Choose Your Aircraft | Build the Mission |
 | --- | --- |
-| [![Player aircraft and starting locations](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/players.jpg)](assets/guide/players.jpg) | [![Ground objectives and distance bands](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/bands.jpg)](assets/guide/bands.jpg) |
+| [![Player aircraft and starting locations](docs/assets/players.jpg)](assets/guide/players.jpg) | [![Ground objectives and distance bands](docs/assets/bands.jpg)](assets/guide/bands.jpg) |
 | Choose playable slots, airfields and cold or hot starts. Set radios, countermeasures and liveries. Save an aircraft profile for the same type in another mission. | Choose air and ground tasks, adjust enemy forces and set how far you want to fly. Preview which objectives fall within each distance band. |
 | **Equip AI Flights** | **Set the Weather and Time** |
-| [![AI weapons by station](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/loadouts.jpg)](assets/guide/loadouts.jpg) | [![Cloud presets and wind settings](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/weather.jpg)](assets/guide/weather.jpg) |
+| [![AI weapons by station](docs/assets/loadouts.jpg)](assets/guide/loadouts.jpg) | [![Cloud presets and wind settings](docs/assets/weather.jpg)](assets/guide/weather.jpg) |
 | Choose stores for individual pylons on Blue and Red AI aircraft. Adjust friendly support, enemy patrols and airfield defenses. | Fetch live airport weather, paste a METAR or choose a cloud preset. Set wind limits and pick your departure time. |
 | **Plan Support and Carrier Routes** | **Take Your Briefing Into the Cockpit** |
-| [![Tanker tracks, ground zones and enemy spawns](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/tankers.jpg)](assets/guide/tankers.jpg) | [![Kneeboard radio and navigation cards](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/kneeboard.jpg)](assets/guide/kneeboard.jpg) |
+| [![Tanker tracks, ground zones and enemy spawns](docs/assets/tankers.jpg)](assets/guide/tankers.jpg) | [![Kneeboard radio and navigation cards](docs/assets/kneeboard.jpg)](assets/guide/kneeboard.jpg) |
 | Move tanker and AWACS tracks, enemy spawns, bomber targets and supported carrier routes. Check distances against Main Blue and move Blue bullseye on the map. | Build kneeboard cards with radio frequencies, TACAN, weather and navigation references for the mission you export. |
 
 ## Fly Your First Mission
@@ -61,12 +61,12 @@ The app also includes searchable offline help and all three PDFs under **Documen
 
 | Move Blue Bullseye | Adjust a Tanker Track |
 | --- | --- |
-| [![Drag Blue bullseye and check the coordinates](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/blue-bullseye.gif)](docs/demos/blue-bullseye.gif) | [![Move a tanker waypoint with the route connected](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/tanker-track.gif)](docs/demos/tanker-track.gif) |
+| [![Drag Blue bullseye and check the coordinates](docs/demos/blue-bullseye.gif)](docs/demos/blue-bullseye.gif) | [![Move a tanker waypoint with the route connected](docs/demos/tanker-track.gif)](docs/demos/tanker-track.gif) |
 | Drag the target and check its bearing and distance before applying the new position. | Follow the orbit as you drag a waypoint. Check coverage against ground objectives, enemy spawns and Main Blue. |
 
 ## Community and Support
 
-![Through The Inferno since 2016, with an AH-64D Apache at sunset](https://cdn.jsdelivr.net/gh/deadlyfishes/tti-sp-configurator-app@d7d553fc6a61c6762e6388859b7c376fc3eaa84d/community.jpg)
+![Through The Inferno since 2016, with an AH-64D Apache at sunset](docs/assets/community.jpg)
 
 I started Through The Inferno in 2016 as a single-player mission and later expanded it to multiplayer servers. I built this configurator for the single-player missions so you can tailor each flight to the time you have and the aircraft you enjoy flying.
 
