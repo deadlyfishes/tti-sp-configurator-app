@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.IO.Compression;
 using System.Threading;
 using System.Web.Script.Serialization;
 
@@ -96,78 +95,15 @@ class Tests
                     if (other!=c && other.Visible && c.Bounds.IntersectsWith(other.Bounds))
                         throw new Exception("Overlapping installed controls: "+c.Text+" and "+other.Text);
             }
-            var buttons=new System.Collections.Generic.HashSet<string>();
-            foreach (System.Windows.Forms.Control parent in form.Controls)
-                foreach (System.Windows.Forms.Control child in parent.Controls)
-                {
-                    if (!child.Visible) continue;
-                    if (!parent.ClientRectangle.Contains(child.Bounds)) throw new Exception("Clipped: "+child.Text);
-                    foreach (System.Windows.Forms.Control other in parent.Controls)
-                        if (other!=child && other.Visible && child.Bounds.IntersectsWith(other.Bounds))
-                            throw new Exception("Overlapping DCS tools: "+child.Text);
-                    if (child is System.Windows.Forms.Button) buttons.Add(child.Text);
-                }
-            if (!buttons.Contains("Launch DCS") || !buttons.Contains("Check TTI Updates"))
-                throw new Exception("Missing DCS or mission controls");
-            if (links!=3 || change==null || action.Text!="Open Configurator" || !action.Enabled || !action.Visible)
+            if (links!=3 || change==null || action.Text!="Launch" || !action.Enabled || !action.Visible)
                 throw new Exception("Installed copy did not open in compact mode");
             int height = form.Height;
             change.PerformClick();
-            if (form.Height<=height || change.Visible || !action.Visible || action.Text!="Open Configurator")
+            if (form.Height<=height || change.Visible || !action.Visible || action.Text!="Launch")
                 throw new Exception("Cannot expand installation settings");
             form.Close();
         }
         Console.WriteLine("Compact launch view, links and location controls passed.");
-    }
-
-    static void Sample(string folder,string name,string data)
-    {
-        using (var f=File.Create(Path.Combine(folder,name+".miz")))
-        using (var z=new ZipArchive(f,ZipArchiveMode.Create))
-        {
-            if (data==null) z.CreateEntry("l10n/DEFAULT/TTI_DatabaseSpawning_Blue_Air_SP.lua");
-            else using (var text=new StreamWriter(z.CreateEntry("l10n/DEFAULT/Mission Settings.lua").Open()))
-                text.Write(data);
-        }
-    }
-
-    static void MissionTools(string folder)
-    {
-        string root = Path.Combine(folder,"DCS World");
-        string bin = Directory.CreateDirectory(Path.Combine(root,"bin")).FullName;
-        if (Locations.DcsExe(root)!=null) throw new Exception("Invalid DCS folder accepted");
-        string exe = Path.Combine(bin,"DCS.exe");
-        File.WriteAllText(exe,"fixture, never executed");
-        var start = Locations.DcsStart(root);
-        if (start.FileName!=exe || start.Arguments!="" || start.UseShellExecute ||
-            start.WorkingDirectory!=bin || Locations.DcsExe(bin)!=exe)
-            throw new Exception("Incorrect launch command");
-        string html = "<p>TTI SP v9.9</p><!--<h2>TTI SP v9.8</h2>--><h3>Configurator v0.21a</h3>"+
-            "<h2 class='wp-block-heading'><b>TTI SP</b>&nbsp;v2.10.1a &#8211; TTI Mission Configurator v0.20M</h2>"+
-            "<h2>TTI SP v2.9.1a</h2>";
-        if (MissionUpdates.Published(html)!="2.10.1a" || MissionUpdates.Published("<p>TTI SP v9.8</p>")!=null ||
-            MissionUpdates.Published("<h2>TTI SP v2.9.1a TEST</h2>")!=null)
-            throw new Exception("Incorrect TTI release heading");
-        string missions=Directory.CreateDirectory(Path.Combine(root,"Missions","My exports")).FullName;
-        string release="-- tti_mission_version = \"8.8\"\r\n--[[\ntti_mission_version = \"8.7\"\n]]\n"+
-            "tti_mission_version = \"2.9.1c\" -- current\r\ntti_mission_status = \"RELEASE\"\n";
-        Sample(missions,"My Hornet v9.1",release);
-        Sample(missions,"Pilot",release.Replace("2.9.1c","2.10.1A"));
-        Sample(missions,"Syria",release.Replace("2.9.1c","2.10.1b"));
-        Sample(missions,"Test",release.Replace("RELEASE","TEST") + "tti_mission_revision = 7");
-        Sample(missions,"Old v2.4.1a",null);
-        Sample(missions,"Other","-- unrelated mission");
-        Sample(missions,"Ambiguous",release+release);
-        File.WriteAllText(Path.Combine(missions,"broken.miz"),"invalid");
-        var report=MissionUpdates.Scan(new[]{root},CancellationToken.None);
-        var states=new System.Collections.Generic.HashSet<string>();
-        foreach (var m in report.Items) states.Add(m.Status("2.10.1a"));
-        if (!states.SetEquals(new[]{"Up to date","Update available","Newer than website","Filename only","Test build 7","Unverified label"})
-            || report.Newest!="2.10.1b" || report.Skipped!=1 || report.Items.Count!=6)
-            throw new Exception("TTI scan or release comparison failed: "+String.Join(", ",states));
-        if (report.Items.Find(m=>m.Version=="2.9.1c" && m.Note==null).Status(null)!="Website unavailable")
-            throw new Exception("Guessed release while offline");
-        Console.WriteLine("DCS path, mission scan, version comparisons and offline checks passed.");
     }
 
     static void TestExistingFolders(string folder,string app)
@@ -231,7 +167,6 @@ class Tests
         Directory.CreateDirectory(folder);
         try
         {
-            MissionTools(folder);
             string app = Path.Combine(folder,"app");
             if (args[0] == "live")
             {

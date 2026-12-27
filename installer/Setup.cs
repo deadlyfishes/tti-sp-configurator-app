@@ -12,10 +12,6 @@ internal sealed class Setup : Form
     readonly Label heading = new Label();
     readonly Panel dividerLine = new Panel(), footerLine = new Panel();
     readonly Label platform = new Label();
-    readonly Panel tools = new Panel();
-    readonly Label dcsFolder = new Label();
-    readonly Button locateDcs = new LauncherButton(), launchDcs = new LauncherButton();
-    string dcsPath;
     LinkLabel portable, releases, missions;
     readonly ToolTip locationTip = new ToolTip();
     readonly TextBox path = new TextBox();
@@ -70,7 +66,7 @@ internal sealed class Setup : Form
         DoubleBuffered = true;
         BackColor = LauncherStyle.Background;
         ForeColor = Color.FromArgb(242,247,251);
-        ClientSize = new Size(664,installOnly ? 444 : 698);
+        ClientSize = new Size(664,installOnly ? 444 : 554);
         Put(version,"Windows launcher",0,0,664,150);
         version.TextChanged += delegate { version.Invalidate(); };
 
@@ -132,14 +128,13 @@ internal sealed class Setup : Form
         }
         else
         {
-            AddTools();
-            portable = AddLink("Download portable ZIP (optional)",396,660,238,
+            portable = AddLink("Download portable ZIP (optional)",396,516,238,
                 () => release == null ? Package.Releases+"/latest" : Package.Select(release).browser_download_url);
             portable.TextAlign = ContentAlignment.MiddleRight;
             portable.AccessibleDescription = "Run a separate copy without installing it. You can skip this download when using Install.";
-            Put(footerLine,"",0,649,664,1).BackColor = LauncherStyle.Line;
-            releases = AddLink("GitHub Releases",29,660,142,() => Package.Releases);
-            missions = AddLink("Download TTI SP Missions",182,660,207,() => MissionUpdates.Downloads);
+            Put(footerLine,"",0,505,664,1).BackColor = LauncherStyle.Line;
+            releases = AddLink("GitHub Releases",29,516,142,() => Package.Releases);
+            missions = AddLink("Download TTI SP Missions",182,516,207,() => "https://throughtheinferno.com/single-player-missions/");
             Put(platform,"Windows   /   x64",29,buttons+7,181,26);
             platform.TextAlign = ContentAlignment.MiddleLeft;
             platform.Font = new Font("Segoe UI",9);
@@ -167,68 +162,6 @@ internal sealed class Setup : Form
         };
     }
 
-    void AddTools()
-    {
-        tools.SetBounds(0,505,664,144);
-        Controls.Add(tools);
-        tools.Controls.Add(new Panel {Width=664,Height=1,BackColor=LauncherStyle.Line});
-        var title = new Font("Segoe UI",11,FontStyle.Bold);
-        tools.Controls.Add(new Label {Text="DCS World",Bounds=new Rectangle(28,13,300,23),Font=title});
-        dcsFolder.SetBounds(28,38,300,25);
-        dcsFolder.AutoEllipsis=true;
-        dcsFolder.UseMnemonic=false;
-        dcsFolder.ForeColor=LauncherStyle.Muted;
-        tools.Controls.Add(dcsFolder);
-        locateDcs.SetBounds(340,18,144,40);
-        launchDcs.SetBounds(494,18,140,40);
-        launchDcs.Text="Launch DCS";
-        tools.Controls.Add(new Label {Text="TTI SP Missions",Bounds=new Rectangle(28,82,380,23),Font=title});
-        tools.Controls.Add(new Label {Text="Compare Saved Games with the TTI website.",
-            Bounds=new Rectangle(28,107,394,26),ForeColor=LauncherStyle.Muted});
-        var check = new LauncherButton {Text="Check TTI Updates",Bounds=new Rectangle(443,87,191,40)};
-        foreach (Button button in new[]{locateDcs,launchDcs,check})
-        {
-            tools.Controls.Add(button);
-            LauncherStyle.Style(button,false);
-        }
-        dcsPath=Locations.Preference("DcsFolder");
-        RefreshDcs();
-        locateDcs.Click+=delegate {
-            using (var chooser=new FolderBrowserDialog())
-            {
-                chooser.Description="Choose the DCS World installation folder containing bin\\DCS.exe, or the bin folder itself.";
-                chooser.ShowNewFolderButton=false;
-                if (Directory.Exists(dcsPath)) chooser.SelectedPath=dcsPath;
-                if (chooser.ShowDialog(this)!=DialogResult.OK) return;
-                if (Locations.DcsExe(chooser.SelectedPath)==null)
-                {
-                    MessageBox.Show(this,"DCS.exe was not found. Select the DCS World installation folder or its bin folder.","DCS World");
-                    return;
-                }
-                dcsPath=chooser.SelectedPath;
-                RefreshDcs();
-                try { Locations.SavePreference("DcsFolder",dcsPath); }
-                catch { MessageBox.Show(this,"This path is available for this session only.","DCS World"); }
-            }
-        };
-        launchDcs.Click+=delegate {
-            try { using (Process.Start(Locations.DcsStart(dcsPath))) {} }
-            catch (Exception e) { RefreshDcs(); MessageBox.Show(this,e.Message,"Could not launch DCS"); }
-        };
-        check.Click+=delegate { using (var dialog=new MissionWindow()) dialog.ShowDialog(this); };
-    }
-
-    void RefreshDcs()
-    {
-        string file=Locations.DcsExe(dcsPath);
-        launchDcs.Enabled=file!=null;
-        locateDcs.Text=file==null ? "Set DCS Path..." : "Change Path...";
-        dcsFolder.Text=file!=null ? dcsPath : String.IsNullOrEmpty(dcsPath) ?
-            "Choose your DCS installation folder." : "DCS.exe missing. Choose a new path.";
-        locationTip.SetToolTip(dcsFolder,file ?? dcsPath ?? "Select the folder where DCS World is installed.");
-        locationTip.SetToolTip(launchDcs,file ?? "Set the DCS path first.");
-    }
-
     // Use the actual client width as the scale for controls moved after WinForms
     // has applied its initial DPI pass. Keep all interactive controls native.
     int Units(int pixels) { return (int)Math.Round(pixels * ClientSize.Width / 664.0); }
@@ -237,7 +170,7 @@ internal sealed class Setup : Form
     {
         if (installOnly) return;
         SuspendLayout();
-        heading.Text = compact ? "Installed Configurator" : "Install location";
+        heading.Text = compact ? "Installed copy" : "Install location";
         standard.Visible = personal.Visible = browse.Visible = !compact;
         change.Visible = compact;
         close.Visible = status.Visible = dividerLine.Visible = !compact;
@@ -245,22 +178,12 @@ internal sealed class Setup : Form
         reinstall.Top = Units(compact ? 270 : 295);
         change.Top = reinstall.Top;
         action.Top = Units(compact ? 267 : 444);
-        tools.Top = Units(compact ? 333 : 505);
-        footerLine.Top = Units(compact ? 477 : 649);
-        portable.Top = releases.Top = missions.Top = Units(compact ? 488 : 660);
+        footerLine.Top = Units(compact ? 333 : 505);
+        portable.Top = releases.Top = missions.Top = Units(compact ? 344 : 516);
         platform.Visible = !compact;
-        ClientSize = new Size(ClientSize.Width,Units(compact ? 526 : 698));
+        ClientSize = new Size(ClientSize.Width,Units(compact ? 382 : 554));
         ResumeLayout();
         Invalidate(true);
-    }
-
-    void LaunchCaption(bool readyToOpen)
-    {
-        if (installOnly) return;
-        action.Left=Units(readyToOpen ? 438 : 489);
-        action.Width=Units(readyToOpen ? 196 : 145);
-        close.Left=Units(readyToOpen ? 314 : 365);
-        if (readyToOpen) action.Text="Open Configurator";
     }
 
     protected override void Dispose(bool disposing)
@@ -316,7 +239,6 @@ internal sealed class Setup : Form
         string installed = Locations.VersionAt(location);
         ready = !installOnly && !String.IsNullOrEmpty(installed);
         Compact(ready);
-        LaunchCaption(ready);
         reinstall.Visible = ready;
         desktop.Enabled = menu.Enabled = !ready;
         desktop.Visible = menu.Visible = !ready && !installOnly;
@@ -324,6 +246,7 @@ internal sealed class Setup : Form
         {
             version.Text = "Installed    /    v" + installed;
             status.Text = "Ready to launch. Reinstalling will back up your current app files.";
+            action.Text = "Launch";
             action.Enabled = true;
             close.Text = "Close";
             action.Focus();
@@ -340,7 +263,6 @@ internal sealed class Setup : Form
 
     void ShowRelease()
     {
-        LaunchCaption(false);
         version.Text = String.Format("{0}    /    {1:F1} MB download",release.tag_name,Package.Select(release).size/1e6);
         close.Text = "Cancel";
         action.Text = repair ? "Reinstall" : "Install";
@@ -402,7 +324,6 @@ internal sealed class Setup : Form
     async void Run(bool download)
     {
         if (job!=null) return;
-        LaunchCaption(false);
         if (download && repair && MessageBox.Show(this,
             "Reinstall "+release.tag_name+" in this folder?\n\n"+path.Text+
             "\n\nThe existing EXE, bundled documentation and tti_configurator_data will be moved to a dated TTI Backup folder here. Other files will stay in place.",
@@ -459,7 +380,7 @@ internal sealed class Setup : Form
                     try { Locations.Remember(location); }
                     catch { status.Text += " The folder could not be remembered."; }
                     bar.Value = 100;
-                    LaunchCaption(true);
+                    action.Text = "Launch";
                     close.Text = "Close";
                 }
             }

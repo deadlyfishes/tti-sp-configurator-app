@@ -36,8 +36,7 @@ def build_setup():
               '/resource:assets/wallpapers/FA-18.jpg,hornet.jpg',
               '/r:System.IO.Compression.dll', '/r:System.Web.Extensions.dll',
               '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:Microsoft.CSharp.dll']
-    sources = [str(Path(__file__).with_name(name)) for name in
-               ('Package.cs','Locations.cs','LauncherStyle.cs','Setup.cs','MissionUpdates.cs','MissionWindow.cs')]
+    sources = [str(Path(__file__).with_name(name)) for name in ('Package.cs','Locations.cs','LauncherStyle.cs','Setup.cs')]
     setup = out / 'TTI-Mission-Configurator-Launcher.exe'
     subprocess.run([*common, '/target:winexe', '/win32icon:'+str(icon), '/out:'+str(setup), *sources], check=True)
     tests = work / 'Tests.exe'

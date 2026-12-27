@@ -256,7 +256,7 @@ class Window(QMainWindow):
         side.setContentsMargins(14,5 if short else 16,14,5 if short else 14)
         if short:
             rail.setStyleSheet('QFrame#rail QPushButton {padding-top:2px; padding-bottom:2px;}')
-        side.setSpacing(2 if short else 4 if screen.height() < 900 else 8)
+        side.setSpacing(2 if short else 4 if screen.height() < 900 else 5)
         self.badge = logo('jet.webp', 75 if short else 106 if screen.height() < 900 else 146, 'Through The Inferno')
         side.addWidget(self.badge, 0, Qt.AlignHCenter)
         self.skin_logo=QLabel()
@@ -322,8 +322,16 @@ class Window(QMainWindow):
         self.reset_all.clicked.connect(self.reset)
         side.addWidget(self.reset_all)
         side.addSpacing(4)
+        self.dcs_button = QPushButton('Launch DCS', objectName='photoControl')
+        self.dcs_button.setToolTip('Start DCS World. Choose the installation folder on first use or change it in App Settings.')
+        self.dcs_button.clicked.connect(self.launch_dcs)
+        side.addWidget(self.dcs_button)
         self.update_button = QPushButton('Check for Updates', objectName='photoControl')
-        self.update_button.clicked.connect(self.updates)
+        checks = QMenu(self.update_button)
+        checks.addAction('Configurator', self.updates)
+        checks.addAction('TTI SP Missions', self.mission_updates)
+        self.update_button.setMenu(checks)
+        self.update_button.setToolTip('Check the Configurator on GitHub or compare your local missions with the TTI website.')
         side.addWidget(self.update_button)
         self.settings_button = QPushButton(settings_icon(), 'App Settings', objectName='photoControl')
         self.settings_button.setToolTip('Themes, text size, backgrounds and startup preferences (Ctrl+,)')
@@ -899,6 +907,16 @@ class Window(QMainWindow):
     def updates(self):
         from tti.update_ui import show_updates
         show_updates(self)
+
+    def launch_dcs(self):
+        from tti.dcs import launch
+        launch(self)
+
+    def mission_updates(self):
+        from tti.mission_updates import MissionUpdates
+        dialog = MissionUpdates(self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def refresh_overview(self):
         while self.ov.count():

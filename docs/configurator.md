@@ -16,7 +16,7 @@ If you received the launcher with a mission, you already have the setup file. Ch
 
 Run **TTI-Mission-Configurator-Launcher.exe**. This single file handles both setup and launch. For a fresh install it checks the latest full [GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest), verifies the Windows ZIP and offers two independent options to create a desktop shortcut and a Start menu entry. Reopen the launcher to start an installed copy without downloading it again.
 
-When the launcher finds an installed copy, it shows the version and folder. Choose **Open Configurator** to open it, **Change location** to see folder options, or **Reinstall** to refresh that copy. The launcher downloads the latest public release even if you built it from a development branch.
+When the launcher finds an installed copy, it shows the version and folder. Choose **Launch** to open it, **Change location** to see folder options, or **Reinstall** to refresh that copy. The launcher downloads the latest public release even if you built it from a development branch.
 
 Use **GitHub Releases** to read release notes. **Download TTI SP Missions** opens the map downloads on the TTI website. Both links open in your browser, even if the launcher's update check fails. To run a separate copy without installing it, use **Download portable ZIP (optional)** in the footer. You can skip this download if you choose **Install**.
 
@@ -24,17 +24,19 @@ Use **GitHub Releases** to read release notes. **Download TTI SP Missions** open
 - **Just for me** uses `%LOCALAPPDATA%\Programs\TTI Mission Configurator` for updates without administrator permissions.
 - **Choose folder** lets you select another parent folder. The launcher remembers the installation location for your Windows account.
 
-Choosing Desktop uses a dedicated TTI Mission Configurator subfolder. Empty app folders are reused. When another folder has the same name and contains unrelated files, setup offers a numbered folder instead. Select **Open Configurator** for an installed copy, or **Reinstall** to replace the app after confirmation. Close the app before reinstalling. Setup downloads and verifies the package first, then moves the previous EXE, documentation and data folder to a dated TTI Backup folder inside the installation. Custom data packs and local icons carry over. Other files at the top level stay in place. Shortcuts to other copies are preserved. The portable ZIP is also available from the launcher. To remove a copy, save custom files elsewhere and remove its folder and shortcuts.
+Choosing Desktop uses a dedicated TTI Mission Configurator subfolder. Empty app folders are reused. When another folder has the same name and contains unrelated files, setup offers a numbered folder instead. Select **Launch** for an installed copy, or **Reinstall** to replace the app after confirmation. Close the app before reinstalling. Setup downloads and verifies the package first, then moves the previous EXE, documentation and data folder to a dated TTI Backup folder inside the installation. Custom data packs and local icons carry over. Other files at the top level stay in place. Shortcuts to other copies are preserved. The portable ZIP is also available from the launcher. To remove a copy, save custom files elsewhere and remove its folder and shortcuts.
 
-Select **Install**, approve the Windows prompt if needed, then **Open Configurator**. Once installed, use a shortcut or reopen the launcher to start offline. Online features such as live weather and update checks need a connection.
+Select **Install**, approve the Windows prompt if needed, then **Launch**. Once installed, use a shortcut or reopen the launcher to start offline. Online features such as live weather and update checks need a connection.
 
 ### Launch DCS and Check TTI SP Missions
 
-Use **Set DCS Path** in the Windows launcher and select your DCS World installation folder or the folder containing DCS.exe. The launcher remembers it for your Windows account. Choose **Launch DCS** to start the simulator. Use **Change Path** if you move DCS. To fly a particular export, open it from My Missions in DCS.
+Both options are in the Configurator, including the portable version. The launcher bundled with a mission only handles setup and opening the Configurator.
 
-**Check TTI Updates** scans the Missions folders in Saved Games under DCS and DCS.openbeta, including subfolders. Use **Choose Folder** for a different profile or a folder of your own. **Saved Games** restores the default search. The launcher remembers a custom folder.
+Select **Launch DCS** near the bottom of the sidebar. The first time, choose your DCS World installation folder or the bin folder containing DCS.exe. To change or forget the path, open **App Settings → General → DCS World**. In DCS, open your exported mission from **My Missions**.
 
-The launcher compares the release inside each .miz with the [TTI SP changelog](https://throughtheinferno.com/tti-sp-changelog/). Renaming an export leaves its release label intact. Test builds and older missions with only a filename label are listed separately. You can still read local labels offline. No mission files or paths are uploaded. **Download Missions** opens the terrain downloads in your browser. Keep your custom missions and export your settings before moving to a fresh copy.
+Choose **Check for Updates → TTI SP Missions** to compare the open mission and the .miz files in Saved Games against the [TTI SP changelog](https://throughtheinferno.com/tti-sp-changelog/). This check runs only on request. It searches Saved Games\DCS\Missions and Saved Games\DCS.openbeta\Missions, including subfolders. **Choose Folder** remembers a custom location. **Saved Games** restores the default search.
+
+The Configurator reads the release inside the .miz, so you can rename your exports. Test builds and older missions with only a filename label are listed separately. You can read local labels offline. No mission files or paths are uploaded. **Download Missions** opens the terrain downloads in your browser. Keep your custom missions and export your settings before moving to a fresh copy.
 
 ### Portable ZIP
 
@@ -341,7 +343,7 @@ To use your own screenshot, select a tile, click **Choose Screenshot…** and ch
 
 ## Updating and Recovery
 
-The Windows app checks for published releases in the background at startup. Use **Check for Updates** above **App Settings** at the bottom of the sidebar to check manually or switch off startup checks. **Skip Version** hides automatic prompts for that release. **Remind Me Later** checks again on the next launch. An offline check never interrupts startup.
+The Windows app checks for published releases in the background at startup. Use **Check for Updates → Configurator** above **App Settings** at the bottom of the sidebar to check manually or switch off startup checks. **Skip Version** hides automatic prompts for that release. **Remind Me Later** checks again on the next launch. An offline check never interrupts startup.
 
 Read the release notes before choosing **Download & install**. Save any mission and photo changes when prompted. A cancelled or failed save stops the update. Leave the app in a writable folder and close other copies before installing. For protected installations, use the launcher as described above.
 

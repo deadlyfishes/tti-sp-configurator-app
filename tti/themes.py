@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QGri
 
 from tti.appearance import decorate_navigation
 from tti.core import ROOT
-from tti import skins, relief
+from tti import skins, relief, dcs
 from tti.inputs import Choice
 from tti.compatibility import VERSION
 from tti.update_ui import AUTO
@@ -481,10 +481,28 @@ class Gallery(QDialog):
         form = section('STARTUP')
         self.intro = QCheckBox('Play the intro video at startup')
         self.intro.setChecked(self.prefs.value('startup/intro', True, type=bool))
-        self.auto = QCheckBox('Check for updates at startup')
+        self.auto = QCheckBox('Check for Configurator updates at startup')
         self.auto.setChecked(self.prefs.value(AUTO, True, type=bool))
         form.addRow(self.intro)
         form.addRow(self.auto)
+        form = section('DCS WORLD')
+        self.dcs_path = QLabel()
+        self.dcs_path.setTextFormat(Qt.PlainText)
+        self.dcs_path.setWordWrap(True)
+        self.dcs_path.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        form.addRow('Installation', self.dcs_path)
+        controls = QHBoxLayout()
+        controls.setSpacing(8)
+        browse = QPushButton('Choose DCS Folder…')
+        self.clear_dcs = QPushButton('Forget Path')
+        for button in (browse, self.clear_dcs):
+            button.setAutoDefault(False)
+            controls.addWidget(button)
+        controls.addStretch()
+        form.addRow('', controls)
+        browse.clicked.connect(self.choose_dcs)
+        self.clear_dcs.clicked.connect(lambda: self.set_dcs_folder(''))
+        self.set_dcs_folder(self.prefs.value(dcs.FOLDER, '', type=str))
         bottom = QHBoxLayout()
         bottom.addWidget(QLabel(f'TTI Mission Configurator   •   v{VERSION}', objectName='muted'), 1)
         reset = QPushButton('Restore General Defaults', objectName='photoControl')
@@ -495,7 +513,18 @@ class Gallery(QDialog):
         layout.addStretch()
         return panel
 
+    def set_dcs_folder(self, folder):
+        self.dcs_folder = folder
+        self.dcs_path.setText(folder or 'Choose a folder here or the first time you select Launch DCS.')
+        self.clear_dcs.setEnabled(bool(folder))
+
+    def choose_dcs(self):
+        folder = dcs.choose(self, self.dcs_folder)
+        if folder:
+            self.set_dcs_folder(folder)
+
     def reset_general(self):
+        self.set_dcs_folder('')
         self.font_choice.setCurrentText(DEFAULT_FONT)
         self.size_choice.setCurrentText(DEFAULT_SIZE)
         self.map_background.setCurrentIndex(self.map_background.findData(relief.DEFAULT))
@@ -583,6 +612,10 @@ class Gallery(QDialog):
             self.window.apply_map_background()
             prefs.setValue('startup/intro', self.intro.isChecked())
             prefs.setValue(AUTO, self.auto.isChecked())
+            if self.dcs_folder:
+                prefs.setValue(dcs.FOLDER, self.dcs_folder)
+            else:
+                prefs.remove(dcs.FOLDER)
             deck = self.window.deck
             deck.timer.setInterval(1000*self.interval.currentData())
             if deck.mode != self.background.currentData():

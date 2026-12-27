@@ -140,7 +140,7 @@ class UpdateDialog(QDialog):
         self.bar.hide()
         layout.addWidget(self.bar)
         layout.addStretch()
-        self.auto = QCheckBox('Check for Updates when the Windows app starts')
+        self.auto = QCheckBox('Check for Configurator updates at startup')
         self.auto.setChecked(self.settings.value(AUTO, True, type=bool))
         self.auto.toggled.connect(lambda value: self.settings.setValue(AUTO, value))
         layout.addWidget(self.auto)

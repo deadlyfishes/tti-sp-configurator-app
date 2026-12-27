@@ -252,7 +252,7 @@ def layout(window, key, t):
     window.main_layout.setSpacing(4 if window.screen().availableGeometry().height() < 760 else 6 if tight else 10)
     side = window.rail.layout()
     height = window.screen().availableGeometry().height()
-    side.setSpacing(2 if height < 760 else 4 if height < 900 else 5 if tight else 8)
+    side.setSpacing(2 if height < 760 else 4 if height < 900 else 5)
     side.setContentsMargins(*((14,5,14,5) if height < 760 else (9,10,9,10) if tight else (14,16,14,14)))
     # Only move the launch control. Navigation row IDs and tab order stay stable.
     side.removeWidget(window.open_button)
