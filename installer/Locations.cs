@@ -111,6 +111,42 @@ internal static class Locations
         using (var key = Registry.CurrentUser.CreateSubKey(Key)) key.SetValue("Folder", root);
     }
 
+    internal static string Preference(string name)
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(Key))
+                return k == null ? null : k.GetValue(name) as string;
+        }
+        catch (Exception) { return null; }
+    }
+
+    internal static void SavePreference(string name, string value)
+    {
+        using (var k = Registry.CurrentUser.CreateSubKey(Key)) k.SetValue(name,value);
+    }
+
+    internal static string DcsExe(string folder)
+    {
+        if (String.IsNullOrEmpty(folder) || !Regex.IsMatch(folder, @"^[A-Za-z]:\\") ||
+            folder.IndexOf('"') >= 0 || !Directory.Exists(folder)) return null;
+        foreach (string dir in new[]{ "bin", "bin-mt", "" })
+        {
+            string file = Path.Combine(folder,dir,"DCS.exe");
+            if (File.Exists(file)) return file;
+        }
+        return null;
+    }
+
+    internal static System.Diagnostics.ProcessStartInfo DcsStart(string folder)
+    {
+        string file = DcsExe(folder);
+        if (file == null) throw new FileNotFoundException("Choose the DCS World installation folder that contains bin\\DCS.exe.");
+        return new System.Diagnostics.ProcessStartInfo(file) {
+            WorkingDirectory=Path.GetDirectoryName(file), UseShellExecute=false
+        };
+    }
+
     internal static void Shortcut(string folder, string root)
     {
         if (String.IsNullOrEmpty(folder)) throw new IOException("Windows shortcut folder is unavailable.");

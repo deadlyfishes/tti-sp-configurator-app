@@ -9,6 +9,9 @@ from zipfile import ZipFile
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from app import Window, QApplication
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from tti.direction_map import offset
 from tti.core import Mission, ROOT
 from tti.bands import BAND_NAMES
 from tti.directions import (CPS, NM, SECTORS, STRENGTH, apply_cap, cap_layout,
@@ -19,6 +22,16 @@ from tti.map_ui import MapEditor
 
 FIXTURE = next((ROOT/'tests/fixtures').glob('*.miz'))
 SOURCE = 'Mission Settings.lua'
+
+
+def drag(view, start, end, modifiers=Qt.NoModifier):
+    QTest.mousePress(view, Qt.LeftButton, modifiers, start.toPoint())
+    QTest.mouseMove(view, end.toPoint())
+    QTest.mouseRelease(view, Qt.LeftButton, modifiers, end.toPoint())
+
+
+def handle(view, which):
+    return next(pt for mode, _, _, pt in view.handles() if mode == which)
 
 
 class DirectionTests(unittest.TestCase):
@@ -96,6 +109,46 @@ class DirectionTests(unittest.TestCase):
                 cap_layout(p,('E',))
         e.deleteLater()
 
+    def test_drag_cap_across_north_then_resize(self):
+        p=self.original.map_plan
+        p.reset()
+        e=MapEditor()
+        e.bind(self.original)
+        e.layer.setCurrentText('Enemy CAP')
+        d=CapDirections(e)
+        d.show()
+        self.app.processEvents()
+        view=d.map
+        center,scale=view.geometry_nm()
+        r=view.limits[1]*scale
+        drag(view,center+offset(7,r*.6),center+offset(1,r*.6))
+        self.assertEqual(view.preferred,('N','NE','NW'))
+        drag(view,center+offset(0,r*.6),center+offset(2,r*.6))
+        self.assertEqual(view.preferred,('NE','E','SE'))
+        drag(view,handle(view,'left'),center+offset(1.5,r))
+        self.assertEqual(view.preferred,('E','SE'))
+        drag(view,handle(view,'right'),center+offset(4.5,r))
+        self.assertEqual(view.preferred,('E','SE','S'))
+        self.assertEqual(view.geometry_nm(),(center,scale))
+        for k,xy in view.proposal.items():
+            self.assertAlmostEqual(math.dist(view.origin,xy),math.dist(view.origin,view.original[k]))
+        d.ranges.setChecked(True)
+        d.low.setValue(30)
+        d.high.setValue(70)
+        scale=view.geometry_nm()[1]
+        drag(view,handle(view,'far'),center+offset(3,55*scale))
+        self.assertAlmostEqual(d.high.value(),55,delta=1)
+        drag(view,handle(view,'near'),center+offset(3,22*scale))
+        self.assertAlmostEqual(d.low.value(),22,delta=1)
+        self.assertEqual(view.geometry_nm()[1],scale)
+        before=view.preferred
+        drag(view,center+offset(3,40*scale),center+offset(4,40*scale),Qt.ShiftModifier)
+        self.assertEqual(view.preferred,before)
+        self.assertNotEqual(view.geometry_nm()[0],center)
+        d.reject()
+        self.assertEqual(p.count(),0)
+        e.deleteLater()
+
     def test_bands_legacy_and_new(self):
         w=Window()
         try:
@@ -121,13 +174,32 @@ class DirectionTests(unittest.TestCase):
                 self.assertFalse(row.compass.isHidden())
                 self.assertEqual(row.compass.text(),'Any Direction')
                 self.assertFalse(w.model.edit_count(include_kneeboard=False))
+                initial=row.values()
+                def resize(dialog):
+                    dialog.show()
+                    self.app.processEvents()
+                    view=dialog.map
+                    center,scale=view.geometry_nm()
+                    r=(initial[0]+initial[1])/2
+                    drag(view,center+offset(0,r*scale),center+offset(1,r*scale))
+                    self.assertEqual(view.preferred,('N','NE'))
+                    drag(view,handle(view,'far'),center+offset(.5,(initial[1]-5)*scale))
+                    self.assertAlmostEqual(view.limits[1],initial[1]-5,delta=1)
+                    self.assertEqual(row.values(),initial)
+                    return False
+                with patch.object(BandDirections,'exec',resize):
+                    editor.choose_directions(row)
+                self.assertEqual(row.values(),initial)
+                self.assertEqual(row.directions,())
                 def select(dialog):
+                    dialog.set_range(initial[0],initial[1]+7)
                     for k in ('N','NE','E'):
                         dialog.compass.buttons[k].click()
                     return True
                 with patch.object(BandDirections,'exec',select):
                     row.compass.click()
                 self.assertEqual(row.directions,('N','NE','E'))
+                self.assertEqual(row.high.value(),initial[1]+7)
                 self.assertEqual(editor.map.preferred,row.directions)
                 self.assertFalse(editor.rows['AG'].directions)
                 editor.preference.setValue(85)

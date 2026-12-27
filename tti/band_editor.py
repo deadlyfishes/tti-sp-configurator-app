@@ -465,6 +465,8 @@ class BandEditor(QWidget):
         from tti.direction_ui import BandDirections
         dialog = BandDirections(self,row,self.preference.value())
         if dialog.exec():
+            if dialog.map.limits != row.values()[:2]:
+                row.set_distances(*dialog.map.limits)
             selected = dialog.compass.selection()
             if selected != row.directions:
                 row.directions = selected

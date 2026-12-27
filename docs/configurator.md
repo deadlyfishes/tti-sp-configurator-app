@@ -16,7 +16,7 @@ If you received the launcher with a mission, you already have the setup file. Ch
 
 Run **TTI-Mission-Configurator-Launcher.exe**. This single file handles both setup and launch. For a fresh install it checks the latest full [GitHub release](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest), verifies the Windows ZIP and offers two independent options to create a desktop shortcut and a Start menu entry. Reopen the launcher to start an installed copy without downloading it again.
 
-When the launcher finds an installed copy, it shows the version and folder. Choose **Launch** to open it, **Change location** to see folder options, or **Reinstall** to refresh that copy. The launcher downloads the latest public release even if you built it from a development branch.
+When the launcher finds an installed copy, it shows the version and folder. Choose **Open Configurator** to open it, **Change location** to see folder options, or **Reinstall** to refresh that copy. The launcher downloads the latest public release even if you built it from a development branch.
 
 Use **GitHub Releases** to read release notes. **Download TTI SP Missions** opens the map downloads on the TTI website. Both links open in your browser, even if the launcher's update check fails. To run a separate copy without installing it, use **Download portable ZIP (optional)** in the footer. You can skip this download if you choose **Install**.
 
@@ -24,9 +24,17 @@ Use **GitHub Releases** to read release notes. **Download TTI SP Missions** open
 - **Just for me** uses `%LOCALAPPDATA%\Programs\TTI Mission Configurator` for updates without administrator permissions.
 - **Choose folder** lets you select another parent folder. The launcher remembers the installation location for your Windows account.
 
-Choosing Desktop uses a dedicated TTI Mission Configurator subfolder. Empty app folders are reused. When another folder has the same name and contains unrelated files, setup offers a numbered folder instead. Select **Launch** for an installed copy, or **Reinstall** to replace the app after confirmation. Close the app before reinstalling. Setup downloads and verifies the package first, then moves the previous EXE, documentation and data folder to a dated TTI Backup folder inside the installation. Custom data packs and local icons carry over. Other files at the top level stay in place. Shortcuts to other copies are preserved. The portable ZIP is also available from the launcher. To remove a copy, save custom files elsewhere and remove its folder and shortcuts.
+Choosing Desktop uses a dedicated TTI Mission Configurator subfolder. Empty app folders are reused. When another folder has the same name and contains unrelated files, setup offers a numbered folder instead. Select **Open Configurator** for an installed copy, or **Reinstall** to replace the app after confirmation. Close the app before reinstalling. Setup downloads and verifies the package first, then moves the previous EXE, documentation and data folder to a dated TTI Backup folder inside the installation. Custom data packs and local icons carry over. Other files at the top level stay in place. Shortcuts to other copies are preserved. The portable ZIP is also available from the launcher. To remove a copy, save custom files elsewhere and remove its folder and shortcuts.
 
-Select **Install**, approve the Windows prompt if needed, then **Launch**. Once installed, use a shortcut or reopen the launcher to start offline. Online features such as live weather and update checks need a connection.
+Select **Install**, approve the Windows prompt if needed, then **Open Configurator**. Once installed, use a shortcut or reopen the launcher to start offline. Online features such as live weather and update checks need a connection.
+
+### Launch DCS and Check TTI SP Missions
+
+Use **Set DCS Path** in the Windows launcher and select your DCS World installation folder or the folder containing DCS.exe. The launcher remembers it for your Windows account. Choose **Launch DCS** to start the simulator. Use **Change Path** if you move DCS. To fly a particular export, open it from My Missions in DCS.
+
+**Check TTI Updates** scans the Missions folders in Saved Games under DCS and DCS.openbeta, including subfolders. Use **Choose Folder** for a different profile or a folder of your own. **Saved Games** restores the default search. The launcher remembers a custom folder.
+
+The launcher compares the release inside each .miz with the [TTI SP changelog](https://throughtheinferno.com/tti-sp-changelog/). Renaming an export leaves its release label intact. Test builds and older missions with only a filename label are listed separately. You can still read local labels offline. No mission files or paths are uploaded. **Download Missions** opens the terrain downloads in your browser. Keep your custom missions and export your settings before moving to a fresh copy.
 
 ### Portable ZIP
 
@@ -131,7 +139,7 @@ Use **Export New MIZ** and check clearance and radio reception in DCS. The repor
 
 ## Preferred Mission Directions
 
-**Ground Mission Zones → Distance Bands** lets you favor different directions for Easy, Hard, Helo, Infantry Assault and SEAD in TTI SP v2.9.1c. Each band starts at **Any Direction**. Click that button and select one or more compass sectors. The numbers count the zone centers in each sector. Gold squares mark preferred zones. Green squares are also eligible. The map uses grid north and the same reference as the band, including the helo reference or a moving carrier. The preview uses starting positions.
+**Ground Mission Zones → Distance Bands** lets you favor different directions for Easy, Hard, Helo, Infantry Assault and SEAD in TTI SP v2.9.1c. Each band starts at **Any Direction**. Click that button and sweep across the map to select directions. Drag the gold area to rotate it. Pull the round handles to narrow or widen it in 45-degree steps. Move the blue squares to set the near and far limits in NM. Hold Shift and drag to pan. Use the compass buttons for separate directions. Apply Directions saves the preview to the current band. Cancel discards both direction and distance changes. The numbers count the zone centers in each sector. Gold squares mark preferred zones. Green squares are also eligible. The map uses grid north and the same reference as the band, including the helo reference or a moving carrier. The preview uses starting positions.
 
 **Direction preference** applies to all five bands. By default, 75% of random selections draw from the preferred sectors when possible. The rest draw from the entire band and can also land in the preferred sectors. Active and completed zones stay excluded. With no available match, TTI uses the full band. If the band itself is empty, the existing fallback to any unused zone still applies. **Ignore Distance Band Limits** bypasses direction as well. Selecting a specific zone manually works as before.
 
@@ -139,7 +147,7 @@ Choose **Any Direction** to clear one band, or set preference to 0% to pause all
 
 ### Arrange Enemy CAP Spawns
 
-Open **General Mission Settings → Mission Map → Enemy CAP → Arrange CPS Zones**. Pick one or more directions around Main Blue. The preview spreads CPS-1 through CPS-10 across those sectors. Each zone keeps its current distance unless you choose **Set a New Distance Range**. Red circles show the proposed centers. Check terrain, player starts and support tracks before using **Apply 10 Positions**. You can still move a single point, undo the batch with **Undo Map Move**, or restore the imported CPS layout.
+Open **General Mission Settings → Mission Map → Enemy CAP → Arrange CPS Zones**. Sweep across the map or click directions around Main Blue. Drag the gold area to rotate it and the round handles to adjust its width. The preview spreads CPS-1 through CPS-10 across those sectors. Each zone keeps its current distance unless you choose **Set a New Distance Range**. Then you can drag the blue squares or enter exact distances. Red circles show the proposed centers. Check terrain, player starts and support tracks before using **Apply 10 Positions**. You can still move a single point, undo the batch with **Undo Map Move**, or restore the imported CPS layout.
 
 These are fixed positions in the exported MIZ. The zones keep their sizes, and the existing TTI scripts choose among them in flight. Moving Main Blue later does not move CPS zones. Bomber spawns, helicopter spawns and patrol waypoints stay in place. WWII fighters use **CPS_HELO** instead, so use **Enemy Helicopters** if you want to move that shared point. Export a new MIZ and check the layout in DCS.
 

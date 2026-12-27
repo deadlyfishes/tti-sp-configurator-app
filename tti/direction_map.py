@@ -1,0 +1,182 @@
+"""Direct manipulation for the two compass previews. Angles are in 45° steps."""
+import math
+
+from PySide6.QtCore import Qt, QPointF, QRectF, Signal
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+
+from tti.directions import NM, SECTORS
+from tti.zone_map import ZoneMap
+
+
+def arcs(selection):
+    """Return contiguous runs with the north crossing kept intact."""
+    for i, name in enumerate(SECTORS):
+        if name in selection and SECTORS[i-1] not in selection:
+            length = 1
+            while SECTORS[(i+length) % 8] in selection:
+                length += 1
+            yield i, length
+
+
+def offset(angle, radius):
+    a = angle * math.pi / 4
+    return QPointF(math.sin(a)*radius, -math.cos(a)*radius)
+
+
+class DirectionMap(ZoneMap):
+    selection_changed = Signal(tuple)
+    distance_changed = Signal(float, float)
+
+    def __init__(self):
+        super().__init__()
+        self.limits = (0, 0)
+        self.edit_range = False
+        self.gesture = None
+        self.setToolTip('Click or sweep to select. Drag gold to rotate, round handles to widen or narrow, '
+                        'and blue squares to change distance. Shift + drag to pan. Scroll to zoom.')
+
+    def geometry_nm(self):
+        (x, y), scale = self.frame()
+        n, e = self.center()
+        at = QPointF(self.width()/2+(e-y)*scale, self.height()/2-(n-x)*scale)
+        return at, scale*NM
+
+    def handles(self):
+        center, scale = self.geometry_nm()
+        lo, hi = (n*scale for n in self.limits)
+        for start, length in arcs(self.preferred):
+            for mode, angle in [('left', start-.5), ('right', start+length-.5)]:
+                yield mode, start, length, center + offset(angle, hi)
+            if self.edit_range:
+                mid = start + (length-1)/2
+                # Separate the handles even if the near and far radii are equal.
+                shift = .18 if hi-lo < 24 else 0
+                yield 'far', start, length, center + offset(mid+shift, hi)
+                yield 'near', start, length, center + offset(mid-shift, max(17, lo))
+
+    def hit(self, pos):
+        if not self.center() or not self.limits[1]:
+            return None
+        for mode, start, length, point in self.handles():
+            if math.hypot((pos-point).x(), (pos-point).y()) <= 11:
+                return mode, start, length
+        center, scale = self.geometry_nm()
+        d = pos - center
+        radius = math.hypot(d.x(), d.y())
+        if not max(12, self.limits[0]*scale) <= radius <= self.limits[1]*scale:
+            return None
+        index = math.floor(math.atan2(d.x(), -d.y())*4/math.pi + .5) % 8
+        for start, length in arcs(self.preferred):
+            if (index-start) % 8 < length:
+                return 'turn', start, length
+        return 'draw', index, 1
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not self.center() or not self.limits[1]:
+            return
+        center, scale = self.geometry_nm()
+        lo, hi = (n*scale for n in self.limits)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        # Ground bands are already shaded by ZoneMap. CAP has no band layer.
+        if not self.bands:
+            p.setPen(QPen(QColor(204,228,231,130), 1, Qt.DashLine))
+            for r in (lo, hi):
+                if r:
+                    p.drawEllipse(center, r, r)
+        for start, length in arcs(self.preferred):
+            path = QPainterPath(center + offset(start-.5, hi))
+            for r, angle, span in ((hi, start-.5, -length), (lo, start+length-.5, length)):
+                if r:
+                    path.arcTo(QRectF(center.x()-r, center.y()-r, 2*r, 2*r), 90-45*angle, 45*span)
+                else:
+                    path.lineTo(center)
+            path.closeSubpath()
+            if not self.bands:
+                p.fillPath(path, QColor(254,197,73,49))
+            p.setPen(QPen(QColor('#ffd579'), 1.6))
+            p.drawPath(path)
+        for mode, _, _, point in self.handles():
+            p.setPen(QPen(QColor('#112334'), 2))
+            if mode in ('left','right'):
+                p.setBrush(QColor('#ffd579'))
+                p.drawEllipse(point, 7, 7)
+            else:
+                p.setBrush(QColor('#86e1ff'))
+                p.drawRoundedRect(QRectF(point.x()-6, point.y()-6,12,12), 2, 2)
+        p.end()
+
+    def mousePressEvent(self, event):
+        if event.button() != Qt.LeftButton:
+            return
+        hit = self.hit(event.position())
+        if not hit or event.modifiers() & Qt.ShiftModifier:
+            return super().mousePressEvent(event)
+        mode, start, length = hit
+        center, scale = self.geometry_nm()
+        d = event.position() - center
+        angle = math.atan2(d.x(), -d.y())*4/math.pi
+        self.gesture = (mode, start, length, set(self.preferred), center, angle,
+                        math.hypot(d.x(), d.y()), scale, self.limits)
+        self.sweep = 0
+        self.setCursor(Qt.ClosedHandCursor)
+        self.adjust(event.position())
+
+    def adjust(self, pos):
+        mode, start, length, selection, center, angle, radius, scale, limits = self.gesture
+        d = pos - center
+        r = math.hypot(d.x(), d.y())
+        if mode in ('near', 'far'):
+            lo, hi = limits
+            delta = round((r-radius)/scale)
+            minimum, maximum = (0, 1_000_000_000) if self.bands else (1, 1000)
+            if mode == 'near':
+                lo = min(hi,max(minimum,lo+delta))
+            else:
+                hi = max(lo,1,min(maximum,hi+delta))
+            if (lo,hi) != self.limits:
+                self.distance_changed.emit(lo, hi)
+            return
+        if r < 8:
+            return
+        current = math.atan2(d.x(), -d.y())*4/math.pi
+        # Unwrap across north and south, including sweeps over 180 degrees.
+        self.sweep += (current-angle-self.sweep+4) % 8 - 4
+        steps = round(self.sweep)
+        remaining = selection - {SECTORS[i % 8] for i in range(start,start+length)}
+        if mode == 'turn':
+            start += steps
+        elif mode == 'draw':
+            steps = round(angle+self.sweep) - round(angle)
+            start += min(0, steps)
+            length = min(7, abs(steps)+1)
+        elif mode == 'left':
+            width = max(1,min(7, length-steps))
+            start, length = start+length-width, width
+        else:
+            length = max(1,min(7, length+steps))
+        remaining.update(SECTORS[i % 8] for i in range(start,start+length))
+        updated = tuple(k for k in SECTORS if k in remaining)
+        if updated != self.preferred:
+            self.selection_changed.emit(updated)
+
+    def mouseMoveEvent(self, event):
+        if self.gesture:
+            return self.adjust(event.position())
+        if not self.drag:
+            hit = self.hit(event.position())
+            self.setCursor(Qt.OpenHandCursor if not hit or hit[0]=='turn' else
+                           Qt.CrossCursor if hit[0]=='draw' else Qt.SizeAllCursor)
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if not self.gesture or event.button()!=Qt.LeftButton:
+            return super().mouseReleaseEvent(event)
+        self.adjust(event.position())
+        self.gesture = None
+        self.setCursor(Qt.OpenHandCursor)
+
+    def wheelEvent(self, event):
+        if not self.gesture:
+            super().wheelEvent(event)

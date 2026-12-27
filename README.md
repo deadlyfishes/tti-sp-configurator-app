@@ -38,7 +38,7 @@ Only have time for a short flight? Pick a helicopter slot, set a hot start and l
 
 ## Fly Your First Mission
 
-1. **Install on Windows.** Run the [launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe), choose **Install**, then **Launch**. For a portable copy, [extract the ZIP](docs/configurator.md#portable-zip) and run the app directly. You only need one download.
+1. **Install on Windows.** Run the [launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe), choose **Install**, then **Open Configurator**. Older launchers label this button **Launch**. For a portable copy, [extract the ZIP](docs/configurator.md#portable-zip) and run the app directly. You only need one download.
 2. **Open a mission.** [Download a TTI Single Player mission](https://throughtheinferno.com/single-player-missions/) for a DCS terrain you own. Extract the outer ZIP if needed. Keep the `.miz` intact and open it with **Ctrl+O**.
 3. **Set up your sortie.** Choose an era and at least one playable aircraft. Adjust the mission, review your changes and run **Validate mission**.
 4. **Export and fly.** Choose **Export new MIZ** and save a copy in the Missions folder of your DCS Saved Games profile. In DCS World, select **Mission → My Missions** and open the new file. Your original mission stays intact.

@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel,
 from tti.directions import SECTORS, NM, CPS, sector, cap_layout, apply_cap
 from tti.inputs import IntegerField
 from tti.map_plan import MAIN
-from tti.zone_map import ZoneMap
+from tti.direction_map import DirectionMap
 from tti.zones import current
 from tti import relief
 
@@ -42,8 +42,11 @@ class Compass(QWidget):
         return tuple(s for s,btn in self.buttons.items() if btn.isChecked())
 
     def clear(self):
-        for b in self.buttons.values():
-            b.setChecked(False)
+        self.select(())
+
+    def select(self, names):
+        for name, b in self.buttons.items():
+            b.setChecked(name in names)
         self.sync()
 
     def sync(self):
@@ -87,6 +90,8 @@ class DirectionDialog(QDialog):
         self.detail=text()
         self.left.addWidget(self.detail)
         self.map=preview
+        self.map.selection_changed.connect(self.compass.select)
+        self.map.distance_changed.connect(self.set_range)
         self.map.setMinimumSize(368,330)
         self.map.centered=True
         main.addWidget(self.map,1)
@@ -106,10 +111,10 @@ class DirectionDialog(QDialog):
 
 class BandDirections(DirectionDialog):
     def __init__(self, parent, row, chance):
-        super().__init__(parent,row.name+' • Preferred Directions',row.directions,ZoneMap())
+        super().__init__(parent,row.name+' • Preferred Directions',row.directions,DirectionMap())
         self.chance=chance
         self.title.setText(f'{row.name} • {row.low.value():g}–{row.high.value():g} NM')
-        self.left.insertWidget(1,text('Select directions. Numbers show zone counts.',True))
+        self.left.insertWidget(1,text('Click or drag on the map to select directions. Compass numbers show zone counts.',True))
         name=row.name
         self.map.solo=name
         src=parent.map
@@ -117,11 +122,24 @@ class BandDirections(DirectionDialog):
             setattr(self.map,attr,getattr(src,attr))
         self.map.missing_helo=getattr(src,'missing_helo',False)
         self.map.bands=[(name,*row.values())]
+        self.map.limits=row.values()[:2]
+        self.map.edit_range=True
         self.map.visible_bands={name} if self.map.anchor(name) else set()
         self.map.radius=row.high.value()*1.05
         self.left.addWidget(text(f'{chance:g}% of picks draw from your preferred sectors when available. Other picks use the full band.',True))
         self.left.addStretch()
-        self.caption.setText('Grid north • Gold squares are preferred. Green squares are also in range. Active and completed zones are excluded in flight.')
+        self.map.reset_requested.connect(self.fit_range)
+        self.caption.setText('Drag gold to rotate. Drag the round handles to change width and the blue squares to change distance. Shift + drag to pan.')
+        self.update_preview()
+
+    def fit_range(self):
+        self.map.radius=self.map.limits[1]*1.05
+        self.map.update()
+
+    def set_range(self, lo, hi):
+        self.map.limits=(lo,hi)
+        self.map.bands=[(self.map.solo,lo,hi,False)]
+        self.title.setText(f'{self.map.solo} • {lo:g}–{hi:g} NM')
         self.update_preview()
 
     def update_preview(self):
@@ -154,7 +172,7 @@ class BandDirections(DirectionDialog):
         self.detail.setText(detail)
 
 
-class CapMap(ZoneMap):
+class CapMap(DirectionMap):
     def __init__(self, editor):
         super().__init__()
         plan=editor.plan
@@ -202,6 +220,7 @@ class CapDirections(DirectionDialog):
         line=QHBoxLayout()
         self.left.addLayout(line)
         distances=[math.dist(self.map.origin,pos)/NM for pos in self.map.original.values()]
+        self.extent=max(1,math.ceil(max(distances)))
         self.low,self.high=IntegerField(),IntegerField()
         for box,label,d in [(self.low,'Min ',math.floor(min(distances))),(self.high,'Max ',math.ceil(max(distances)))]:
             box.setRange(1,1000)
@@ -214,7 +233,9 @@ class CapDirections(DirectionDialog):
         self.ranges.toggled.connect(self.update_preview)
         self.left.addWidget(text('Only CPS-1 through CPS-10 move. The helicopter zone, bomber zones and patrol waypoints stay in place.',True))
         self.left.addStretch()
-        self.caption.setText('From Main Blue • Red circles show the proposed centers. Dashed lines start at the current positions. Review terrain, airfields and support tracks.')
+        self.caption.setText('Drag gold to rotate. Drag the round handles to change width. Set a new range to adjust distance with the blue squares. Shift + drag to pan.')
+        self.map.reset_requested.connect(self.fit_range)
+        self.fit_range()
         self.restore=QPushButton('Restore Imported CPS')
         self.restore.setEnabled(any(k in self.plan.positions for k in CPS))
         self.restore.clicked.connect(self.restore_layout)
@@ -230,16 +251,27 @@ class CapDirections(DirectionDialog):
         self.apply.setEnabled(True)
         self.map.reset_view()
 
+    def set_range(self,lo,hi):
+        self.low.setValue(int(lo))
+        self.high.setValue(int(hi))
+
+    def fit_range(self):
+        self.map.radius=1.06*max(self.extent,self.map.limits[1])
+        self.map.update()
+
     def update_preview(self):
         selected=self.compass.selection()
         custom=self.ranges.isChecked()
+        self.map.preferred=selected
+        self.map.edit_range=bool(selected and custom and self.low.value()<=self.high.value())
+        self.map.limits=(self.low.value(),self.high.value()) if self.map.edit_range else (0,self.extent)
         self.ranges.setEnabled(bool(selected))
         for box in (self.low,self.high):
             box.setEnabled(custom and bool(selected))
         self.apply.setEnabled(False)
         self.map.proposal=self.map.original
         self.summary.setText('Current positions • No changes')
-        self.detail.setText('Select one or more directions to spread the ten spawn zones. Each keeps its current distance unless you specify a range.')
+        self.detail.setText('Click or drag on the map to choose directions from Main Blue. Each spawn keeps its distance unless you set a range.')
         if selected:
             self.summary.setText('10 spawns • '+', '.join(selected))
             try:
@@ -262,7 +294,9 @@ class CapDirections(DirectionDialog):
                 self.apply.setEnabled(any(math.dist(proposal[k],self.map.original[k])>.001 for k in CPS))
             except ValueError as exc:
                 self.detail.setText(str(exc))
-        self.map.reset_view()
+        if not self.map.gesture and self.sender() in (self.low,self.high,self.ranges):
+            self.fit_range()
+        self.map.update()
 
     def accept(self):
         if not self.apply.isEnabled():
