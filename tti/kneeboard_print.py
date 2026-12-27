@@ -1,16 +1,19 @@
 """Print the two TTI flight forms for both the workshop and kneeboard exports."""
 from functools import lru_cache
+from math import atan2, degrees
 from random import Random
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetricsF, QGuiApplication, QImage, QPainter, QPen
+from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QGuiApplication,
+                           QImage, QLinearGradient, QPainter, QPen)
 
 from tti.core import ROOT
 
 ASSETS = ROOT/'assets'/'kneeboard'
 INK, BLUE, RED = '#242521', '#152b40', '#952c23'
 RULE, FAINT = '#555344', '#8e8973'
-STENCIL, TYPE, DATA = 'Stardos Stencil', 'Courier Prime', 'IBM Plex Mono'
+STENCIL, TYPE = 'Stardos Stencil', 'Courier Prime'
+RIBBON, CARBON = '#1b2b56', '#1d1d24'
 LEFT, RIGHT = 46, 1394
 WIDTH = RIGHT-LEFT
 THEATRES = {
@@ -43,18 +46,15 @@ def stationery():
             p.restore()
         if not badge.isNull():
             badge = badge.scaledToWidth(390,Qt.SmoothTransformation)
-            mark = badge.convertToFormat(QImage.Format_Grayscale8).convertToFormat(QImage.Format_ARGB32_Premultiplied)
-            mark.setAlphaChannel(badge.convertToFormat(QImage.Format_Alpha8))
-            p.setOpacity(.92)
-            p.drawImage(QRectF(45,66,195,111),mark)
+            p.drawImage(QRectF(45,66,195,111),badge)
     return sheet
 
 
-def label(p,x,y,width,text,size,face=TYPE,ink=INK,align='left'):
+def label(p,x,y,width,text,size,face=TYPE,ink=INK,align='left',typed=False):
     # Fit the complete string, including last digits and units, into its field.
     font = QFont()
-    font.setFamilies([face,'Consolas','Arial'])
-    font.setWeight(QFont.DemiBold if face==DATA else QFont.Bold)
+    font.setFamilies([face,'IBM Plex Mono','Consolas','Arial'])
+    font.setBold(True)
     font.setPixelSize(size)
     metrics = QFontMetricsF(font)
     advance = metrics.horizontalAdvance(text)
@@ -62,6 +62,7 @@ def label(p,x,y,width,text,size,face=TYPE,ink=INK,align='left'):
         font.setPixelSize(max(27,int(size*width/advance)))
         metrics = QFontMetricsF(font)
         advance = metrics.horizontalAdvance(text)
+    column = x
     drawn = min(width,advance)
     if align == 'right':
         x += width-drawn
@@ -69,12 +70,33 @@ def label(p,x,y,width,text,size,face=TYPE,ink=INK,align='left'):
         x += (width-drawn)/2
     p.save()
     p.setFont(font)
-    p.setPen(QColor(ink))
-    p.translate(x,y+metrics.capHeight()/2)
+    if typed:
+        # Seed by field position so preview, JPG and MIZ all match.
+        rng = Random(column*4096+round(y))
+        p.translate(x+drawn/2+rng.uniform(-4,4),y+rng.uniform(-2.8,2.8))
+        # Keep decimals and primes on one baseline. Limit the rise across
+        # long coordinate pairs to eight pixels on the 1440 px sheet.
+        tilt = min(1.2,degrees(atan2(8,drawn)))
+        p.rotate(rng.uniform(-tilt,tilt))
+        p.scale(1,1.10)
+        p.translate(-drawn/2,metrics.capHeight()/2)
+        # Vary ribbon density at the center of each monospaced character.
+        ribbon = QLinearGradient(0,0,advance,0)
+        color = QColor(ink)
+        for i in range(len(text)):
+            ribbon.setColorAt((i+.5)/len(text),color.lighter(rng.randint(89,139)))
+        p.setPen(QPen(ribbon,1))
+    else:
+        p.setPen(QColor(ink))
+        p.translate(x,y+metrics.capHeight()/2)
     if advance > width:
         p.scale(width/advance,1)
     p.drawText(QPointF(0,0),text)
     p.restore()
+
+
+def entry(p,x,y,width,text,size,align='left',ink=RIBBON):
+    label(p,x,y,width,text,size,TYPE,ink,align,typed=True)
 
 
 @lru_cache(maxsize=3)
@@ -100,7 +122,7 @@ def stamp(code):
 
 
 def compact(text):
-    return text.replace('   /   ',' / ').replace('   ·   ',' · ')
+    return text.replace('   /   ',' / ').replace('   ·   ',' · ').replace('     ','  ')
 
 
 def header(p,card,navigation):
@@ -125,7 +147,7 @@ def header(p,card,navigation):
         if i:
             p.fillRect(x,220,2,112,QColor(RULE))
         label(p,x+18,249,301,name,30,TYPE,RED)
-        label(p,x+18,299,301,value,44,DATA,BLUE)
+        entry(p,x+18,299,301,value,48)
     p.fillRect(LEFT,332,WIDTH,2,QColor(RULE))
     return 356
 
@@ -156,11 +178,11 @@ def section(p,y,number,heading,navigation,reference):
 
 
 def radio_row(p,middle,h,row):
-    label(p,65,middle-(h*.16 if row.detail else 0),592,compact(row.name),min(47,int(h*.66)))
+    entry(p,65,middle-(h*.16 if row.detail else 0),592,compact(row.name),min(47,int(h*.66)),ink=CARBON)
     if row.detail:
-        label(p,65,middle+h*.22,592,compact(row.detail),min(35,int(h*.34)),DATA)
-    label(p,698,middle,277,row.radio or 'N/A',min(59,int(h*.77)),DATA,BLUE,'right')
-    label(p,1012,middle,359,compact(row.nav) or 'N/A',44,DATA,BLUE,'right')
+        entry(p,65,middle+h*.22,592,compact(row.detail),min(35,int(h*.34)),ink=CARBON)
+    entry(p,698,middle,277,row.radio or 'N/A',min(65,int(h*.80)),'right')
+    entry(p,1012,middle,359,compact(row.nav) or 'N/A',48,'right')
 
 
 def render(card,navigation=False):
@@ -186,7 +208,7 @@ def render(card,navigation=False):
                 if navigation:
                     key,value = row
                     label(p,65,mid,270,key,39)
-                    label(p,373,mid,998,compact(value),46,DATA,BLUE,'right')
+                    entry(p,373,mid,998,compact(value),50,'right')
                 else:
                     radio_row(p,mid,h,row)
                 y += h

@@ -77,11 +77,15 @@ class KneeboardTests(unittest.TestCase):
         for filename in ('StardosStencil-Bold.ttf','CourierPrime-Bold.ttf','IBMPlexMono-SemiBold.ttf'):
             font = QRawFont(str(ASSETS/filename),40)
             self.assertTrue(font.isValid(),filename)
-            if filename.startswith('IBMPlex'):
+            if filename.startswith(('CourierPrime','IBMPlex')):
                 self.assertTrue(all(font.glyphIndexesForString('0123456789.°′″')))
         self.assertFalse(QImage(str(ASSETS/'paper.png')).isNull())
         state = self.m.pending_state()
         forms = [render(mission_card(self.m)),render(weather_card(self.m),True),render(standard())]
+        logo = forms[0].copy(45,66,195,111)
+        colors = [logo.pixelColor(x,y) for x in range(0,195,3) for y in range(0,111,3)]
+        self.assertTrue(any(c.blue()-c.red() > 50 for c in colors))
+        self.assertTrue(any(c.red()-c.green() > 70 for c in colors))
         stamps = []
         for form in forms:
             self.assertEqual((form.width(),form.height()),(1440,2048))
@@ -92,6 +96,27 @@ class KneeboardTests(unittest.TestCase):
             stamps.append(stamp)
         self.assertEqual(forms[2],render(standard()))
         self.assertEqual(state,self.m.pending_state())
+
+    def test_typewritten_entries(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QPainter
+        from tti.kneeboard_print import entry, stationery
+        stationery()
+        def sample():
+            image = QImage(320,240,QImage.Format_ARGB32_Premultiplied)
+            image.fill(Qt.transparent)
+            with QPainter(image) as painter:
+                for y in (40,120,200):
+                    entry(painter,22,y,277,'251.000',64,'right')
+            return image
+        image = sample()
+        self.assertEqual(image,sample())
+        self.assertNotEqual(image.copy(0,0,320,80),image.copy(0,80,320,80))
+        # Even on the dense reference sheet no ink should touch a ruling.
+        for y in (0,79,80,159,160,239):
+            self.assertFalse(any(image.pixelColor(x,y).alpha() for x in range(320)))
+        for x in (0,319):
+            self.assertFalse(any(image.pixelColor(x,y).alpha() for y in range(240)))
 
     def test_archive_modes(self):
         with TemporaryDirectory() as folder:
