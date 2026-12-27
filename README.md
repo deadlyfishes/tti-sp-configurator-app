@@ -76,6 +76,6 @@ The missions, servers and community resources have been free since day one. I de
 
 For help on Discord, please include your configurator version, mission revision, steps to reproduce the problem and the exact warning.
 
-— **deadlyfishes**
+**deadlyfishes**
 
 [Build from source and check mission compatibility](docs/development.md)

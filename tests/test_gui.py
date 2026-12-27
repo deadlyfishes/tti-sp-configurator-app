@@ -49,7 +49,7 @@ class GuiSmoke(unittest.TestCase):
         self.assertGreater(w.available.count(),0)
         self.assertEqual(w.included.iconSize().height(),32)
         w.class_filter.setCurrentText('CAP')
-        self.assertTrue(all('— CAP' in w.available.item(i).text() for i in range(w.available.count())))
+        self.assertTrue(all('(CAP)' in w.available.item(i).text() for i in range(w.available.count())))
         w.class_filter.setCurrentText('All Classifications')
         key=w.available.item(0).data(256);w.available.item(0).setSelected(True);w.change_roster(True)
         self.assertIn(key,w.model.roster(w.roster_source,w.pool.currentData()))

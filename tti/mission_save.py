@@ -41,8 +41,8 @@ def export_summary(model, companion=False):
     source = ('Requires matching Lua files in ' + model.source.directory
               if external else 'Settings embedded in the MIZ')
     return '\n'.join((
-        f'{slots} {slot_label}   •   Kneeboard — {mode}   •   {source}',
-        'Changes from imported mission — ' + (changed or 'None'),
+        f'{slots} {slot_label}   •   Kneeboard ({mode})   •   {source}',
+        'Changes from imported mission\n'+changed if changed else 'No changes from the imported mission.',
     ))
 
 

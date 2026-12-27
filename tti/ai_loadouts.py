@@ -15,6 +15,7 @@ class Template:
     start:int
     end:int
     payload:str
+    livery:str = ""
 
 def discover(source):
     masked=list(source)
@@ -50,7 +51,8 @@ def discover(source):
         start=a+payload.end()-1;end=braces.get(start)
         key = group_names.get(parents.get(a), name[1])
         if end and key not in out:
-            out[key] = Template(key,typ[1],start,end,source[start:end])
+            skin = re.search(r'\blivery_id\s*=\s*((?:blue|red)_\w+_livery_id)\s*[,}]',shared[:payload.start()])
+            out[key] = Template(key,typ[1],start,end,source[start:end],skin[1] if skin else '')
     return out
 
 def values(payload):

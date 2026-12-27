@@ -54,11 +54,11 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 
 ![Choose aircraft, an era, a starting location and a role](../assets/guide/quickstart.jpg)
 
-1. **Aircraft** — Choose an aircraft type or era to narrow currently enabled slots. Modern includes Cold War aircraft. Era filtering uses the Configurator’s aircraft list, so an unclassified mod may be excluded. Carrier only requires a linked deck slot on an enabled carrier for the era. It leaves aircraft in place. Protected slots stay untouched. Use Player Aircraft to re-enable slots or check your modules.
-2. **Missions** — Roles suggest automatic starts. CAP favors air missions, multirole starts air and ground, ground attack favors ground missions, and rescue enables CTLD, CSAR, cargo and infantry missions. You can override starts independently. Manual ground starts also prevent automatic ship and convoy tasks. Choose missions from F10 instead.
-3. **Opposition and Distance** — Easy air narrows CAP pools to compatible short-range loadouts when available. That does not restrict escorts or scripted flights. Ace Hunt uses Excellent skill, strong fighters and a one-kill trigger for named aces. Manual air starts disable this trigger. Avoid turns off routine enemy air starts and airbase bombers. Light targets narrows Easy ground missions to vehicles and APCs. A distance choice changes all five ground bands. Check Ground Mission Zones for targets within range.
-4. **Activity** — Choose how much friendly backup you want. Set automatic anti-ship and convoy starts, Troops in Contact, AI troop drops at infantry missions and enemy bombers separately. Mission scripts and map support determine availability.
-5. **Performance** — Keep the current settings for the full living world. Mid-range reduces civilian traffic. Low-end also reduces military traffic and deck activity. Potato further reduces background fighters and turns off the splash damage script. The trade-off is a quieter world. Actual performance varies.
+1. **Aircraft**<br>Choose an aircraft type or era to narrow currently enabled slots. Modern includes Cold War aircraft. Era filtering uses the Configurator’s aircraft list, so an unclassified mod may be excluded. Carrier only requires a linked deck slot on an enabled carrier for the era. It leaves aircraft in place. Protected slots stay untouched. Use Player Aircraft to re-enable slots or check your modules.
+2. **Missions**<br>Roles suggest automatic starts. CAP favors air missions, multirole starts air and ground, ground attack favors ground missions, and rescue enables CTLD, CSAR, cargo and infantry missions. You can override starts independently. Manual ground starts also prevent automatic ship and convoy tasks. Choose missions from F10 instead.
+3. **Opposition and Distance**<br>Easy air narrows CAP pools to compatible short-range loadouts when available. That does not restrict escorts or scripted flights. Ace Hunt uses Excellent skill, strong fighters and a one-kill trigger for named aces. Manual air starts disable this trigger. Avoid turns off routine enemy air starts and airbase bombers. Light targets narrows Easy ground missions to vehicles and APCs. A distance choice changes all five ground bands. Check Ground Mission Zones for targets within range.
+4. **Activity**<br>Choose how much friendly backup you want. Set automatic anti-ship and convoy starts, Troops in Contact, AI troop drops at infantry missions and enemy bombers separately. Mission scripts and map support determine availability.
+5. **Performance**<br>Keep the current settings for the full living world. Mid-range reduces civilian traffic. Low-end also reduces military traffic and deck activity. Potato further reduces background fighters and turns off the splash damage script. The trade-off is a quieter world. Actual performance varies.
 
 ![Review current and proposed settings before applying](../assets/guide/quickstart-review.jpg)
 
@@ -91,7 +91,8 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 - **Add All Shown** adds the visible eligible units to the current pool and keeps existing entries. Search and Modified Only affect this count.
 - **Quick Spawn Pool Filtering Wizard** edits Red pools in the current air, ground or convoy section. Pick countries and eras manually, or choose a suggested conflict and the side you want to face. **Pool Era** controls which suggestions appear. Blue forces, liveries and the mission era stay unchanged.
 - **Review Red Pools** shows which rosters would change. Hover over a row for unit names. By default, each pool keeps its existing matches. Including additional eligible units can make Easy and Hard identical. Uncheck any pool you want to keep. Empty pools and pools without matches stay unchanged.
-- **Aircraft Liveries → Match Country** suggests a skin for each visible AI entry on the selected side using catalogue names. Check the proposed IDs before applying. Existing edits start unchecked. Locked and unmatched entries stay unchanged. Pool edits never repaint aircraft automatically.
+- **Match Red AI liveries to selected countries** is optional in the air pool review. The wizard looks for country or service markings in skin IDs and names for the checked aircraft. Review each proposal. Hover to see which templates share the change across pools and eras. Locked assignments, existing edits and ambiguous matches are skipped. Export a new MIZ to save the skins.
+- **Aircraft Liveries → Match Country** suggests a skin for each visible AI entry on the selected side using catalogue names. Check the proposed IDs before applying. Existing edits start unchecked. Locked and unmatched entries stay unchanged. The wizard leaves paint schemes alone unless you opt in.
 
 Use Undo to reverse a batch. Export a new MIZ when ready.
 
@@ -279,9 +280,9 @@ Open **App Settings** at the bottom of the sidebar or press **Ctrl+,**. Preferen
 
 ![General preferences in App Settings](../assets/guide/app-settings.jpg)
 
-- **Text** — Preview a font and choose Compact, Standard or Large. New profiles use **Inter** and **Compact**. **Restore General Defaults** returns to these choices. Select **Theme Default** to use each theme’s own fonts.
-- **Backgrounds** — Rotate photos, keep the current photo or hide photos. The rotation interval applies when the theme has no fixed background.
-- **Startup** — Choose whether to play the intro video and check for updates when the Windows app starts. You can still replay the video and check for updates manually.
+- **Text**<br>Preview a font and choose Compact, Standard or Large. New profiles use **Inter** and **Compact**. **Restore General Defaults** returns to these choices. Select **Theme Default** to use each theme’s own fonts.
+- **Backgrounds**<br>Rotate photos, keep the current photo or hide photos. The rotation interval applies when the theme has no fixed background.
+- **Startup**<br>Choose whether to play the intro video and check for updates when the Windows app starts. You can still replay the video and check for updates manually.
 
 **Save Settings** saves both tabs. **Cancel** or **Esc** discards pending changes. **Restore General Defaults** resets the General tab and keeps your theme and custom screenshots.
 

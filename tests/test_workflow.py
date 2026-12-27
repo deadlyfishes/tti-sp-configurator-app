@@ -69,7 +69,7 @@ class WorkflowTests(unittest.TestCase):
         m = w.model
         self.assertEqual(w.edit_status.text(), 'Review Changes')
         self.assertFalse(w.edit_status.styleSheet())
-        self.assertIn('imported mission — None', export_summary(m))
+        self.assertIn('No changes from the imported mission.', export_summary(m))
         self.assertIn('Requires matching Lua files', export_summary(m, companion=True))
         w.nav.setCurrentRow(15)
         w.kneeboard_panel.buttons[2].click()

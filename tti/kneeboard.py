@@ -316,10 +316,10 @@ def mission_card(model, saved=None):
             towers.append(Row(base.get('main_airbase_name','Home airfield'),'',freq,'ATIS'))
     sections = tuple((title,rows) for title,rows in (
         ('Air support',support), ('Carriers',carriers), ('Airfield',towers)) if rows)
-    clock = describe('start_time',weather['start_time']) if 'start_time' in weather else '—'
-    cloud = f"{weather['clouds.base']/0.3048:,.0f} ft" if 'clouds.base' in weather else '—'
-    qnh = f"{weather['qnh']*1.33322:.0f} hPa" if 'qnh' in weather else '—'
-    snapshot = (('START',clock), ('ERA',ERAS.get(era,'—')), ('CLOUD BASE',cloud), ('QNH',qnh))
+    clock = describe('start_time',weather['start_time']) if 'start_time' in weather else 'N/A'
+    cloud = f"{weather['clouds.base']/0.3048:,.0f} ft" if 'clouds.base' in weather else 'N/A'
+    qnh = f"{weather['qnh']*1.33322:.0f} hPa" if 'qnh' in weather else 'N/A'
+    snapshot = (('START',clock), ('ERA',ERAS.get(era,'N/A')), ('CLOUD BASE',cloud), ('QNH',qnh))
     external = model.use_saved if saved is None else saved
     note = ('Saved Games snapshot. Export again if your external settings change.' if external else
             'Export snapshot. Support may only spawn when a compatible aircraft joins.')
@@ -337,16 +337,16 @@ def weather_card(model):
     home, point = start(model)
     blue = model.bullseye or original(model)
     def reading(key, fmt):
-        return fmt(w[key]) if w.get(key) is not None else '—'
+        return fmt(w[key]) if w.get(key) is not None else 'N/A'
     pressure = reading('qnh',lambda v:f'{v*1.33322:.0f} hPa    /    {v/25.4:.2f} inHg    /    {v:g} mmHg')
     clouds = reading(PRESET,lambda v:describe(PRESET,v)) if w.get(PRESET) else reading('clouds.density',lambda v:f'Density {v:g}/10')
     winds = []
     for level,name in WIND_LEVELS.items():
         key = 'wind.' + level
         speed, direction = w.get(key+'.speed'), w.get(key+'.dir')
-        value = '—'
+        value = 'N/A'
         if speed is not None:
-            bearing = f'{round(direction+180)%360:03}°' if direction is not None else '—'
+            bearing = f'{round(direction+180)%360:03}°' if direction is not None else 'N/A'
             value = 'Calm' if not speed else f'{bearing}   /   {speed/MPS_PER_KT:.1f} kt'
         winds.append((name,value))
     snapshot = (('START',reading('start_time',lambda v:describe('start_time',v))),

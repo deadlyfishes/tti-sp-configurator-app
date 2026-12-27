@@ -33,6 +33,34 @@ class PoolChecks(unittest.TestCase):
         self.assertEqual(list(skin_matches(skins,['locked','ok'],'United States')),[('ok',['skin'])])
         self.assertFalse(list(skin_matches(skins,['ok'],'Russia')))
 
+    def test_wizard_markings(self):
+        from tti.pool_tools import skin_country, pool_skins
+        self.assertEqual(skin_country('MiG-29A','IRIAF Sand','Sand'),'Iran')
+        self.assertEqual(skin_country('Bf-109K-4','White 6','JG 4'),'Germany')
+        for name in ['USAF Fictional','Germany (captured)','USAF Spangdahlem AB, Germany',
+                     'Australia Royal Navy','Red 12','Agressors','RAF Wethersfield, UK']:
+            self.assertIsNone(skin_country('F-5E',name,name))
+        key = 'red_test_livery_id'
+        options = {'IRIAF Sand':'Sand','USAF standard':'Standard'}
+        skins = SimpleNamespace(path='skins.lua',entries={key},blank=set(),changes={},
+            aircraft=lambda k:'F-5E',catalogue=lambda k:options,value=lambda k:'original')
+        ref = SimpleNamespace(livery=key,aircraft='F-5E')
+        ai = SimpleNamespace(templates={('red','red_cap'):ref,('red','red_other'):ref})
+        model = SimpleNamespace(liveries=skins,ai=ai)
+        def suggest(*nations):
+            return pool_skins(model,{'red_cap'},set(nations))
+        self.assertEqual(suggest('Iran')[key],('Iran','IRIAF Sand',['red_cap','red_other']))
+        self.assertFalse(suggest('Iran','United States'))
+        self.assertFalse(pool_skins(model,{'unrelated'},{'Iran'}))
+        skins.changes[key]='edited'
+        self.assertFalse(suggest('Iran'))
+        skins.changes.clear()
+        skins.blank.add(key)
+        self.assertFalse(suggest('Iran'))
+        skins.blank.clear()
+        ai.templates['blue','blue_cap']=ref
+        self.assertFalse(suggest('Iran'))
+
     def test_historical_suggestions(self):
         from tti.conflicts import MATCHUPS
         self.assertEqual(set(MATCHUPS),{'WW2','Korean War','Cold War','Modern'})

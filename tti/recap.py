@@ -90,7 +90,7 @@ def snapshot(model,pack):
     from tti.ai_loadouts import stations,values
     for k,t in model.ai.templates.items():
         current=model.ai.current(k)
-        entries.append(Entry(9,'Blue AI' if '_Blue_' in k[0] else 'Red AI',t.aircraft+' — '+t.name,str(len(stations(t.payload)))+' stations',str(len(stations(current)))+' stations',str(values(current))+'; '+str(stations(current)),('ai',*k),k in model.ai.changes))
+        entries.append(Entry(9,'Blue AI' if '_Blue_' in k[0] else 'Red AI',f'{t.aircraft} ({t.name})',str(len(stations(t.payload)))+' stations',str(len(stations(current)))+' stations',str(values(current))+'; '+str(stations(current)),('ai',*k),k in model.ai.changes))
     for n,f,v,name,desc in scalars:
         p,sec=location(n,f.key)
         inactive=[names.get(k,k) for k,expected in dependencies(f.key) if k in vals and vals[k]!=expected]
@@ -106,7 +106,7 @@ def snapshot(model,pack):
             entries.append(Entry(2,'Player starts',s.name,start.mode,model.start_changes[s.group_id],
                                  start.location,('slot',s.group_id),True))
         typ=s.aircraft; name=pack['units'].get(typ,{}).get('name',typ)
-        entries.append(Entry(2,'Aircraft availability',name+' — '+str(s.count)+' slot(s)','Available','Disabled' if s.group_id in model.disabled else 'Available',f'{s.count} player slot(s)',('slot',s.group_id),s.group_id in model.disabled))
+        entries.append(Entry(2,'Aircraft availability',name+f' ({s.count} '+('slot)' if s.count==1 else 'slots)'),'Available','Disabled' if s.group_id in model.disabled else 'Available',f'{s.count} player slot(s)',('slot',s.group_id),s.group_id in model.disabled))
     before=defaultdict(set); after=defaultdict(set)
     for n,s in model.scripts.items():
         for f in fields(s):
@@ -127,7 +127,7 @@ def snapshot(model,pack):
         count=f'{len(new)} templates'
         note=f'{active}; permitted template types, not simultaneous spawned units.\n'+', '.join(sorted(new))
         if old!=new:note+='\nAdded: '+(', '.join(sorted(new-old)) or 'None')+'\nRemoved: '+(', '.join(sorted(old-new)) or 'None')
-        entries.append(Entry(p,sec,pool_name(t)+' — '+n.removesuffix('.lua'),f'{len(old)} templates',count,note,('pool',n,t),old!=new))
+        entries.append(Entry(p,sec,pool_name(t)+' ('+n.removesuffix('.lua')+')',f'{len(old)} templates',count,note,('pool',n,t),old!=new))
     bands=[]
     for pre,name in BAND_NAMES:
         try:

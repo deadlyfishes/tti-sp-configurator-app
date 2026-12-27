@@ -72,7 +72,7 @@ class AIPanel(QWidget):
         for k,t in templates:
             if not visible_template(t.name):continue
             if '_'+self.side.currentText()+'_Air_' not in k[0] or self.search.text().lower() not in (t.name+' '+t.aircraft+' '+self.aircraft_name(t.aircraft)).lower() or self.modified.isChecked() and k not in self.model.changes:continue
-            i=QListWidgetItem(('● ' if k in self.model.changes else '')+self.aircraft_name(t.aircraft)+' — '+t.name);i.setData(Qt.UserRole,k);self.list.addItem(i)
+            i=QListWidgetItem(('● ' if k in self.model.changes else '')+self.aircraft_name(t.aircraft)+'\n'+t.name);i.setData(Qt.UserRole,k);self.list.addItem(i)
             if k==old:self.list.setCurrentItem(i)
         if self.list.count() and not self.list.currentItem():self.list.setCurrentRow(0)
     def select(self,item,*args):

@@ -174,9 +174,9 @@ class ZonePanel(QWidget):
         self.table.setRowCount(len(rows))
         for row,i in enumerate(rows):
             zone=z.by_number.get(i)
-            shape=('Polygon' if zone.points else 'Circle') if zone else '—'
+            shape=('Polygon' if zone.points else 'Circle') if zone else 'N/A'
             state='Missing' if not zone else 'Keep' if i==1 else 'Present'
-            for col,text in enumerate([PREFIX+str(i),shape,str(zone.uid) if zone else '—',state]):
+            for col,text in enumerate([PREFIX+str(i),shape,str(zone.uid) if zone else 'N/A',state]):
                 item=QTableWidgetItem(text)
                 item.setData(Qt.UserRole,i)
                 if not zone:

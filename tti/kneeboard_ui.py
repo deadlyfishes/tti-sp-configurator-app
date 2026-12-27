@@ -85,8 +85,8 @@ def render(card, navigation=False):
                     label(65,middle-(h*.18 if row.detail else 0),600,row.name,min(45,int(step*.62)))
                     if row.detail:
                         label(65,middle+h*.22,600,row.detail,min(34,int(step*.50)),SECONDARY,False)
-                    label(706,middle,274,row.radio or '—',min(56,int(step*.76)),RADIO,right=True,numeric=True)
-                    label(1017,middle,355,row.nav or '—',41,NAV,right=True,numeric=True)
+                    label(706,middle,274,row.radio or 'N/A',min(56,int(step*.76)),RADIO,right=True,numeric=True)
+                    label(1017,middle,355,row.nav or 'N/A',41,NAV,right=True,numeric=True)
                 y += h
                 box(46,y-2,1348,2,RULE)
             y += 20

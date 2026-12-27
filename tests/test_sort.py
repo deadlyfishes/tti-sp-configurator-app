@@ -68,7 +68,7 @@ class SortTest(unittest.TestCase):
         key = p.key
         p.order.setCurrentIndex(1)
         self.assertEqual(p.key,key)
-        names = [p.list.item(i).text().split(' — ')[0].casefold() for i in range(p.list.count())]
+        names = [p.list.item(i).text().split('\n')[0].casefold() for i in range(p.list.count())]
         self.assertEqual(names,sorted(names))
         w.nav.setCurrentRow(4)
         w.section.setCurrentText('Aircraft Spawn Pools')

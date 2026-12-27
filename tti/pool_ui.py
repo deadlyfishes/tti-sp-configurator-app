@@ -130,7 +130,7 @@ class PoolFilters:
                     for force in choices[index-1][1:]:
                         side.addItem(force.countries)
                 help_text.setText('These suggestions use representative DCS units. Variants and dates may differ. '
-                                  'Pools without matches keep their original units. Blue units, liveries and the mission era stay unchanged.')
+                                  'Pools without matches keep their original units. Blue units and the mission era stay unchanged.')
                 counts()
             dialog.adjustSize()
 
@@ -270,10 +270,10 @@ class PoolFilters:
             before = w.model.roster(w.roster_source,w.pool.currentData())
             self.commit([(w.pool.currentData(),before,before|keys)])
 
-    def commit(self,changes):
+    def commit(self,changes,liveries=()):
         w = self.owner
         w.capture_edits()
-        apply_rosters(w.model,w.roster_source,changes)
+        apply_rosters(w.model,w.roster_source,changes,liveries)
         w.capture_edits()
         w.refresh_roster()
 
@@ -289,40 +289,102 @@ class PoolFilters:
         if force:
             summary = f'{title}  •  Red forces from {force.countries}'
         layout.addWidget(hint(summary))
-        layout.addWidget(hint('Only checked Red pools change. Empty pools and pools without matches stay unchanged. Search, type and Modified Only do not apply. DCS availability does not verify historical service.'))
-        expand = QCheckBox('Include eligible units outside each current roster')
+        layout.addWidget(hint('Check the Red pools you want to edit. Pools without matches keep their current units.'))
+        expand = QCheckBox('Include matching units outside each roster')
+        expand.setToolTip('Adding units can make Easy and Hard identical. Leave this off to narrow each existing pool.')
         layout.addWidget(expand)
-        layout.addWidget(hint('Leave unchecked to preserve difficulty choices. Adding outside units can make Easy and Hard identical.'))
         view = QListWidget()
-        layout.addWidget(view)
+        layout.addWidget(view,1)
         detail = hint('')
         layout.addWidget(detail)
-        ok = buttons(dialog,layout,'Apply to Checked Pools')
+        requested = set(force.countries.split(' and ')) if force else nations
+        paint = QCheckBox('Match Red AI liveries to selected countries')
+        paint.setObjectName('matchPoolLiveries')
+        paint.setVisible(w.nav.currentRow()==4)
+        paint.setEnabled(bool(requested and w.model.liveries.path))
+        if not paint.isEnabled():
+            paint.setToolTip('Select a country in a mission with editable AI liveries.')
+        layout.addWidget(paint)
+        note = hint('')
+        layout.addWidget(note)
+        skins = QListWidget()
+        skins.setObjectName('poolLiveries')
+        skins.setWordWrap(True)
+        skins.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        layout.addWidget(skins,1)
+        ok = buttons(dialog,layout,'Apply Changes')
         ok.parentWidget().button(QDialogButtonBox.Cancel).setText('Back')
         changes = {}
+        declined = set()
+
+        def checked():
+            return [edit for i,edit in changes.items() if view.item(i).checkState()==Qt.Checked]
+
+        def chosen_skins():
+            return [skins.item(i).data(Qt.UserRole) for i in range(skins.count())
+                    if paint.isChecked() and skins.item(i).checkState()==Qt.Checked]
+
+        def enable():
+            ok.setEnabled(any(before!=after for _,before,after in checked()) or bool(chosen_skins()))
+
+        def skin_changed(item):
+            key,_ = item.data(Qt.UserRole)
+            if item.checkState()==Qt.Checked:
+                declined.discard(key)
+            else:
+                declined.add(key)
+            enable()
+
         def update():
-            ok.setEnabled(any(view.item(i).checkState()==Qt.Checked for i in changes))
+            from tti.pool_tools import pool_skins
+            active = paint.isChecked()
+            groups = {k for _,_,after in checked() for k in after}
+            suggestions = pool_skins(w.model,groups,requested) if active and groups else {}
+            note.setVisible(active)
+            skins.setVisible(bool(suggestions))
+            with QSignalBlocker(skins):
+                skins.clear()
+                for key,(country,ident,users) in suggestions.items():
+                    store = w.model.liveries
+                    title = store.catalogue(key)[ident]
+                    display = title if title.casefold()==ident.casefold() else f'{title} ({ident})'
+                    shared = f'   •   Shared by {len(users)} templates' if len(users)>1 else ''
+                    item = QListWidgetItem(f'{store.aircraft(key)}   •   {country}{shared}\n{store.value(key)} → {display}',skins)
+                    item.setData(Qt.UserRole,(key,ident))
+                    item.setToolTip(key+'\n'+ident+'\n'+'\n'.join(users))
+                    item.setCheckState(Qt.Unchecked if key in declined else Qt.Checked)
+            if suggestions:
+                note.setText('Only checked liveries will change. Hover for the ID and all affected templates, including other pools and eras.')
+            else:
+                note.setText('No new matches for the checked aircraft. Existing edits and uncertain markings are skipped.' if groups else 'Check a pool to see its livery matches.')
+            enable()
+
         def refresh():
-            changes.clear()
-            view.clear()
             tables = [w.pool.itemData(i) for i in range(w.pool.count())]
-            for table,before,after in opposition(w,w.roster_source,tables,eras,nations,mode,expand.isChecked(),force):
-                status = 'No matches • kept' if not after else 'Unchanged' if after==before else f'{len(before)} → {len(after)}    +{len(after-before)} / −{len(before-after)}'
-                item = QListWidgetItem(pool_name(table)+'    '+status,view)
-                if after and before!=after:
-                    changes[view.row(item)] = (table,before,after)
-                    item.setCheckState(Qt.Checked)
-                names = sorted({metadata(w,k)[1] for k in after or before})
-                item.setToolTip('\n'.join(names))
-            detail.setText('Hover over a row to see the resulting units.' if changes else 'No Red pools would change. Try another era or country.')
+            rows = list(opposition(w,w.roster_source,tables,eras,nations,mode,expand.isChecked(),force))
+            with QSignalBlocker(view):
+                changes.clear()
+                view.clear()
+                for table,before,after in rows:
+                    status = 'No matches, kept' if not after else 'Unchanged' if after==before else f'{len(before)} → {len(after)}    +{len(after-before)} / −{len(before-after)}'
+                    item = QListWidgetItem(pool_name(table)+'    '+status,view)
+                    if after and (before!=after or paint.isEnabled()):
+                        changes[view.row(item)] = (table,before,after)
+                        item.setCheckState(Qt.Checked if before!=after else Qt.Unchecked)
+                    names = sorted({metadata(w,k)[1] for k in after or before})
+                    item.setToolTip('\n'.join(names))
+            detail.setText('Hover over a pool to see the resulting units.' if changes else 'No Red pools would change. Try another era or country.')
             update()
+
         view.itemChanged.connect(update)
+        skins.itemChanged.connect(skin_changed)
+        paint.toggled.connect(update)
         expand.toggled.connect(refresh)
-        dialog.resize(650,550)
+        dialog.resize(680,min(620,w.screen().availableGeometry().height()-70))
         refresh()
         accepted = dialog.exec()
         if accepted:
-            self.commit([edit for i,edit in changes.items() if view.item(i).checkState()==Qt.Checked])
+            self.commit(checked(),chosen_skins())
         dialog.deleteLater()
         return accepted
 

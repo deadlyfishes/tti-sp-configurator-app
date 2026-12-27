@@ -205,7 +205,7 @@ class WeatherPanel(QWidget):
         values = {key:speed for key,speed in (w.original | w.changes).items() if key not in w.ambiguous}
         reductions = limited_winds(values,limits)
         for key,(_,_,label) in self.caps.items():
-            current = f'{values[key]/MPS_PER_KT:.1f} kt' if key in values else '—'
+            current = f'{values[key]/MPS_PER_KT:.1f} kt' if key in values else 'N/A'
             self.knot_labels[key].setText(current)
             label.setText(current+(f' → {limits[key]} kt' if key in reductions else ''))
         self.apply_limits.setEnabled(bool(reductions))

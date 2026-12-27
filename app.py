@@ -1624,7 +1624,7 @@ class Window(QMainWindow):
                 typ,name,role,country,era,cls = info
                 if widget is self.available and not self.pool_filters.accepts(info):continue
                 if k not in self.model.database and "unavailable" not in role:role+=" • template unavailable"
-                text=f'{name} — {cls}\n{origin_text(country)}'
+                text=f'{name} ({cls})\n{origin_text(country)}'
                 if search and search not in (text+" "+country+" "+role+" "+era+" "+k).casefold():continue
                 item=RosterItem(self.unit_icon(artwork_class(cls,typ),country),text)
                 item.setToolTip(text+'\n'+role+' • '+era+'\nActual DCS type: '+unit_type(self.model,k))

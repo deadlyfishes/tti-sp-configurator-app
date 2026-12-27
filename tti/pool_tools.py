@@ -70,10 +70,10 @@ def opposition(owner, source, tables, eras, nations, mode, expand=False, force=N
         yield table,before,selected
 
 
-def apply_rosters(model, source, edits):
+def apply_rosters(model, source, edits, liveries=()):
     """Apply once, restoring earlier edits if a later template fails validation."""
     from copy import deepcopy
-    saved = deepcopy((model.changes,model.additions))
+    saved = deepcopy((model.changes,model.additions,model.liveries.changes))
     try:
         for table,before,after in edits:
             if not after:
@@ -81,8 +81,10 @@ def apply_rosters(model, source, edits):
             for key in sorted(after ^ before):
                 model.set_roster_unit(source,table,key,key in after)
         model.edited()
+        for key,ident in liveries:
+            model.liveries.set(key,ident)
     except Exception:
-        model.changes,model.additions = saved
+        model.changes,model.additions,model.liveries.changes = saved
         raise
 
 
@@ -126,3 +128,98 @@ def skin_matches(skins, keys, country):
                 label = (ident+' '+skins.catalogue(key)[ident]).casefold().replace('_',' ')
                 return (not any(word in label for word in ('standard','air force','navy','army','default')),ident.casefold())
             yield key,sorted(options,key=rank)
+
+
+# Conservative evidence for batch edits. A base location is not an operator.
+SERVICE = {
+    'United States': r'USAF|USAAF|USN|USMC|US Army|US Air Force|US Navy|United States',
+    'United Kingdom': r'RAF|Royal Air Force|Royal Navy',
+    'Germany': r'Luftwaffe|Bundeswehr',
+    'Soviet Union': r'USSR|Soviet|VVS USSR',
+    'Iran': r'IRIAF|IIAF',
+    'Iraq': r'IQAF|IrAF',
+    'China': r'PLAAF|PLANAF',
+    'Canada': r'RCAF',
+    'Australia': r'RAAF',
+    'Japan': r'JASDF',
+    'South Korea': r'ROKAF',
+    'Israel': r'IDF|Israeli',
+    'Russia': r'Russian Air Force|Russian Navy|VVS Russia',
+    'Ukraine': r'Ukrainian Air Force|Ukrainian Navy',
+    'Egypt': r'Egyptian Air Force',
+    'Syria': r'Syrian Air Force',
+}
+REJECT = re.compile(r'\b(?:fiction\w*|ag+ressor\w*|captured|trophy|fake|what.if|demo\w*|display|knights|falcons of russia|aeroflot|aerobatic\w*|thunderbirds?|blue angels|team|civilian|trainer skin|replica)\b',re.I)
+
+
+@lru_cache(maxsize=8192)
+def skin_country(typ, ident, title):
+    """Return a unique country only when the catalogue ID or title supports it."""
+    text = (ident+' '+title).replace('_',' ')
+    if REJECT.search(text):
+        return None
+    evidence = {c for c,pattern in SERVICE.items() if re.search(r'\b(?:'+pattern+r')\b',text,re.I)}
+    if typ in ('Bf-109K-4','FW-190D9','FW-190A8') and re.search(r'\bN?JG\s*\d',text,re.I):
+        evidence.add('Germany')
+    if re.search(r'\b(?:AB|AFB|air base|based at|stationed|RAF [A-Za-z]+,|ex[- ])',text,re.I):
+        return None
+    # A plain country name is useful in an ID such as "Iraq - 17th Sqn".
+    # Reject two-country credits and place names at the end of a description.
+    names = {c for c in country_terms() if country_terms()[c].search(text)}
+    if len(names | evidence) != 1:
+        return None
+    if evidence:
+        return next(iter(evidence))
+    country = next(iter(names))
+    pattern = country_terms()[country]
+    if any(pattern.match(s.replace('_',' ').strip()) for s in (ident,title)):
+        return country
+    if re.search(r'\b(?:Air Force|Navy|Army)\s+'+re.escape(country)+r'\b',text,re.I):
+        return country
+    return None
+
+
+@lru_cache(maxsize=1)
+def country_terms():
+    names = {c for users in availability().values() for c in users} | set(MARKINGS)
+    names.discard('Turkey')
+    aliases = {'Türkiye':('Turkey','Turkish'), 'Iraq':('Iraqi',), 'Syria':('Syrian',),
+               'Egypt':('Egyptian',), 'United States':('USA',), 'United Kingdom':('UK',)}
+    return {c:re.compile(r'\b(?:'+'|'.join(map(re.escape,(c,*MARKINGS.get(c,()),*aliases.get(c,()))))+r')\b',re.I)
+            for c in names}
+
+
+def pool_skins(model, templates, nations):
+    """Only use direct, editable references from selected Red air groups."""
+    from collections import defaultdict
+    skins = model.liveries
+    if not skins.path or not nations:
+        return {}
+    refs = defaultdict(set)
+    for (_,name),template in model.ai.templates.items():
+        if template.livery:
+            refs[template.livery].add((name,template.aircraft))
+    result = {}
+    for key,users in sorted(refs.items()):
+        if (not key.startswith('red_') or key not in skins.entries or key in skins.blank
+                or key in skins.changes or not any(name in templates for name,_ in users)):
+            continue
+        typ = skins.aircraft(key)
+        if not typ or any(not name.startswith('red_') or aircraft!=typ for name,aircraft in users):
+            continue
+        catalog = skins.catalogue(key)
+        current = skins.value(key)
+        if skin_country(typ,current,catalog.get(current,'')) in nations:
+            continue
+        options = []
+        for ident,title in catalog.items():
+            if ident.casefold().strip() in ('','default','default livery') or not ident.isprintable():
+                continue
+            country = skin_country(typ,ident,title)
+            if country in nations:
+                options.append((country,ident))
+        if len({country for country,_ in options}) != 1:
+            continue
+        country,ident = min(options,key=lambda pair: ('standard' not in pair[1].casefold(),pair[1].casefold()))
+        result[key] = country,ident,sorted(name for name,_ in users)
+    return result
