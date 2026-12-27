@@ -70,6 +70,29 @@ class KneeboardTests(unittest.TestCase):
         self.assertEqual(airfield(code,'Syria',{}),{})
         self.assertEqual(airfield(code,'Syria',{'syra_map_type':'syr_al'})['main_airbase_name'],'Aleppo')
 
+    def test_flight_forms(self):
+        from tti.kneeboard_print import ASSETS, render
+        from tti.kneeboard import weather_card
+        from PySide6.QtGui import QRawFont
+        for filename in ('StardosStencil-Bold.ttf','CourierPrime-Bold.ttf','IBMPlexMono-SemiBold.ttf'):
+            font = QRawFont(str(ASSETS/filename),40)
+            self.assertTrue(font.isValid(),filename)
+            if filename.startswith('IBMPlex'):
+                self.assertTrue(all(font.glyphIndexesForString('0123456789.°′″')))
+        self.assertFalse(QImage(str(ASSETS/'paper.png')).isNull())
+        state = self.m.pending_state()
+        forms = [render(mission_card(self.m)),render(weather_card(self.m),True),render(standard())]
+        stamps = []
+        for form in forms:
+            self.assertEqual((form.width(),form.height()),(1440,2048))
+            stamp = form.copy(1010,40,380,165)
+            self.assertTrue(any(stamp.pixelColor(x,y).red()-stamp.pixelColor(x,y).green()>70
+                                for x in range(0,380,5) for y in range(0,165,5)))
+            self.assertNotIn(stamp,stamps)
+            stamps.append(stamp)
+        self.assertEqual(forms[2],render(standard()))
+        self.assertEqual(state,self.m.pending_state())
+
     def test_archive_modes(self):
         with TemporaryDirectory() as folder:
             for i,mode in enumerate(MODES):

@@ -1,0 +1,22 @@
+Through The Inferno SP kneeboard
+
+The TTI jet emblem is supplied with the Configurator.
+
+Paper
+Crumpled Paper by Epicpanda65, CC0 1.0
+https://commons.wikimedia.org/wiki/File:Crumpled_Paper.png
+https://creativecommons.org/publicdomain/zero/1.0/
+The renderer places the original texture over a warm paper color.
+
+Typefaces
+All fonts below are bundled unmodified under the SIL Open Font License 1.1.
+Each font has a copy of its license in this folder.
+
+Stardos Stencil Bold by Vernon Adams
+https://github.com/google/fonts/tree/main/ofl/stardosstencil
+
+Courier Prime Bold by the Courier Prime Project Authors
+https://github.com/google/fonts/tree/main/ofl/courierprime
+
+IBM Plex Mono SemiBold by IBM
+https://github.com/google/fonts/tree/main/ofl/ibmplexmono

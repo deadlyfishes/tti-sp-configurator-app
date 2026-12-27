@@ -178,6 +178,8 @@ Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limit
 
 **Refresh your two kneeboard pages without changing the mission.** Load a MIZ and select **Export New MIZ**. Give the copy a new name. In the default **Mission Settings** mode, even a zero-edit export updates Radio & TACAN and Weather & Navigation. Open **Kneeboard Workshop** to preview either page or save the selected JPG.
 
+Look for the red **FLIGHT COPY** stamp on the two mission pages. **COM-01** lists radio frequencies, TACAN and ICLS. **NAV-02** gives weather and coordinates. The fixed **Standard TTI reference** card carries a **REFERENCE** stamp so you can tell it apart at a glance. The [paper and fonts](../assets/kneeboard/CREDITS.txt) are bundled for offline use.
+
 Page two shows start time, clouds, temperature, visibility, QNH and three wind layers, plus the home reference and Blue Bullseye in DDM, DMS, decimal degrees, MGRS, UTM and DCS X/Y. The start uses the main Blue reference or the selected carrier at mission start. Unsupported projections retain DCS X/Y.
 
 The [Blue Bullseye Editor](#visual-blue-bullseye-editor) changes only the loaded mission. Presets and external Lua settings omit this map edit.
