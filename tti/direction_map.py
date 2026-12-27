@@ -34,7 +34,9 @@ class DirectionMap(ZoneMap):
         self.edit_range = False
         self.free_angles = False
         self.gesture = None
-        self.setToolTip('Click or sweep to select. Drag gold to rotate, round handles to widen or narrow, '
+        self.removal_preview = None
+        self.setToolTip('Click or sweep to select. Right-click a gold area to remove it. '
+                        'Drag gold to rotate, round handles to widen or narrow, '
                         'and blue squares to change distance. Shift + drag to pan. Scroll to zoom.')
 
     def geometry_nm(self):
@@ -60,13 +62,13 @@ class DirectionMap(ZoneMap):
                 yield 'far', start, length, center + offset(mid+shift, hi)
                 yield 'near', start, length, center + offset(mid-shift, max(17, lo))
 
-    def hit(self, pos):
+    def hit(self, pos, *, handles=True):
         if not self.center() or not self.limits[1]:
             return None
         def distance(handle):
             delta = pos-handle[-1]
             return math.hypot(delta.x(),delta.y())
-        nearest = min(self.handles(), key=distance, default=None)
+        nearest = min(self.handles(), key=distance, default=None) if handles else None
         if nearest and distance(nearest) <= 11:
             return nearest[:3]
         center, scale = self.geometry_nm()
@@ -79,6 +81,21 @@ class DirectionMap(ZoneMap):
             if (index-start) % 8 < length:
                 return 'turn', start, length
         return 'draw', math.floor(index), 1
+
+    def remove_direction(self, start, width):
+        """Remove one visible area, keeping the other compass and bearing values intact."""
+        remaining = []
+        for token in self.preferred:
+            # Each token lies inside one merged area, even when it crosses north.
+            (a, span), = spans((token,))
+            if (a + span/2 - start) % 360 >= width:
+                remaining.append(token)
+        if len(remaining) != len(self.preferred):
+            self.selection_changed.emit(tuple(remaining))
+
+    def preview_removal(self, area=None):
+        self.removal_preview = area
+        self.update()
 
     def paintEvent(self, event):
         super().paintEvent(event)
@@ -94,17 +111,21 @@ class DirectionMap(ZoneMap):
             for r in (lo, hi):
                 if r:
                     p.drawEllipse(center, r, r)
-        for start, length in arcs(self.preferred):
-            path = QPainterPath(center + offset(start-.5, hi))
-            for r, angle, span in ((hi, start-.5, -length), (lo, start+length-.5, length)):
+        for start, width in spans(self.preferred):
+            path = QPainterPath(center + offset(start/45, hi))
+            for r, angle, span in ((hi, start, -width), (lo, start+width, width)):
                 if r:
-                    path.arcTo(QRectF(center.x()-r, center.y()-r, 2*r, 2*r), 90-45*angle, 45*span)
+                    path.arcTo(QRectF(center.x()-r, center.y()-r, 2*r, 2*r), 90-angle, span)
                 else:
                     path.lineTo(center)
             path.closeSubpath()
             if not self.bands:
                 p.fillPath(path, QColor(254,197,73,49))
-            p.setPen(QPen(QColor('#ffd579'), 1.6))
+            if self.removal_preview == (start, width):
+                p.fillPath(path, QColor(255,115,83,65))
+                p.setPen(QPen(QColor('#ffad94'), 3))
+            else:
+                p.setPen(QPen(QColor('#ffd579'), 1.6))
             p.drawPath(path)
         for mode, _, _, point in self.handles():
             p.setPen(QPen(QColor('#112334'), 2))
@@ -117,6 +138,13 @@ class DirectionMap(ZoneMap):
         p.end()
 
     def mousePressEvent(self, event):
+        if event.button() == Qt.RightButton and not self.gesture and not self.drag:
+            hit = self.hit(event.position(), handles=False)
+            if hit and hit[0] == 'turn':
+                _, start, length = hit
+                self.remove_direction((start-.5)*45, length*45)
+                self.setCursor(Qt.CrossCursor)
+            return
         if event.button() != Qt.LeftButton:
             return
         hit = self.hit(event.position())

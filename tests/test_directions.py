@@ -120,6 +120,86 @@ class DirectionTests(unittest.TestCase):
                 cap_layout(p,('E',))
         e.deleteLater()
 
+    def test_remove_one_cap_direction(self):
+        plan=self.original.map_plan
+        plan.reset()
+        e=MapEditor()
+        self.addCleanup(e.deleteLater)
+        e.bind(self.original)
+        e.layer.setCurrentText('Enemy CAP')
+        d=CapDirections(e)
+        d.show()
+        self.app.processEvents()
+        self.assertFalse(d.remove.isEnabled())
+        d.compass.select(('N','NW','340:42.25','80:130'))
+        d.ranges.setChecked(True)
+        d.set_range(30,60)
+        view=d.map
+        center,scale=view.geometry_nm()
+        def right_click(angle,distance):
+            pt=(center+offset(angle/45,distance*scale)).toPoint()
+            QTest.mouseClick(view,Qt.RightButton,Qt.NoModifier,pt)
+        before=view.preferred
+        right_click(180,45)
+        right_click(0,20)
+        right_click(0,64)
+        self.assertEqual(view.preferred,before)
+        right_click(0,45)
+        self.assertEqual(view.preferred,('80:130',))
+        self.assertEqual(view.limits,(30,60))
+        self.assertEqual(view.proposal,cap_layout(plan,('80:130',),(30,60)))
+        self.assertTrue(d.apply.isEnabled(),d.detail.text())
+        self.assertEqual(plan.count(),0)
+        right_click(100,45)
+        self.assertTrue(d.compass.any.isChecked())
+        self.assertFalse(d.remove.isEnabled())
+        self.assertFalse(d.apply.isEnabled())
+        self.assertEqual(view.proposal,view.original)
+        d.reject()
+        self.assertEqual(plan.count(),0)
+
+    def test_remove_direction_menu(self):
+        w=Window()
+        try:
+            w.import_path(FIXTURE)
+            w.nav.setCurrentRow(13)
+            w.refresh_page()
+            w.model.free_angles=True
+            editor=w.band_editor
+            row=editor.rows['MR']
+            initial=row.values()
+            d=BandDirections(editor,row,75)
+            d.show()
+            d.set_range(23,60)
+            d.compass.select(('352:52','69:105'))
+            self.app.processEvents()
+            points=d.map.points.copy()
+            d.remove.click()
+            menu=d.remove_menu
+            self.assertEqual(len(menu.actions()),2)
+            east=next(a for a in menu.actions() if a.text()=='69° → 105°')
+            menu.setActiveAction(east)
+            self.assertEqual(d.map.removal_preview,(69,36))
+            QTest.keyClick(menu,Qt.Key_Escape)
+            self.assertIsNone(d.map.removal_preview)
+            self.assertEqual(d.map.preferred,('352:52','69:105'))
+            d.remove.click()
+            menu.setActiveAction(menu.actions()[0])
+            QTest.keyClick(menu,Qt.Key_Return)
+            self.assertIsNone(d.map.removal_preview)
+            self.assertEqual(d.map.preferred,('352:52',))
+            self.assertEqual([box.value() for box in d.edges],[352,52])
+            d.remove.click()
+            self.assertTrue(d.compass.any.isChecked())
+            self.assertEqual(d.map.limits,(23,60))
+            self.assertEqual(d.map.points,points)
+            d.reject()
+            self.assertEqual(row.directions,())
+            self.assertEqual(row.values(),initial)
+        finally:
+            w.model=None
+            w.close()
+
     def test_drag_cap_across_north_then_resize(self):
         p=self.original.map_plan
         p.reset()
@@ -223,12 +303,24 @@ class DirectionTests(unittest.TestCase):
                     editor.choose_directions(row)
                 self.assertEqual(row.directions,('348.5:43.25',))
                 self.assertIn('MR_MissionDirections = "348.5:43.25"',w.model.edited()[SOURCE])
-                row.reset.click()
+                def remove_last(dialog):
+                    dialog.remove.click()
+                    return True
+                with patch.object(BandDirections,'exec',remove_last):
+                    editor.choose_directions(row)
+                self.assertFalse(row.directions)
+                self.assertEqual(row.compass.text(),'Any Direction')
+                self.assertFalse(w.model.edit_count(include_kneeboard=False))
                 w.model.free_angles=False
                 def select(dialog):
                     dialog.set_range(initial[0],initial[1]+7)
-                    for k in ('N','NE','E'):
+                    for k in ('N','NE','E','W'):
                         dialog.compass.buttons[k].click()
+                    view=dialog.map
+                    center,scale=view.geometry_nm()
+                    west=center+offset(6,scale*sum(view.limits)/2)
+                    QTest.mouseClick(view,Qt.RightButton,Qt.NoModifier,west.toPoint())
+                    self.assertEqual(view.preferred,('N','NE','E'))
                     return True
                 with patch.object(BandDirections,'exec',select):
                     row.compass.click()

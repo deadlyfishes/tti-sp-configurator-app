@@ -2,7 +2,7 @@
 import math
 from PySide6.QtCore import Qt, Signal, QPointF, QSignalBlocker
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QMenu,
                                 QPushButton, QVBoxLayout, QWidget, QMessageBox)
 from tti.directions import SECTORS, NM, CPS, sector, cap_layout, apply_cap, preferred, spans, caption
 from tti.inputs import IntegerField, DecimalField
@@ -114,11 +114,20 @@ class DirectionDialog(QDialog):
         self.map.setMinimumSize(368,330)
         self.map.centered=True
         main.addWidget(self.map,1)
-        self.caption=text('',True)
+        self.caption=text('Right-click a gold area to remove it. Drag gold to rotate, round handles for width or blue squares for distance. Shift + drag to pan.',True)
         layout.addWidget(self.caption)
         self.actions=QHBoxLayout()
         layout.addLayout(self.actions)
         self.actions.addWidget(self.map.reset_button())
+        self.remove=QPushButton('Remove Direction')
+        self.remove.setAutoDefault(False)
+        self.remove.setToolTip('Remove one gold area. You can also right-click it on the map.')
+        self.remove.clicked.connect(self.choose_removal)
+        self.actions.addWidget(self.remove)
+        self.remove_menu=QMenu(self.remove)
+        self.remove_menu.hovered.connect(lambda action: self.map.preview_removal(tuple(action.data())))
+        self.remove_menu.aboutToHide.connect(self.map.preview_removal)
+        self.remove_menu.triggered.connect(lambda action: self.map.remove_direction(*action.data()))
         self.actions.addStretch()
         cancel=QPushButton('Cancel')
         cancel.clicked.connect(self.reject)
@@ -127,8 +136,21 @@ class DirectionDialog(QDialog):
         self.apply.clicked.connect(self.accept)
         self.actions.addWidget(self.apply)
 
+    def choose_removal(self):
+        ranges=spans(self.compass.selection())
+        if len(ranges)==1:
+            self.map.remove_direction(*ranges[0])
+        elif ranges:
+            self.remove_menu.clear()
+            for start,width in ranges:
+                label=f'{start:g}° → {(start+width)%360:g}°'
+                self.remove_menu.addAction(label).setData((start,width))
+            self.remove_menu.popup(self.remove.mapToGlobal(self.remove.rect().bottomLeft()))
+
     def show_edges(self):
         ranges=spans(self.compass.selection())
+        self.remove.setEnabled(bool(ranges))
+        self.remove.setText('Remove Direction…' if len(ranges)>1 else 'Remove Direction')
         self.angles.setVisible(self.map.free_angles and len(ranges)==1)
         if len(ranges)==1:
             start,width=ranges[0]
@@ -166,7 +188,6 @@ class BandDirections(DirectionDialog):
         self.left.addWidget(text(f'{chance:g}% of picks draw from your preferred sectors when available. Other picks use the full band.',True))
         self.left.addStretch()
         self.map.reset_requested.connect(self.fit_range)
-        self.caption.setText('Drag gold to rotate. Drag the round handles to change width and the blue squares to change distance. Shift + drag to pan.')
         self.update_preview()
 
     def fit_range(self):
@@ -272,7 +293,7 @@ class CapDirections(DirectionDialog):
         self.ranges.toggled.connect(self.update_preview)
         self.left.addWidget(text('Only CPS-1 through CPS-10 move. The helicopter zone, bomber zones and patrol waypoints stay in place.',True))
         self.left.addStretch()
-        self.caption.setText('Drag gold to rotate. Drag the round handles to change width. Set a new range to adjust distance with the blue squares. Shift + drag to pan.')
+        self.ranges.setToolTip('Show blue handles on the map to adjust the minimum and maximum distances.')
         self.map.reset_requested.connect(self.fit_range)
         self.fit_range()
         self.restore=QPushButton('Restore Imported CPS')
