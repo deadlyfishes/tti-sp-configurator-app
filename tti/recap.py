@@ -24,6 +24,7 @@ def pretty(f,v):
     if f.kind=='bool':return 'Enabled' if v=='true' else 'Disabled'
     if f.kind=='string':return display(unquote(v)) if f.key in ('mission_era','voice_lines_audio','respawnA2aConstantMethod','ctld_load_method','csar_load_method','fighter_jet_combat_mode') else unquote(v)
     if f.key in tic.CONTROLS:return v+tic.CONTROLS[f.key][3]
+    if f.key=='missionDirectionPreference':return v+'%'
     if '_MissionDist_' in f.key:return v+' NM'
     if f.kind=='number' and ('seconds' in f.context.lower() or 'respawn_time_' in f.key):
         try:

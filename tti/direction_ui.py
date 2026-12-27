@@ -1,0 +1,275 @@
+"""Direction previews for band selection and one-time CAP placement."""
+import math
+from PySide6.QtCore import Qt, Signal, QPointF
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel,
+                                QPushButton, QVBoxLayout, QWidget, QMessageBox)
+from tti.directions import SECTORS, NM, CPS, sector, cap_layout, apply_cap
+from tti.inputs import IntegerField
+from tti.map_plan import MAIN
+from tti.zone_map import ZoneMap
+from tti.zones import current
+from tti import relief
+
+
+class Compass(QWidget):
+    changed = Signal()
+
+    def __init__(self, selected=()):
+        super().__init__()
+        self.setFixedSize(284, 252)
+        self.buttons = {}
+        for i, name in enumerate(SECTORS):
+            angle = math.radians(45*i)
+            btn = QPushButton(name, self)
+            btn.setCheckable(True)
+            btn.setChecked(name in selected)
+            btn.setAutoDefault(False)
+            btn.setGeometry(round(110+108*math.sin(angle)),round(105-103*math.cos(angle)),64,42)
+            btn.setToolTip(f'{name} • {i*45:03d}° grid ±22.5°')
+            btn.clicked.connect(self.sync)
+            self.buttons[name] = btn
+        self.any = QPushButton('Any Direction', self)
+        self.any.setCheckable(True)
+        self.any.setAutoDefault(False)
+        self.any.setGeometry(72,105,140,42)
+        self.any.clicked.connect(self.clear)
+        self.setStyleSheet('QPushButton{padding:1px;font-size:13px;}'
+            'QPushButton:checked{background:#1b584b;color:#bcffe6;border:2px solid #80dfb5;font-weight:bold;}')
+        self.sync()
+
+    def selection(self):
+        return tuple(s for s,btn in self.buttons.items() if btn.isChecked())
+
+    def clear(self):
+        for b in self.buttons.values():
+            b.setChecked(False)
+        self.sync()
+
+    def sync(self):
+        if len(self.selection()) == 8:
+            self.clear()
+            return
+        self.any.setChecked(not self.selection())
+        self.changed.emit()
+
+
+def text(label='', muted=False):
+    w=QLabel(label)
+    w.setWordWrap(True)
+    if muted:
+        w.setObjectName('muted')
+    return w
+
+
+class DirectionDialog(QDialog):
+    def __init__(self, parent, title, selected, preview):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.resize(938,602)
+        layout=QVBoxLayout(self)
+        main=QHBoxLayout()
+        layout.addLayout(main,1)
+        options=QWidget()
+        options.setFixedWidth(314)
+        main.addWidget(options)
+        self.left=QVBoxLayout(options)
+        self.left.setContentsMargins(3,0,5,0)
+        self.title=text(title)
+        self.title.setObjectName('missionHeading')
+        self.left.addWidget(self.title)
+        self.compass=Compass(selected)
+        self.left.addWidget(self.compass,0,Qt.AlignHCenter)
+        self.compass.changed.connect(self.update_preview)
+        self.summary=text()
+        self.summary.setStyleSheet('color:#96e3bc;font-weight:600')
+        self.left.addWidget(self.summary)
+        self.detail=text()
+        self.left.addWidget(self.detail)
+        self.map=preview
+        self.map.setMinimumSize(368,330)
+        self.map.centered=True
+        main.addWidget(self.map,1)
+        self.caption=text('',True)
+        layout.addWidget(self.caption)
+        self.actions=QHBoxLayout()
+        layout.addLayout(self.actions)
+        self.actions.addWidget(self.map.reset_button())
+        self.actions.addStretch()
+        cancel=QPushButton('Cancel')
+        cancel.clicked.connect(self.reject)
+        self.actions.addWidget(cancel)
+        self.apply=QPushButton('Apply Directions',objectName='primary')
+        self.apply.clicked.connect(self.accept)
+        self.actions.addWidget(self.apply)
+
+
+class BandDirections(DirectionDialog):
+    def __init__(self, parent, row, chance):
+        super().__init__(parent,row.name+' • Preferred Directions',row.directions,ZoneMap())
+        self.chance=chance
+        self.title.setText(f'{row.name} • {row.low.value():g}–{row.high.value():g} NM')
+        self.left.insertWidget(1,text('Select directions. Numbers show zone counts.',True))
+        name=row.name
+        self.map.solo=name
+        src=parent.map
+        for attr in ('origin','helo','base','helo_label','terrain','points','fields','map_background'):
+            setattr(self.map,attr,getattr(src,attr))
+        self.map.missing_helo=getattr(src,'missing_helo',False)
+        self.map.bands=[(name,*row.values())]
+        self.map.visible_bands={name} if self.map.anchor(name) else set()
+        self.map.radius=row.high.value()*1.05
+        self.left.addWidget(text(f'{chance:g}% of picks draw from your preferred sectors when available. Other picks use the full band.',True))
+        self.left.addStretch()
+        self.caption.setText('Grid north • Gold squares are preferred. Green squares are also in range. Active and completed zones are excluded in flight.')
+        self.update_preview()
+
+    def update_preview(self):
+        selected=self.compass.selection()
+        origin=self.map.center()
+        self.map.preferred=selected
+        self.map.update()
+        counts=dict.fromkeys(SECTORS,0)
+        hits=self.map.highlights()
+        for i in hits:
+            k=sector(origin,self.map.points[i])
+            if k:
+                counts[k]+=1
+        for k,b in self.compass.buttons.items():
+            b.setText(k+'  '+str(counts[k]))
+            b.setAccessibleName(f'{k}, {counts[k]} zones')
+        n=sum(counts[k] for k in selected)
+        self.summary.setText(f'{n} of {len(hits)} zones preferred' if selected else f'Any direction • {len(hits)} in range')
+        if not origin:
+            detail='No reference available for preview.'
+        elif not hits:
+            detail='Empty band. TTI can fall back to any available zone.'
+        elif selected and n:
+            probability=self.chance+(100-self.chance)*n/len(hits)
+            detail=f'About {probability:.0f}% of initial picks in these sectors from {self.map.center_label()}.'
+        elif selected:
+            detail='No matching zones. TTI will use the full band.'
+        else:
+            detail='Every available zone in the band has the same chance.'
+        self.detail.setText(detail)
+
+
+class CapMap(ZoneMap):
+    def __init__(self, editor):
+        super().__init__()
+        plan=editor.plan
+        self.origin=plan.position(MAIN)
+        self.base='Main Blue'
+        self.terrain=plan.terrain
+        self.fields=editor.view.fields
+        self.map_background=editor.view.map_background
+        self.original={k:plan.position(k) for k in CPS}
+        self.proposal=self.original
+
+    def frame_points(self):
+        return list(self.original.values())+list(self.proposal.values())
+
+    def paintEvent(self,event):
+        super().paintEvent(event)
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        (x,y),s=self.frame()
+        def at(pt):
+            return QPointF(self.width()/2+(pt[1]-y)*s,self.height()/2-(pt[0]-x)*s)
+        for k in CPS:
+            a,b=at(self.original[k]),at(self.proposal[k])
+            if (a-b).manhattanLength()>4:
+                p.setPen(QPen(QColor('#bbc6d4'),1,Qt.DashLine))
+                p.drawLine(a,b)
+                p.drawEllipse(a,4,4)
+        for i,k in enumerate(CPS,1):
+            b=at(self.proposal[k])
+            p.setPen(QPen(QColor('#ff928d'),1.8))
+            p.setBrush(QColor('#421d28'))
+            p.drawEllipse(b,10,10)
+            p.setPen(QColor('#fff2e7'))
+            p.drawText(round(b.x()-11),round(b.y()-10),22,20,Qt.AlignCenter,str(i))
+        p.end()
+
+
+class CapDirections(DirectionDialog):
+    def __init__(self, editor):
+        super().__init__(editor,'Arrange Enemy CAP Spawns',(),CapMap(editor))
+        self.plan=editor.plan
+        self.extents={z.name:z.extent() for z in current(self.plan.model).all if z.name in CPS}
+        self.ranges=QCheckBox('Set a New Distance Range')
+        self.left.addWidget(self.ranges)
+        line=QHBoxLayout()
+        self.left.addLayout(line)
+        distances=[math.dist(self.map.origin,pos)/NM for pos in self.map.original.values()]
+        self.low,self.high=IntegerField(),IntegerField()
+        for box,label,d in [(self.low,'Min ',math.floor(min(distances))),(self.high,'Max ',math.ceil(max(distances)))]:
+            box.setRange(1,1000)
+            box.setValue(d)
+            box.setPrefix(label)
+            box.setSuffix(' NM')
+            box.setKeyboardTracking(False)
+            line.addWidget(box)
+            box.valueChanged.connect(self.update_preview)
+        self.ranges.toggled.connect(self.update_preview)
+        self.left.addWidget(text('Only CPS-1 through CPS-10 move. The helicopter zone, bomber zones and patrol waypoints stay in place.',True))
+        self.left.addStretch()
+        self.caption.setText('From Main Blue • Red circles show the proposed centers. Dashed lines start at the current positions. Review terrain, airfields and support tracks.')
+        self.restore=QPushButton('Restore Imported CPS')
+        self.restore.setEnabled(any(k in self.plan.positions for k in CPS))
+        self.restore.clicked.connect(self.restore_layout)
+        self.actions.insertWidget(1,self.restore)
+        self.apply.setText('Apply 10 Positions')
+        self.update_preview()
+
+    def restore_layout(self):
+        self.compass.clear()
+        self.map.proposal={k:self.plan.zones[k] for k in CPS}
+        self.summary.setText('Restore the ten imported positions')
+        self.detail.setText('Apply to replace your current CPS edits.')
+        self.apply.setEnabled(True)
+        self.map.reset_view()
+
+    def update_preview(self):
+        selected=self.compass.selection()
+        custom=self.ranges.isChecked()
+        self.ranges.setEnabled(bool(selected))
+        for box in (self.low,self.high):
+            box.setEnabled(custom and bool(selected))
+        self.apply.setEnabled(False)
+        self.map.proposal=self.map.original
+        self.summary.setText('Current positions • No changes')
+        self.detail.setText('Select one or more directions to spread the ten spawn zones. Each keeps its current distance unless you specify a range.')
+        if selected:
+            self.summary.setText('10 spawns • '+', '.join(selected))
+            try:
+                limits=(self.low.value(),self.high.value()) if custom else None
+                proposal=cap_layout(self.plan,selected,limits)
+                self.map.proposal=proposal
+                theatre='MarianaIslands' if self.map.terrain=='MarianaIslandsWWII' else self.map.terrain
+                data=relief.index().get(theatre)
+                if data:
+                    north,west=data['north'],data['west']
+                    if any(not (north-data['height']*data['meters'] <= x <= north and
+                                west <= y <= west+data['width']*data['meters']) for x,y in proposal.values()):
+                        raise ValueError('Outside map coverage. Shorten the range or choose different sectors.')
+                if any(math.dist(proposal[a],proposal[b]) < self.extents[a]+self.extents[b]
+                       for i,a in enumerate(CPS) for b in CPS[:i]):
+                    raise ValueError('Spawn zones overlap. Widen the range or select more sectors.')
+                if any(math.dist(proposal[k],self.map.origin) <= self.extents[k] for k in CPS):
+                    raise ValueError('A spawn zone covers Main Blue. Increase the minimum distance.')
+                self.detail.setText('Positions stay fixed in the exported MIZ. DCS still picks a random zone for each flight.')
+                self.apply.setEnabled(any(math.dist(proposal[k],self.map.original[k])>.001 for k in CPS))
+            except ValueError as exc:
+                self.detail.setText(str(exc))
+        self.map.reset_view()
+
+    def accept(self):
+        if not self.apply.isEnabled():
+            return
+        try:
+            apply_cap(self.plan,self.map.proposal)
+        except ValueError as exc:
+            QMessageBox.warning(self,'Cannot arrange CAP',str(exc))
+            return
+        super().accept()

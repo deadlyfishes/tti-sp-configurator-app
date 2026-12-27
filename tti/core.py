@@ -241,6 +241,8 @@ class Mission:
                 if f.key.startswith('mainAirbaseAntiAirType_') and unquote(changes[f.line]) not in self.airbase_defenses():
                     report(5, f'{f.key} requires a Blue air defense template from this mission.')
         for message in tic.errors(vals): report(5, message)
+        from tti.directions import direction_errors
+        for message in direction_errors(vals): report(13, message)
         for k,v in vals.items():
             if k.endswith('Min') and k[:-3]+'Max' in vals:
                 try:

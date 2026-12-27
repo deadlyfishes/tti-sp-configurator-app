@@ -129,6 +129,20 @@ Use **Export New MIZ** and check clearance and radio reception in DCS. The repor
 
 **Multiple slots of the same aircraft.** For two F-16 slots, create two separate groups in the DCS Mission Editor with one Client aircraft in each. Give each group its own name and parking spot. Reopen the MIZ in the Configurator to adjust each slot independently. If you use channel linking, link up during play.
 
+## Preferred Mission Directions
+
+**Ground Mission Zones → Distance Bands** lets you favor different directions for Easy, Hard, Helo, Infantry Assault and SEAD in TTI SP v2.9.1c. Each band starts at **Any Direction**. Click that button and select one or more compass sectors. The numbers count the zone centers in each sector. Gold squares mark preferred zones. Green squares are also eligible. The map uses grid north and the same reference as the band, including the helo reference or a moving carrier. The preview uses starting positions.
+
+**Direction preference** applies to all five bands. By default, 75% of random selections draw from the preferred sectors when possible. The rest draw from the entire band and can also land in the preferred sectors. Active and completed zones stay excluded. With no available match, TTI uses the full band. If the band itself is empty, the existing fallback to any unused zone still applies. **Ignore Distance Band Limits** bypasses direction as well. Selecting a specific zone manually works as before.
+
+Choose **Any Direction** to clear one band, or set preference to 0% to pause all five. Older MIZs without the Lua settings retain the original distance controls. To use directions, start from a v2.9.1c mission. Changes are included in settings presets and the external Mission Settings.lua export.
+
+### Arrange Enemy CAP Spawns
+
+Open **General Mission Settings → Mission Map → Enemy CAP → Arrange CPS Zones**. Pick one or more directions around Main Blue. The preview spreads CPS-1 through CPS-10 across those sectors. Each zone keeps its current distance unless you choose **Set a New Distance Range**. Red circles show the proposed centers. Check terrain, player starts and support tracks before using **Apply 10 Positions**. You can still move a single point, undo the batch with **Undo Map Move**, or restore the imported CPS layout.
+
+These are fixed positions in the exported MIZ. The zones keep their sizes, and the existing TTI scripts choose among them in flight. Moving Main Blue later does not move CPS zones. Bomber spawns, helicopter spawns and patrol waypoints stay in place. WWII fighters use **CPS_HELO** instead, so use **Enemy Helicopters** if you want to move that shared point. Export a new MIZ and check the layout in DCS.
+
 ## Mission Map and Aircraft Profiles
 
 Open **General Mission Settings → Mission Map**. Select a layer and an object, then drag the orange target or enter coordinates. **Apply Position** stages that change. **Undo Map Move** steps back through map edits. Use **Export New MIZ** to keep them. General presets and Saved Games Lua files omit these positions.

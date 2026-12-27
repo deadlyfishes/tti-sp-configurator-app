@@ -19,7 +19,8 @@ def zones_in_range(count):
 NM=1852
 IN_RANGE = '#8de4aa'
 OUTSIDE = '#8195a5'
-from tti.bands import COLORS, HELO_BANDS
+from tti.bands import COLORS, HELO_BANDS, BAND_NAMES
+from tti.directions import sector, SECTORS, STRENGTH, direction_key, parse
 COASTS=json.loads((ROOT/'assets/terrain/coasts.json').read_text(encoding='utf8'))
 
 
@@ -47,6 +48,7 @@ class ZoneMap(QWidget):
         self.hits={}
         self.centered=False
         self.solo=None
+        self.preferred=()
         self.helo_label='Helicopter start'
         self.reference_note=''
         self.fixed=(None, None, 'No reference')
@@ -252,6 +254,18 @@ class ZoneMap(QWidget):
                 elif r>0:
                     path.addEllipse(center,r*NM*s,r*NM*s)
             p.fillPath(path,tint)
+            if self.solo and self.preferred:
+                # The same 45-degree, grid-north slices used by SelectMissionZone.
+                radius = min(edge+2, hi*NM*s)
+                bounds = QRectF(center.x()-radius,center.y()-radius,radius*2,radius*2)
+                p.save()
+                p.setClipPath(path)
+                for direction in self.preferred:
+                    wedge = QPainterPath(center)
+                    wedge.arcTo(bounds,112.5-45*SECTORS.index(direction),-45)
+                    wedge.closeSubpath()
+                    p.fillPath(wedge,QColor(254,197,73,58))
+                p.restore()
             for r in sorted({lo,hi}):
                 if r<=0 or r*NM*s>edge:
                     continue
@@ -307,7 +321,8 @@ class ZoneMap(QWidget):
                 self.hits[i]=pt
                 p.setPen(QPen(QColor('#081722'),.8))
                 if solo:
-                    p.setBrush(QColor(IN_RANGE if i in bright else OUTSIDE))
+                    favored = i in bright and self.preferred and sector(self.center(),xy) in self.preferred
+                    p.setBrush(QColor('#ffce61' if favored else IN_RANGE if i in bright else OUTSIDE))
                     r = 4.4 if i in bright else 2.7
                 else:
                     p.setBrush(QColor('#82e8fe' if not self.bands else '#e4f7ff'))
@@ -453,6 +468,14 @@ class BandDialog(QDialog):
         self.map.bands=bands
         source = 'Mission Settings.lua'
         self.map.references(m, {f.key:m.changes.get(source,{}).get(f.line,f.value) for f in fields(m.scripts[source])})
+        values={f.key:m.changes.get(source,{}).get(f.line,f.value) for f in fields(m.scripts[source])}
+        self.preferences={}
+        if float(values.get(STRENGTH,'75'))>0:
+            for prefix, name in BAND_NAMES:
+                try:
+                    self.preferences[name]=parse(values.get(direction_key(prefix),'"ANY"')[1:-1])
+                except ValueError:
+                    pass
         self.map.solo=solo
         self.map.setMinimumSize(430,350)
         self.title=QLabel(objectName='heading')
@@ -512,9 +535,12 @@ class BandDialog(QDialog):
     def refresh(self):
         selected = self.map.visible_bands
         self.map.solo = next(iter(selected)) if len(selected)==1 else None
+        self.map.preferred = self.preferences.get(self.map.solo,())
         self.title.setText(self.map.center_label()+'   /   '+(self.map.solo or 'Distance Bands'))
         self.summary.setText(f'■  {zones_in_range(len(self.map.highlights()))}   •   Gray dots outside'
                              if self.map.solo else 'Show one range to highlight matching zones.')
+        if self.map.preferred:
+            self.summary.setText(self.summary.text()+' • Gold preferred')
         self.info.setText('Hover over a zone to measure distance.')
         self.zoom_changed()
 

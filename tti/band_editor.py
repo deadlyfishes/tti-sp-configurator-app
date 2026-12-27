@@ -1,6 +1,8 @@
 """Distance Bands in nautical miles, with a shared DCS zone preview."""
 
 from tti.inputs import DecimalField, Choice
+from tti.directions import direction_key, parse, STRENGTH, direction_errors, sector
+from tti.core import quote, unquote
 from PySide6.QtCore import Qt, QPointF, QRectF, Signal, QSignalBlocker, QLocale
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
@@ -193,11 +195,15 @@ class BandRow(QFrame):
         self.any_zone.setToolTip('Ignore both limits and keep their values for later.')
         self.any_zone.toggled.connect(self.update_values)
         coverage.addWidget(self.any_zone)
+        self.directions = ()
+        self.compass = QPushButton('Any Direction', objectName='photoControl')
+        self.compass.setAccessibleName(name + ' preferred directions')
+        header.addWidget(self.compass)
         self.solo = QPushButton('Focus', objectName='photoControl')
         self.solo.setToolTip('Focus on this mission type or return to all bands without changing the mission.')
         header.addWidget(self.solo)
         self.reset = QPushButton('Reset', objectName='photoControl')
-        self.reset.setToolTip('Restore the imported distances and checkbox state.')
+        self.reset.setToolTip('Restore the imported range, directions and checkbox state.')
         self.reset.clicked.connect(lambda: self.restore.emit())
         header.addWidget(self.reset)
         line = QHBoxLayout()
@@ -240,6 +246,7 @@ class BandRow(QFrame):
         self.high.setMinimum(lo)
         for control in (self.low, self.high, self.slider):
             control.setEnabled(not skip)
+        self.compass.setEnabled(not skip)
         self.slider.set_range(lo, hi, SCALES[self.prefix])
 
     def values(self):
@@ -271,7 +278,7 @@ class BandEditor(QWidget):
         grid.setVerticalSpacing(4)
         grid.addWidget(QLabel('STARTING REFERENCES', objectName='metricLabel'), 0, 0, 1, 2)
         self.restore_refs = QPushButton('Reset', objectName='photoControl')
-        self.restore_refs.setToolTip('Restore both starting references and the carrier update interval.')
+        self.restore_refs.setToolTip('Restore references, carrier update interval and direction preference.')
         self.restore_refs.clicked.connect(self.reset_refs)
         grid.addWidget(self.restore_refs, 0, 2, Qt.AlignRight)
         self.starts = []
@@ -297,12 +304,25 @@ class BandEditor(QWidget):
         self.note = QLabel(objectName='muted')
         self.note.setWordWrap(True)
         grid.addWidget(self.note, 3, 0, 1, 3)
+        self.preference_label = QLabel('Direction preference • All bands')
+        self.preference = Distance()
+        self.preference.setRange(0,100)
+        self.preference.setDecimals(3)
+        self.preference.setSuffix('%')
+        self.preference.setKeyboardTracking(False)
+        self.preference.setFixedWidth(116)
+        self.preference.setAccessibleName('Direction preference for all bands')
+        self.preference.setToolTip('Share of picks drawn from preferred sectors. The remainder uses the full band. 0% turns preference off.')
+        self.preference.valueChanged.connect(self.set_preference)
+        grid.addWidget(self.preference_label, 4, 0, 1, 2)
+        grid.addWidget(self.preference, 4, 2)
         layout.addWidget(self.refs)
         for prefix, name in BAND_NAMES:
             row = BandRow(prefix, name, COLORS[name])
             self.rows[prefix] = row
             row.solo.clicked.connect(lambda _, r=row: self.view.setCurrentIndex(
                 0 if self.view.currentData()==r.name else self.view.findData(r.name)))
+            row.compass.clicked.connect(lambda _, r=row: self.choose_directions(r))
             row.edited.connect(lambda r=row: self.commit(r))
             row.restore.connect(lambda r=row: self.reset(r))
             layout.addWidget(row, 1)
@@ -369,9 +389,19 @@ class BandEditor(QWidget):
         if any(fields[k].kind != ('number' if k == INTERVAL else 'bool')
                for k in fields.keys() & REFERENCE_KEYS):
             return False
-        if not present or len(present)*3 != len(fields.keys() - REFERENCE_KEYS):
+        extras = ({direction_key(p) for p in present} | {STRENGTH}) & fields.keys()
+        if any(fields[k].kind != ('number' if k==STRENGTH else 'string') for k in extras):
+            return False
+        if not present or len(present)*3 != len(fields.keys() - REFERENCE_KEYS - extras):
             return False
         changed = model.changes.get(SOURCE, {})
+        extra_values = {k:changed.get(fields[k].line,fields[k].value) for k in extras}
+        if any(direction_errors(extra_values)):
+            return False
+        for widget in (self.preference_label,self.preference):
+            widget.setVisible(STRENGTH in extras)
+        with QSignalBlocker(self.preference):
+            self.preference.setValue(float(extra_values.get(STRENGTH,'75')))
         for prefix, row in self.rows.items():
             row.setVisible(prefix in present)
             if prefix not in present:
@@ -386,7 +416,13 @@ class BandEditor(QWidget):
             with QSignalBlocker(row):
                 row.any_zone.setChecked(skip == 'true')
                 row.set_distances(lo, hi)
-            row.search = 'any zone ignore distance band limits ' + ' '.join(' '.join(cols) + ' ' + f.key for f, cols, _ in rows if f in fs).casefold()
+            key = direction_key(prefix)
+            row.compass.setVisible(key in extras)
+            row.directions = parse(unquote(extra_values.get(key,'"ANY"')))
+            self.direction_caption(row)
+            if key in extras:
+                fs.append(fields[key])
+            row.search = ('preferred directions compass ' if key in extras else '') + 'any zone ignore distance band limits ' + ' '.join(' '.join(cols) + ' ' + f.key for f, cols, _ in rows if f in fs).casefold()
         self.active = [self.rows[p] for p in present]
         with QSignalBlocker(self.view):
             previous = None if new else self.view.currentData()
@@ -411,6 +447,46 @@ class BandEditor(QWidget):
         self.preview(refit=new)
         self.filter()
         return True
+
+    def field_keys(self, row):
+        extra = direction_key(row.prefix)
+        return keys(row.prefix) + ((extra,) if extra in self.fields else ())
+
+    def direction_caption(self, row):
+        selected = row.directions
+        caption = ', '.join(selected[:2])
+        if len(selected)>2:
+            caption += f' +{len(selected)-2}'
+        row.compass.setText(caption or 'Any Direction')
+        row.compass.setToolTip('Direction is ignored while distance limits are off.' if row.any_zone.isChecked()
+            else 'Choose preferred sectors • '+(', '.join(selected) or 'Any Direction'))
+
+    def choose_directions(self, row):
+        from tti.direction_ui import BandDirections
+        dialog = BandDirections(self,row,self.preference.value())
+        if dialog.exec():
+            selected = dialog.compass.selection()
+            if selected != row.directions:
+                row.directions = selected
+                f = self.fields[direction_key(row.prefix)]
+                value = quote(','.join(selected) or 'ANY')
+                try:
+                    if selected == parse(unquote(f.value)):
+                        value = f.value
+                except ValueError:
+                    pass
+                self.owner.store(SOURCE,f,value)
+                self.direction_caption(row)
+            self.selected = row
+            self.view.setCurrentIndex(self.view.findData(row.name))
+            self.preview()
+            self.filter()
+        dialog.deleteLater()
+
+    def set_preference(self, value):
+        self.owner.store(SOURCE,self.fields[STRENGTH],format(value,'g'))
+        self.preview()
+        self.filter()
 
     def bind_refs(self):
         changes = self.model.changes.get(SOURCE, {})
@@ -451,11 +527,9 @@ class BandEditor(QWidget):
         self.filter()
 
     def reset_refs(self):
-        for key in self.values:
+        for key in (self.values.keys() | ({STRENGTH} & self.fields.keys())):
             reset_field(self.model, SOURCE, self.fields[key])
-        self.bind_refs()
-        self.preview(refit=True)
-        self.filter()
+        self.owner.refresh_page()
 
     def fit_scale(self):
         radius = self.zoom.currentData()
@@ -503,6 +577,7 @@ class BandEditor(QWidget):
 
     def commit(self, row):
         self.selected = row
+        self.direction_caption(row)
         lo, hi, skip = row.values()
         for key, value in zip(keys(row.prefix), (row.low.textFromValue(lo), row.high.textFromValue(hi),
                                                  'true' if skip else 'false')):
@@ -515,12 +590,14 @@ class BandEditor(QWidget):
     def filter(self):
         search = self.owner.search.text().casefold()
         refs_dirty = any(different(self.model, SOURCE, self.fields[k]) for k in self.values)
+        if STRENGTH in self.fields:
+            refs_dirty |= different(self.model,SOURCE,self.fields[STRENGTH])
         self.restore_refs.setEnabled(refs_dirty)
-        ref_words = 'starting references carrier airbase helicopter update cvn lha tarawa kuznetsov essex ' + ' '.join(self.values).casefold()
-        self.refs.setVisible(bool(self.values) and search in ref_words and (refs_dirty or not self.owner.modified.isChecked()))
+        ref_words = 'starting references carrier airbase helicopter update cvn lha tarawa kuznetsov essex direction preference missiondirectionpreference ' + ' '.join(self.values).casefold()
+        self.refs.setVisible((bool(self.values) or STRENGTH in self.fields) and search in ref_words and (refs_dirty or not self.owner.modified.isChecked()))
         visible = False
         for row in self.active:
-            dirty = any(different(self.model, SOURCE, self.fields[k]) for k in keys(row.prefix))
+            dirty = any(different(self.model, SOURCE, self.fields[k]) for k in self.field_keys(row))
             row.reset.setEnabled(dirty)
             show = search in (row.name.casefold() + ' ' + row.search) and (dirty or not self.owner.modified.isChecked())
             show = show and self.view.currentData() in (None, row.name)
@@ -535,25 +612,29 @@ class BandEditor(QWidget):
         self.results.setVisible(show_results and self.results.count()>0)
 
     def focus_key(self, key):
+        if key == STRENGTH:
+            self.scroll.ensureWidgetVisible(self.refs)
+            self.preference.setFocus()
+            return
         if key in self.values:
             self.scroll.ensureWidgetVisible(self.refs)
             target = self.interval if key == INTERVAL else self.starts[int(key.startswith(GROUPS[1]))]
             target.setFocus()
             return
         for row in self.active:
-            if key in keys(row.prefix):
+            if key in self.field_keys(row):
                 if self.view.currentData() and self.view.currentData()!=row.name:
                     self.view.setCurrentIndex(self.view.findData(row.name))
                 self.selected = row
                 self.scroll.ensureWidgetVisible(row)
-                control = (row.low, row.high, row.any_zone)[keys(row.prefix).index(key)]
+                control = (row.low, row.high, row.any_zone, row.compass)[self.field_keys(row).index(key)]
                 (control if control.isEnabled() else row.any_zone).setFocus()
                 return
 
     def reset(self, row=None):
         row = row or self.selected
         if row and row in self.active:
-            for key in keys(row.prefix):
+            for key in self.field_keys(row):
                 reset_field(self.model, SOURCE, self.fields[key])
             self.owner.refresh_page()
             self.owner.notice.showMessage(row.name + ' restored to imported settings')
@@ -561,6 +642,7 @@ class BandEditor(QWidget):
     def preview(self, *, refit=False):
         solo = self.view.currentData()
         self.map.solo = solo
+        self.map.preferred = next((r.directions for r in self.active if r.name==solo and self.preference.value()>0),())
         self.map.overview = not solo and self.zoom.currentData() == 0
         self.map.centered = not self.map.overview
         self.map.bands = [(row.name, *row.values()) for row in self.active]
@@ -584,6 +666,9 @@ class BandEditor(QWidget):
             self.select_zone(self.map.selected)
         if solo and solo in self.map.visible_bands:
             self.legend.setText(f'■  {len(hits)} of {len(self.map.points)} in range   •   Gray dots outside')
+            if self.map.preferred:
+                n = sum(sector(self.map.center(),self.map.points[i]) in self.map.preferred for i in hits)
+                self.legend.setText(f'{n} preferred (gold) • {len(hits)} in range • Gray outside')
             self.legend.setStyleSheet('color:'+IN_RANGE+';font-weight:600')
         else:
             self.legend.setStyleSheet('color:#b2d1ea')

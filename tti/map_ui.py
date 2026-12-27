@@ -303,6 +303,9 @@ class MapEditor(QScrollArea):
         self.hint=QLabel()
         self.hint.setWordWrap(True)
         side.addWidget(self.hint)
+        self.arrange = QPushButton('Arrange CPS Zones…')
+        self.arrange.clicked.connect(self.arrange_cap)
+        side.addWidget(self.arrange)
         self.layout_note=QLabel()
         self.layout_note.setWordWrap(True)
         self.layout_note.setStyleSheet('color:#ffcf78;font-size:13px')
@@ -390,6 +393,7 @@ class MapEditor(QScrollArea):
         name=self.layer.currentText()
         key=self.item.currentData()
         view=self.view
+        self.arrange.setVisible(name=='Enemy CAP')
         view.terrain=p.terrain
         view.show_crosshair=name!=AIR
         view.destinations={}
@@ -470,6 +474,11 @@ class MapEditor(QScrollArea):
                 self.hint.setText('The main base snaps to Blue airfields. Moving the helo reference carries its FARP offset. Select the FARP to fine-tune it. Carrier references can override land starts.')
                 if key==MAIN and p.has_mobile_relay():
                     self.hint.setText('Apply moves Main Blue and its ATIS relay together. Use Auto or pick a free helicopter stand. The helo base and FARP stay separate.')
+            elif name=='Enemy CAP':
+                from tti.directions import cap_unavailable
+                reason=cap_unavailable(p)
+                self.arrange.setEnabled(not reason)
+                self.hint.setText(reason or 'Move one point or arrange all ten numbered fighter spawns around Main Blue. Patrol waypoints stay separate.')
             elif name in ('Tankers','AWACS'):
                 view.lines=track_paths(view.markers)
                 if name=='Tankers':
@@ -588,6 +597,14 @@ class MapEditor(QScrollArea):
                 self.airport.setCurrentIndex(i)
         elif self.layer.currentText()!=TYPES:
             self.set_pos((round(x,3),round(y,3)))
+
+    def arrange_cap(self):
+        from tti.direction_ui import CapDirections
+        dialog=CapDirections(self)
+        if dialog.exec():
+            self.select_item()
+            self.status.setText('CAP layout applied. Undo Map Move restores the previous positions. Export New MIZ to save.')
+        dialog.deleteLater()
 
     def commit(self):
         key=self.item.currentData()
