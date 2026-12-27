@@ -2,6 +2,7 @@
 import json
 import math
 from tti.inputs import Choice
+from tti import relief
 from PySide6.QtCore import QPointF,QRectF,Qt,Signal
 from PySide6.QtGui import QColor,QPainter,QPainterPath,QPen,QPolygonF
 from PySide6.QtWidgets import (QWidget,QDialog,QVBoxLayout,QHBoxLayout,QLabel,
@@ -38,6 +39,7 @@ class ZoneMap(QWidget):
         self.base='No reference'
         self.fields=[]
         self.terrain=''
+        self.map_background=relief.DEFAULT
         self.bands=[]
         self.visible_bands=set()
         self.overview=False
@@ -196,16 +198,19 @@ class ZoneMap(QWidget):
         (cx,cy),s=self.frame()
         def at(x,y):
             return QPointF(w/2+(y-cy)*s,h/2-(x-cx)*s)
-        land=QPainterPath()
-        for ring in COASTS.get(self.terrain,[]):
-            land.addPolygon(QPolygonF([at(*point) for point in ring]))
-        # A narrow water-side keyline keeps the coast distinct from the survey grid.
-        p.setPen(QPen(QColor('#234353'),5))
-        p.setBrush(Qt.NoBrush)
-        p.drawPath(land)
-        p.setBrush(QColor('#36443f'))
-        p.setPen(QPen(QColor('#93a79e'),1))
-        p.drawPath(land)
+        shaded = (self.map_background == 'relief' and
+                  relief.draw(p,self.terrain,self.rect(),(cx,cy),s))
+        if not shaded:
+            land=QPainterPath()
+            for ring in COASTS.get(self.terrain,[]):
+                land.addPolygon(QPolygonF([at(*point) for point in ring]))
+            # A narrow water-side keyline keeps the coast distinct from the survey grid.
+            p.setPen(QPen(QColor('#234353'),5))
+            p.setBrush(Qt.NoBrush)
+            p.drawPath(land)
+            p.setBrush(QColor('#36443f'))
+            p.setPen(QPen(QColor('#93a79e'),1))
+            p.drawPath(land)
         step=min([0.1,.25,.5,1,2,5,10,20,25,50,100,200,500,1000],key=lambda n:abs(n*s*NM-76))
         pixels=step*NM*s
         p.setPen(QPen(QColor(183,205,212,25),1))
@@ -286,7 +291,10 @@ class ZoneMap(QWidget):
             if rect.right()>w or any(r.intersects(rect) for r in used):
                 continue
             used.append(rect)
-            p.setPen(QColor('#c0ccc8'))
+            if shaded:
+                p.setPen(QColor(5,17,24,215))
+                p.drawText(pt+QPointF(8,5),name)
+            p.setPen(QColor('#e0e8e6' if shaded else '#c0ccc8'))
             p.drawText(pt+QPointF(7,4),name)
             p.setPen(QPen(QColor('#cad4cf'),2))
             p.drawLine(pt+QPointF(-2,3),pt+QPointF(2,-3))
@@ -435,6 +443,7 @@ class BandDialog(QDialog):
         self.resize(1030,685)
         layout=QVBoxLayout(self)
         self.map=ZoneMap()
+        self.map.map_background = relief.preference(parent.deck.settings)
         m=parent.model
         try:
             self.map.bind(m,current(m))

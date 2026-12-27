@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QGri
 
 from tti.appearance import decorate_navigation
 from tti.core import ROOT
-from tti import skins
+from tti import skins, relief
 from tti.inputs import Choice
 from tti.compatibility import VERSION
 from tti.update_ui import AUTO
@@ -408,12 +408,11 @@ class Gallery(QDialog):
         root.addLayout(footer)
         self.current = QLabel('Theme  •  '+THEMES[self.before].name)
         footer.addWidget(self.current,1)
-        credits = QPushButton('Art Credits')
+        credits = QPushButton('Map Credits')
         credits.setAutoDefault(False)
         credits.clicked.connect(self.art_credits)
         footer.addWidget(credits)
-        credits.hide()
-        self.tabs.currentChanged.connect(lambda tab: credits.setVisible(tab == 1))
+        self.tabs.currentChanged.connect(lambda tab: credits.setText('Art Credits' if tab == 1 else 'Map Credits'))
         for name,action in [('Cancel',self.reject),('Save Settings',self.accept)]:
             button = QPushButton(name)
             button.clicked.connect(action)
@@ -465,6 +464,10 @@ class Gallery(QDialog):
         form.addRow('Preview', sample)
 
         form = section('BACKGROUNDS')
+        self.map_background = choice(form, 'Map Background',
+                                     [('Strong Relief','relief'),('Flat','flat')],
+                                     relief.preference(self.prefs),relief.DEFAULT)
+        self.map_background.setToolTip('Offline terrain for planning maps. Mission coordinates and distances are unchanged.')
         self.background = choice(form, 'Photos', [('Rotate photos','Rotate'),('Keep current photo','Paused'),
                                                 ('Hide photos','Off')], self.window.deck.mode, 'Rotate')
         self.interval = choice(form, 'Change Every', [(f'{s} seconds' if s < 60 else
@@ -495,6 +498,7 @@ class Gallery(QDialog):
     def reset_general(self):
         self.font_choice.setCurrentText(DEFAULT_FONT)
         self.size_choice.setCurrentText(DEFAULT_SIZE)
+        self.map_background.setCurrentIndex(self.map_background.findData(relief.DEFAULT))
         self.background.setCurrentIndex(0)
         self.interval.setCurrentIndex(self.interval.findData(45))
         self.intro.setChecked(True)
@@ -545,11 +549,16 @@ class Gallery(QDialog):
     def art_credits(self):
         from PySide6.QtWidgets import QPlainTextEdit
         dialog = QDialog(self)
-        dialog.setWindowTitle('Theme Artwork and Licenses')
+        maps = self.tabs.currentIndex() == 0
+        dialog.setWindowTitle('Map Data Credits' if maps else 'Theme Artwork and Licenses')
         layout = QVBoxLayout(dialog)
         text = QPlainTextEdit()
         text.setReadOnly(True)
-        text.setPlainText((ROOT/'assets'/'themes'/'CREDITS.txt').read_text(encoding='utf-8-sig'))
+        source = (relief.DIRECTORY if maps else ROOT/'assets'/'themes')/'CREDITS.txt'
+        try:
+            text.setPlainText(source.read_text(encoding='utf-8-sig'))
+        except OSError:
+            text.setPlainText('The credits file is missing or unreadable.')
         layout.addWidget(text)
         close = QPushButton('Close')
         close.clicked.connect(dialog.accept)
@@ -570,6 +579,8 @@ class Gallery(QDialog):
             prefs.setValue('appearance/font', self.font_choice.currentData())
             prefs.setValue('appearance/size', self.size_choice.currentData())
             prefs.setValue('appearance/interval', self.interval.currentData())
+            prefs.setValue(relief.KEY, self.map_background.currentData())
+            self.window.apply_map_background()
             prefs.setValue('startup/intro', self.intro.isChecked())
             prefs.setValue(AUTO, self.auto.isChecked())
             deck = self.window.deck

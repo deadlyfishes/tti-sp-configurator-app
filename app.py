@@ -646,6 +646,15 @@ class Window(QMainWindow):
         self.nav.setCurrentRow(0)
 
         themes.refresh(self, themes.saved(self.deck.settings))
+        self.apply_map_background()
+
+    def apply_map_background(self):
+        from tti import relief
+        from tti.zone_map import ZoneMap
+        preference = relief.preference(self.deck.settings)
+        for chart in self.findChildren(ZoneMap):
+            chart.map_background = preference
+            chart.update()
 
     def app_settings(self):
         gallery = themes.Gallery(self, STYLE)

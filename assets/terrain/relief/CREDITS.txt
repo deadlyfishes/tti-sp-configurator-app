@@ -1,0 +1,43 @@
+Strong Relief map backgrounds
+
+TTI Mission Configurator uses local planning images. DCS coordinates govern
+the placement of points, airfields, routes and distance bands. Natural
+features and coastlines are approximate and may differ from DCS terrain,
+especially on historical maps. The images are not navigation charts.
+
+Mapzen Terrain Tiles, accessed 2026-12-26
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Source acknowledgements for the regions covered
+• Global SRTM and GMTED2010 elevation and US 3DEP data courtesy of the
+  U.S. Geological Survey. Elevations have been resampled and shaded.
+• ETOPO1 global relief from the U.S. National Oceanic and Atmospheric
+  Administration (NOAA).
+• European EU-DEM layers use Copernicus data and information funded by
+  the European Union.
+• Norway terrain data © Kartverket.
+• United Kingdom terrain data © Environment Agency copyright and/or
+  database right 2015. All rights reserved.
+• Austria terrain data © offene Daten Österreichs – Digitales Geländemodell
+  Österreich.
+• Mexico terrain data from INEGI, Continental relief, 2016.
+• ArcticDEM imagery source DigitalGlobe, Inc. Support from National
+  Science Foundation awards 1043681, 1559691 and 1542736.
+
+Land and lake boundaries from Natural Earth, 1:10m, public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+
+The Configurator projects these sources onto the DCS grid using the local
+terrain parameters documented in tti/navigation.py. Shading, colors, water
+masks and image compression are specific to this project. Source agencies
+have not reviewed or endorsed this rendering.
+
+For maintainers
+Use scripts/build_relief.py with the following local cache files.
+  {z}-{x}-{y}.tif from
+  https://s3.amazonaws.com/elevation-tiles-prod/geotiff/{z}/{x}/{y}.tif
+  (zoom 7, except Kola at zoom 6)
+  land.zip from https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip
+  lakes.zip from https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip
+The simulator and the Configurator do not need these source downloads.

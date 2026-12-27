@@ -1,0 +1,93 @@
+{
+  "Afghanistan": {
+    "height": 2200,
+    "meters": 500,
+    "north": 500000,
+    "west": -700000,
+    "width": 2700
+  },
+  "Caucasus": {
+    "height": 2375,
+    "meters": 400,
+    "north": 300000,
+    "west": -50000,
+    "width": 3125
+  },
+  "Falklands": {
+    "height": 2400,
+    "meters": 500,
+    "north": 600000,
+    "west": -1300000,
+    "width": 3400
+  },
+  "GermanyCW": {
+    "height": 2700,
+    "meters": 500,
+    "north": 450000,
+    "west": -1300000,
+    "width": 2500
+  },
+  "Iraq": {
+    "height": 2700,
+    "meters": 500,
+    "north": 650000,
+    "west": -700000,
+    "width": 3100
+  },
+  "Kola": {
+    "height": 2400,
+    "meters": 500,
+    "north": 650000,
+    "west": -650000,
+    "width": 3000
+  },
+  "MarianaIslands": {
+    "height": 2750,
+    "meters": 400,
+    "north": 800000,
+    "west": -300000,
+    "width": 1750
+  },
+  "Nevada": {
+    "height": 1800,
+    "meters": 500,
+    "north": 100000,
+    "west": -550000,
+    "width": 1800
+  },
+  "Normandy": {
+    "height": 2250,
+    "meters": 400,
+    "north": 500000,
+    "west": -450000,
+    "width": 2375
+  },
+  "PersianGulf": {
+    "height": 2600,
+    "meters": 500,
+    "north": 750000,
+    "west": -650000,
+    "width": 2200
+  },
+  "SinaiMap": {
+    "height": 2700,
+    "meters": 500,
+    "north": 700000,
+    "west": -450000,
+    "width": 2500
+  },
+  "Syria": {
+    "height": 2700,
+    "meters": 500,
+    "north": 650000,
+    "west": -600000,
+    "width": 2500
+  },
+  "TheChannel": {
+    "height": 1750,
+    "meters": 400,
+    "north": 350000,
+    "west": -400000,
+    "width": 1875
+  }
+}

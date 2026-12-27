@@ -34,7 +34,8 @@ class MapTest(unittest.TestCase):
         from PySide6.QtTest import QTest
         from tti.zone_map import ZoneMap
         chart=ZoneMap()
-        chart.points={1:(0,0),2:(10000,10000),3:(-10000,-10000)}
+        chart.terrain='Caucasus'
+        chart.points={1:(-200000,500000),2:(-190000,510000),3:(-210000,490000)}
         chart.resize(600,400)
         chart.show()
         self.app.processEvents()
@@ -53,11 +54,54 @@ class MapTest(unittest.TestCase):
         self.app.processEvents()
         self.assertGreater(chart.frame()[1],original[1])
         self.assertEqual(chart.hits[1].toPoint(),QPoint(360,230))
+        position, hits = chart.frame(), dict(chart.hits)
+        shaded = chart.grab().toImage()
+        chart.map_background = 'flat'
+        self.assertNotEqual(shaded,chart.grab().toImage())
+        self.assertEqual(position,chart.frame())
+        self.assertEqual(hits,chart.hits)
         QTest.mouseClick(chart,Qt.LeftButton,pos=QPoint(360,230))
         self.assertEqual(clicks,[1])
         chart.reset_button().click()
         self.assertEqual(original,chart.frame())
         chart.close()
+
+    def test_relief_coverage(self):
+        from tti.navigation import AIRFIELDS, MAPS
+        from tti import relief
+        for key in MAPS:
+            with self.subTest(key):
+                name = 'MarianaIslands' if key == 'MarianaIslandsWWII' else key
+                info, images = relief.layers(name)
+                for _, field, x, y, _ in AIRFIELDS[key]:
+                    row = (info['north']-x)/info['meters']
+                    col = (y-info['west'])/info['meters']
+                    self.assertTrue(0 <= row < images[0].height(),field)
+                    self.assertTrue(0 <= col < images[0].width(),field)
+
+    def test_relief_alignment_and_fallback(self):
+        from unittest.mock import patch
+        from PySide6.QtGui import QImage, QPainter
+        from tti import relief
+        from tti.navigation import AIRFIELDS
+        from tti.zone_map import ZoneMap
+        center = next(a[2:4] for a in AIRFIELDS['Caucasus'] if a[1]=='Gudauta')
+        image = QImage(301,301,QImage.Format_RGB32)
+        with QPainter(image) as p:
+            self.assertFalse(relief.draw(p,'Unknown',image.rect(),center,.002))
+            self.assertTrue(relief.draw(p,'Caucasus',image.rect(),center,.002))
+        # Gudauta is on land. A point 70 km south is in the Black Sea.
+        base, sea = image.pixelColor(150,150), image.pixelColor(150,290)
+        self.assertGreater(base.green(),base.blue())
+        self.assertGreater(sea.blue(),sea.green())
+        chart = ZoneMap()
+        self.addCleanup(chart.close)
+        chart.terrain = 'Caucasus'
+        chart.origin = center
+        with patch('tti.relief.layers',return_value=None):
+            fallback = chart.grab().toImage()
+        chart.map_background = 'flat'
+        self.assertEqual(fallback,chart.grab().toImage())
 
     def test_overlap(self):
         bands=[('A2G Easy',16,60,False),('A2G Hard',60,250,False),

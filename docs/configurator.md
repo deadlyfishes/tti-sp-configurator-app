@@ -281,7 +281,9 @@ Open **App Settings** at the bottom of the sidebar or press **Ctrl+,**. Preferen
 ![General preferences in App Settings](../assets/guide/app-settings.jpg)
 
 - **Text**<br>Preview a font and choose Compact, Standard or Large. New profiles use **Inter** and **Compact**. **Restore General Defaults** returns to these choices. Select **Theme Default** to use each theme’s own fonts.
-- **Backgrounds**<br>Rotate photos, keep the current photo or hide photos. The rotation interval applies when the theme has no fixed background.
+- **Map Background**<br>Maps open with **Strong Relief**. To use the original map, choose **General → Backgrounds → Map Background → Flat** and select **Save Settings**. Both views work offline. Switching backgrounds keeps your zoom, routes, range circles and mission coordinates in place. If terrain data is unavailable, the map falls back to Flat.
+- **Map Credits**<br>The shaded terrain uses [real-world elevation and shoreline data](../assets/terrain/relief/CREDITS.txt). Coastlines and historical terrain may differ from DCS. Use the DCS Mission Editor to check exact placement near the shore.
+- **Photos**<br>Rotate photos, keep the current photo or hide photos. The rotation interval applies when the theme has no fixed background.
 - **Startup**<br>Choose whether to play the intro video and check for updates when the Windows app starts. You can still replay the video and check for updates manually.
 
 **Save Settings** saves both tabs. **Cancel** or **Esc** discards pending changes. **Restore General Defaults** resets the General tab and keeps your theme and custom screenshots.
