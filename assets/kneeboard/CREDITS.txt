@@ -9,8 +9,13 @@ https://creativecommons.org/publicdomain/zero/1.0/
 The renderer places the original texture over a warm paper color.
 
 Typefaces
-All fonts below are bundled unmodified under the SIL Open Font License 1.1.
-Each font has a copy of its license in this folder.
+The fonts are bundled unmodified with their licenses in this folder.
+
+Special Elite Regular, Copyright (c) 2010 by Brian J. Bonislawsky DBA
+Astigmatic (AOETI). All rights reserved. Apache License 2.0.
+https://github.com/google/fonts/tree/main/apache/specialelite
+
+The following three fonts use the SIL Open Font License 1.1.
 
 Stardos Stencil Bold by Vernon Adams
 https://github.com/google/fonts/tree/main/ofl/stardosstencil

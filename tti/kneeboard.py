@@ -30,25 +30,28 @@ class Card:
     snapshot: tuple = ()
 
 
-def standard():
-    """Transcription of the original INTEL_RADIO_FREQ_SP card, never used as mission defaults."""
-    return Card('Standard reference', (
-        ('Air support', (
-            Row('Focus', 'AWACS', '251.000'),
-            Row('Texaco   /   Boom', 'KC-135   ·   19,000 ft   ·   270 kt', '255.000', '41Y  A/A'),
-            Row('Arco   /   Boom', 'KC-135   ·   15,000 ft   ·   205 kt', '256.000', '39Y  A/A'),
-            Row('Shell   /   Basket', 'KC-135 MPRS   ·   19,000 ft   ·   270 kt', '254.000', '40Y  A/A'),
-            Row('Arco   /   Basket', 'S-3B   ·   AIRBOSS recovery', '253.000', '31Y  A/A'))),
-        ('Carriers', (
+def standard(model=None):
+    """Original TTI reference values, with deck services only on carrier maps."""
+    support = (
+        Row('Focus', 'AWACS', '251.000'),
+        Row('Texaco   /   Boom', 'KC-135   ·   19,000 ft   ·   270 kt', '255.000', '41Y  A/A'),
+        Row('Arco   /   Boom', 'KC-135   ·   15,000 ft   ·   205 kt', '256.000', '39Y  A/A'),
+        Row('Shell   /   Basket', 'KC-135 MPRS   ·   19,000 ft   ·   270 kt', '254.000', '40Y  A/A'))
+    carriers = ()
+    if model is None or carrier_theatre(model.weather.theatre,map_flags(model)):
+        support += (Row('Arco   /   Basket', 'S-3B   ·   AIRBOSS recovery', '253.000', '31Y  A/A'),)
+        carriers = (
             Row('LHA-1 Tarawa', '', '126.500', '42X'),
             Row('CVN-7X', '', '225.500', '43X   /   ICLS 5'),
-            Row('Admiral Kuznetsov', '', '127.500'))),
-        ('Airfields', tuple(Row(n, '', f, t) for n, f, t in (
-            ('Gudauta','130.000','Caucasus'), ('Nellis AFB','132.550','NTTR'),
-            ('Bazenville','118.550','Normandy'), ('Sainte-Croix','118.600','Normandy'),
-            ('Bandar Abbas AB','118.100','Persian Gulf'), ('Havadarya AB','123.550','Persian Gulf'),
-            ('Al Minhad AB','121.800','Persian Gulf'))))
-    ), 'Standard reference only. Confirm callsigns, speeds and channels in your mission.')
+            Row('Admiral Kuznetsov', '', '127.500'))
+    airfields = tuple(Row(n, '', f, t) for n, f, t in (
+        ('Gudauta','130.000','Caucasus'), ('Nellis AFB','132.550','NTTR'),
+        ('Bazenville','118.550','Normandy'), ('Sainte-Croix','118.600','Normandy'),
+        ('Bandar Abbas AB','118.100','Persian Gulf'), ('Havadarya AB','123.550','Persian Gulf'),
+        ('Al Minhad AB','121.800','Persian Gulf')))
+    sections = (('Air support',support), ('Carriers',carriers), ('Airfields',airfields))
+    return Card('Standard reference', tuple((title,rows) for title,rows in sections if rows),
+                'Standard reference only. Confirm callsigns, speeds and channels in your mission.')
 
 
 def owns(path):
@@ -116,6 +119,20 @@ def ships(source):
     return results
 
 
+CARRIER_SWITCH = re.compile(r'carrier_?ops_?(?:theatre|enabled?)',re.I)
+
+
+def carrier_literals(source):
+    # Normal TTI scripts assign both true and false in different branches.
+    # Only take unambiguous switches. Resolve the theatre branch separately.
+    values = {}
+    for line in source.splitlines():
+        match = ASSIGN.match(line.rstrip().removesuffix(';'))
+        if match and CARRIER_SWITCH.fullmatch(match[2]):
+            values.setdefault(match[2],set()).add(match[4])
+    return {key:next(iter(opts)) for key,opts in values.items() if len(opts)==1}
+
+
 def inputs(model):
     if not hasattr(model, '_radio_inputs'):
         with zipfile.ZipFile(model.path) as z:
@@ -130,11 +147,16 @@ def inputs(model):
             air = '\n'.join(model.ai.sources.values())
             def clean(text):
                 return re.sub(r'--\[\[.*?\]\]|--[^\n]*', '', text, flags=re.S)
-            flags = {}
+            trigger = clean(trigger)
+            flags = carrier_literals(clean(read('TTI Global Functions SP.lua')))
+            flags.update(carrier_literals(trigger))
             for token in TOKEN.finditer(model.m):
-                if token[0].startswith('"') and '_map_type' in token[0]:
-                    flags.update(literals(clean(unquote(token[0]))))
-            model._radio_inputs = clean(trigger), clean(boss), clean(air), ships(model.m), flags
+                raw = token[0]
+                if raw.startswith('"') and ('_map_type' in raw or CARRIER_SWITCH.search(raw)):
+                    source = clean(unquote(raw))
+                    flags.update({k:v for k,v in literals(source).items() if k.endswith('_map_type')})
+                    flags.update(carrier_literals(source))
+            model._radio_inputs = trigger, clean(boss), clean(air), ships(model.m), flags
     return model._radio_inputs
 
 
@@ -231,8 +253,20 @@ def station(air, key, values):
     return re.sub(r'(\D)(\d)(\d)$',r'\1 \2-\3',calls[-1]) if calls else '', radio
 
 
+def map_flags(model,settings=None):
+    flags = inputs(model)[-1].copy()
+    if settings is None:
+        settings = {f.key:f.value for text in model.edited().values() for f in fields(text)
+                    if f.kind != 'pool'}
+    flags.update({k:v.strip('"') for k,v in settings.items()
+                  if k.endswith('_map_type') or CARRIER_SWITCH.fullmatch(k)})
+    return flags
+
+
 def carrier_theatre(theatre, flags):
     """Mirror carrierOpsTheatre in TTI Global Functions SP.lua."""
+    if any(CARRIER_SWITCH.fullmatch(k) and v in ('false',False) for k,v in flags.items()):
+        return False
     if theatre in ('Nevada','Afghanistan'):
         return False
     if theatre == 'GermanyCW' and flags.get('germanycw_map_type') != 'Hannover':
@@ -278,9 +312,9 @@ def mission_card(model, saved=None):
     def call(method):
         m = re.search(r'(?m)^\s*'+method+r'\s*\(\s*([\d.]+)\s*(?:,\s*"([^"]+)")?', boss)
         return m.groups() if m else ('', '')
+    carrier_ops = carrier_theatre(theatre,map_flags(model,settings))
     for key, name in CARRIERS.items():
-        if (name not in fleet or not enabled('cv_'+key.lower()+'_enable')
-                or not carrier_theatre(theatre,{**flags,**settings})
+        if (not carrier_ops or name not in fleet or not enabled('cv_'+key.lower()+'_enable')
                 or not (era=='ww2' if key=='Essex' else modern)):
             continue
         radio, tacan, icls = fleet[name]

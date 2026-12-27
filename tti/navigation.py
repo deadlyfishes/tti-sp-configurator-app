@@ -158,7 +158,9 @@ def start(model):
     settings = {f.key:f.value for text in model.edited().values() for f in fields(text) if f.kind!='pool'}
     ship = selection(settings,GROUPS[0])
     if ship in CARRIERS and selection(settings,GROUPS[1]) != 'conflict':
-        return CARRIERS[ship]+' at start', ship_positions(model).get(CARRIERS[ship])
+        from tti.kneeboard import carrier_theatre, map_flags
+        if carrier_theatre(model.weather.theatre,map_flags(model,settings)):
+            return CARRIERS[ship]+' at start', ship_positions(model).get(CARRIERS[ship])
     xy = zone_points(model).get('mainBlueAirbase')
     fields_on_map = AIRFIELDS.get(model.weather.theatre,[])
     if xy:

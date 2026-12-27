@@ -189,7 +189,7 @@ The [Blue Bullseye Editor](#visual-blue-bullseye-editor) changes only the loaded
 [![Kneeboard Workshop with the Georgian Coast radio sheet](../assets/guide/kneeboard.jpg)](../assets/guide/kneeboard.jpg)
 
 - **Mission Settings** reads supported radio channels, TACAN, ICLS, enabled services, mission time, era, cloud base and QNH. Tanker speeds are true airspeeds when labeled KTAS. Support may wait for a player to spawn.
-- **Standard TTI reference** uses the same multi-map card in every mission. **Save JPG** also works for individual mission packages.
+- **Standard TTI reference** uses a multi-map radio card. Both radio cards omit the Carriers section and AIRBOSS recovery tanker when the map disables carrier operations. For example, Hannover supports carrier operations and Ramstein does not. **Save JPG** also works for individual mission packages.
 - **Keep original** preserves your kneeboard. Standard mode removes the generated weather page. Both generation modes leave unrelated pages untouched.
 - **Saved Games** settings can change after export. Re-export the MIZ with matching settings to refresh the image.
 

@@ -9,7 +9,7 @@ from tti.core import ROOT, TOKEN, patches, quote, unquote
 from tti.zones import tables, VALUE, zone_span, ZoneList, Zone
 from tti.weather import AIRFIELDS
 from tti.band_references import CARRIERS
-from tti.kneeboard import direct, inputs, airfield, carrier_theatre
+from tti.kneeboard import direct, inputs, airfield, carrier_theatre, map_flags
 
 MAIN = 'mainBlueAirbase'
 HELO = MAIN + '_helo'
@@ -209,12 +209,8 @@ class MapPlan:
         # An existing named unit takes precedence over all copies.
         relays = relays or copies
         self.relay_group = relays[0] if len(relays)==1 else None
-        trigger,_,_,_,flags = inputs(model)
-        from tti.core import fields
-        flags = flags.copy()
-        flags.update({f.key:f.value.strip('"') for text in model.edited().values() for f in fields(text)
-                      if f.key.endswith('_map_type')})
-        self.map_flags = flags
+        trigger = inputs(model)[0]
+        self.map_flags = map_flags(model)
         self.dynamic_atis = 'local tti_airfield_tower_data = {' in trigger
         self.named_relay = bool(re.search(r'atisTTI_Main:SetRadioRelayUnitName\(\s*"Radio Relay Main"\s*\)',trigger))
         self.source = next((k for k in model.ai.sources if k.endswith('/TTI_DatabaseSpawning_Red_Air_SP.lua')),None)

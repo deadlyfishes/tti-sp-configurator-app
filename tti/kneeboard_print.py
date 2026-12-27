@@ -5,15 +5,15 @@ from random import Random
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QGuiApplication,
-                           QImage, QLinearGradient, QPainter, QPen)
+                           QImage, QLinearGradient, QPainter, QPainterPath, QPen)
 
 from tti.core import ROOT
 
 ASSETS = ROOT/'assets'/'kneeboard'
 INK, BLUE, RED = '#242521', '#152b40', '#952c23'
 RULE, FAINT = '#555344', '#8e8973'
-STENCIL, TYPE = 'Stardos Stencil', 'Courier Prime'
-RIBBON, CARBON = '#1b2b56', '#1d1d24'
+STENCIL, TYPE, NUMBER = 'Stardos Stencil', 'Courier Prime', 'Special Elite'
+RIBBON, CARBON = '#14274b', '#1d1d24'
 LEFT, RIGHT = 46, 1394
 WIDTH = RIGHT-LEFT
 THEATRES = {
@@ -26,7 +26,8 @@ THEATRES = {
 @lru_cache(maxsize=1)
 def stationery():
     # Load from memory so neither the fonts nor the paper are locked during an update.
-    for filename in ('StardosStencil-Bold.ttf','CourierPrime-Bold.ttf','IBMPlexMono-SemiBold.ttf'):
+    for filename in ('StardosStencil-Bold.ttf','CourierPrime-Bold.ttf','IBMPlexMono-SemiBold.ttf',
+                     'SpecialElite-Regular.ttf'):
         path = ASSETS/filename
         if path.is_file():
             QFontDatabase.addApplicationFontFromData(path.read_bytes())
@@ -41,7 +42,7 @@ def stationery():
             p.save()
             p.translate(sheet.width(),0)
             p.rotate(90)
-            p.setOpacity(.40)
+            p.setOpacity(.30)
             p.drawImage(QRectF(0,0,sheet.height(),sheet.width()),texture)
             p.restore()
         if not badge.isNull():
@@ -53,8 +54,10 @@ def stationery():
 def label(p,x,y,width,text,size,face=TYPE,ink=INK,align='left',typed=False):
     # Fit the complete string, including last digits and units, into its field.
     font = QFont()
-    font.setFamilies([face,'IBM Plex Mono','Consolas','Arial'])
-    font.setBold(True)
+    font.setFamilies(([face] if face != TYPE else []) + [TYPE,'IBM Plex Mono','Consolas','Arial'])
+    font.setBold(face != NUMBER)
+    if face == NUMBER:
+        font.setLetterSpacing(QFont.AbsoluteSpacing,3.0)
     font.setPixelSize(size)
     metrics = QFontMetricsF(font)
     advance = metrics.horizontalAdvance(text)
@@ -73,14 +76,18 @@ def label(p,x,y,width,text,size,face=TYPE,ink=INK,align='left',typed=False):
     if typed:
         # Seed by field position so preview, JPG and MIZ all match.
         rng = Random(column*4096+round(y))
-        p.translate(x+drawn/2+rng.uniform(-4,4),y+rng.uniform(-2.8,2.8))
+        p.translate(x+drawn/2+rng.uniform(-3,3),y+rng.uniform(-2,2))
         # Keep decimals and primes on one baseline. Limit the rise across
-        # long coordinate pairs to eight pixels on the 1440 px sheet.
-        tilt = min(1.2,degrees(atan2(8,drawn)))
+        # long coordinate pairs to six pixels on the 1440 px sheet.
+        tilt = min(.85,degrees(atan2(6,drawn)))
         p.rotate(rng.uniform(-tilt,tilt))
-        p.scale(1,1.10)
-        p.translate(-drawn/2,metrics.capHeight()/2)
-        # Vary ribbon density at the center of each monospaced character.
+        if face == NUMBER:
+            # Special Elite's cap-height metadata is too low for its numerals.
+            p.translate(-drawn/2,-metrics.tightBoundingRect('0123456789').center().y())
+        else:
+            p.scale(1,1.10)
+            p.translate(-drawn/2,metrics.capHeight()/2)
+        # Vary ink density slightly along the ribbon.
         ribbon = QLinearGradient(0,0,advance,0)
         color = QColor(ink)
         for i in range(len(text)):
@@ -91,12 +98,24 @@ def label(p,x,y,width,text,size,face=TYPE,ink=INK,align='left',typed=False):
         p.translate(x,y+metrics.capHeight()/2)
     if advance > width:
         p.scale(width/advance,1)
-    p.drawText(QPointF(0,0),text)
+    if face == NUMBER:
+        # Reinforce the thinnest strokes at kneeboard scale, including decimals.
+        glyphs = QPainterPath()
+        glyphs.addText(0,0,font,text)
+        brush = p.pen().brush()
+        stroke = QPen(brush,1.85)
+        stroke.setJoinStyle(Qt.RoundJoin)
+        p.setPen(stroke)
+        p.setBrush(brush)
+        p.drawPath(glyphs)
+    else:
+        p.drawText(QPointF(0,0),text)
     p.restore()
 
 
 def entry(p,x,y,width,text,size,align='left',ink=RIBBON):
-    label(p,x,y,width,text,size,TYPE,ink,align,typed=True)
+    face = NUMBER if ink == RIBBON and any(c.isdigit() for c in text) else TYPE
+    label(p,x,y,width,text,size,face,ink,align,typed=True)
 
 
 @lru_cache(maxsize=3)

@@ -74,9 +74,11 @@ class KneeboardTests(unittest.TestCase):
         from tti.kneeboard_print import ASSETS, render
         from tti.kneeboard import weather_card
         from PySide6.QtGui import QRawFont
-        for filename in ('StardosStencil-Bold.ttf','CourierPrime-Bold.ttf','IBMPlexMono-SemiBold.ttf'):
+        for filename in ('StardosStencil-Bold.ttf','CourierPrime-Bold.ttf','IBMPlexMono-SemiBold.ttf',
+                         'SpecialElite-Regular.ttf'):
             font = QRawFont(str(ASSETS/filename),40)
             self.assertTrue(font.isValid(),filename)
+            self.assertTrue(all(font.glyphIndexesForString('0123456789.')))
             if filename.startswith(('CourierPrime','IBMPlex')):
                 self.assertTrue(all(font.glyphIndexesForString('0123456789.°′″')))
         self.assertFalse(QImage(str(ASSETS/'paper.png')).isNull())
@@ -117,6 +119,31 @@ class KneeboardTests(unittest.TestCase):
             self.assertFalse(any(image.pixelColor(x,y).alpha() for x in range(320)))
         for x in (0,319):
             self.assertFalse(any(image.pixelColor(x,y).alpha() for y in range(240)))
+
+    def test_carrier_switch_and_cached_reference(self):
+        from unittest.mock import patch
+        from tti.kneeboard import carrier_literals, inputs
+        from tti.navigation import start
+        branch = 'if inland then\ncarrierOpsTheatre = false\nelse\ncarrierOpsTheatre = true\nend'
+        self.assertEqual(carrier_literals(branch),{})
+        flags = carrier_literals('carrierOpsTheatre = false -- no ships')
+        self.assertEqual(flags,{'carrierOpsTheatre':'false'})
+        self.setting('startWithMainAirbaseOnMovingCvn','true')
+        self.assertIn('CVN-7X',start(self.m)[0])
+        full = jpeg(self.m,MODES[1])
+        with patch.dict(inputs(self.m)[-1],flags):
+            self.assertNotIn('Carriers',dict(mission_card(self.m).sections))
+            self.assertNotIn('Carriers',dict(standard(self.m).sections))
+            self.assertIn('Gudauta',start(self.m)[0])
+            inland = jpeg(self.m,MODES[1])
+            self.assertNotEqual(inland,full)
+            self.m.kneeboard = MODES[1]
+            with TemporaryDirectory() as folder:
+                path = Path(folder)/'inland.miz'
+                self.m.export(path)
+                with ZipFile(path) as archive:
+                    self.assertEqual(inland,archive.read(PAGE))
+        self.assertEqual(full,jpeg(self.m,MODES[1]))
 
     def test_archive_modes(self):
         with TemporaryDirectory() as folder:

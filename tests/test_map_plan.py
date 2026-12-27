@@ -95,9 +95,13 @@ class MapAndAircraftTests(unittest.TestCase):
         panel.close()
 
     def test_carrier_variants_on_map_and_kneeboard(self):
-        from tti.kneeboard import inputs
+        from tti.kneeboard import inputs, standard
         flags=inputs(self.m)[-1]
         for terrain,variant,expected in [
+                ('Caucasus',{'carrierOpsTheatre':'false'},False),
+                ('Caucasus',{'carrierOpsEnabled':'false'},False),
+                ('Caucasus',{'carrier_ops_enabled':False},False),
+                ('Caucasus',{'carrierOpsTheatre':'true'},True),
                 ('GermanyCW',{'germanycw_map_type':'Hannover'},True),
                 ('GermanyCW',{'germanycw_map_type':'Ramstein'},False),
                 ('GermanyCW',{},False),
@@ -110,6 +114,11 @@ class MapAndAircraftTests(unittest.TestCase):
                 self.assertEqual('CVN-7X' in self.plan.carrier_names(),expected)
                 ships=dict(mission_card(self.m).sections).get('Carriers',[])
                 self.assertEqual(any(row.name=='CVN-7X' for row in ships),expected)
+                reference = dict(standard(self.m).sections)
+                self.assertEqual('Carriers' in reference,expected)
+                self.assertEqual('AIRBOSS recovery' in str(reference['Air support']),expected)
+                self.assertIn('41Y',str(reference['Air support']))
+                self.assertIn('Nellis AFB',str(reference['Airfields']))
 
     def test_mission_flow_notes(self):
         panel=MapEditor()
