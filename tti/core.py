@@ -123,6 +123,7 @@ def groups(m):
 class Mission:
     def __init__(self,path):
         self.kneeboard=None  # Non-UI exports preserve all original pages by default.
+        self.kneeboard_style = None  # Local print preference, outside mission history and presets.
         self.map_plan=None
         self.player_options={}
         self.bullseye=None

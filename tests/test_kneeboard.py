@@ -24,6 +24,7 @@ class KneeboardTests(unittest.TestCase):
         self.m.changes.clear()
         self.m.weather.changes.clear()
         self.m.kneeboard = MODES[0]
+        self.m.kneeboard_style = None
 
     def setting(self,key,value):
         for name,s in self.m.scripts.items():
@@ -144,6 +145,86 @@ class KneeboardTests(unittest.TestCase):
                 with ZipFile(path) as archive:
                     self.assertEqual(inland,archive.read(PAGE))
         self.assertEqual(full,jpeg(self.m,MODES[1]))
+
+    def test_style_selector_and_exported_bytes(self):
+        from unittest.mock import patch
+        from PySide6.QtCore import QSettings
+        from PySide6.QtWidgets import QFileDialog
+        from tti.kneeboard import NAV_PAGE, STYLES, STYLE_KEY
+        from tti.kneeboard_ui import Workshop
+        from tti.mission_save import export_summary
+        m = self.m
+        with TemporaryDirectory() as folder:
+            prefs = QSettings(str(Path(folder)/'display.ini'),QSettings.IniFormat)
+            prefs.setValue(STYLE_KEY,'retired-style')
+            panel = Workshop(prefs)
+            self.addCleanup(panel.close)
+            panel.bind(m)
+            state = m.pending_state()
+            original = panel.data
+            self.assertEqual(panel.styles.currentText(),'Vintage Military')
+            self.assertEqual(panel.styles.count(),6)
+            images = set()
+            for key,name in STYLES.items():
+                with self.subTest(style=name):
+                    panel.styles.setCurrentText(name)
+                    self.assertEqual(m.kneeboard_style,key)
+                    self.assertEqual(panel.pages.currentIndex(),0)
+                    self.assertEqual(m.pending_state(),state)
+                    self.assertIn(name,export_summary(m))
+                    radio = panel.data
+                    images.add(radio)
+                    panel.pages.setCurrentIndex(1)
+                    navigation = panel.data
+                    self.assertNotEqual(navigation,radio)
+                    jpg = Path(folder)/(key+'.jpg')
+                    with patch.object(QFileDialog,'getSaveFileName',return_value=(str(jpg),'')):
+                        panel.save_image()
+                    self.assertEqual(jpg.read_bytes(),navigation)
+                    target = Path(folder)/(key+'.miz')
+                    m.export(target)
+                    with ZipFile(target) as z:
+                        self.assertEqual(z.read(PAGE),radio)
+                        self.assertEqual(z.read(NAV_PAGE),navigation)
+                    panel.buttons[1].click()
+                    self.assertTrue(panel.styles.isEnabled())
+                    self.assertFalse(panel.pages.isEnabled())
+                    self.assertNotIn(panel.data,(radio,navigation))
+                    images.add(panel.data)
+                    panel.buttons[0].click()
+                    self.assertEqual(panel.data,radio)
+            self.assertEqual(len(images),12)
+            panel.pages.setCurrentIndex(1)
+            before = panel.data
+            panel.styles.setCurrentText('Night Operations')
+            self.assertEqual(panel.pages.currentIndex(),1)
+            self.assertNotEqual(panel.data,before)
+            panel.buttons[2].click()
+            self.assertFalse(panel.styles.isEnabled())
+            self.assertFalse(panel.save.isEnabled())
+            self.assertFalse(panel.data)
+            self.assertNotIn('Night Operations',export_summary(m))
+            panel.buttons[0].click()
+            self.assertEqual(panel.styles.currentText(),'Night Operations')
+            self.assertEqual(prefs.value(STYLE_KEY),'night')
+            reopened = Workshop(prefs)
+            self.addCleanup(reopened.close)
+            self.assertEqual(reopened.styles.currentData(),'night')
+            panel.styles.setCurrentText('Vintage Military')
+            self.assertEqual(panel.data,original)
+            self.assertEqual(m.pending_state(),state)
+
+    def test_style_assets_and_fallback(self):
+        from PySide6.QtGui import QRawFont
+        from tti.kneeboard_print import ASSETS, binding, render
+        from tti.kneeboard import Card, STYLES
+        self.assertTrue(QRawFont(str(ASSETS/'Kalam-Bold.ttf'),40).isValid())
+        loop = binding()
+        self.assertTrue(any(loop.pixelColor(x,24).alpha() for x in range(loop.width())))
+        for style in STYLES:
+            page = render(Card('Unknown',(), 'No services'),style=style)
+            self.assertEqual((page.width(),page.height()),(1440,2048))
+        self.assertEqual(render(standard(),style='missing'),render(standard()))
 
     def test_archive_modes(self):
         with TemporaryDirectory() as folder:

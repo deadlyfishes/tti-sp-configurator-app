@@ -11,7 +11,21 @@ from tti.weather import describe
 
 PAGE = 'KNEEBOARD/IMAGES/INTEL_RADIO_FREQ_SP.jpg'
 MODES = ('Mission Settings', 'Standard TTI reference', 'Keep original')
+STYLES = {
+    'vintage': 'Vintage Military',
+    'clean': 'Military Clean',
+    'tactical': 'Modern Tactical',
+    'spiral': 'Spiral Notebook',
+    'night': 'Night Operations',
+    'contrast': 'High Contrast',
+}
+DEFAULT_STYLE = 'vintage'
+STYLE_KEY = 'appearance/kneeboardStyle'
 ERAS = {'modern':'Modern', 'cold_war':'Cold War', 'korean_war':'Korean War', 'ww2':'WWII'}
+
+
+def style_key(value):
+    return value if value in STYLES else DEFAULT_STYLE
 
 
 @dataclass(frozen=True)

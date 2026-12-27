@@ -628,7 +628,7 @@ class Window(QMainWindow):
         from tti.map_ui import MapEditor
         self.map_panel = MapEditor()
         self.stack.addWidget(self.map_panel)
-        self.kneeboard_panel = Workshop()
+        self.kneeboard_panel = Workshop(self.deck.settings)
         self.stack.addWidget(self.kneeboard_panel)
         from tti.zone_ui import ZonePanel
         self.zone_panel=ZonePanel()
@@ -864,6 +864,8 @@ class Window(QMainWindow):
         m=Mission(p)
         from tti.kneeboard import MODES
         m.kneeboard = MODES[0]
+        # An immediate export must use the preference even before visiting the workshop.
+        m.kneeboard_style = self.kneeboard_panel.styles.currentData()
         self.exported_state = m.pending_state()
         self.kneeboard_panel.model = None
         if self.ai_panel.reference:
@@ -1387,7 +1389,7 @@ class Window(QMainWindow):
                 self.update_collapse()
                 return
         if i==15:
-            self.subtitle.setText('Select a page to preview or save as JPG. Export New MIZ includes both pages in Mission Settings mode.')
+            self.subtitle.setText('Choose a style and preview either page. Save a JPG or use Export New MIZ to include the pages in your mission.')
             self.stack.setCurrentWidget(self.kneeboard_panel)
             self.kneeboard_panel.bind(self.model)
             return

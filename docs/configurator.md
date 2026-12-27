@@ -178,7 +178,20 @@ Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limit
 
 **Refresh your two kneeboard pages without changing the mission.** Load a MIZ and select **Export New MIZ**. Give the copy a new name. In the default **Mission Settings** mode, even a zero-edit export updates Radio & TACAN and Weather & Navigation. Open **Kneeboard Workshop** to preview either page or save the selected JPG.
 
-Look for the red **FLIGHT COPY** stamp on the two mission pages. **COM-01** lists radio frequencies, TACAN and ICLS. **NAV-02** gives weather and coordinates. The fixed **Standard TTI reference** card carries a **REFERENCE** stamp so you can tell it apart at a glance. The [paper and fonts](../assets/kneeboard/CREDITS.txt) are bundled for offline use.
+### Choose a Kneeboard Style
+
+Select **Kneeboard Style** beside **Preview Page**. Try each style on the same page, then click the preview to enlarge it. The app remembers your choice on this computer independently of the app theme and mission presets. Your next **Save JPG** or **Export New MIZ** uses that style, even if you open a different mission and export directly from Mission Overview.
+
+| Style | Appearance |
+| --- | --- |
+| Vintage Military (default) | Typed numbers, creased paper and a red flight stamp |
+| Military Clean | The military form with straight, crisp numbers and plain paper |
+| Modern Tactical | Navy headers and a highlighted radio column |
+| Spiral Notebook | Ruled paper, handwritten headings and blue ink |
+| Night Operations | Muted green text and amber labels on a dark background |
+| High Contrast | Large, bold black text on white with strong dividers |
+
+**COM-01** lists radio frequencies, TACAN and ICLS. **NAV-02** gives weather and coordinates. The **Standard TTI reference** sheet is marked **REF** or **REFERENCE**. Choose **Keep original** to disable the style selector and preserve all existing pages. The [paper, artwork and fonts](../assets/kneeboard/CREDITS.txt) are bundled for offline use.
 
 Page two shows start time, clouds, temperature, visibility, QNH and three wind layers, plus the home reference and Blue Bullseye in DDM, DMS, decimal degrees, MGRS, UTM and DCS X/Y. The start uses the main Blue reference or the selected carrier at mission start. Unsupported projections retain DCS X/Y.
 

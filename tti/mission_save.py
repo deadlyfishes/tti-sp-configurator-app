@@ -37,7 +37,10 @@ def export_summary(model, companion=False):
     changed = '   •   '.join(f'{name} ({n})' for name, n in counts.items() if n)
     slots = sum(slot.count for slot in model.slots if slot.group_id not in model.disabled)
     slot_label = 'playable slot' if slots == 1 else 'playable slots'
-    mode = model.kneeboard or 'Keep original'
+    from tti.kneeboard import STYLES, MODES, style_key
+    mode = model.kneeboard or MODES[2]
+    if mode != MODES[2]:
+        mode += ' / ' + STYLES[style_key(getattr(model,'kneeboard_style',None))]
     source = ('Requires matching Lua files in ' + model.source.directory
               if external else 'Settings embedded in the MIZ')
     return '\n'.join((

@@ -64,6 +64,37 @@ class WorkflowTests(unittest.TestCase):
         w.kneeboard_panel.buttons[2].click()
         self.assertFalse(w.has_pending_edits())
 
+    def test_saved_kneeboard_style_before_opening_workshop(self):
+        from PySide6.QtCore import QSettings
+        from tti.kneeboard import STYLE_KEY, NAV_PAGE, PAGE
+        from zipfile import ZipFile
+        with tempfile.TemporaryDirectory() as tmp:
+            config = str(Path(tmp)/'styles.ini')
+            settings = QSettings(config,QSettings.IniFormat)
+            settings.setValue(STYLE_KEY,'contrast')
+            settings.sync()
+            with patch('tti.flightdeck.QSettings',return_value=QSettings(config,QSettings.IniFormat)):
+                window = Window()
+            self.addCleanup(window.deleteLater)
+            window.import_path(self.fixture)
+            self.assertEqual(window.model.kneeboard_style,'contrast')
+            self.assertFalse(window.has_pending_edits())
+            target = Path(tmp)/'from-overview.miz'
+            window.model.export(target)
+            window.nav.setCurrentRow(15)
+            panel = window.kneeboard_panel
+            with ZipFile(target) as archive:
+                self.assertEqual(archive.read(PAGE),panel.data)
+                panel.pages.setCurrentIndex(1)
+                self.assertEqual(archive.read(NAV_PAGE),panel.data)
+            panel.styles.setCurrentText('Spiral Notebook')
+            self.assertFalse(window.has_pending_edits())
+            self.assertEqual(settings.value(STYLE_KEY),'spiral')
+            window.import_path(self.fixture)
+            self.assertEqual(window.model.kneeboard_style,'spiral')
+            window.model = None
+            window.close()
+
     def test_status_and_export_summary(self):
         w = self.w
         m = w.model

@@ -15,7 +15,7 @@ Special Elite Regular, Copyright (c) 2010 by Brian J. Bonislawsky DBA
 Astigmatic (AOETI). All rights reserved. Apache License 2.0.
 https://github.com/google/fonts/tree/main/apache/specialelite
 
-The following three fonts use the SIL Open Font License 1.1.
+The following four fonts use the SIL Open Font License 1.1.
 
 Stardos Stencil Bold by Vernon Adams
 https://github.com/google/fonts/tree/main/ofl/stardosstencil
@@ -25,3 +25,16 @@ https://github.com/google/fonts/tree/main/ofl/courierprime
 
 IBM Plex Mono SemiBold by IBM
 https://github.com/google/fonts/tree/main/ofl/ibmplexmono
+
+Kalam Bold by Indian Type Foundry
+https://github.com/google/fonts/tree/main/ofl/kalam
+
+Spiral Notebook binding
+The wire and hole are from Spiral Bound Notebook Agenda by Algot Runeman.
+The renderer repeats one loop from the original SVG along the page edge.
+https://openclipart.org/detail/340828/spiral-bound-notebook-agenda
+CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The sans serif labels use the app's Inter Bold font.
+See assets/fonts/OFL.txt for the SIL Open Font License 1.1.
