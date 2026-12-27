@@ -1,5 +1,6 @@
 """Non-executing editor for literal simulator AI payload definitions."""
 import re
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from tti.core import quote,unquote,patches
@@ -16,6 +17,7 @@ class Template:
     end:int
     payload:str
     livery:str = ""
+    default_livery_span:tuple[int,int] | None = None
 
 def discover(source):
     masked=list(source)
@@ -28,6 +30,7 @@ def discover(source):
     groups = {m.end()-1 for m in re.finditer(r'\bTTI_AirGroup\s*\(\s*\{', clean)}
     parents = {}
     group_names = {}
+    default_liveries = {}
     braces={}; stack=[]
     for m in LEX.finditer(clean):
         if m[0]=='{':
@@ -36,6 +39,11 @@ def discover(source):
             stack.append(m.start())
         elif m[0]=='}' and stack:
             braces[stack.pop()]=m.end()
+        elif stack and stack[-1] in parents and m[0] in ('"default"', "'default'"):
+            # Record only direct, literal fields in the shared unit table.
+            if (re.search(r'\blivery_id\s*=\s*$',clean[max(0,m.start()-60):m.start()])
+                    and re.match(r'\s*[,}]',clean[m.end():m.end()+60])):
+                default_liveries[stack[-1]] = m.span()
         elif stack and stack[-1] in groups and m[0].startswith('"'):
             if re.search(r'\bname\s*=\s*$',clean[max(0,m.start()-60):m.start()]):
                 group_names[stack[-1]] = m[0][1:-1]
@@ -52,7 +60,8 @@ def discover(source):
         key = group_names.get(parents.get(a), name[1])
         if end and key not in out:
             skin = re.search(r'\blivery_id\s*=\s*((?:blue|red)_\w+_livery_id)\s*[,}]',shared[:payload.start()])
-            out[key] = Template(key,typ[1],start,end,source[start:end],skin[1] if skin else '')
+            out[key] = Template(key,typ[1],start,end,source[start:end],skin[1] if skin else '',
+                                default_liveries.get(a) if parents.get(a) in group_names else None)
     return out
 
 def values(payload):
@@ -60,12 +69,20 @@ def values(payload):
 def stations(payload):
     return {int(m[1]):unquote(m[2]) for m in STATION.finditer(payload)}
 class AIModel:
-    def __init__(self,z):
+    def __init__(self,z,liveries=None):
+        self.liveries = liveries
         self.sources={};self.templates={};self.changes={};self.catalog=load()
         for n in z.namelist():
             if re.search(r'/TTI_DatabaseSpawning_(Blue|Red)_Air_SP\.lua$',n):
                 self.sources[n]=z.read(n).decode('utf-8')
                 for name,t in discover(self.sources[n]).items():self.templates[n,name]=t
+        # Older TTI missions declare the Blue Phantom skin but hardcode its
+        # CAP flight. Only an explicit Apply Livery should connect the two.
+        if liveries and liveries.path and 'blue_F_4E_livery_id' in liveries.entries:
+            path = Path(liveries.path).with_name('TTI_DatabaseSpawning_Blue_Air_SP.lua').as_posix()
+            t = self.templates.get((path,'blue_cap_f4'))
+            if t and t.aircraft == 'F-4E-45MC' and not t.livery and t.default_livery_span:
+                liveries.spawn_links['blue_F_4E_livery_id'] = (path,*t.default_livery_span)
     def current(self,key):return self.changes.get(key,self.templates[key].payload)
     def reset(self,key):self.changes.pop(key,None)
     def set_values(self,key,updates):
@@ -84,7 +101,15 @@ class AIModel:
         if self.templates[src].aircraft!=self.templates[dst].aircraft:raise ValueError('Different DCS aircraft types')
         self.set_payload(dst,self.current(src))
     def rendered(self):
-        return {n:patches(s,[(self.templates[k].start,self.templates[k].end,p) for k,p in self.changes.items() if k[0]==n]).encode('utf-8') for n,s in self.sources.items() if any(k[0]==n for k in self.changes)}
+        edits = defaultdict(list)
+        for key,payload in self.changes.items():
+            t = self.templates[key]
+            edits[key[0]].append((t.start,t.end,payload))
+        if self.liveries:
+            for key,(path,start,end) in self.liveries.spawn_links.items():
+                if key in self.liveries.changes:
+                    edits[path].append((start,end,key))
+        return {path:patches(self.sources[path],changes).encode('utf-8') for path,changes in edits.items()}
     def export(self,folder):
         for n,s in self.sources.items():
             p=Path(folder)/Path(n).name

@@ -95,7 +95,7 @@ class LiveryDialog(QDialog):
         self.heading = QLabel('AI Liveries', objectName='missionHeading')
         layout.addWidget(self.heading)
         layout.addWidget(note('Changes apply to every AI template using the selected Lua variable. '
-                              'Templates with fixed liveries and player slots are unchanged.'))
+                              'Player aircraft keep their own liveries.'))
         if not self.skins.path:
             layout.addWidget(note('Standalone editor • Use Export Lua to save. Edits here do not change the mission.'))
         row = QHBoxLayout()
@@ -213,6 +213,8 @@ class LiveryDialog(QDialog):
         for widget in (self.choice,self.apply_button,self.reset):
             widget.setEnabled(bool(item))
         self.variable.setText(self.key or 'No matching variables')
+        if self.key in self.skins.spawn_links:
+            self.variable.setText(self.key+'   •   Apply Livery fixes this flight’s skin when you export a new MIZ.')
         if self.key in self.skins.blank:
             self.variable.setText(self.key+'   •   TTI requires this to stay blank')
             self.choice.setEnabled(False)

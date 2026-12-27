@@ -190,6 +190,7 @@ def chapters(model):
     yield FLY, Topic('Aircraft Liveries',
         'Change Blue or Red AI paint schemes. TTI uses CJTF, so country labels are for reference and do not limit the choices.',
         (('Select a Livery', 'Pick the side and aircraft, search the list and choose Apply Livery. Check which AI entries use the assignment.'),
+         ('Blue F-4E', 'If an older mission still spawns the default skin, select the Blue F-4E and click Apply Livery even if the right skin is already selected. Export a new MIZ to update the flight.'),
          ('Match Country', 'Choose a coalition and filter the list first. Match Country suggests one livery per visible aircraft from names in the catalogue. Check the markings before applying. Existing edits start unchecked.'),
          ('Find a Downloaded Skin', r'Open the skin folder under Saved Games\DCS\Liveries\<aircraft>. Look in description.lua for the name value. If there is no name, use the folder containing description.lua. Paste that exact text into the custom livery field.'),
          ('Check the Installation', 'Export New MIZ to include the assignment. The skin files must already be installed on the computer running DCS. The external mission settings folder does not include the skin textures.')), 10, 'liveries')

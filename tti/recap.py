@@ -71,8 +71,10 @@ def snapshot(model,pack):
                          model.source.directory if model.use_saved else 'Embedded settings',
                          ('source',),model.use_saved!=model.source.original))
     for key,value in model.liveries.changes.items():
-        entries.append(Entry(10,'AI Liveries',key,unquote(model.liveries.entries[key].value),value,
-                             'Shared AI variable',('livery',key),True))
+        link = key in model.liveries.spawn_links
+        original = 'default' if link else unquote(model.liveries.entries[key].value)
+        note = 'Link Blue F-4E CAP to the selected livery' if link else 'Shared AI variable'
+        entries.append(Entry(10,'AI Liveries',key,original,value,note,('livery',key),True))
     from tti.mission_options import NAMES,describe as option_text
     for key,value in model.options.changes.items():
         entries.append(Entry(14,'Standard Mission Options',NAMES[key],option_text(key,model.options.original.get(key)),

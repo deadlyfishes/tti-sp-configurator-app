@@ -154,6 +154,7 @@ SKIN_TYPES = json.loads((ROOT/'assets/livery-types.json').read_text(encoding='ut
 class Liveries:
     def __init__(self,z=None,source_path=None):
         self.types = {}
+        self.spawn_links = {}
         self.path = member(z,SKINS) if z else None
         data = z.read(self.path) if self.path else (source_path or FILES/SKINS).read_bytes()
         self.bom = data.startswith(b'\xef\xbb\xbf')
@@ -185,7 +186,7 @@ class Liveries:
         return self.changes.get(key,unquote(self.entries[key].value))
 
     def set(self,key,value):
-        if value==unquote(self.entries[key].value):
+        if key not in self.spawn_links and value==unquote(self.entries[key].value):
             self.changes.pop(key,None)
         else:
             self.check(key,value)

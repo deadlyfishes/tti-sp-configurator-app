@@ -134,9 +134,9 @@ class Mission:
             if len(set(z.namelist()))!=len(z.namelist()): raise ValueError('Duplicate archive entries')
             self.m=z.read('mission').decode('utf-8'); self.entries=len(z.namelist()); self.database=databases(z)
             from tti.ai_loadouts import AIModel
-            self.ai=AIModel(z)
             from tti.operations import Liveries, controller, start_of
             self.liveries=Liveries(z)
+            self.ai=AIModel(z,self.liveries)
             for source in self.ai.sources.values():
                 for key,typ in re.findall(r'livery_id\s*=\s*((?:blue|red)_\w+_livery_id)[^\n{}]*?\btype\s*=\s*"([^"]+)"',source):
                     self.liveries.types[key]=typ

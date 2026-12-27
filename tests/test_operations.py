@@ -59,6 +59,64 @@ class Operations(unittest.TestCase):
             self.assertEqual(n.render(),m.render())
             self.assertEqual(wind_values((m.save_games(temp)/CARRIER).read_text()),DEFAULTS)
 
+    def test_blue_phantom_livery_and_loadout(self):
+        from tti.ai_loadouts import values
+        m = Mission(FIXTURE)
+        skin = 'blue_F_4E_livery_id'
+        blue = 'l10n/DEFAULT/TTI_DatabaseSpawning_Blue_Air_SP.lua'
+        flight = (blue,'blue_cap_f4')
+        self.assertEqual(m.liveries.aircraft(skin),'F-4E-45MC')
+        self.assertFalse(m.ai.templates[flight].livery)
+        self.assertFalse(m.ai.rendered())
+        m.liveries.set(skin,'haf-01507_ag')
+        m.load_preset(m.preset())
+        expected = m.ai.sources[blue].replace('livery_id = "default"','livery_id = '+skin,1)
+        self.assertEqual(m.ai.rendered(),{blue:expected.encode()})
+        # Edits on both sides of the livery must use the original offsets.
+        m.ai.set_values((blue,'blue_cap_f18'),{'gun':8})
+        m.ai.set_values(flight,{'gun':5})
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp)/'phantom.miz'
+            m.export(target)
+            n = Mission(target)
+            self.assertEqual(n.ai.templates[flight].livery,skin)
+            self.assertEqual(n.liveries.value(skin),'haf-01507_ag')
+            self.assertEqual(values(n.ai.current(flight))['gun'],5)
+            self.assertEqual(values(n.ai.current((blue,'blue_cap_f18')))['gun'],8)
+            self.assertFalse(n.liveries.spawn_links)
+            n.liveries.set(skin,'Another Phantom')
+            self.assertFalse(n.ai.rendered())
+            with zipfile.ZipFile(target) as new,zipfile.ZipFile(FIXTURE) as old:
+                self.assertEqual({p for p in old.namelist() if new.read(p)!=old.read(p)},
+                                 {blue,m.liveries.path})
+
+    def test_phantom_repair_is_limited_to_the_known_default(self):
+        from io import BytesIO
+        from tti.ai_loadouts import AIModel
+        from tti.operations import Liveries
+        skin = 'blue_F_4E_livery_id'
+        blue = 'l10n/DEFAULT/TTI_DatabaseSpawning_Blue_Air_SP.lua'
+        src = """TTI_AirGroup({name="blue_cap_f4",units=TTI_AirUnits({
+            -- livery_id = "default",
+            name="blue_cap_f4",type="F-4E-45MC",livery_id = 'default',payload={gun=100}})})"""
+        for path,script,embedded in [
+            (blue,src.replace("'default'",'"custom paint"'),True),
+            (blue,src.replace("'default'",'special_skin'),True),
+            (blue,src.replace('blue_cap_f4','blue_cap_other'),True),
+            (blue,src.replace('F-4E-45MC','F-4E'),True),
+            (blue.replace('_Blue_','_Red_'),src,True),
+            (blue,src,False),
+        ]:
+            with self.subTest(path=path,script=script), zipfile.ZipFile(BytesIO(),'w') as z:
+                z.writestr(path,script)
+                if embedded:
+                    z.writestr('l10n/DEFAULT/'+SKINS,skin+' = "previous skin"')
+                skins = Liveries(z)
+                ai = AIModel(z,skins)
+                skins.set(skin,'My skin')
+                self.assertFalse(skins.spawn_links)
+                self.assertFalse(ai.rendered())
+
     def test_invalid_and_disabled(self):
         m=Mission(FIXTURE)
         bad=m.preset()
@@ -107,6 +165,16 @@ class Operations(unittest.TestCase):
         self.assertEqual(w.model.wind,DEFAULTS)
         w.nav.setCurrentRow(9)
         d=LiveryDialog(w)
+        d.search.setText('blue_F_4E_livery_id')
+        self.assertEqual(d.key,'blue_F_4E_livery_id')
+        self.assertIn('Apply Livery',d.variable.text())
+        # Reapply a skin that was already saved by an older Configurator.
+        d.apply()
+        self.assertIn(d.key,w.model.liveries.changes)
+        self.assertEqual(w.model.liveries.render(),w.model.liveries.source.encode('utf-8-sig' if w.model.liveries.bom else 'utf-8'))
+        self.assertIn(b'livery_id = blue_F_4E_livery_id',next(iter(w.model.ai.rendered().values())))
+        d.restore()
+        self.assertFalse(w.model.ai.rendered())
         d.search.setText('hornet')
         self.assertEqual(d.key,BLUE)
         d.choice.setEditText('New livery')

@@ -84,6 +84,8 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
 | Kneeboard Workshop | Preview both pages, choose a fixed radio reference or preserve existing pages. |
 
+**Blue F-4E in older missions** • If the AI flight still uses the default skin, open **Aircraft Liveries**, select **Blue** and the **F-4E**, then click **Apply Livery** even if the right skin is already selected. Use **Export New MIZ** to update the flight. Exporting the livery Lua alone leaves the old spawn template in place.
+
 ### Filter Units and Choose Opponents
 
 **Pool Era** and **Spawn Pool** choose the roster you are editing. Choose **Filter Units** above Available Units to narrow the list by TTI recommendations. Neither changes the mission era. Choose one or more eras and countries, then narrow by aircraft or ground unit type. Choose **Show Units** to see the results. **Country of Origin** uses the unit catalogue. **DCS Country Availability** checks [pydcs country lists](https://github.com/pydcs/dcs/blob/master/dcs/countries.py). Those lists can be incomplete and include ahistorical combinations. **Origin or DCS Availability** accepts either match.
