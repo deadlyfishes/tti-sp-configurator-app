@@ -1,6 +1,15 @@
 @echo off
-cd /d "%~dp0"
-py -3 -m venv .venv || exit /b 1
-call .venv\Scripts\activate.bat
-python -m pip install -r requirements.txt || exit /b 1
-python app.py
+setlocal
+cd /d "%~dp0" || exit /b 1
+if not exist ".venv\Scripts\python.exe" (
+    py -3 -m venv .venv || goto failed
+)
+".venv\Scripts\python.exe" -m scripts.windows_build --run %*
+if errorlevel 1 goto failed
+exit /b 0
+
+:failed
+echo.
+echo Could not start the Configurator. Check the error above.
+if not defined CI pause
+exit /b 1

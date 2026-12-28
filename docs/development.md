@@ -4,9 +4,13 @@
 
 For interface changes, see the [design principles and test checklist](ui-principles.md).
 
-On Windows with Python 3.12, use `run.bat` for source edits. You only need to rebuild for a standalone package. To run tests, install the requirements and `lupa`, then run `python -m unittest discover -s tests -v`.
+Double-click **`run.bat`** on Windows to start the local Configurator. Run checks code, assets, bundled data, references and manuals against the last successful build. It builds automatically the first time, after relevant changes or if a required file is missing. When everything is current it opens the EXE directly, skipping pip and PyInstaller. The check works even when two branches have the same version number.
 
-Double-click `build.bat` on Windows with .NET Framework 4.8. The small `build/TTI-Mission-Configurator-Launcher.exe` always installs the latest public GitHub release. Use the ZIP to test unpublished builds. Each successful build creates and verifies **`build/TTI-Mission-Configurator-Windows.zip`**, replacing the previous ZIP. Share that file with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. The ZIP contains one folder with the executable, the `Documentation` and `tti_configurator_data` folders. Keep these together. Each build replaces the generated app folder in `build/TTI-Mission-Configurator/`. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
+Use Python 3.12 and .NET Framework 4.8 on Windows. Close the packaged app before rebuilding. Use `run.bat --source` to run `app.py` directly. To run tests, install the requirements and `lupa`, then run `python -m unittest discover -s tests -v`.
+
+Double-click **`build.bat`** to force a fresh package without launching the app. Both scripts verify the package in a temporary folder before replacing the generated files in `build/TTI-Mission-Configurator/`. Run recognizes a successful manual build.
+
+The small `build/TTI-Mission-Configurator-Launcher.exe` always installs the latest public GitHub release. For unpublished builds, share **`build/TTI-Mission-Configurator-Windows.zip`** with testers. They can extract the entire folder and run `TTI-Mission-Configurator.exe` without installing Python. Keep the executable, `Documentation` and `tti_configurator_data` together. GitHub Actions also builds the app on Windows and runs the tests. This is an unsigned development build.
 
 ### Publishing an Update
 
