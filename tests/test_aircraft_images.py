@@ -22,6 +22,33 @@ class PlayerPhotoTests(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         cls.app = QApplication.instance() or QApplication([])
 
+    def test_bundled_images_and_credits_match(self):
+        from urllib.parse import urlsplit
+        from zipfile import ZipFile
+        from tti.core import ROOT
+        from tti.photos import PLAYER_PHOTOS
+
+        with ZipFile(ROOT/'assets'/'player-photos.zip') as photos:
+            self.assertCountEqual(photos.namelist(), {v[0] for v in PLAYER_PHOTOS.values()})
+            self.assertIsNone(photos.testzip())
+
+        credits = (ROOT/'reference'/'Player-aircraft-photos.txt').read_text(encoding='utf-8')
+        listed = {}
+        for block in credits.strip().split('\n\n'):
+            lines = block.splitlines()
+            if len(lines) != 3:
+                continue
+            types, source, link = lines
+            url = urlsplit(link)
+            self.assertEqual(url.scheme, 'https')
+            self.assertIn(url.hostname, {'www.digitalcombatsimulator.com',
+                                          'commons.wikimedia.org','throughtheinferno.com'})
+            self.assertNotIn('/userfiles/', url.path.lower())
+            for typ in types.split(' / '):
+                self.assertNotIn(typ, listed)
+                listed[typ] = source
+        self.assertEqual(listed, {k:v[1] for k,v in PLAYER_PHOTOS.items()})
+
     def test_offline_player_photos(self):
         from tti.core import ROOT, Mission
         from tti.photos import PLAYER_PHOTOS, player_picture
