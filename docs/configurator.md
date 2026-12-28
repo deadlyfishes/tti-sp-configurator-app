@@ -304,6 +304,8 @@ Existing unrecognized values are preserved. The extended F10 editor and Supercar
 
 ## Local Unit Icons
 
+The B-1B, B-17G, C-17A, Il-76MD and An-26B have their own silhouettes. The B-52 and C-130 silhouettes also represent the Bomber and Transport categories. Category filters still include all aircraft in that role. A local replacement or hidden icon applies to the entire category, including aircraft with their own silhouettes.
+
 Place local artwork in `assets/unit-icons/` in the source folder or `tti_configurator_data/assets/unit-icons/` in the extracted Windows app. Restart after replacing files. The player list, spawn pools and Zeus workshop use the same artwork. Keep the original aspect ratio. Transparent PNGs with light artwork work well against the dark UI.
 
 Use the lowercase class names `cap`, `attacker`, `bomber`, `wwii`, `transport`, `helicopter`, `unarmed`, `armored`, `mbt`, `aaa`, `sam`, `infantry`, `ship` or `other`. The app looks for PNG, SVG, WebP, JPG and JPEG in that order. If no readable override exists, an empty file such as `bomber.hide` hides that icon. Otherwise the bundled silhouette is used.

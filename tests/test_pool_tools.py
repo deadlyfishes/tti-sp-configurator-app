@@ -14,7 +14,7 @@ from tti.pool_tools import countries, matches, opposition, skin_matches, apply_r
 
 class PoolChecks(unittest.TestCase):
     def test_artwork(self):
-        self.assertEqual(artwork_class('Bomber','B-17G'),'WWII')
+        self.assertEqual(artwork_class('Bomber','B-17G'),'b17g')
         self.assertEqual(artwork_class('Bomber','Tu-95MS'),'Bomber')
 
     def test_origin_and_availability(self):

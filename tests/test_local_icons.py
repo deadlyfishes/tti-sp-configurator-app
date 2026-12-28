@@ -7,6 +7,7 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtGui import QPixmap,QColor
 from PySide6.QtWidgets import QApplication
+from tti.classification import artwork_class, icon_path
 from tti.unit_icons import unit_pixmap
 
 
@@ -27,12 +28,41 @@ class LocalIcons(unittest.TestCase):
     def test_hidden_and_replaced(self):
         (self.folder/'bomber.hide').touch()
         self.assertTrue(unit_pixmap('Bomber').isNull())
+        self.assertTrue(unit_pixmap(artwork_class('Bomber','B-17G')).isNull())
         pix=QPixmap(100,50)
         pix.fill(QColor('white'))
         self.assertTrue(pix.save(str(self.folder/'bomber.png')))
         unit_pixmap.cache_clear()
         self.assertEqual(unit_pixmap('Bomber').size().toTuple(),(32,16))
         self.assertEqual(unit_pixmap('Bomber',26).size().toTuple(),(26,13))
+        self.assertEqual(unit_pixmap(artwork_class('Bomber','B-1B'),26).size().toTuple(),(26,13))
+
+    def test_aircraft_silhouettes(self):
+        families = {
+            'Bomber': ['B-1B', 'B-17G', 'B-52H'],
+            'Transport': ['C-130', 'C-17A', 'IL-76MD', 'An-26B'],
+        }
+        for size in (22, 26, 32, 108):
+            seen = []
+            for role, types in families.items():
+                for typ in types:
+                    with self.subTest(typ=typ, size=size):
+                        pix = unit_pixmap(artwork_class(role, typ), size)
+                        self.assertEqual(pix.size().toTuple(), (size,size))
+                        self.assertTrue(pix.hasAlphaChannel())
+                        self.assertNotIn(pix.toImage(), seen)
+                        seen.append(pix.toImage())
+        for role, typ in [('Bomber','Tu-95MS'), ('Transport','C-130J-30'),
+                          ('Transport','An-30M'), ('CAP','B-1B')]:
+            self.assertEqual(artwork_class(role,typ), role)
+        self.assertEqual(artwork_class('Transport','Il_76MD'), artwork_class('Transport','IL-76MD'))
+        self.assertEqual(artwork_class('Bomber','b17g'), artwork_class('Bomber','B-17G'))
+
+    def test_missing_aircraft_art_uses_category(self):
+        missing = self.folder/'missing.svg'
+        with patch('tti.unit_icons.icon_path', side_effect=lambda key: missing if key == 'b17g' else icon_path(key)):
+            fallback = unit_pixmap(artwork_class('Bomber','B-17G'))
+        self.assertEqual(fallback.toImage(), unit_pixmap('Bomber').toImage())
 
     def test_unreadable_and_missing(self):
         (self.folder/'cap.png').write_bytes(b'broken')

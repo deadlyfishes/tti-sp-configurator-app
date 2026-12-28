@@ -30,9 +30,19 @@ def classify(role,domain,key='',override='',typ=''):
         if 'infantry' in r or '_inf_' in k:return 'Infantry'
         if any(x in r for x in ('support','transport','communications','fire control','truck')) or '_ua_' in k:return 'Unarmed'
     return 'Other'
+
+
+# Only artwork varies by type. The class defaults are a B-52 and a C-130,
+# which also cover the B-52H, C-130 and C-130J-30 without duplicate assets.
+AIRCRAFT_ICON_ROLES = {
+    'b1b': 'Bomber', 'b17g': 'Bomber',
+    'c17a': 'Transport', 'il76md': 'Transport', 'an26b': 'Transport',
+}
+
+
 def artwork_class(cls, typ):
-    # Keep the bomber role for filtering even while using the WWII silhouette.
-    return 'WWII' if typ.lower().replace('-', '').replace('_', '') == 'b17g' else cls
+    code = typ.lower().replace('-', '').replace('_', '')
+    return code if AIRCRAFT_ICON_ROLES.get(code) == cls else cls
 
 
 def icon_path(cls):

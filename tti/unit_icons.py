@@ -3,7 +3,7 @@ from functools import lru_cache
 from hashlib import sha256
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
-from tti.classification import CLASSES, icon_path
+from tti.classification import AIRCRAFT_ICON_ROLES, CLASSES, icon_path
 from tti.core import ROOT
 
 
@@ -20,9 +20,11 @@ def _legacy_radar(path):
 
 @lru_cache(maxsize=64)
 def unit_pixmap(cls, size=32):
-    if cls not in CLASSES:
-        cls='Other'
-    base=ROOT/'assets'/'unit-icons'/cls.lower()
+    # A custom class icon (or .hide) applies to every aircraft in the class.
+    role = AIRCRAFT_ICON_ROLES.get(cls, cls)
+    if role not in CLASSES:
+        cls = role = 'Other'
+    base=ROOT/'assets'/'unit-icons'/role.lower()
     for suffix in ('.png','.svg','.webp','.jpg','.jpeg'):
         path=base.with_suffix(suffix)
         if path.is_file():
@@ -35,4 +37,6 @@ def unit_pixmap(cls, size=32):
         if base.with_suffix('.hide').is_file():
             return QPixmap()
         pix=QPixmap(str(icon_path(cls)))
+        if pix.isNull() and cls != role:
+            pix = QPixmap(str(icon_path(role)))
     return pix.scaled(size,size,Qt.KeepAspectRatio,Qt.SmoothTransformation)

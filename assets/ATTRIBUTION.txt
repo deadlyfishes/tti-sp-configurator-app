@@ -2,7 +2,21 @@ Airfields, parking positions and aircraft dimensions: derived from pydcs, DCS Re
 
 Generic aircraft.svg and ground.svg: original generic vector drawings for this project.
 Photographs: individually selected Wikimedia Commons and DVIDS files, with author, license, source URL and thumbnail information in photo_manifest.json and reference/Photo credits.txt. Displayed as family references (not exact variant guarantees). No network fetch is performed at runtime.
-Unit classification icons (assets/classes/*.svg): original vector illustrations for the TTI configurator.
+Unit classification icons (assets/classes/*.svg): original vector illustrations for the TTI configurator except for the aircraft listed below.
+
+AircraftShapesSVG by RexKramer1, GNU GPL version 3. Adapted for TTI with square framing, light fills and contrasting strokes. The editable SVG files in classes/ retain the original outline and accent paths. License included at reference/AircraftShapesSVG-GPL-3.0.txt.
+https://github.com/RexKramer1/AircraftShapesSVG/tree/0743718760c42a5e91801adc053b5b828a434a5e/Shapes%20SVG
+  b1b.svg        B1 fast.svg
+  bomber.svg     B52.svg
+  transport.svg  C130.svg
+  c17a.svg       C17.svg
+  il76md.svg     IL76.svg
+  an26b.svg      AN26.svg
+
+classes/b17g.svg uses B-17.svg by MS3FGX from World War II Aircraft Silhouettes. Adapted for TTI by retaining the solid silhouette, centering it in a square and applying the TTI palette. Original and adaptation licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://github.com/MS3FGX/WWII-Aircraft-Silhouettes/blob/42656416d1458a6d5ef9dab9a20894bf495652d2/SVG/USA/B-17.svg
+https://creativecommons.org/licenses/by-sa/4.0/
+
 Ground silhouettes (classes/unarmed.png, armored.png, mbt.png, aaa.png, sam.png and infantry.png): generated for TTI using OpenAI image generation.
 
 Inter Regular and Bold, Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License 1.1, see fonts/OFL.txt.
