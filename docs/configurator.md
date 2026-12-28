@@ -229,7 +229,7 @@ Select **Kneeboard Style** beside **Preview Page**. Try each style on the same p
 
 **COM-01** lists radio frequencies, TACAN and ICLS. **NAV-02** gives weather and coordinates. The **Standard TTI reference** sheet is marked **REF** or **REFERENCE**. Choose **Keep original** to disable the style selector and preserve all existing pages. The [paper, artwork and fonts](../assets/kneeboard/CREDITS.txt) are bundled for offline use.
 
-Page two shows start time, clouds, temperature, visibility, QNH and three wind layers, plus the home reference and Blue Bullseye in DDM, DMS, decimal degrees, MGRS, UTM and DCS X/Y. The start uses the main Blue reference or the selected carrier at mission start. Unsupported projections retain DCS X/Y.
+Page two shows start time, clouds, temperature, visibility, QNH and three wind layers, plus the home reference and Blue Bullseye in DDM, DMS, decimal degrees, MGRS and UTM. The start uses the main Blue reference or the selected carrier at mission start. If the kneeboard shows “Projection unavailable,” look up the coordinates on the F10 map.
 
 The [Blue Bullseye Editor](#visual-blue-bullseye-editor) changes only the loaded mission. Presets and external Lua settings omit this map edit.
 

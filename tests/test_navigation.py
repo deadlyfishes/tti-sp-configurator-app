@@ -35,6 +35,18 @@ class NavigationTests(unittest.TestCase):
         self.assertIn('Unavailable',str(formats('Unknown',None)))
         self.assertFalse(blue_point('mission={["coalition"]={["blue"]={["bullseye"]={["x"]=1,["x"]=3,["y"]=2,},},},}'))
 
+    def test_kneeboard_omits_local_coordinates_but_editors_keep_them(self):
+        from unittest.mock import patch
+        m = self.m
+        for heading, rows in weather_card(m).sections[1:]:
+            with self.subTest(section=heading):
+                self.assertEqual([name for name, _ in rows], ['DDM','DMS','DD','MGRS','UTM'])
+        self.assertIn('DCS X / Y', dict(formats(m.weather.theatre, original(m))))
+        with patch('tti.navigation.MAPS', {}):
+            for _, rows in weather_card(m).sections[1:]:
+                self.assertEqual(rows, [('WGS84', 'Projection unavailable')])
+            self.assertIn('DCS X / Y', dict(formats('Unknown', (0,0))))
+
     def test_export_only_pages_and_remove_stale(self):
         m = self.m
         with TemporaryDirectory() as t:

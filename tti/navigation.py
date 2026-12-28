@@ -87,11 +87,11 @@ def angle(value, longitude, seconds):
     return f'{side} {deg:0{3 if longitude else 2}}° {suffix}'
 
 
-def formats(theatre, xy):
+def formats(theatre, xy, *, include_xy=True):
     if xy is None:
         return [('Position','Unavailable in this mission')]
     x,y = xy
-    rows = [('DCS X / Y',f'{x:.1f}   /   {y:.1f} m')]
+    rows = [('DCS X / Y',f'{x:.1f}   /   {y:.1f} m')] if include_xy else []
     try:
         lat,lon = latlon(theatre,xy)
     except (ValueError, KeyError):

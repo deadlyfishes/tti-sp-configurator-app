@@ -414,6 +414,6 @@ def weather_card(model):
                 ('CLOUD BASE',reading('clouds.base',lambda v:f'{v/.3048:,.0f} ft MSL')))
     return Card(terrain or 'Mission', (
         ('Weather', [('QNH',pressure),('Clouds',clouds), *winds]),
-        ('Start   /   '+home,formats(terrain,point)),
-        ('Blue Bullseye',formats(terrain,blue))),
+        ('Start   /   '+home,formats(terrain,point,include_xy=False)),
+        ('Blue Bullseye',formats(terrain,blue,include_xy=False))),
         'Mission start only. Wind is FROM. Coordinates are for DCS simulation.', snapshot)

@@ -287,8 +287,8 @@ def chapters(model):
         'Open Kneeboard Workshop and choose 2 Weather & Navigation. Select Enlarge for a closer look. This snapshot uses the edited mission weather and starting references.',
         (('Read the Weather', 'Check the mission clock, temperature, visibility, cloud base and QNH. Winds show where the wind comes from in degrees and speed in knots. The upper layers are at 2,000 and 8,000 metres. These values describe the MIZ at export.'),
          ('Identify the Start', 'The main reference is mainBlueAirbase or the selected carrier at mission start. A single identifiable player airfield can supply an estimate when the zone is missing. A parking spot or separate helicopter reference can be different.'),
-         ('Choose the Right Format', 'DDM uses degrees and decimal minutes. DMS uses degrees, minutes and seconds. DD uses signed decimal degrees. MGRS gives the grid square and two five-digit values. UTM lists zone, hemisphere, easting and northing. DCS X / Y uses local metres.'),
-         ('Check Before Use', 'On an unrecognized terrain, the page keeps DCS X / Y and indicates missing projection data. Confirm all positions on the F10 map. Carrier positions and external settings can change after export.')),15,'navigation')
+         ('Choose the Right Format', 'DDM uses degrees and decimal minutes. DMS uses degrees, minutes and seconds. DD uses signed decimal degrees. MGRS gives the grid square and two five-digit values. UTM lists zone, hemisphere, easting and northing.'),
+         ('Check Before Use', 'If the kneeboard shows “Projection unavailable,” look up the coordinates on the F10 map. Carrier positions and external settings can change after export.')),15,'navigation')
     for title, filename in [('Photo credits', 'Photo credits.txt'), ('Player aircraft photos', 'Player-aircraft-photos.txt')]:
         yield CREDITS, Topic(title, 'Sources and attributions for the bundled artwork.', report=filename)
     for title, filename in [('Audit', 'AUDIT.txt'), ('Catalogue coverage', 'Catalogue coverage.txt')]:
