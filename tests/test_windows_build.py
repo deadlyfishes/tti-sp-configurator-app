@@ -138,6 +138,16 @@ class RunTests(unittest.TestCase):
                      win.APP / win.DATA / 'assets/player-photos.zip'):
             self.assertEqual(path.read_text(encoding='utf-8'), 'old')
 
+    def test_locked_old_dll_does_not_block_launch_after_success(self):
+        self.write('app.py', 'updated')
+        package = self.staged_package()
+        with patch.object(win, 'build_package', return_value=package), \
+             patch.object(win.shutil, 'rmtree', side_effect=PermissionError('DLL in use')), \
+             patch.object(subprocess, 'run'), patch.object(subprocess, 'Popen') as launch:
+            self.assertEqual(win.run([]), 0)
+        launch.assert_called_once_with([str((win.APP / win.EXE).resolve())])
+        self.assertIsNone(win.rebuild_reason())
+
     def test_missing_metadata_retains_backup(self):
         package = self.staged_package()
         (win.APP / win.DATA / win.STAMP).unlink()

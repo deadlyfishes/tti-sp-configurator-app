@@ -179,7 +179,12 @@ def build():
     if keep_backup:
         print('Incomplete previous build saved at', dist / 'previous', flush=True)
     elif dist.resolve().parent == APP.parent.resolve():
-        shutil.rmtree(dist)
+        # The verified app and ZIP are already installed. Windows can still
+        # hold a DLL in the previous build open while the new app starts.
+        try:
+            shutil.rmtree(dist)
+        except OSError as exc:
+            print(f'Warning: could not clean up the old build at {dist}: {exc}', flush=True)
     print('Ready to share', APP.parent / package.name, flush=True)
 
 
