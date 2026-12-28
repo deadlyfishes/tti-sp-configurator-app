@@ -22,7 +22,8 @@ class Operations(unittest.TestCase):
     def test_combined_export(self):
         m=Mission(FIXTURE)
         self.assertEqual(m.controller,'legacy')
-        self.assertEqual(Counter(s.location for s in m.starts.values()),{'Ramp':23,'Ground':40,'Carrier':7})
+        self.assertEqual(Counter(s.location for s in m.starts.values()),{'Ramp':22,'Ground':40,'Carrier':8})
+        self.assertEqual(m.deck_slots[27], 'CV Kuznetsov')  # Su-33 has no "Carrier" in its slot name.
         self.assertEqual(m.render(),m.m)
         m.start_changes={gid:'Hot' for gid in m.starts}
         m.wind=dict(DEFAULTS)

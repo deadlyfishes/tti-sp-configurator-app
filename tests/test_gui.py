@@ -1,4 +1,5 @@
 import os, pathlib, unittest
+from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 try:
     from app import QApplication, Window
@@ -24,7 +25,10 @@ class GuiSmoke(unittest.TestCase):
         w.bulk_slots(False)
         self.assertEqual(w.model.disabled, {w.rows[row][0].group_id})
         w.search.clear()
-        w.bulk_slots(False); self.assertTrue(all(s.group_id in w.model.disabled for s in w.model.slots)); self.assertIn("No player aircraft",w.slot_count.text()); w.bulk_slots(True); self.assertFalse(w.model.disabled)
+        with patch('app.QMessageBox.question', return_value=0) as ask:
+            w.bulk_slots(False)
+            ask.assert_called_once()
+        self.assertTrue(all(s.group_id in w.model.disabled for s in w.model.slots)); self.assertIn("No player aircraft",w.slot_count.text()); w.bulk_slots(True); self.assertFalse(w.model.disabled)
         self.assertTrue(any(not w.table.isRowHidden(i) for i in range(w.table.rowCount())))
         w.nav.setCurrentRow(3)
         row=next(i for i,(f,_,n) in enumerate(w.rows) if f.key=='mission_era')
@@ -67,7 +71,6 @@ class GuiSmoke(unittest.TestCase):
         spin=w.convoy_controls.findChild(QSpinBox); self.assertIsNotNone(spin); spin.setValue(8)
         self.assertIn('redGroundConvoyMaxUnits = 8',w.model.edited()['Mission Settings.lua'])
         # Actual import through the dialog path, then serialize and load the result.
-        from unittest.mock import patch
         from tti.datapack import picture,save,load
         from tti.core import ROOT
         import tempfile

@@ -75,14 +75,17 @@ class EditingTests(unittest.TestCase):
         w = self.w
         w.nav.setCurrentRow(7)
         rows = {f.key:r for r,(f,_,_) in enumerate(w.rows)}
-        w.table.item(rows['cv_cvn_enable'],0).setCheckState(Qt.Unchecked)
+        with patch.object(QMessageBox,'information') as notice:
+            w.table.item(rows['cv_cvn_enable'],0).setCheckState(Qt.Unchecked)
+            notice.assert_called_once()
         row = rows['spawn_cvn_carrier_on_cvn_player_spawn']
         self.assertIn('Inactive',w.table.item(row,3).text())
         self.assertFalse(w.table.item(row,0).flags() & Qt.ItemIsEnabled)
         w.step_history()
         self.assertNotIn('Inactive',w.table.item(row,3).text())
         w.nav.setCurrentRow(2)
-        w.bulk_slots(False)
+        with patch.object(QMessageBox, 'question', return_value=QMessageBox.No):
+            w.bulk_slots(False)
         w.refresh_validation()
         self.assertIn(2,w.nav.view.validation_pages)
         self.assertIn('slot',w.nav.item(2).toolTip())

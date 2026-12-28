@@ -109,6 +109,8 @@ def snapshot(model,pack):
             entries.append(Entry(2,'Player starts',s.name,start.mode,model.start_changes[s.group_id],
                                  start.location,('slot',s.group_id),True))
         typ=s.aircraft; name=pack['units'].get(typ,{}).get('name',typ)
+        if s.group_id in model.deck_slots:
+            name += ' · ' + model.deck_slots[s.group_id]
         entries.append(Entry(2,'Aircraft availability',name+f' ({s.count} '+('slot)' if s.count==1 else 'slots)'),'Available','Disabled' if s.group_id in model.disabled else 'Available',f'{s.count} player slot(s)',('slot',s.group_id),s.group_id in model.disabled))
     before=defaultdict(set); after=defaultdict(set)
     for n,s in model.scripts.items():

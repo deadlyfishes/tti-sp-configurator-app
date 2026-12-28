@@ -14,6 +14,8 @@ from tti.operation_ui import WindDialog, LiveryDialog
 from tti.player_eras import ERA_NOTE
 from tti.band_references import REFERENCE_KEYS
 from tti.player_types import PlayerTypeFilter, player_type
+from tti.carrier_slots import SHIPS, blocked_slots
+from tti.carrier_ui import availability, lock_decks, slot_checkbox
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
 from tti.photos import player_picture,unit_picture
 from tti.datapack import empty,load,setting,decorate
@@ -1468,6 +1470,7 @@ class Window(QMainWindow):
         self.stack.setCurrentIndex(1); self.table.blockSignals(True); self.table.setRowCount(0); self.table.clear(); self.rows=[]
         if i==2:
             self.bulk.show()
+            blocked = blocked_slots(self.model)
             self.subtitle.setText(ERA_NOTE)
             headers=['Available','Aircraft','Era','Start Location','Origin','Type']
             for slot in self.model.slots:
@@ -1540,8 +1543,7 @@ class Window(QMainWindow):
         for r,(obj,cols,n) in enumerate(self.rows):
             v=QTableWidgetItem()
             if i==2:
-                v.setFlags(Qt.ItemIsSelectable | (Qt.ItemIsEnabled|Qt.ItemIsUserCheckable if obj.safe else Qt.NoItemFlags)); v.setCheckState(Qt.Unchecked if obj.group_id in self.model.disabled else Qt.Checked)
-                if not obj.safe:v.setToolTip('Mixed AI/client group')
+                slot_checkbox(v, obj, self.model, blocked)
             else:
                 val=self.model.changes.get(n,{}).get(obj.line,obj.value)
                 if obj.kind in ('bool','pool'):
@@ -1750,7 +1752,12 @@ class Window(QMainWindow):
         size = (QSize(215, 160) if credit else QSize(108, 108)) * self.devicePixelRatioF()
         self.detail_image.setPixmap(image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         self.detail_credit.setText(credit)
-        self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{origin_text(country)}\n\n'+('This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'))
+        note = 'This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'
+        if slot.group_id in self.model.deck_slots:
+            ship = self.model.deck_slots[slot.group_id]
+            note = (f'Cannot spawn without {ship}. Enable it in Carrier Settings first.'
+                    if slot.group_id in blocked_slots(self.model) else f'Deck slot on {ship}.')
+        self.detail_name.setText(name); self.detail_flags.setPixmap(self.flag_icon(country).pixmap(76,32)); self.detail_info.setText(f'Recommended era: {era}\n\n{role}\n{origin_text(country)}\n\n'+note)
     def update_slot_count(self):
         visible = [slot for r, (slot, _, _) in enumerate(self.rows) if not self.table.isRowHidden(r)]
         shown = sum(slot.count for slot in visible)
@@ -1767,12 +1774,10 @@ class Window(QMainWindow):
     def bulk_slots(self,enabled):
         if not self.model or self.nav.currentRow()!=2:
             return
-        for r, (slot, _, _) in enumerate(self.rows):
-            if slot.safe and not self.table.isRowHidden(r):
-                if enabled:
-                    self.model.disabled.discard(slot.group_id)
-                else:
-                    self.model.disabled.add(slot.group_id)
+        visible = {slot.group_id for r,(slot,_,_) in enumerate(self.rows)
+                   if slot.safe and not self.table.isRowHidden(r)}
+        old = self.model.disabled
+        availability(self, self.model, old - visible if enabled else old | visible)
         self.refresh_page()
         self.capture_edits()
 
@@ -1807,6 +1812,8 @@ class Window(QMainWindow):
     def store(self,n,obj,val):
         self.model.changes.setdefault(n,{})[obj.line]=val
         if not different(self.model,n,obj):reset_field(self.model,n,obj)
+        if obj.key in SHIPS and val == 'false':
+            lock_decks(self, self.model)
         if self.stack.currentWidget() not in (self.band_editor,self.defense_pool):
             self.apply_dependencies()
         if obj.key=="mission_era":self.sync_header()
@@ -1818,10 +1825,18 @@ class Window(QMainWindow):
         obj,_,n=self.rows[item.row()]
         if self.nav.currentRow()==2:
             if obj.safe:
-                if item.checkState()==Qt.Checked:self.model.disabled.discard(obj.group_id)
-                else:self.model.disabled.add(obj.group_id)
+                ids = {obj.group_id}
+                old = self.model.disabled
+                availability(self, self.model, old - ids if item.checkState()==Qt.Checked else old | ids)
+                blocked = blocked_slots(self.model)
+                with QSignalBlocker(self.table):
+                    for row,(slot,_,_) in enumerate(self.rows):
+                        if slot.group_id in blocked or slot is obj:
+                            slot_checkbox(self.table.item(row,0), slot, self.model, blocked)
+                self.detail_update()
                 self.update_slot_count()
                 if self.modified.isChecked():self.filter(self.search.text())
+                self.capture_edits()
         elif n:
             if obj.kind in ('bool','pool'):self.store(n,obj,'true' if item.checkState()==Qt.Checked else 'false')
             elif obj.kind=='string' and not choices(obj.key):self.store(n,obj,quote(item.text()))
@@ -1904,8 +1919,12 @@ class Window(QMainWindow):
         r=self.table.currentRow()
         if self.stack.currentWidget()==self.table_page and 0<=r<len(self.rows):
             f,_,n=self.rows[r]
-            if n:reset_field(self.model,n,f)
-            else:self.model.disabled.discard(f.group_id);self.model.start_changes.pop(f.group_id,None)
+            if n:
+                reset_field(self.model,n,f)
+                if f.key in SHIPS:lock_decks(self, self.model)
+            else:
+                if f.group_id not in blocked_slots(self.model):self.model.disabled.discard(f.group_id)
+                self.model.start_changes.pop(f.group_id,None)
             self.refresh_page()
     def reset_section(self):
         if not self.model or self.nav.currentRow()<2:return
@@ -1927,9 +1946,13 @@ class Window(QMainWindow):
                 for f in fields(self.model.scripts['Mission Settings.lua']):
                     if f.key in self.convoy_field_keys(t):reset_field(self.model,'Mission Settings.lua',f)
         else:
+            blocked = blocked_slots(self.model)
             for f,_,n in self.rows:
                 if n:reset_field(self.model,n,f)
-                else:self.model.disabled.discard(f.group_id);self.model.start_changes.pop(f.group_id,None)
+                else:
+                    if f.group_id not in blocked:self.model.disabled.discard(f.group_id)
+                    self.model.start_changes.pop(f.group_id,None)
+            if self.nav.currentRow()==7:lock_decks(self, self.model)
         self.refresh_page()
     def capture_edits(self):
         if not self.model or not self.session or self.session.model is not self.model:

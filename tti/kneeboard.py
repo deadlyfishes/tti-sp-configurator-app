@@ -101,7 +101,7 @@ def direct(source):
     return data
 
 
-def ships(source):
+def ships(source, carrier_units=None):
     results = {}
     for path, a, b in tables(source):
         if path[-3:-1] != ('ship','group'):
@@ -112,6 +112,9 @@ def ships(source):
             continue
         members = [(p,group[s:e]) for p,s,e in tables(group)]
         unit = next((direct(body) for p,body in members if p == ('','units','1')), {})
+        # Only the carrier itself is a deck. Exclude the escorts in its group.
+        if carrier_units is not None and path[2] == 'blue' and unit.get('unitId'):
+            carrier_units[unit['unitId']] = name
         hz = unit.get('frequency','')
         radio = frequency(float(hz)/1e6) if hz.isdigit() and len(hz) <= 9 else ''
         if radio and unit.get('modulation') == '1':
@@ -147,6 +150,14 @@ def carrier_literals(source):
     return {key:next(iter(opts)) for key,opts in values.items() if len(opts)==1}
 
 
+def fleet(model):
+    """Reuse one DCS ship scan for radio cards and player deck links."""
+    if not hasattr(model, '_fleet'):
+        units = {}
+        model._fleet = ships(model.m, units), units
+    return model._fleet
+
+
 def inputs(model):
     if not hasattr(model, '_radio_inputs'):
         with zipfile.ZipFile(model.path) as z:
@@ -170,7 +181,7 @@ def inputs(model):
                     source = clean(unquote(raw))
                     flags.update({k:v for k,v in literals(source).items() if k.endswith('_map_type')})
                     flags.update(carrier_literals(source))
-            model._radio_inputs = trigger, clean(boss), clean(air), ships(model.m), flags
+            model._radio_inputs = trigger, clean(boss), clean(air), fleet(model)[0], flags
     return model._radio_inputs
 
 

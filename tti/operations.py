@@ -74,6 +74,7 @@ class Start:
     location: str
     mode: str
     spans: list
+    link: str | None = None
 
 
 def start_of(m, slot):
@@ -96,8 +97,10 @@ def start_of(m, slot):
                 match = re.compile(r'\]\s*=\s*"([^"]+)"').match(m,token.end())
                 if match:
                     values[key] = (match[1],match.span(1))
-            if key == 'linkUnit':
-                values[key] = True
+            if key in ('linkUnit', 'helipadId'):
+                match = re.compile(r'\]\s*=\s*"?(\d+)"?(?=\s*[,;}])').match(m,token.end())
+                if match:
+                    values[key] = match[1]
     if 'type' not in values or 'action' not in values:
         return None
     for kind,action,location in [('TakeOffGround','From Ground Area','Ground'),
@@ -105,10 +108,9 @@ def start_of(m, slot):
         for hot in (False,True):
             if (values['type'][0], values['action'][0]) != (kind+('Hot' if hot else ''),action+(' Hot' if hot else '')):
                 continue
-            if 'linkUnit' in values and ('Carrier' in slot.name or ' - CV' in slot.name):
-                location='Carrier'
             return Start(location,'Hot' if hot else 'Cold',
-                         [(*values['type'][1],kind,'Hot'),(*values['action'][1],action,' Hot')])
+                         [(*values['type'][1],kind,'Hot'),(*values['action'][1],action,' Hot')],
+                         values.get('linkUnit') or values.get('helipadId'))
     return None
 
 

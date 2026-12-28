@@ -172,8 +172,14 @@ class Modules(QDialog):
         if not selected:
             self.info.setText('Check at least one aircraft before applying.')
             return
-        kept=sum(s.count for s in self.model.slots if not s.safe or s.aircraft in selected)
+        from tti.carrier_slots import blocked_slots
+        from tti.carrier_ui import availability
+        disabled = {s.group_id for s in self.model.slots if s.safe and s.aircraft not in selected}
+        disabled.update(blocked_slots(self.model))
+        kept=sum(s.count for s in self.model.slots if s.group_id not in disabled)
         message=f'Keep {kept} player slots available? This replaces the current availability selection. Mixed groups stay unchanged.'
+        if blocked_slots(self.model):
+            message += ' Slots on disabled carriers stay off.'
         if QMessageBox.question(self,'Apply my aircraft',message,QMessageBox.Yes|QMessageBox.Cancel,QMessageBox.Cancel)==QMessageBox.Yes:
-            self.model.disabled={s.group_id for s in self.model.slots if s.safe and s.aircraft not in selected}
+            availability(self, self.model, disabled)
             self.save()

@@ -169,6 +169,8 @@ class Mission:
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}
         self._original_fields = {}
+        from tti.carrier_slots import index_decks
+        index_decks(self)
     def airbase_defenses(self):
         return sorted(k for k, (side, domain, _) in self.database.items()
                       if side == 'blue' and domain == 'ground' and k.startswith('blue_aa_'))
@@ -258,8 +260,12 @@ class Mission:
         for k,allowed in choices.items():
             if k in vals and unquote(vals[k]) not in allowed: report(location(sources[k],k)[0], f'{k}: select one of '+', '.join(sorted(allowed)))
         if self.slots and not any(s.group_id not in self.disabled for s in self.slots): report(2, 'At least one player aircraft slot must be enabled before exporting a flyable mission.')
+        from tti.carrier_slots import blocked_slots
+        blocked = blocked_slots(self)
         for s in self.slots:
             if s.group_id in self.disabled and not s.safe: report(2, f'Cannot remove {s.name}: {s.reason}')
+            if s.group_id in blocked and s.group_id not in self.disabled:
+                report(2, f'{s.name} cannot spawn on {blocked[s.group_id]}. Enable the ship in Carrier Settings or disable this slot.')
         from tti.operations import CARRIER,wind_values,validate_wind,start_edits,WIND
         from tti.navigation import edits as blue_edits
         from tti.player_options import edits as player_edits
@@ -499,6 +505,8 @@ class Mission:
         old=self.changes,self.disabled,self.additions; self.changes,self.disabled,self.additions=changes,disabled,{n:{t:set(v) for t,v in ts.items()} for n,ts in p.get("additions",{}).items()}
         self.ctld.rows = new_ctld
         try:
+            from tti.carrier_slots import blocked_slots
+            self.disabled.update(blocked_slots(self))
             if self.validate(): raise ValueError('\n'.join(self.validate()))
         except Exception:
             self.ctld.rows = previous_ctld

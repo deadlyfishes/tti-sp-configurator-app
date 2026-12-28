@@ -19,17 +19,10 @@ RANGES = ('5-20','20-30','40-60','60-100','100-200')
 
 
 def deck_slots(model, era):
-    from tti.map_plan import MapPlan
-    try:
-        plan = model.map_plan or MapPlan(model)
-        ships = plan.carrier_names()
-    except (ValueError, KeyError, IndexError):
-        return set()
-    ids = {u.data['unitId'] for ship in ships
-           if (ship == 'Essex CV') == (era == 'ww2') and era != 'korean_war'
-           for u in plan.carriers[ship].units.values() if 'unitId' in u.data}
-    return {gid for gid, start in model.starts.items() if start.location == 'Carrier'
-            and gid in plan.groups and plan.groups[gid].link in ids and gid not in plan.aircraft}
+    from tti.carrier_slots import enabled
+    return {gid for gid, ship in model.deck_slots.items()
+            if (ship == 'Essex CV') == (era == 'ww2') and era != 'korean_war'
+            and enabled(model, ship) and not (model.map_plan and gid in model.map_plan.aircraft)}
 
 
 def short_range(model):
