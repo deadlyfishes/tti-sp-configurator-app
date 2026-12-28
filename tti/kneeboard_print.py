@@ -1,4 +1,4 @@
-"""Print the two TTI flight forms for both the workshop and kneeboard exports."""
+"""Print the TTI flight forms and optional DCS start guides for preview and export."""
 from functools import lru_cache
 from math import atan2, degrees
 from random import Random
@@ -469,4 +469,73 @@ def render_sheet(card,nav,style):
                 p.fillRect(left,line,RIGHT-left,2,QColor(c.rule))
         p.fillRect(left,1951,RIGHT-left,4,QColor(c.ink))
         label(p,left,1999,RIGHT-left,card.note,37 if contrast else 33,SANS,c.muted)
+    return page
+
+
+def source_lines(guide):
+    """JPGs have no clickable text. Keep each complete URL readable on paper."""
+    from textwrap import wrap
+    if guide.local:
+        path, pages = guide.local
+        yield 'DCS manual · p. ' + pages, ['Mods/aircraft/' + path]
+    for name,url in guide.sources:
+        if guide.local and name == 'DCS documentation':
+            continue
+        yield name, wrap(url.removeprefix('https://'), width=72, break_on_hyphens=False)
+
+
+def render_startup(guide,style):
+    if not QGuiApplication.instance():
+        raise ValueError('Kneeboard rendering requires a Qt application.')
+    load_faces()
+    style = style_key(style)
+    classic = style in ('vintage','clean')
+    spiral = style == 'spiral'
+    left = 148 if spiral else LEFT
+    width = RIGHT-left
+    if classic:
+        c = Palette('',INK,RIBBON,BLUE,FAINT,BLUE,'#ffffff',RED,'')
+        page = stationery(style=='clean').copy()
+    else:
+        c = SHEETS[style]
+        page = QImage(1440,2048,QImage.Format_RGB32)
+        page.fill(QColor(c.paper))
+    with QPainter(page) as p:
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        if spiral:
+            notebook(p)
+        elif not classic:
+            p.drawImage(QRectF(left,61,195,111),emblem())
+        title_x = left if spiral else left+223
+        title_face = STENCIL if classic else HAND if spiral else SANS
+        label(p,title_x,87,RIGHT-title_x,guide.title,74,title_face,c.ink)
+        label(p,title_x,168,RIGHT-title_x,'DCS WORLD    /    QUICK AIRCRAFT START',35,MONO,c.muted)
+        p.fillRect(left,226,width,74,QColor(c.band))
+        heading = 'TRAINING REFERENCE' if guide.reference_only else 'COLD START'
+        label(p,left+20,263,width-40,heading,44,MONO,c.heading)
+        label(p,left+20,263,width-40,'SIMULATION ONLY',34,MONO,c.heading,'right')
+        refs = list(source_lines(guide))
+        source_y = 1940-sum(55+37*len(lines) for _,lines in refs)
+        step = (source_y-334)/len(guide.checks)
+        for i,line in enumerate(guide.checks):
+            y = round(300+i*step)
+            if i%2 and c.stripe and not spiral:
+                p.fillRect(left,y,width,round(step),QColor(c.stripe))
+            mid = y+step/2
+            label(p,left,mid,92,f'{i+1:02}',46,STENCIL if classic else MONO,
+                  RED if classic else c.muted,'center')
+            label(p,left+108,mid,width-122,line,50 if style=='contrast' else 45,
+                  TYPE if classic else SANS,c.value)
+            p.fillRect(left,round(y+step),width,2,QColor(c.rule))
+        y = source_y
+        for name,lines in refs:
+            label(p,left,y+23,width,name,36,SANS,RED if classic else c.ink)
+            y += 47
+            for line in lines:
+                label(p,left,y+17,width,line,30,MONO,c.muted)
+                y += 37
+            y += 8
+        p.fillRect(left,1950,width,4,QColor(c.ink))
+        label(p,left,1996,width,'Open the sources in Kneeboard Workshop for the full procedure.',34,SANS,c.muted)
     return page

@@ -1427,7 +1427,7 @@ class Window(QMainWindow):
                 self.update_collapse()
                 return
         if i==15:
-            self.subtitle.setText('Choose a style and preview either page. Save a JPG or use Export New MIZ to include the pages in your mission.')
+            self.subtitle.setText('Preview a page or add aircraft start guides. Save the current JPG or use Export New MIZ to include all selected pages.')
             self.stack.setCurrentWidget(self.kneeboard_panel)
             self.kneeboard_panel.bind(self.model)
             return
@@ -2115,6 +2115,7 @@ class Window(QMainWindow):
         if self.model and QMessageBox.question(self,'Reset','Discard all configuration edits?')==QMessageBox.Yes:
             from tti.kneeboard import MODES
             self.model.kneeboard = MODES[0]
+            self.model.startup_guides = self.model.original_guides
             self.model.use_saved = self.model.source.original
             self.model.start_changes.clear()
             self.model.options.changes.clear()
@@ -2237,10 +2238,13 @@ if __name__=='__main__':
     if sys.argv[1:] == ['--tti-package-check']:
         from PySide6.QtGui import QImageReader
         from PySide6.QtNetwork import QSslSocket
+        from tti.kneeboard_ui import startup_jpeg
+        from tti.startup import GUIDES
         import ssl
         formats = {bytes(f) for f in QImageReader.supportedImageFormats()}
         ok = ({b'jpeg', b'png', b'webp', b'svg', b'bmp'} <= formats and
               QSslSocket.supportsSsl() and ssl.create_default_context().check_hostname and
+              bool(startup_jpeg(GUIDES['fa-18c'], 'vintage')) and
               all(not photo.isNull() for photo in w.deck.images) and
               not w.grab().isNull())
         # Decode a real frame from the bundled video in the Windows smoke test.

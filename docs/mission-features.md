@@ -193,6 +193,8 @@ Check the current automatic settings before requesting another mission.
 
 In Kneeboard Workshop, choose a [Kneeboard Style](configurator.md#choose-a-kneeboard-style) and switch Preview Page to check both sheets. Vintage Military is the default. Try Military Clean for upright numbers or High Contrast for larger text. The app remembers your style on this computer. In Mission Settings mode, Export New MIZ refreshes both pages even without edits. Save JPG writes just the page in the preview.
 
+Flying from a cold start? You can add [optional aircraft start guides](configurator.md#optional-aircraft-start-guides) to the mission kneeboard. Preview each aircraft to open the full references, including Chuck’s Guides and DCS manuals.
+
 1. **Choose the page**<br>Page one lists radios. Page two shows weather, the mission start and Blue Bullseye. Standard TTI reference replaces both with one reference radio sheet. Both radio sheets omit carriers and the AIRBOSS recovery tanker on maps without carrier operations. Keep original leaves every page untouched.
 2. **Read the columns**<br>Radio values are MHz AM unless marked otherwise. TACAN gives channel and band. A/A identifies an air-to-air beacon. ICLS is a separate landing channel. Use the DCS kneeboard page controls to find Radio & TACAN.
 3. **Find the right tanker**<br>Choose boom or basket to match your module. The mission sheet shows configured true airspeed in KTAS when known. The standard sheet carries the earlier reference speeds. A listed tanker can wait for a compatible player unless forced to start.

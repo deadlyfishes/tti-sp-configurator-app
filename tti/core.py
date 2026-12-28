@@ -5,7 +5,7 @@ from collections import Counter, namedtuple
 
 EditState = namedtuple('EditState', (
     'settings additions buildables use_saved options weather wind liveries disabled starts '
-    'player_options loadouts kneeboard zones bullseye positions'
+    'player_options loadouts kneeboard startup_guides zones bullseye positions'
 ))
 
 from tti import tic
@@ -132,6 +132,8 @@ class Mission:
         self.path=pathlib.Path(path); self.reference={canonical(p):p.read_text(encoding='utf-8-sig') for p in REF.glob('*.lua')}
         with zipfile.ZipFile(path) as z:
             if len(set(z.namelist()))!=len(z.namelist()): raise ValueError('Duplicate archive entries')
+            from tti.startup import existing_guides
+            self.original_guides = self.startup_guides = existing_guides(z.namelist())
             self.m=z.read('mission').decode('utf-8'); self.entries=len(z.namelist()); self.database=databases(z)
             from tti.ai_loadouts import AIModel
             from tti.operations import Liveries, controller, start_of
@@ -362,16 +364,21 @@ class Mission:
         from tti.kneeboard import MODES, PAGE, NAV_PAGE, owns
         pages = {}
         if self.kneeboard is not None and self.kneeboard != MODES[2]:
-            from tti.kneeboard_ui import jpeg
+            from tti.kneeboard_ui import jpeg, startup_jpeg
+            from tti.startup import GUIDES
             pages[PAGE] = jpeg(self,self.kneeboard,saved)
             if self.kneeboard == MODES[0]:
                 pages[NAV_PAGE] = jpeg(self,self.kneeboard,saved,navigation=True)
+            for key in self.startup_guides:
+                guide = GUIDES[key]
+                pages[guide.page] = startup_jpeg(guide,self.kneeboard_style)
+            replaced = {NAV_PAGE.casefold(), *(GUIDES[k].page.casefold() for k in self.original_guides)}
         fd,tmp=tempfile.mkstemp(dir=target.parent,suffix='.miz'); os.close(fd)
         try:
             with zipfile.ZipFile(self.path) as src,zipfile.ZipFile(tmp,'w') as dest:
                 dest.comment=src.comment
                 for info in src.infolist():
-                    if pages and (owns(info.filename) or info.filename.replace('\\','/').casefold()==NAV_PAGE.casefold()):
+                    if pages and (owns(info.filename) or info.filename.replace('\\','/').casefold() in replaced):
                         continue
                     dest.writestr(info,data if info.filename=='mission' else ai_data.get(info.filename,src.read(info)))
                 for name, image in pages.items():
@@ -417,7 +424,7 @@ class Mission:
         state = EditState(self.changed_settings(), additions, self.ctld.rows, self.use_saved,
                  self.options.changes, self.weather.changes, self.wind, self.liveries.changes,
                  self.disabled, self.start_changes, self.player_options, self.ai.changes,
-                 self.kneeboard, self.zone_edit, self.bullseye, positions)
+                 self.kneeboard, self.startup_guides, self.zone_edit, self.bullseye, positions)
         return deepcopy(state) if freeze else state
 
     def restore_state(self, state):
@@ -441,6 +448,7 @@ class Mission:
         self.player_options = state.player_options
         self.ai.changes = state.loadouts
         self.kneeboard = state.kneeboard
+        self.startup_guides = state.startup_guides
         self.zone_edit = state.zones
         self.bullseye = state.bullseye
         if self.map_plan:
@@ -462,7 +470,8 @@ class Mission:
             'Wind over Deck': int(bool(self.wind)),
             'AI loadouts': len(self.ai.changes),
             'AI Liveries': len(self.liveries.changes),
-            'Kneeboard': int(include_kneeboard and self.kneeboard not in (None, MODES[0])),
+            'Kneeboard': int(include_kneeboard and (self.kneeboard not in (None, MODES[0])
+                              or self.startup_guides != self.original_guides)),
         }
 
     def edit_count(self, *, include_kneeboard=True):

@@ -1,0 +1,1077 @@
+{
+  "a-10a": {
+    "title": "A-10A Thunderbolt II · Flaming Cliffs",
+    "types": ["A-10A"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start left engine with Right Alt + Home",
+      "Watch left RPM and temperature stabilize",
+      "Start right engine with Right Ctrl + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/7b5/A-10A%20Flight%20Manual%20EN.pdf"],
+      ["DCS · FC3 manual","https://www.digitalcombatsimulator.com/upload/iblock/f6d/DCS_FC3_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "a-10c": {
+    "title": "A-10C Warthog",
+    "types": ["A-10C"],
+    "checks": [
+      "Battery ON • Inverter STBY • Both AC GEN to PWR",
+      "Check fuel quantity and close the canopy",
+      "All four MAIN and WING boost pumps ON",
+      "APU to START • Wait for 100% APU RPM",
+      "APU GEN to PWR • Both ENG OPER switches NORM",
+      "Lift left throttle from OFF into IDLE",
+      "Check oil and ITT • Wait for stable core RPM",
+      "Wait for ENG START CYCLE to clear",
+      "Right throttle to IDLE • Repeat instrument checks",
+      "Check both engine generators • APU GEN OFF",
+      "APU OFF • Power CDU, EGI and both MFCDs",
+      "Leave the jet stationary for EGI alignment"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 106","https://chucksguides.com/aircraft/dcs/a-10c/#pf6a"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/7aa/DCS%20A-10C%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "a-10c-ii": {
+    "title": "A-10C II Tank Killer",
+    "types": ["A-10C_2"],
+    "checks": [
+      "Battery ON • Inverter STBY • Both AC GEN to PWR",
+      "Check fuel quantity and close the canopy",
+      "All four MAIN and WING boost pumps ON",
+      "APU to START • Wait for 100% APU RPM",
+      "APU GEN to PWR • Both ENG OPER switches NORM",
+      "Lift left throttle from OFF into IDLE",
+      "Check oil and ITT • Wait for stable core RPM",
+      "Wait for ENG START CYCLE to clear",
+      "Right throttle to IDLE • Repeat instrument checks",
+      "Check both engine generators • APU GEN OFF",
+      "APU OFF • Power CDU, EGI and both MFCDs",
+      "Leave the jet stationary for EGI alignment"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 106","https://chucksguides.com/aircraft/dcs/a-10c/#pf6a"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/715/t05fb1h8itdhcvcf6fyi3h5944fvv4fx/DCS_A-10C_II_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "ah-64d": {
+    "title": "AH-64D Apache",
+    "types": ["AH-64D_BLK_II"],
+    "checks": [
+      "Insert key • MSTR IGN to BATT",
+      "Set EUFD brightness and verify parking brake",
+      "Lift APU guard • Press for one to two seconds",
+      "Wait for APU power and check advisories",
+      "Rotor brake OFF • Collective down • Levers OFF",
+      "Call up ENG on MPD • Left START for 1–2 seconds",
+      "Check ON START, Ng and oil • Left lever to IDLE",
+      "Monitor TGT • Wait for stable idle",
+      "Repeat on the right • Check rotor above 50%",
+      "Check ENG SYS • Ease both levers to FLY",
+      "Verify rotor RPM and check EUFD cautions",
+      "Press APU button to shut down • Confirm off"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 139","https://chucksguides.com/aircraft/dcs/ah-64d/#pf8b"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/30e/j1dh7g3egpennjdngtub7uubwcqfgrrh/DCS%20AH-64D%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "ajs-37": {
+    "title": "AJS 37 Viggen",
+    "types": ["AJS37"],
+    "checks": [
+      "Request ground electrical power",
+      "Main power and LP fuel valve to TILL",
+      "Select BER • Check autothrottle OFF",
+      "Open HP fuel valve to move throttle to MTG",
+      "Generator TILL • Check warnings and instruments",
+      "Hold START to TILL for two seconds",
+      "Check STARTSYS illuminates and RPM builds",
+      "Wait for STARTSYS and TÄNDSYST to clear",
+      "Confirm generator power and CK37 startup",
+      "Check ground support is clear • Load mission data"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 74","https://chucksguides.com/aircraft/dcs/ajs-37/#pf4a"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/56b/DCS_AJS37_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "av-8b": {
+    "title": "AV-8B N/A Harrier",
+    "types": ["AV8BNA"],
+    "checks": [
+      "Close and lock canopy • Parking brake ON",
+      "Battery BATT • Main generator GEN",
+      "Check bus voltage is at least 24.5 V",
+      "Engine RPM LOW • Both boost pumps NORM",
+      "Fuel proportioner ON • Manual fuel OFF",
+      "Throttle OFF • Fuel shutoff handle ON",
+      "Select the engine display on the right MPCD",
+      "Hold ENG ST until RPM starts to rise",
+      "Advance throttle to GROUND IDLE",
+      "Verify start switch returns OFF before 15%",
+      "Check JPT and oil • Expect about 29% idle",
+      "Confirm both hydraulic systems build pressure"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 69","https://chucksguides.com/aircraft/dcs/av-8b/#pf45"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "bf109k-4": {
+    "title": "Bf 109 K-4 Kurfürst",
+    "types": ["Bf-109K-4"],
+    "checks": [
+      "Enable A101 battery and A100 generator",
+      "Set breakers including V100 ignition and E101 pump",
+      "Check prop pitch indication near 12:30",
+      "Fuel pumps P1+P2 • Magnetos M1+2",
+      "Prime three to four strokes • Check fuel pressure",
+      "Throttle IDLE • Hold brakes and clear the prop",
+      "Ask the ground crew to spin the inertia starter",
+      "Wait for the crew signal before pulling the starter",
+      "Lift guard • Pull until ignition then release",
+      "Check oil pressure • Warm engine before taxi"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 57","https://chucksguides.com/aircraft/dcs/bf109k-4/#pf39"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/46e/DCS%20Bf%20109%20K-4%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "c-101cc": {
+    "title": "C-101CC Aviojet",
+    "types": ["C-101CC"],
+    "checks": [
+      "Connect ground power • Battery ON",
+      "Engine computer AUTO • Set fuel transfer to AUTO",
+      "Check fuselage fuel • Fuselage boost pump ON",
+      "Open fuel shutoff • Throttle STOP",
+      "Hold ignition at START for two seconds",
+      "Check ignition lamp and N2 rising",
+      "At about 10% N2 move throttle to IDLE",
+      "Check N1 rotation, oil pressure and ITT",
+      "Expect ignition light out near 50% N2",
+      "Check idle and hydraulics • Remove ground power",
+      "Reset generator and switch it on"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 77","https://chucksguides.com/aircraft/dcs/c-101cc/#pf4d"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "c-130j": {
+    "title": "C-130J-30 Super Hercules",
+    "types": ["C-130J-30"],
+    "checks": [
+      "Set parking brake and check the propeller areas",
+      "Establish battery or external electrical power",
+      "Start APU and wait for available bleed air",
+      "Select APU bleed for engine start",
+      "Bring up ENGINE STATUS on the HDD",
+      "Move the selected engine switch to START",
+      "Release to RUN • Check green light and start timer",
+      "Monitor FADEC sequence, oil, temperature and RPM",
+      "Verify light goes out and engine settles at idle",
+      "Repeat one engine at a time • Check ACAWS",
+      "Verify generator and bleed configuration",
+      "Complete navigation initialization before taxi"
+    ],
+    "sources": [
+      ["Flight Checklist · C-130J","https://flightchecklist.app/dcs/c-130j"],
+      ["ASC · DCS manual p. 78","https://forum.dcs.world/applications/core/interface/file/attachment.php?id=464826&key=bd86e66e5fe2230f3cbed30fb3cc7a1a#page=78"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "ch-47f": {
+    "title": "CH-47F Chinook",
+    "types": ["CH-47Fbl1"],
+    "checks": [
+      "Battery ON • Check APU accumulator",
+      "APU RUN for 5 seconds • START for 2 then RUN",
+      "Check APU ready • Enable APU generator",
+      "Power transfer pumps 1 and 2 ON • Check hydraulics",
+      "Clear both rotors • Check POWER TRAIN indications",
+      "Left main fuel pumps ON • Open XFEED",
+      "Engine 1 condition lever GROUND",
+      "Hold ENG START 1 until Ng reaches at least 12%",
+      "Verify Ng reaches 50% within 45 seconds and oil rises",
+      "Repeat on engine 2 within three minutes",
+      "Check transmission oil pressures and WCA",
+      "Continue with the manual’s run-up sequence"
+    ],
+    "sources": [
+      ["DCS manual · pp. 80–86","https://www.digitalcombatsimulator.com/upload/iblock/0fd/n8rej5yziyy44qo42m81aluvij05fsk0/DCS%20CH-47F%20Early%20Access%20Guide%20EN.pdf#page=80"]
+    ]
+  },
+  "dh98": {
+    "title": "Mosquito FB Mk VI",
+    "types": ["MosquitoFBMkVI"],
+    "checks": [
+      "Parking brake on • Magnetos OFF",
+      "Electrical master ON • Check at least 24 V",
+      "Select outer tanks • Push fuel cutouts IN",
+      "Venting ON • Transfer and immersed pump OFF",
+      "Throttles open half an inch • RPM levers fully forward",
+      "Mixture RICH • Ask crew to prime both engines",
+      "Port magnetos ON • Clear prop and lift both guards",
+      "Hold port starter then booster coil until firing",
+      "Release both and settle port engine at 1200 RPM",
+      "Switch on starboard magnetos and repeat",
+      "Check both oil pressures and warm-up indications"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 98","https://chucksguides.com/aircraft/dcs/dh98/#pf62"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/981/59r0tbz1zn2z9kvj07rcgjpt3gt93c34/DCS_DH_Mosquito_FB_VI_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "f-100d": {
+    "title": "F-100D Super Sabre",
+    "types": ["F-100D"],
+    "checks": [
+      "Choose pneumatic start • Complete prestart checks",
+      "Connect ground power and air • Throttle OFF",
+      "Tap the starter and ignition button",
+      "Request air • Check rotation and oil within 10 s",
+      "At 12–16% RPM move throttle to IDLE",
+      "Check ignition light, fuel flow and boost pump",
+      "Confirm exhaust temperature rises within 20 s",
+      "At 40–45% RPM disconnect air and ground power",
+      "Monitor oil and temperature through stable idle"
+    ],
+    "sources": [
+      ["Grinnelli · Pneumatic start","https://grinnellidesigns.github.io/f-100d-manual/Procedures/Normal/start.html"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "f-104g": {
+    "title": "F-104G Starfighter · Training",
+    "types": ["F-104G"],
+    "checks": [
+      "Aerges module • Guided DCS start",
+      "Open Training and choose the F-104G module",
+      "Select the startup lesson for cockpit guidance",
+      "Follow the prompts for ground crew assistance",
+      "Watch the cockpit walkthrough from 20:36",
+      "Use the linked checklist for individual switches"
+    ],
+    "sources": [
+      ["coolsly · F-104G checklist","https://files.digitalcombatsimulator.com/en/files/3352656/"],
+      ["Grim Reapers · Start at 20:36","https://www.youtube.com/watch?v=GaSC-SFyyqA&t=1236s"],
+      ["DCS · Startup training","https://www.digitalcombatsimulator.com/en/news/changelog/release/2.9.34.31370/"]
+    ],
+    "reference_only": true
+  },
+  "f-14b": {
+    "title": "F-14A / B Tomcat",
+    "types": ["F-14A-135-GR","F-14B"],
+    "checks": [
+      "Set parking brake • Both throttles OFF",
+      "Ask ground crew for electrical power and air",
+      "Coordinate start with Jester or your RIO",
+      "AIR SOURCE OFF • HYD TRANSFER pump SHUTOFF",
+      "ENG CRANK to R • Check START VALVE",
+      "Right throttle IDLE at 20% RPM",
+      "Watch EGT and oil • Verify crank returns to OFF",
+      "Wait for idle and check the right generator",
+      "Crank L • Left throttle IDLE at 20% RPM",
+      "Check left idle, temperatures and generator",
+      "HYD TRANSFER NORM • AIR SOURCE BOTH ENG",
+      "Disconnect external power and air • Check INS"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 146","https://chucksguides.com/aircraft/dcs/f-14b/#pf92"],
+      ["Heatblur · Engine Start","https://f14.manuals.heatblur.se/f14ab/procedures/engine_start.html"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "f-14bu": {
+    "title": "F-14B(U) Tomcat",
+    "types": ["F-14BU"],
+    "checks": [
+      "Parking brake set • Confirm both throttles OFF",
+      "Order external electrical power and starter air",
+      "Complete prestart with RIO • AIR SOURCE OFF",
+      "HYD TRANSFER pump SHUTOFF • ENG CRANK R",
+      "Right throttle IDLE at 20% RPM • Watch EGT",
+      "Check R GEN and R FUEL PRESS out • Verify idle",
+      "Disconnect external electrical power",
+      "Use left dry crank for the lesson’s hydraulic test",
+      "Return HYD TRANSFER to SHUTOFF",
+      "ENG CRANK L • Left throttle IDLE at 20% RPM",
+      "Verify both engines • Disconnect starter air",
+      "AIR SOURCE L, R then BOTH • HYD TRANSFER NORMAL"
+    ],
+    "sources": [
+      ["Heatblur · Lesson 02a","https://f14.manuals.heatblur.se/f14bu/dcs/training_lessons/lesson02a.html"],
+      ["Heatblur · Carrier start","https://f14.manuals.heatblur.se/f14bu/dcs/training_lessons/lesson02b.html"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "f-15c": {
+    "title": "F-15C Eagle · Flaming Cliffs",
+    "types": ["F-15C"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start left engine with Right Alt + Home",
+      "Watch left RPM and temperature stabilize",
+      "Start right engine with Right Ctrl + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual · p. 139","https://www.digitalcombatsimulator.com/upload/iblock/1ad/F-15C%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=139"],
+      ["DCS · FC3 manual","https://www.digitalcombatsimulator.com/upload/iblock/f6d/DCS_FC3_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "f-15e": {
+    "title": "F-15E Strike Eagle",
+    "types": ["F-15ESE"],
+    "checks": [
+      "Parking brake set • Throttles OFF",
+      "Both generators ON • Emergency generator AUTO",
+      "Engine switches and both guarded masters ON",
+      "Enable JFS • Pull start handle and wait for READY",
+      "Lift and release the RIGHT finger lift",
+      "At a steady 26% RPM move right throttle to IDLE",
+      "Verify light-off, oil pressure and stable idle",
+      "Lift and release the LEFT finger lift",
+      "At 26% RPM move left throttle to IDLE",
+      "Check JFS winds down and both generators supply",
+      "Verify both engines stable • Begin INS alignment"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 144","https://chucksguides.com/aircraft/dcs/f-15e/#pf90"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/ef0/rbw8lop98sr09dmn06mto8eqc0anpyrh/DCS_F-15E_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "f-16cm": {
+    "title": "F-16C Viper",
+    "types": ["F-16C_50"],
+    "checks": [
+      "MAIN PWR to BATT • Run the FLCS battery test",
+      "Select MAIN PWR and set the parking brake",
+      "Close and lock canopy • Throttle fully OFF",
+      "Fuel master ON • ENG FEED to NORM",
+      "Move JFS aft to START 2 • Check RUN light",
+      "Watch RPM • At 20–25% advance throttle to IDLE",
+      "Confirm light-off on FTIT and rising oil pressure",
+      "Check JFS drops out near 55% RPM",
+      "Verify stable idle, generator and hydraulic pressure",
+      "Power MMC, ST STA, MFD, UFC and GPS",
+      "Start INS alignment • Keep still until complete"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 84","https://chucksguides.com/aircraft/dcs/f-16cm/#pf54"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/e78/33zl8132hi71d3tv0194vvkzpzl3mrr6/DCS%20F-16C%20Early%20Access%20Guide%20EN.pdf"]
+    ]
+  },
+  "f-4e": {
+    "title": "F-4E Phantom II",
+    "types": ["F-4E-45MC"],
+    "checks": [
+      "Chocks in • Request external electrical power",
+      "Both generators EXTERNAL • Coordinate with WSO",
+      "Throttles OFF • Both engine masters OFF",
+      "Connect air to right engine • At zero RPM master ON",
+      "Ask crew to apply air • Hold right ignition at 10%",
+      "Advance right throttle halfway then back to IDLE",
+      "When EGT rises release ignition • Monitor RPM",
+      "Stop air at 45% • Check stable idle and oil",
+      "Right generator ON • Check RH GEN OUT clears",
+      "Transfer air and repeat the sequence on the left",
+      "Left generator ON • Confirm both generators online",
+      "Disconnect cart and air • Coordinate INS alignment"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 145","https://chucksguides.com/aircraft/dcs/f-4e/#pf91"],
+      ["Heatblur · F-4E manual","https://f4.manuals.heatblur.se/"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "f-5e3": {
+    "title": "F-5E-3 Tiger II",
+    "types": ["F-5E-3"],
+    "checks": [
+      "Battery ON • Both generators ON",
+      "Left and right fuel boost pumps ON",
+      "Ask ground crew to connect compressed air",
+      "Request air for the LEFT engine and watch RPM",
+      "At 10% or higher press left ENGINE START",
+      "Move the left throttle from OFF to IDLE",
+      "Check EGT and oil as RPM settles",
+      "Request air for the RIGHT engine",
+      "At 10% press right ENGINE START then select IDLE",
+      "Check both engines stable • Disconnect ground air"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 67","https://chucksguides.com/aircraft/dcs/f-5e3/#pf43"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/528/DCS%20F-5%D0%95-3%20Flight%20Manual_ENG.pdf"]
+    ]
+  },
+  "f-86f": {
+    "title": "F-86F Sabre",
+    "types": ["F-86F Sabre"],
+    "checks": [
+      "Request ground electrical power",
+      "Throttle OFF • Engine master ON",
+      "Hold battery switch at STARTER for 2–3 seconds",
+      "Return switch to BATTERY and watch RPM",
+      "At 3% move throttle to OUTBOARD",
+      "At 6% move throttle to IDLE",
+      "Monitor EGT and oil as the engine stabilizes",
+      "Check hydraulic pressure and reset flight controls",
+      "Set parking brake • Disconnect ground power"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 53","https://chucksguides.com/aircraft/dcs/f-86f/#pf35"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/5c6/DCS%20F-86F%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "f4u-1d": {
+    "title": "F4U-1D Corsair",
+    "types": ["F4U-1D","F4U-1D_CW"],
+    "checks": [
+      "Cowl flaps open • Mixture IDLE CUT-OFF",
+      "Select RESERVE and set supercharger NEUTRAL",
+      "Propeller high RPM • Open throttle one inch",
+      "Battery and auxiliary fuel pump ON",
+      "Prime cold engine for seven to ten seconds",
+      "Magnetos BOTH • Hold brakes and clear the prop",
+      "Lift cover • Hold starter",
+      "After five to six seconds move to AUTO RICH",
+      "Release starter above 500 RPM",
+      "Stabilize at 800–900 RPM • Verify oil pressure"
+    ],
+    "sources": [
+      ["DCS module · manual in Doc","https://www.digitalcombatsimulator.com/en/shop/modules/corsair/"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ],
+    "local": ["F4U-1D/Doc/DCS_F4U-1D_Manual_Early-Access_10-Nov-2026.pdf","57"]
+  },
+  "fa-18c": {
+    "title": "F/A-18C Hornet",
+    "types": ["FA-18C_hornet"],
+    "checks": [
+      "Battery ON • Set parking brake and check pressure",
+      "Run fire and bleed tests A and B",
+      "APU ON • Wait for the green READY light",
+      "ENG CRANK to R • Watch right RPM on IFEI",
+      "At 25% RPM move the right throttle to IDLE",
+      "Check EGT, oil and R GEN • Allow 60–65% idle",
+      "Power both DDIs, AMPCD and HUD",
+      "INS to GND on land or CV on deck • Begin alignment",
+      "ENG CRANK to L • Left throttle IDLE at 25%",
+      "Check left idle, oil, hydraulics and both generators",
+      "Confirm APU shuts down • OBOGS ON",
+      "Finish alignment and flight control checks before taxi"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 81","https://chucksguides.com/aircraft/dcs/fa-18c/#pf51"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/ea9/lxf69u2uk1fhqq7ndb55z9egzabe8hdg/DCS%20FA-18C%20Early%20Access%20Guide%20EN.pdf"]
+    ]
+  },
+  "fw190-a8": {
+    "title": "Fw 190 A-8 Anton",
+    "types": ["FW-190A8"],
+    "checks": [
+      "Set battery and generator breakers for battery start",
+      "Check both fuel tanks and open oxygen",
+      "Fuel lever AUF • E14, E13 and E96 in",
+      "Prime according to outside temperature",
+      "Magnetos M1+M2 • Throttle ANLASSEN",
+      "Propeller governor AUTO • Hold brakes",
+      "Clear prop and lift starter cover",
+      "Push starter down for 25 seconds to wind it up",
+      "Pull starter until the engine catches • Release",
+      "Check oil pressure and warm at about 1200 RPM"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 66","https://chucksguides.com/aircraft/dcs/fw190-a8/#pf42"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/b57/DCS_Fw_190_A-8_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "fw190-d9": {
+    "title": "Fw 190 D-9 Dora",
+    "types": ["FW-190D9"],
+    "checks": [
+      "Set forward breakers including A6 and A4",
+      "Check tank quantities and open oxygen",
+      "Fuel cock AUF • E14, E13 and E96 in",
+      "Magnetos M1+M2",
+      "Move throttle into the ANLASSEN detent",
+      "Hold brakes • Clear prop and open starter cover",
+      "Push starter down for 25 seconds",
+      "Pull until ignition then release the starter",
+      "Check oil pressure, oil and coolant temperatures",
+      "Keep brakes held for the warm-up checks"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 59","https://chucksguides.com/aircraft/dcs/fw190-d9/#pf3b"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/301/DCS%20Fw%20190%20D-9%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "i-16": {
+    "title": "I-16 Ishak",
+    "types": ["I-16"],
+    "checks": [
+      "Full rich • Throttle open an inch • RPM forward",
+      "Switch battery, generator shunt and radio ON",
+      "Open fuel shutoff • Unlock primer",
+      "Give five full strokes then lock primer",
+      "Filling valve to center for 3 seconds • Check pressure",
+      "Valve down for 3 seconds then UP to close",
+      "Magnetos 1+2 • Brakes held • Prop clear",
+      "Pull inertia starter aft for 8–10 seconds in summer",
+      "In winter allow 10–12 seconds instead",
+      "Immediately push forward until firing then release",
+      "Check oil and fuel pressure • Warm at 1100–1200 RPM"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 46","https://chucksguides.com/aircraft/dcs/i-16/#pf2e"],
+      ["DCS manual (RU)","https://www.digitalcombatsimulator.com/upload/iblock/090/s80kkd0lv134texezn7d52ouxv9jigs6/DCS%20I-16%20Flight%20Manual%20RU.pdf"]
+    ]
+  },
+  "j-11a": {
+    "title": "J-11A (Su-27 controls) · Flaming Cliffs",
+    "types": ["J-11A"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start left engine with Right Alt + Home",
+      "Watch left RPM and temperature stabilize",
+      "Start right engine with Right Ctrl + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual · p. 120","https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=120"],
+      ["DCS · Flaming Cliffs","https://www.digitalcombatsimulator.com/en/products/planes/flaming_cliffs/"]
+    ]
+  },
+  "jf-17": {
+    "title": "JF-17 Thunder",
+    "types": ["JF-17"],
+    "checks": [
+      "Ask crew to remove intake covers and ladder",
+      "Battery and AC / DC generators ON",
+      "Power COM1, COM2 and both WMMCs on AAP",
+      "Check displays • Set parking brake to PARK",
+      "Select START PUMP and engine mode START",
+      "Release the throttle stop latch • Confirm IDLE",
+      "Hold GROUND START for about four seconds",
+      "Watch N2 on EPI1 • Look for light-off near 10%",
+      "Check HYD LOW clears and N2 settles near 70%",
+      "Set ECS and switch INS on at the AAP",
+      "Complete INS alignment before moving"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 78","https://chucksguides.com/aircraft/dcs/jf-17/#pf4e"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "ka-50": {
+    "title": "Ka-50 Black Shark 2",
+    "types": ["Ka-50"],
+    "checks": [
+      "Both batteries ON • Inverter AUTO",
+      "Set navigation power • Begin alignment",
+      "Fuel quantity ON • Rotor brake down and released",
+      "Collective down • Throttles AUTO",
+      "Front and rear pumps ON • Open L, R and APU valves",
+      "Select START and APU • Press START for 2–3 seconds",
+      "Wait for APU ready • Select LEFT and press START",
+      "At 20% gas generator RPM open left cutoff lever",
+      "Check EGT, oil and rotor turning • Wait above 60%",
+      "Repeat on RIGHT • Open its cutoff at 20%",
+      "Check both engines and rotor RPM • Shut down APU",
+      "Close APU fuel valve and enable both AC generators"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 116","https://chucksguides.com/aircraft/dcs/ka-50/#pf74"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/dfc/DCS%20BS2%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "ka-50-3": {
+    "title": "Ka-50 Black Shark 3",
+    "types": ["Ka-50_3"],
+    "checks": [
+      "Both batteries ON • Inverter AUTO",
+      "Set navigation power • Begin alignment",
+      "Fuel quantity ON • Rotor brake down and released",
+      "Collective down • Throttles AUTO",
+      "Front and rear pumps ON • Open L, R and APU valves",
+      "Select START and APU • Press START for 2–3 seconds",
+      "Wait for APU ready • Select LEFT and press START",
+      "At 20% gas generator RPM open left cutoff lever",
+      "Check EGT, oil and rotor turning • Wait above 60%",
+      "Repeat on RIGHT • Open its cutoff at 20%",
+      "Check both engines and rotor RPM • Shut down APU",
+      "Close APU fuel valve and enable both AC generators"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 116","https://chucksguides.com/aircraft/dcs/ka-50/#pf74"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/ece/ak5ecs04jakt38ubluxzfjqpv5k3zp5p/DCS_BS3_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "l-39za": {
+    "title": "L-39C / ZA Albatros",
+    "types": ["L-39C","L-39ZA"],
+    "checks": [
+      "Check electrical panel • Battery breaker ON",
+      "Check supply voltage • Engine breaker ON",
+      "Lift TURBO guard and press TURBO to start APU",
+      "Wait for the TURBINE STARTER indication",
+      "Set engine start mode to the center position",
+      "Lift guard • Press ENGINE STARTER for 3 seconds",
+      "After 3–6 seconds move throttle from OFF to IDLE",
+      "Monitor N1 and temperature • Check APU cuts out",
+      "Once stable enable main and emergency generators",
+      "Check warnings out • Enable both inverters and SDU"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 121","https://chucksguides.com/aircraft/dcs/l-39za/#pf79"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/5b8/DCS_L-39_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "la-7": {
+    "title": "La-7 Lavochkin",
+    "types": ["La-7"],
+    "checks": [
+      "Ask crew for chocks and compressed air",
+      "Fuel open • Blower first gear • Prop full forward",
+      "Close shutters • Open ground then onboard air",
+      "Confirm at least 80 atm • Battery and magnetos OFF",
+      "Ask crew to turn the prop by hand",
+      "Hand pump to 1–1.2 kg/cm² • Primer valve horizontal",
+      "Prime 3–7 strokes • Crack throttle about 10 mm",
+      "Battery ON • Clear prop and admit starter air",
+      "After 1–2 turns switch on magnetos and use starters",
+      "Maintain fuel pressure and check ignition",
+      "Close starter air • Check oil pressure and warm up"
+    ],
+    "sources": [
+      ["DCS module · manual in Doc","https://www.digitalcombatsimulator.com/en/shop/modules/la-7/"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ],
+    "local": ["La-7/Doc/DSC La-7 Flight Manual EN.pdf","71–74"]
+  },
+  "m-2000c": {
+    "title": "Mirage 2000C",
+    "types": ["M-2000C"],
+    "checks": [
+      "Throttle STOP • Parking brake engaged",
+      "Battery MARCHE • Check both alternators and TR",
+      "Switch on the emergency hydraulic pump",
+      "Select left or right ignition circuit",
+      "Open fuel shutoff • Both BP pumps MARCHE",
+      "Open the guard and enable the starter pump",
+      "Press ignition • Watch the tachometer",
+      "At 10% RPM advance the throttle to IDLE",
+      "Check light-off, temperature and hydraulic pressure",
+      "At 60% check generator power • Start INS alignment"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 71","https://chucksguides.com/aircraft/dcs/m-2000c/#pf47"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "mb-339a": {
+    "title": "MB-339A",
+    "types": ["MB-339A"],
+    "checks": [
+      "Parking brake set • Throttle STOP • Fuel valve open",
+      "Connect external power if needed • Battery ON",
+      "GEN 1 and 2 ON • Navigation lights on",
+      "Fuel transfer TIP • Beacon ON",
+      "Engine master and JPT limiter ON • Throttle STOP",
+      "Press starter for two seconds and watch RPM",
+      "Above 10% RPM move throttle to IDLE",
+      "Verify exhaust temperature and RPM rise",
+      "Check oil and hydraulics • Review caution lights",
+      "Disconnect external power if connected"
+    ],
+    "sources": [
+      ["Open Flight School · p. 2","https://www.openflightschool.de/pluginfile.php/5487/mod_folder/content/0/OFS/MB-339/basic%20course/doc/OFS-MB-339-Checklist-v2.pdf?forcedownload=1#page=2"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "mi-24p": {
+    "title": "Mi-24P Hind",
+    "types": ["Mi-24P"],
+    "checks": [
+      "Both batteries ON • POWER FROM BATTERY ON",
+      "Inverter 1 ON • Set breakers and fire protection",
+      "Open feed, shutoff and delimiter valves",
+      "Switch on fuel pumps • Check total quantity",
+      "Engine levers centered • Twist left • Rotor brake off",
+      "Select APU START • Press for about four seconds",
+      "Check APU air and oil • Let it run for one minute",
+      "Select START and LEFT • Hold start 2–3 seconds",
+      "Open left red fuel lever as N1 begins to rise",
+      "At 70–75% N1 wait one minute for APU cooling",
+      "Repeat on RIGHT • Confirm rotor and transmission oil",
+      "Continue with run-up and power transfer checks"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 160","https://chucksguides.com/aircraft/dcs/mi-24p/#pfa0"],
+      ["DCS manual (RU)","https://www.digitalcombatsimulator.com/upload/iblock/59d/1rf65al0rtr0f5fw0atpybulknj6c72n/DCS%20Mi-24P%20QuickStart%20RU.pdf"]
+    ]
+  },
+  "mi-8": {
+    "title": "Mi-8MTV2 Hip",
+    "types": ["Mi-8MT"],
+    "checks": [
+      "Engine levers centered • Twist grip fully left",
+      "Rotor brake released • Batteries I and II ON",
+      "115 V inverter MANUAL • Set breakers",
+      "Open fire valves • Service and tank pumps ON",
+      "Crossfeed ON • Select APU START mode",
+      "Press APU START for 2–3 seconds • Monitor air and oil",
+      "After one minute select LEFT and START mode",
+      "Press START for 2–3 seconds • Watch N1",
+      "As N1 rises open the left red fuel lever",
+      "At stable idle allow one minute for APU cooling",
+      "Repeat for RIGHT • Check rotor RPM and oil",
+      "Follow the run-up and generator checks in the guide"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 73","https://chucksguides.com/aircraft/dcs/mi-8/#pf49"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/3a2/DCS-Mi-8MTV2_FlightManual_EN.pdf"]
+    ]
+  },
+  "mig-15bis": {
+    "title": "MiG-15bis",
+    "types": ["MiG-15bis"],
+    "checks": [
+      "Battery OFF • Generator ON • Connect ground power",
+      "Set circuit breakers for an external start",
+      "Switch on boost pump, ignition and fuel transfer",
+      "Throttle IDLE • Open starter cover",
+      "Hold starter for one to two seconds",
+      "At 600 RPM open fuel shutoff halfway",
+      "At 900–1200 RPM open it fully",
+      "Monitor EGT • Check idle at 2400–2600 RPM",
+      "Hold brakes and check generator at 5000 RPM",
+      "Return to idle • Ground power off • Battery ON"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 54","https://chucksguides.com/aircraft/dcs/mig-15bis/#pf36"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/b27/DCS%20MiG-15bis%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "mig-19p": {
+    "title": "MiG-19P Farmer",
+    "types": ["MiG-19P"],
+    "checks": [
+      "Aileron booster ON • Request ground power",
+      "Battery ON • Switch on both AC generators",
+      "Check fire lamps • Enable both airstart switches",
+      "Fuel pumps 1–4 ON • Start system and fire power ON",
+      "Lift throttle stop • Left throttle IDLE",
+      "Press left starter for three seconds",
+      "Confirm oil warning clears near 4000 RPM",
+      "Wait for stable idle • Right throttle IDLE",
+      "Press right starter for three seconds",
+      "Verify oil, idle and generator indications",
+      "Have ground crew disconnect ground power"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 55","https://chucksguides.com/aircraft/dcs/mig-19p/#pf37"],
+      ["DCS manual (RU)","https://www.digitalcombatsimulator.com/upload/iblock/a2c/yz08quoalxclo2x8w9q2vk1bf1t7atyo/DCS%20MiG-19P%20Flight%20Manual%20RU.pdf"]
+    ]
+  },
+  "mig-21bis": {
+    "title": "MiG-21bis Fishbed",
+    "types": ["MiG-21Bis"],
+    "checks": [
+      "Both PO-750 inverters ON • Battery heat ON",
+      "Battery ON • Verify at least 24.5 V",
+      "Enable DC and AC generators",
+      "Fuel pumps for groups 1 and 3 plus feed tank ON",
+      "Enable engine starting unit • Unlock throttle",
+      "Throttle MIN • Select NORMAL start",
+      "Hold engine starter for at least four seconds",
+      "Check ENGINE START light • Watch RPM",
+      "As RPM rises ease throttle just forward of MIN",
+      "Monitor temperature and wait for stable idle",
+      "Check start light out and electrical supply normal"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 93","https://chucksguides.com/aircraft/dcs/mig-21bis/#pf5d"],
+      ["DCS manual (RU)","https://www.digitalcombatsimulator.com/upload/iblock/8a3/6o8xp14vqfyna8eos7jn6g5vynfopr3f/DCS%20MiG-21bis%20RU.pdf"]
+    ]
+  },
+  "mig-29-fc": {
+    "title": "MiG-29A / G / S · Flaming Cliffs",
+    "types": ["MiG-29A","MiG-29G","MiG-29S"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start left engine with Right Alt + Home",
+      "Watch left RPM and temperature stabilize",
+      "Start right engine with Right Ctrl + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/463/DCS%20MIG-29%20Flight%20Manual%20EN.pdf"],
+      ["DCS · FC3 manual","https://www.digitalcombatsimulator.com/upload/iblock/f6d/DCS_FC3_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "mig-29-full": {
+    "title": "MiG-29A Fulcrum (Full Fidelity)",
+    "types": ["MiG-29 Fulcrum"],
+    "checks": [
+      "Request chocks and ground power",
+      "BAT-GND SUPPLY up • Check 28 V • Power panel ON",
+      "Enable navigation, both gyros and ACFT SYS",
+      "After 30–40 s hold MAG HDG SLAVE + COMP ZERO",
+      "Hold 10–15 seconds • Check heading • Select OPER",
+      "Check fuel, brakes and warnings • RECORD ON",
+      "Close and lock canopy • Arm seat",
+      "Select START BOTH • Both throttles to IDLE",
+      "Press GND START • Watch right then left start lights",
+      "Verify EGT, hydraulic rise and idle at 58–72%",
+      "Disconnect ground power once self-powered",
+      "Check trim and let AFCS test run with stick free"
+    ],
+    "sources": [
+      ["DCS manual · p. 122","https://www.digitalcombatsimulator.com/upload/iblock/aa2/ulzl67k42kj99ushy9m29hlvmtk0y2tg/DCS%20MiG-29A%20Early%20Access%20Manual%20EN.pdf#page=122"]
+    ]
+  },
+  "mirage-f1": {
+    "title": "Mirage F1CE / EE",
+    "types": ["Mirage-F1CE","Mirage-F1EE"],
+    "checks": [
+      "Parking brake out • Battery MARCHE",
+      "Check fuel cocks open • Close and seal canopy",
+      "Both low pressure pumps MARCHE",
+      "Select ignition circuit • Enable starter fuel pump",
+      "Check BP light goes out • Throttle at cutoff",
+      "Hold start for one to two seconds",
+      "Move to IDLE between 300 and 600 RPM",
+      "Look for JPT rise around 1200 RPM",
+      "Check idle near 2900 RPM and alternators online",
+      "Check hydraulic pressure and reset inverter"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 148","https://chucksguides.com/aircraft/dcs/mirage-f1/#pf94"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "oh-58d": {
+    "title": "OH-58D Kiowa Warrior",
+    "types": ["OH58D"],
+    "checks": [
+      "Essential bus START • FADEC and ignition breakers in",
+      "Turn key ON • BATT 1 ON",
+      "Verify FADEC AUTO • Collective down • Clear rotor",
+      "Set throttle to IDLE • Start within 60 seconds",
+      "Hold starter two seconds • Monitor Ng and MGT",
+      "Check oil pressure • Wait for Ng at 63–65%",
+      "DC and AC generators ON • Essential bus RUN",
+      "Enable boost and check particle separator IN",
+      "Advance throttle to OPEN • Check rotor RPM",
+      "Enable SCAS pitch, roll and yaw"
+    ],
+    "sources": [
+      ["DCS module · manual in Doc","https://www.digitalcombatsimulator.com/en/shop/modules/kiowa/"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ],
+    "local": ["OH-58D/Doc/OH58D_User_Guide.pdf","30–31"]
+  },
+  "p-47d": {
+    "title": "P-47D Thunderbolt",
+    "types": ["P-47D-30","P-47D-40"],
+    "checks": [
+      "Set brakes • Boost rheostat to START / ALTITUDE",
+      "Fuel MAIN • Generator and governor ON",
+      "Open cowl flaps • Battery ON",
+      "Throttle forward one inch • Turbo aft",
+      "Mixture IDLE CUT-OFF • Prime for temperature",
+      "Clear prop • Magnetos BOTH",
+      "Momentarily select ENGAGE then OFF",
+      "Hold ENERGIZE for 15 seconds",
+      "Switch to ENGAGE and hold until ignition",
+      "As engine fires set AUTO RICH • Release starter",
+      "Check oil pressure and let temperatures rise"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 77","https://chucksguides.com/aircraft/dcs/p-47d/#pf4d"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/ea1/DCS_P-47D_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "p-51d": {
+    "title": "P-51D Mustang",
+    "types": ["P-51D","P-51D-30-NA"],
+    "checks": [
+      "Mixture IDLE CUT-OFF • Propeller full forward",
+      "Crack throttle open • Set parking brake",
+      "Fuel valve ON • Select left main tank",
+      "Booster pump ON • Ignition BOTH",
+      "Battery and generator ON",
+      "Prime for three to four seconds on a cold start",
+      "Clear prop • Lift cover and hold starter",
+      "At first firing move mixture to RUN",
+      "Release starter as engine runs • Return to idle",
+      "Verify oil pressure • Warm at 1000–1200 RPM"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 64","https://chucksguides.com/aircraft/dcs/p-51d/#pf40"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/aa2/DCS-P-51D_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "sa-342": {
+    "title": "SA342 Gazelle",
+    "types": ["SA342L","SA342M","SA342Minigun","SA342Mistral"],
+    "checks": [
+      "Collective down • Ensure the rotor is clear",
+      "Battery and generator to MARCHE",
+      "Push rotor brake forward to release",
+      "Fuel pump MARCHE • Allow 20 seconds to prime",
+      "Move starter to MARCHE • Look for DEM light",
+      "Monitor turbine speed • Wait for DEM to go out",
+      "Advance fuel lever until the rotor begins turning",
+      "Pause until rotor and turbine synchronize",
+      "Ease fuel lever forward to the flight position",
+      "Check 43,500 turbine RPM and 387 rotor RPM",
+      "Set auxiliary tank as needed • Check magnetic brake"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 106","https://chucksguides.com/aircraft/dcs/sa-342/#pf6a"],
+      ["DCS documentation","https://www.digitalcombatsimulator.com/en/downloads/documentation/"]
+    ]
+  },
+  "spitfire-lf-mk-ix": {
+    "title": "Spitfire LF Mk IX / CW",
+    "types": ["SpitfireLFMkIX","SpitfireLFMkIXCW"],
+    "checks": [
+      "Mixture CUT-OFF • Check pneumatic pressure",
+      "Set parking brake • Main tank cock ON",
+      "Throttle open one inch • RPM lever forward",
+      "Both magnetos ON • Unlock primer",
+      "Prime for temperature and lock the handle",
+      "Use wobble pump until fuel warning goes out",
+      "Clear prop and lift starter and booster guards",
+      "Press starter and booster coil together",
+      "At first firing move mixture fully forward to RUN",
+      "Release buttons and check oil pressure",
+      "Watch coolant temperature during warm-up"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 68","https://chucksguides.com/aircraft/dcs/spitfire-lf-mk-ix/#pf44"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/4f3/DCS%20Spitfire%20IX%20Flight%20Manual%20EN.pdf"]
+    ]
+  },
+  "su-25": {
+    "title": "Su-25 Frogfoot · Flaming Cliffs",
+    "types": ["Su-25"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start left engine with Right Alt + Home",
+      "Watch left RPM and temperature stabilize",
+      "Start right engine with Right Ctrl + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/f76/Su-25%20Flight%20Manual%20EN.pdf"],
+      ["DCS · FC3 manual","https://www.digitalcombatsimulator.com/upload/iblock/f6d/DCS_FC3_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "su-25t": {
+    "title": "Su-25T Frogfoot",
+    "types": ["Su-25T"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start right engine with Right Ctrl + Home",
+      "Watch right RPM and temperature stabilize",
+      "Start left engine with Right Alt + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual · p. 47","https://www.digitalcombatsimulator.com/upload/iblock/61b/DCS%20World%20Su-25T%20Flight%20Manual%20EN.pdf#page=47"]
+    ]
+  },
+  "su-27": {
+    "title": "Su-27 Flanker · Flaming Cliffs",
+    "types": ["Su-27"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start left engine with Right Alt + Home",
+      "Watch left RPM and temperature stabilize",
+      "Start right engine with Right Ctrl + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual · p. 120","https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=120"]
+    ]
+  },
+  "su-33": {
+    "title": "Su-33 Flanker-D · Flaming Cliffs",
+    "types": ["Su-33"],
+    "checks": [
+      "Confirm your DCS key bindings in Adjust Controls",
+      "Switch electrical power on with Right Shift + L",
+      "Check instruments and close the canopy",
+      "Move both throttles fully back to IDLE",
+      "Start left engine with Right Alt + Home",
+      "Watch left RPM and temperature stabilize",
+      "Start right engine with Right Ctrl + Home",
+      "Verify both tachometers settle at idle",
+      "Check warnings and controls before taxi"
+    ],
+    "sources": [
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/e28/DCS_Su33_FC3_Flight_Manual_EN.pdf"],
+      ["DCS · FC3 manual","https://www.digitalcombatsimulator.com/upload/iblock/f6d/DCS_FC3_Flight_Manual_EN.pdf"]
+    ]
+  },
+  "uh-1h": {
+    "title": "UH-1H Huey",
+    "types": ["UH-1H"],
+    "checks": [
+      "Inverter OFF • MAIN GEN ON",
+      "Starter generator GEN START • Battery ON",
+      "Silence low RPM audio • Main fuel ON",
+      "Check rotor clear and untied • Verify DC voltage",
+      "Set throttle for start • Collective fully down",
+      "Hold starter and watch N1",
+      "At 15% confirm rotor turning before adding fuel",
+      "Move throttle to idle stop • Watch EGT for hot start",
+      "Release starter at 40% N1",
+      "Check idle at 68–72% N1 and oil pressure",
+      "Inverter MAIN ON • Select STBY GEN",
+      "Verify electrical supply before run-up"
+    ],
+    "sources": [
+      ["Chuck’s Guide · p. 68","https://chucksguides.com/aircraft/dcs/uh-1h/#pf44"],
+      ["DCS manual","https://www.digitalcombatsimulator.com/upload/iblock/7c7/DCS%20UH-1H%20Flight%20Manual_EN.pdf"]
+    ]
+  }
+}

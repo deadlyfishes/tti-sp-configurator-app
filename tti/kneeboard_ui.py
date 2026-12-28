@@ -1,13 +1,26 @@
 """One offline renderer for the workshop, stand-alone JPEG and exported MIZ."""
 from pathlib import Path
-from PySide6.QtCore import Qt, QRect, QBuffer, QIODevice, QSaveFile
+from PySide6.QtCore import Qt, QRect, QBuffer, QIODevice, QSaveFile, QSignalBlocker
 from PySide6.QtGui import QPainter, QPixmap
 from PySide6.QtWidgets import (QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton,
-                               QRadioButton, QScrollArea, QDialog, QFileDialog, QSizePolicy, QMessageBox)
+                               QCheckBox, QRadioButton, QScrollArea, QDialog, QFileDialog, QSizePolicy, QMessageBox)
 from tti.kneeboard import (PAGE, NAV_PAGE, MODES, STYLES, DEFAULT_STYLE, STYLE_KEY,
                            style_key, mission_card, standard, weather_card)
 from tti.inputs import Choice
-from tti.kneeboard_print import render
+from tti.kneeboard_print import render, render_startup
+from tti.startup import GUIDES
+from tti.startup_ui import GuidePicker, source_label, source_text
+
+
+def encode_jpeg(image):
+    buffer = QBuffer()
+    if not buffer.open(QIODevice.WriteOnly) or not image.save(buffer,'JPG',94):
+        raise ValueError('Cannot encode the kneeboard page. Choose Keep original or restore JPEG support.')
+    return bytes(buffer.data())
+
+
+def startup_jpeg(guide, style):
+    return encode_jpeg(render_startup(guide,style))
 
 
 def jpeg(model, mode, saved=None, navigation=False):
@@ -24,11 +37,7 @@ def jpeg(model, mode, saved=None, navigation=False):
     key = (style,card)
     if cached == key:
         return data
-    image = render(card,navigation,style)
-    buffer = QBuffer()
-    if not buffer.open(QIODevice.WriteOnly) or not image.save(buffer,'JPG',94):
-        raise ValueError('Cannot encode the kneeboard page. Choose Keep original or restore JPEG support.')
-    data = bytes(buffer.data())
+    data = encode_jpeg(render(card,navigation,style))
     if model is not None:
         setattr(model,cache,(key,data))
     return data
@@ -115,8 +124,9 @@ class Workshop(QWidget):
         selector('Kneeboard Style',self.styles)
         self.pages = Choice()
         self.pages.setAccessibleName('Preview kneeboard page')
-        self.pages.addItems(['1   Radio & TACAN', '2   Weather & Navigation'])
-        self.pages.currentIndexChanged.connect(lambda _: self.bind(self.model))
+        self.pages.setSizeAdjustPolicy(Choice.AdjustToMinimumContentsLengthWithIcon)
+        self.pages.setMinimumContentsLength(12)
+        self.pages.currentIndexChanged.connect(self.show_page)
         selector('Preview Page',self.pages)
         self.style_note = caption('Your style is saved on this computer and applies to new JPG and MIZ exports.')
         panel.addSpacing(6)
@@ -124,8 +134,8 @@ class Workshop(QWidget):
         heading.setStyleSheet('font-size:16px;font-weight:600')
         self.buttons = []
         for mode, description in zip(MODES, (
-                'Generate both pages from this mission. The navigation sheet includes the weather, start position and Blue Bullseye.',
-                'Use the standard radio sheet only. Carrier entries appear on maps with carrier operations.',
+                'Radio & TACAN plus Weather & Navigation, including start position and Blue Bullseye.',
+                'Use the standard radio sheet. Carrier entries appear on maps with carrier operations.',
                 'Leave every existing kneeboard page unchanged.')):
             button = QRadioButton(mode)
             button.setStyleSheet('font-weight:bold')
@@ -133,6 +143,14 @@ class Workshop(QWidget):
             self.buttons.append(button)
             panel.addWidget(button)
             caption(description)
+        self.startup = QCheckBox('Add Optional Quick Aircraft Start Guide')
+        self.startup.clicked.connect(self.toggle_guides)
+        panel.addWidget(self.startup)
+        self.pick = QPushButton('Choose Aircraft…')
+        self.pick.clicked.connect(self.pick_guides)
+        panel.addWidget(self.pick)
+        self.sources = source_label()
+        panel.addWidget(self.sources)
         self.status = caption('')
         actions = QHBoxLayout()
         self.zoom = QPushButton('Enlarge')
@@ -157,30 +175,78 @@ class Workshop(QWidget):
 
     def choose(self):
         self.model.kneeboard = next(mode for mode,b in zip(MODES,self.buttons) if b.isChecked())
+        if self.model.kneeboard == MODES[2]:
+            self.model.startup_guides = self.model.original_guides
         self.bind(self.model)
 
-    def bind(self,model):
-        self.pages.blockSignals(True)
-        if model is not self.model or model.kneeboard != MODES[0]:
-            self.pages.setCurrentIndex(0)
-        self.pages.blockSignals(False)
-        self.pages.setEnabled(model.kneeboard == MODES[0])
+    def toggle_guides(self, checked):
+        if checked:
+            self.pick_guides()
+        else:
+            self.model.startup_guides = ()
+            self.bind(self.model)
+
+    def pick_guides(self):
+        picker = GuidePicker(self.model,self)
+        if picker.exec():
+            keys = picker.selection()
+            previous = self.model.startup_guides
+            self.model.startup_guides = keys
+            self.bind(self.model,next((key for key in keys if key not in previous),keys[0]))
+        else:
+            self.startup.setChecked(bool(self.model.startup_guides))
+        picker.deleteLater()
+
+    def bind(self,model,preview=None):
+        if preview is None and model is self.model:
+            preview = self.pages.currentData()
         self.model = model
         mode = model.kneeboard
+        enabled = mode != MODES[2]
+        guides = model.startup_guides if enabled else ()
+        with QSignalBlocker(self.pages):
+            self.pages.clear()
+            self.pages.addItem('1   Radio & TACAN',PAGE)
+            if mode == MODES[0]:
+                self.pages.addItem('2   Weather & Navigation',NAV_PAGE)
+            for key in guides:
+                self.pages.addItem(f'{self.pages.count()+1}   {GUIDES[key].title}',key)
+            self.pages.setCurrentIndex(max(0,self.pages.findData(preview)))
+        self.pages.setEnabled(self.pages.count()>1)
+        self.startup.setEnabled(enabled)
+        self.startup.setChecked(bool(guides))
+        self.pick.setVisible(bool(guides))
+        self.pick.setText(f'Choose Aircraft…   ({len(guides)} selected)')
         self.styles.setEnabled(mode != MODES[2])
         self.style_note.setEnabled(mode != MODES[2])
         model.kneeboard_style = self.styles.currentData()
         self.buttons[MODES.index(mode)].setChecked(True)
+        self.show_page()
+
+    def show_page(self):
+        model = self.model
+        mode = model.kneeboard
+        page = self.pages.currentData()
+        self.pages.setToolTip(self.pages.currentText())
+        guide = GUIDES.get(page)
+        self.sources.setVisible(bool(guide))
+        self.sources.setText(source_text(guide,self.settings) if guide else '')
         self.data = b''
-        msg = 'Only the TTI radio page is replaced in the new MIZ.'
+        msg = 'The standard TTI radio sheet replaces the mission sheets.'
         if mode == MODES[2]:
             msg = 'No page will be added or replaced.'
         else:
             try:
-                self.data = jpeg(model,mode,navigation=self.pages.currentIndex()==1)
-                if mode == MODES[0]:
-                    msg = ('Saved Games snapshot. Re-export after changing external files.' if model.use_saved else
-                           'Only recognized entries appear. Confirm availability in flight.')
+                if guide:
+                    self.data = startup_jpeg(guide,model.kneeboard_style)
+                    msg = 'For DCS only. Open a source above for the full procedure.'
+                else:
+                    self.data = jpeg(model,mode,navigation=page==NAV_PAGE)
+                    if mode == MODES[0]:
+                        msg = ('Saved Games snapshot. Re-export after changing external files.' if model.use_saved else
+                               'Only recognized entries appear. Confirm availability in flight.')
+                    if model.startup_guides:
+                        msg += ' Select an aircraft in Preview Page for its guide and sources.'
             except (ValueError,OSError) as exc:
                 msg = str(exc)
         pix = QPixmap()
@@ -194,7 +260,8 @@ class Workshop(QWidget):
         self.status.setText(msg)
 
     def save_image(self):
-        name = NAV_PAGE if self.pages.currentIndex() else PAGE
+        page = self.pages.currentData()
+        name = GUIDES[page].page if page in GUIDES else page
         path,_ = QFileDialog.getSaveFileName(self,'Save kneeboard page',Path(name).name,'JPEG (*.jpg)')
         if path:
             if Path(path).suffix.lower() not in ('.jpg','.jpeg'):

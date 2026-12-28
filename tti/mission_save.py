@@ -41,6 +41,9 @@ def export_summary(model, companion=False):
     mode = model.kneeboard or MODES[2]
     if mode != MODES[2]:
         mode += ' / ' + STYLES[style_key(getattr(model,'kneeboard_style',None))]
+        if model.startup_guides:
+            count = len(model.startup_guides)
+            mode += f' + {count} start guide' + ('s' if count != 1 else '')
     source = ('Requires matching Lua files in ' + model.source.directory
               if external else 'Settings embedded in the MIZ')
     return '\n'.join((

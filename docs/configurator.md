@@ -94,7 +94,7 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | Weather & Time | Choose cloud presets, preview live or pasted METAR, and set mission time independently. |
 | Standard Mission Options | Enforce selected DCS Mission Editor settings. Leave an option unenforced to allow pilot preferences. |
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
-| Kneeboard Workshop | Preview both pages, choose a fixed radio reference or preserve existing pages. |
+| Kneeboard Workshop | Preview the radio and navigation pages, add optional aircraft start guides or preserve existing pages. |
 
 **Blue F-4E in older missions** • If the AI flight still uses the default skin, open **Aircraft Liveries**, select **Blue** and the **F-4E**, then click **Apply Livery** even if the right skin is already selected. Use **Export New MIZ** to update the flight. Exporting the livery Lua alone leaves the old spawn template in place.
 
@@ -213,6 +213,15 @@ Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limit
 ## Kneeboard Workshop & Mission Guide
 
 **Refresh your two kneeboard pages without changing the mission.** Load a MIZ and select **Export New MIZ**. Give the copy a new name. In the default **Mission Settings** mode, even a zero-edit export updates Radio & TACAN and Weather & Navigation. Open **Kneeboard Workshop** to preview either page or save the selected JPG.
+
+### Optional Aircraft Start Guides
+
+1. Choose **Mission Settings** or **Standard TTI reference** in **Kneeboard Workshop**. Check **Add Optional Quick Aircraft Start Guide**. It starts off on a fresh mission.
+2. Search by aircraft name or filter by enabled player slots. Select one or more guides and click **Apply Guides**. Several variants share a page when their start procedures match. For the MiG-29A, choose the version you fly, **Full Fidelity** or **Flaming Cliffs**.
+3. Pick an aircraft under **Preview Page**. Click its source links for the full startup procedure. The short cards cover DCS simulation only. They use [Chuck’s Guides](https://chucksguides.com/) where available and link to [DCS documentation](https://www.digitalcombatsimulator.com/en/downloads/documentation/) or the module developer. The F-104G page points to training and a checklist.
+4. **Save JPG** saves the displayed page. **Export New MIZ** includes all selected guides in the shared mission kneeboard for every player. The pages work offline. External links open from the Workshop. A JPG shows the source addresses as text.
+
+Use **Choose Aircraft** to change the list. Clear the checkbox to remove the Configurator’s start pages on the next export. Reopening a MIZ recognizes those pages. **Keep original** preserves all kneeboard files. Start guides do not change aircraft slots, start types, Lua settings or saved presets.
 
 ### Choose a Kneeboard Style
 

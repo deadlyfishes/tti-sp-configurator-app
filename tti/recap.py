@@ -44,6 +44,14 @@ def snapshot(model,pack):
     if model.kneeboard is not None:
         entries.append(Entry(15,'Kneeboard Workshop','Kneeboard mode',MODES[0],model.kneeboard,
                              'Included in the exported MIZ.',('kneeboard',),model.kneeboard!=MODES[0]))
+        if model.startup_guides or model.original_guides:
+            from tti.startup import GUIDES
+            def guide_names(keys):
+                return ', '.join(GUIDES[k].title for k in keys) or 'None'
+            entries.append(Entry(15,'Kneeboard Workshop','Quick aircraft start guides',
+                                 guide_names(model.original_guides),guide_names(model.startup_guides),
+                                 'One DCS cold start page per selection.',('kneeboard',),
+                                 model.original_guides != model.startup_guides))
     menu=model.ctld
     for index in range(max(len(menu.rows),len(menu.original))):
         old=menu.original[index].summary() if index<len(menu.original) else 'Empty'
