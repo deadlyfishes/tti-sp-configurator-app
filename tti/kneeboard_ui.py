@@ -8,8 +8,8 @@ from tti.kneeboard import (PAGE, NAV_PAGE, MODES, STYLES, DEFAULT_STYLE, STYLE_K
                            style_key, mission_card, standard, weather_card)
 from tti.inputs import Choice
 from tti.kneeboard_print import render, render_startup
-from tti.startup import GUIDES
-from tti.startup_ui import GuidePicker, source_label, source_text
+from tti.startup import GUIDES, ORIGIN
+from tti.startup_ui import GuidePicker, personal_recommendation, source_label, source_text
 
 
 def encode_jpeg(image):
@@ -160,6 +160,8 @@ class Workshop(QWidget):
         actions.addWidget(self.zoom)
         actions.addWidget(self.save)
         panel.addLayout(actions)
+        self.recommendation = personal_recommendation()
+        panel.addWidget(self.recommendation)
         panel.addStretch()
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -230,6 +232,7 @@ class Workshop(QWidget):
         self.pages.setToolTip(self.pages.currentText())
         guide = GUIDES.get(page)
         self.sources.setVisible(bool(guide))
+        self.recommendation.setVisible(bool(guide))
         self.sources.setText(source_text(guide,self.settings) if guide else '')
         self.data = b''
         msg = 'The standard TTI radio sheet replaces the mission sheets.'
@@ -239,7 +242,7 @@ class Workshop(QWidget):
             try:
                 if guide:
                     self.data = startup_jpeg(guide,model.kneeboard_style)
-                    msg = 'For DCS only. Open a source above for the full procedure.'
+                    msg = ORIGIN
                 else:
                     self.data = jpeg(model,mode,navigation=page==NAV_PAGE)
                     if mode == MODES[0]:

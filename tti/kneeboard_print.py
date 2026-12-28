@@ -476,11 +476,10 @@ def source_lines(guide):
     """JPGs have no clickable text. Keep each complete URL readable on paper."""
     from textwrap import wrap
     if guide.local:
-        path, pages = guide.local
-        yield 'DCS manual · p. ' + pages, ['Mods/aircraft/' + path]
+        yield guide.manual_label, ['Mods/aircraft/' + guide.local[0]]
+    elif guide.manual:
+        yield guide.manual, []
     for name,url in guide.sources:
-        if guide.local and name == 'DCS documentation':
-            continue
         yield name, wrap(url.removeprefix('https://'), width=72, break_on_hyphens=False)
 
 
@@ -537,5 +536,5 @@ def render_startup(guide,style):
                 y += 37
             y += 8
         p.fillRect(left,1950,width,4,QColor(c.ink))
-        label(p,left,1996,width,'Open the sources in Kneeboard Workshop for the full procedure.',34,SANS,c.muted)
+        label(p,left,1996,width,'TTI shorthand based only on official DCS and module developer documentation.',33,SANS,c.muted)
     return page

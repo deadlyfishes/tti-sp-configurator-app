@@ -7,7 +7,21 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QLabel, QLi
                                QScrollArea, QVBoxLayout, QWidget)
 
 from tti.dcs import FOLDER
-from tti.startup import GUIDES
+from tti.startup import GUIDES, ORIGIN
+
+
+def personal_recommendation():
+    # A separate reading suggestion. Never include it in a card's source list.
+    message = source_label()
+    message.setAccessibleName('Personal recommendation')
+    message.setStyleSheet('border-top: 1px solid #52657a; padding-top: 7px')
+    message.setText(
+        '<b>Personal recommendation</b><br>'
+        'I support Chuck’s work and wanted to share '
+        '<a href="https://chucksguides.com/" style="color:#74ceff">Chuck’s Guides</a> with you. '
+        'They’re well designed, easy to read and use, and consistently high quality. '
+        'This edition of the TTI checklists was written independently, without using his guides.')
+    return message
 
 
 def search_key(text):
@@ -16,17 +30,17 @@ def search_key(text):
 
 def source_text(guide, settings=None):
     links = list(guide.sources)
-    note = ''
+    note = '<br>'+escape(guide.manual) if guide.manual else ''
     if guide.local:
         folder = settings.value(FOLDER,'',type=str) if settings is not None else ''
         manual = guide.installed_manual(folder)
-        file, pages = guide.local
+        file, _ = guide.local
         if manual:
-            links.insert(0, ('Installed DCS manual · p. '+pages, QUrl.fromLocalFile(str(manual)).toString()))
+            links.insert(0, ('Installed '+guide.manual_label, QUrl.fromLocalFile(str(manual)).toString()))
         else:
-            note = '<br>DCS manual · p. '+pages+'<br>Mods/aircraft/'+escape(file)
+            note = '<br>'+escape(guide.manual_label)+'<br>Mods/aircraft/'+escape(file)
     if guide.reference_only:
-        note += '<br>Training reference only. Follow the linked manual checklist for individual switches.'
+        note += '<br>Training reference only. Follow the module’s startup lesson in DCS for the full sequence.'
     return ' &nbsp; · &nbsp; '.join(
         f'<a href="{escape(url)}" style="color:#74ceff">{escape(name)}</a>'
         for name,url in links) + note
@@ -48,7 +62,7 @@ class GuidePicker(QDialog):
         self.setWindowTitle('Choose Quick Aircraft Start Guides')
         self.resize(540,570)
         layout = QVBoxLayout(self)
-        hint = QLabel('Choose one or more aircraft. Each selection adds one page to the mission kneeboard for everyone.')
+        hint = QLabel(ORIGIN+' Each selection adds one page to the mission kneeboard for everyone.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self.search = QLineEdit()

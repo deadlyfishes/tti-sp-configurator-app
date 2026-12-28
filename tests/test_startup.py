@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.parse import urlsplit
 from zipfile import ZipFile
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
@@ -17,7 +18,7 @@ from tti.kneeboard_ui import Workshop, startup_jpeg
 from tti.mission_save import export_summary
 from tti.player_eras import PLAYER_ERAS
 from tti.recap import snapshot
-from tti.startup import GUIDES, existing_guides
+from tti.startup import GUIDES, ORIGIN, existing_guides
 from tti.startup_ui import GuidePicker, source_text
 
 
@@ -33,17 +34,27 @@ class StartGuideTests(TestCase):
         self.assertEqual(len({g.page.casefold() for g in GUIDES.values()}),len(GUIDES))
         for g in GUIDES.values():
             with self.subTest(guide=g.key):
-                self.assertIn('digitalcombatsimulator.com/',source_text(g))
+                self.assertTrue(g.sources)
                 self.assertGreaterEqual(len(g.checks),6)
-                self.assertTrue(all(url.startswith('https://') for _,url in g.sources))
-                if any('chucksguides.com' in url for _,url in g.sources):
-                    self.assertIn('chucksguides.com/aircraft/dcs/',g.sources[0][1])
-                    self.assertIn('#pf',g.sources[0][1])
+                for _,url in g.sources:
+                    link = urlsplit(url)
+                    self.assertEqual(link.scheme,'https')
+                    self.assertIn(link.hostname, {
+                        'www.digitalcombatsimulator.com', 'shared.akamai.steamstatic.com',
+                        'www.razbamsimulationsllc.com', 'f14.manuals.heatblur.se',
+                        'f4.manuals.heatblur.se', 'grinnellidesigns.github.io', 'forum.dcs.world',
+                    })
+                    self.assertNotIn('/files/',link.path)
+                    if link.hostname == 'forum.dcs.world':
+                        self.assertEqual(link.path,'/applications/core/interface/file/attachment.php')
+                    if link.hostname == 'shared.akamai.steamstatic.com':
+                        self.assertIn('/manuals/',link.path)
+                self.assertNotIn('chuck',repr(g).casefold())
                 refs = list(source_lines(g))
                 self.assertGreaterEqual(len(refs),1)
                 for title,lines in refs:
                     self.assertIn(title,source_text(g))
-                    self.assertLessEqual(max(map(len,lines)),72)
+                    self.assertLessEqual(max(map(len,lines),default=0),72)
                 image = QImage.fromData(startup_jpeg(g,'vintage'))
                 self.assertEqual((image.width(),image.height()),(1440,2048))
 
@@ -90,7 +101,13 @@ class StartGuideTests(TestCase):
         self.assertEqual(m.startup_guides,('f-16cm','fa-18c'))
         self.assertEqual(panel.pages.count(),4)
         panel.pages.setCurrentIndex(3)
-        self.assertIn('chucksguides.com/aircraft/dcs/fa-18c/',panel.sources.text())
+        self.assertIn('#page=93',panel.sources.text())
+        self.assertNotIn('chuck',panel.sources.text().casefold())
+        self.assertEqual(panel.status.text(),ORIGIN)
+        self.assertFalse(panel.recommendation.isHidden())
+        self.assertEqual(panel.recommendation.text().count('href='),1)
+        self.assertIn('href="https://chucksguides.com/"',panel.recommendation.text())
+        self.assertIn('without using his guides',panel.recommendation.text())
         with TemporaryDirectory() as td:
             jpg = Path(td)/'test.jpg'
             with patch.object(QFileDialog,'getSaveFileName',return_value=(str(jpg),'')) as save:
@@ -103,6 +120,7 @@ class StartGuideTests(TestCase):
         panel.startup.click()
         self.assertFalse(panel.pages.isEnabled())
         self.assertTrue(panel.sources.isHidden())
+        self.assertTrue(panel.recommendation.isHidden())
         self.assertEqual(m.startup_guides,())
         panel.buttons[2].click()
         self.assertFalse(panel.startup.isEnabled())
