@@ -8,7 +8,7 @@ from tti.kneeboard import (PAGE, NAV_PAGE, MODES, STYLES, DEFAULT_STYLE, STYLE_K
                            style_key, mission_card, standard, weather_card)
 from tti.inputs import Choice
 from tti.kneeboard_print import render, render_startup
-from tti.startup import GUIDES, ORIGIN
+from tti.startup import GUIDES, ORIGIN, START_PAGES
 from tti.startup_ui import GuidePicker, personal_recommendation, source_label, source_text
 
 
@@ -19,8 +19,8 @@ def encode_jpeg(image):
     return bytes(buffer.data())
 
 
-def startup_jpeg(guide, style):
-    return encode_jpeg(render_startup(guide,style))
+def startup_jpeg(guide, style, index=0):
+    return encode_jpeg(render_startup(guide,style,index))
 
 
 def jpeg(model, mode, saved=None, navigation=False):
@@ -128,6 +128,21 @@ class Workshop(QWidget):
         self.pages.setMinimumContentsLength(12)
         self.pages.currentIndexChanged.connect(self.show_page)
         selector('Preview Page',self.pages)
+        self.navigation = QWidget()
+        controls = QHBoxLayout(self.navigation)
+        controls.setContentsMargins(0,0,0,0)
+        self.back_step = QPushButton('Previous')
+        self.next_step = QPushButton('Next')
+        self.back_step.clicked.connect(lambda: self.pages.setCurrentIndex(self.pages.currentIndex()-1))
+        self.next_step.clicked.connect(lambda: self.pages.setCurrentIndex(self.pages.currentIndex()+1))
+        self.phase = QLabel()
+        self.phase.setAlignment(Qt.AlignCenter)
+        self.phase.setWordWrap(True)
+        controls.addWidget(self.back_step)
+        controls.addWidget(self.phase,1)
+        controls.addWidget(self.next_step)
+        panel.addWidget(self.navigation)
+        self.navigation.hide()
         self.style_note = caption('Your style is saved on this computer and applies to new JPG and MIZ exports.')
         panel.addSpacing(6)
         heading = caption('Pages Included in the Exported MIZ')
@@ -194,7 +209,12 @@ class Workshop(QWidget):
             keys = picker.selection()
             previous = self.model.startup_guides
             self.model.startup_guides = keys
-            self.bind(self.model,next((key for key in keys if key not in previous),keys[0]))
+            current = self.pages.currentData()
+            guide,_ = START_PAGES.get(current,(None,0))
+            added = next((key for key in keys if key not in previous),None)
+            if added or not guide or guide.key not in keys:
+                current = GUIDES[added or keys[0]].filename(0)
+            self.bind(self.model,current)
         else:
             self.startup.setChecked(bool(self.model.startup_guides))
         picker.deleteLater()
@@ -212,7 +232,10 @@ class Workshop(QWidget):
             if mode == MODES[0]:
                 self.pages.addItem('2   Weather & Navigation',NAV_PAGE)
             for key in guides:
-                self.pages.addItem(f'{self.pages.count()+1}   {GUIDES[key].title}',key)
+                guide = GUIDES[key]
+                for i in range(len(guide.pages)):
+                    number = f'{i+1}/{len(guide.pages)}  ' if len(guide.pages)>1 else ''
+                    self.pages.addItem(f'{self.pages.count()+1}   {number}{guide.title}',guide.filename(i))
             self.pages.setCurrentIndex(max(0,self.pages.findData(preview)))
         self.pages.setEnabled(self.pages.count()>1)
         self.startup.setEnabled(enabled)
@@ -230,7 +253,12 @@ class Workshop(QWidget):
         mode = model.kneeboard
         page = self.pages.currentData()
         self.pages.setToolTip(self.pages.currentText())
-        guide = GUIDES.get(page)
+        guide,index = START_PAGES.get(page,(None,0))
+        self.navigation.setVisible(bool(guide and len(guide.pages)>1))
+        if guide:
+            self.phase.setText(f'{index+1} of {len(guide.pages)}   ·   {guide.pages[index].phase}')
+            self.back_step.setEnabled(index>0)
+            self.next_step.setEnabled(index+1<len(guide.pages))
         self.sources.setVisible(bool(guide))
         self.recommendation.setVisible(bool(guide))
         self.sources.setText(source_text(guide,self.settings) if guide else '')
@@ -241,7 +269,7 @@ class Workshop(QWidget):
         else:
             try:
                 if guide:
-                    self.data = startup_jpeg(guide,model.kneeboard_style)
+                    self.data = startup_jpeg(guide,model.kneeboard_style,index)
                     msg = ORIGIN
                 else:
                     self.data = jpeg(model,mode,navigation=page==NAV_PAGE)
@@ -263,8 +291,7 @@ class Workshop(QWidget):
         self.status.setText(msg)
 
     def save_image(self):
-        page = self.pages.currentData()
-        name = GUIDES[page].page if page in GUIDES else page
+        name = self.pages.currentData()
         path,_ = QFileDialog.getSaveFileName(self,'Save kneeboard page',Path(name).name,'JPEG (*.jpg)')
         if path:
             if Path(path).suffix.lower() not in ('.jpg','.jpeg'):

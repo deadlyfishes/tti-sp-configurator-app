@@ -2244,7 +2244,8 @@ if __name__=='__main__':
         formats = {bytes(f) for f in QImageReader.supportedImageFormats()}
         ok = ({b'jpeg', b'png', b'webp', b'svg', b'bmp'} <= formats and
               QSslSocket.supportsSsl() and ssl.create_default_context().check_hostname and
-              bool(startup_jpeg(GUIDES['fa-18c'], 'vintage')) and
+              all(startup_jpeg(GUIDES['fa-18c'], 'vintage', i)
+                  for i in range(len(GUIDES['fa-18c'].pages))) and
               all(not photo.isNull() for photo in w.deck.images) and
               not w.grab().isNull())
         # Decode a real frame from the bundled video in the Windows smoke test.

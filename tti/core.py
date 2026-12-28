@@ -365,14 +365,15 @@ class Mission:
         pages = {}
         if self.kneeboard is not None and self.kneeboard != MODES[2]:
             from tti.kneeboard_ui import jpeg, startup_jpeg
-            from tti.startup import GUIDES
+            from tti.startup import GUIDES, START_PAGES
             pages[PAGE] = jpeg(self,self.kneeboard,saved)
             if self.kneeboard == MODES[0]:
                 pages[NAV_PAGE] = jpeg(self,self.kneeboard,saved,navigation=True)
             for key in self.startup_guides:
                 guide = GUIDES[key]
-                pages[guide.page] = startup_jpeg(guide,self.kneeboard_style)
-            replaced = {NAV_PAGE.casefold(), *(GUIDES[k].page.casefold() for k in self.original_guides)}
+                for index in range(len(guide.pages)):
+                    pages[guide.filename(index)] = startup_jpeg(guide,self.kneeboard_style,index)
+            replaced = {NAV_PAGE.casefold(), *(path.casefold() for path in START_PAGES)}
         fd,tmp=tempfile.mkstemp(dir=target.parent,suffix='.miz'); os.close(fd)
         try:
             with zipfile.ZipFile(self.path) as src,zipfile.ZipFile(tmp,'w') as dest:

@@ -217,9 +217,10 @@ Set individual limits in knots for the surface, 2,000 m and 8,000 m. Upper limit
 ### Optional Aircraft Start Guides
 
 1. Choose **Mission Settings** or **Standard TTI reference** in **Kneeboard Workshop**. Check **Add Optional Quick Aircraft Start Guide**. It starts off on a fresh mission.
-2. Search by aircraft name or filter by enabled player slots. Select one or more guides and click **Apply Guides**. Several variants share a page when their start procedures match. For the MiG-29A, choose the version you fly, **Full Fidelity** or **Flaming Cliffs**.
-3. Pick an aircraft under **Preview Page** to see its official sources. Where the manual ships with the module, use the listed file and page numbers in your DCS installation. The Gazelle and F-104G pages point you to the DCS training lessons.
-4. **Save JPG** saves the displayed page. **Export New MIZ** includes all selected guides in the shared mission kneeboard for every player. The pages work offline. External links open from the Workshop. A JPG shows the source addresses as text.
+2. Search by aircraft name or filter by enabled player slots. Select one or more guides and click **Apply Guides**. Each adds one to three pages. The picker shows the total before you apply. For the MiG-29A, choose **Full Fidelity** or **Flaming Cliffs** to match your module.
+3. Pick an aircraft under **Preview Page**. Use **Previous** and **Next** to move between phases. Follow the numbers across pages. Each step names the control or instrument, then gives the action or the indication to wait for. Keyboard shortcuts assume default DCS bindings.
+4. The Workshop links to the official sources. For installed manuals, use the listed file and page numbers. The Gazelle and F-104G entries point to DCS training lessons. Use the full manual for preflight, abnormal starts and the remaining checks before taxi.
+5. **Save JPG** saves the displayed page. **Export New MIZ** includes every page of every selected guide in the shared mission kneeboard. The pages work offline. External links open from the Workshop. A JPG shows the source addresses as text.
 
 Use **Choose Aircraft** to change the list. Clear the checkbox to remove the Configurator’s start pages on the next export. Reopening a MIZ recognizes those pages. **Keep original** preserves all kneeboard files. Start guides do not change aircraft slots, start types, Lua settings or saved presets.
 

@@ -483,9 +483,11 @@ def source_lines(guide):
         yield name, wrap(url.removeprefix('https://'), width=72, break_on_hyphens=False)
 
 
-def render_startup(guide,style):
+def render_startup(guide,style,index=0):
     if not QGuiApplication.instance():
         raise ValueError('Kneeboard rendering requires a Qt application.')
+    sheet = guide.pages[index]
+    offset = sum(len(previous.steps) for previous in guide.pages[:index])
     load_faces()
     style = style_key(style)
     classic = style in ('vintage','clean')
@@ -509,24 +511,29 @@ def render_startup(guide,style):
         title_x = left if spiral else left+223
         title_face = STENCIL if classic else HAND if spiral else SANS
         label(p,title_x,87,RIGHT-title_x,guide.title,74,title_face,c.ink)
-        label(p,title_x,168,RIGHT-title_x,'DCS WORLD    /    QUICK AIRCRAFT START',35,MONO,c.muted)
+        kind = 'TRAINING REFERENCE' if guide.reference_only else 'COLD START'
+        label(p,title_x,168,RIGHT-title_x,f'DCS SIMULATION ONLY    /    {kind}',35,MONO,c.muted)
         p.fillRect(left,226,width,74,QColor(c.band))
-        heading = 'TRAINING REFERENCE' if guide.reference_only else 'COLD START'
-        label(p,left+20,263,width-40,heading,44,MONO,c.heading)
-        label(p,left+20,263,width-40,'SIMULATION ONLY',34,MONO,c.heading,'right')
+        label(p,left+20,263,width-326,sheet.phase.upper(),44,MONO,c.heading)
+        label(p,RIGHT-288,263,268,f'PAGE {index+1} / {len(guide.pages)}',36,MONO,c.heading,'right')
         refs = list(source_lines(guide))
         source_y = 1940-sum(55+37*len(lines) for _,lines in refs)
-        step = (source_y-334)/len(guide.checks)
-        for i,line in enumerate(guide.checks):
+        more = index+1<len(guide.pages)
+        step = (source_y-320-(70 if more else 0))/len(sheet.steps)
+        for i,(control,action) in enumerate(sheet.steps):
             y = round(300+i*step)
             if i%2 and c.stripe and not spiral:
                 p.fillRect(left,y,width,round(step),QColor(c.stripe))
             mid = y+step/2
-            label(p,left,mid,92,f'{i+1:02}',46,STENCIL if classic else MONO,
+            label(p,left,mid,92,f'{offset+i+1:02}',49,STENCIL if classic else MONO,
                   RED if classic else c.muted,'center')
-            label(p,left+108,mid,width-122,line,50 if style=='contrast' else 45,
-                  TYPE if classic else SANS,c.value)
+            label(p,left+108,mid-27,width-122,control,51 if style=='contrast' else 47,
+                  TYPE if classic else MONO,c.value)
+            label(p,left+108,mid+27,width-122,action,45 if style=='contrast' else 41,SANS,c.ink)
             p.fillRect(left,round(y+step),width,2,QColor(c.rule))
+        if more:
+            label(p,left,source_y-48,width,f'NEXT   /   {guide.pages[index+1].phase.upper()}',
+                  35,MONO,RED if classic else c.ink,'right')
         y = source_y
         for name,lines in refs:
             label(p,left,y+23,width,name,36,SANS,RED if classic else c.ink)

@@ -62,7 +62,7 @@ class GuidePicker(QDialog):
         self.setWindowTitle('Choose Quick Aircraft Start Guides')
         self.resize(540,570)
         layout = QVBoxLayout(self)
-        hint = QLabel(ORIGIN+' Each selection adds one page to the mission kneeboard for everyone.')
+        hint = QLabel(ORIGIN+' Each guide adds 1–3 pages to everyone’s kneeboard.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
         self.search = QLineEdit()
@@ -83,7 +83,9 @@ class GuidePicker(QDialog):
         self.boxes = {}
         for key in sorted(GUIDES, key=lambda k:(k not in self.present, GUIDES[k].title)):
             guide = GUIDES[key]
-            box = QCheckBox(guide.title)
+            count = len(guide.pages)
+            description = 'Training reference' if guide.reference_only else f'{count} page' + ('s' if count != 1 else '')
+            box = QCheckBox(f'{guide.title}  ·  {description}')
             box.setToolTip(' / '.join(guide.types) + '  •  ' + guide.sources[0][0])
             box.setChecked(key in model.startup_guides)
             box.toggled.connect(self.refresh)
@@ -120,6 +122,8 @@ class GuidePicker(QDialog):
             shown += visible
             hidden += box.isChecked() and not visible
         self.empty.setVisible(not shown)
-        selected = len(self.selection())
-        self.count.setText(f'{selected} selected' + (f'   •   {hidden} hidden by filter' if hidden else ''))
+        selected = self.selection()
+        pages = sum(len(GUIDES[k].pages) for k in selected)
+        self.count.setText(f'{len(selected)} selected   •   {pages} page' + ('s' if pages != 1 else '')
+                           + (f'   •   {hidden} hidden by filter' if hidden else ''))
         self.apply.setEnabled(bool(selected))
