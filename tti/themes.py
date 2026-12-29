@@ -324,13 +324,22 @@ def classic_controls(text_size):
         background:#376084;
     }
     QTabBar::tab {padding:7px 13px;border-top-left-radius:6px;border-top-right-radius:6px;}
-    QTabBar#workspaceTabs::tab {
-        padding:7px 11px; margin-right:5px; border-radius:7px;
-        border:1px solid #38536c; background:#12263b; color:#d6e5f4;
+    QTabBar#workspaceTabs {
+        background:transparent; border:none; border-bottom:1px solid #496984;
     }
-    QTabBar#workspaceTabs::tab:hover {background:#204463; border-color:#6698b9; color:white;}
+    QTabBar#workspaceTabs::tab {
+        margin:4px 3px 0 0; padding:7px 12px; background:#102237; color:#bbcee2;
+        border:1px solid #2e4863; border-bottom-color:#496984;
+        border-top-left-radius:6px; border-top-right-radius:6px;
+    }
+    QTabBar#workspaceTabs::tab:!selected:hover {
+        background:#1d3952; color:white; border-color:#4c7291;
+    }
     QTabBar#workspaceTabs::tab:selected {
-        background:#7ad3ff; color:#071c30; border-color:#9fe3ff; font-weight:600;
+        margin-top:0; padding-top:8px; padding-bottom:8px;
+        background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #275879,stop:1 #192f46);
+        border-color:#496984; border-top:3px solid #70d3ff; border-bottom-color:#192f46;
+        color:#ffffff; font-weight:600;
     }
     """.replace('SIZE', str(text_size))
 
@@ -362,7 +371,14 @@ def configured_style(source, key, settings=None, *, font=None, size=None):
     if key == 'original':
         css += classic_controls(14+step)
     else:
-        css += 'QTabBar#workspaceTabs::tab {margin-right:5px;}'
+        theme = THEMES[key]
+        css += f"""
+        QTabBar#workspaceTabs {{border-bottom:1px solid {mix(theme.panel, theme.accent, .35)};}}
+        QTabBar#workspaceTabs::tab {{
+            margin-right:3px; border-bottom-left-radius:0; border-bottom-right-radius:0;
+        }}
+        QTabBar#workspaceTabs::tab:!selected {{margin-top:3px;}}
+        """
     return css
 
 
