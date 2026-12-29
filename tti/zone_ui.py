@@ -16,7 +16,7 @@ For a complete overhaul, keep MissionZone-1 and remove the rest. Move that zone 
 
 Repair fills internal gaps through the highest existing number. It copies the nearest numbered zone, preferring the lower number on ties. Check every new position in DCS. The preview cannot check roads, water, slopes or custom trigger references.
 
-Sidebar Undo and Redo restore staged zone edits without removing backup files. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export New MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
+Undo and Redo in the Edit menu restore staged zone edits without removing backup files. Before every change, the configurator saves a separate MIZ backup. Open the backup to recover the previous layout. Export New MIZ writes your new layout to another file. Presets and Saved Games settings do not store zone edits."""
 
 
 class ZonePanel(QWidget):

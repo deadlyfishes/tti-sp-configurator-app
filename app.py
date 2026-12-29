@@ -39,7 +39,7 @@ from tti.recap import snapshot,report,PAGE_NAMES
 from tti.edit_session import EditSession, AREAS
 from tti.setting_finder import SettingFinder, favorite_id
 from PySide6.QtCore import QEvent
-from PySide6.QtGui import QShortcut
+from tti.menu_bar import WorkspaceMenus
 
 STYLE="""
 QWidget {background:#101722;color:#d9e5f1;font-size:14px;}
@@ -77,7 +77,7 @@ QScrollBar:horizontal {background:#162231;height:11px;margin:0;border:none;}
 QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
-from tti.appearance import WorkspaceDelegate, add_scroll_fades, configure_fonts, decorate_navigation, settings_icon, shadow
+from tti.appearance import WorkspaceDelegate, add_scroll_fades, configure_fonts, decorate_navigation, shadow
 from tti.window_frame import ConfiguratorFrame
 from tti.flightdeck import FlightDeck, THEME
 from tti import themes
@@ -214,11 +214,9 @@ class Window(ConfiguratorFrame):
         self.fit_opening_window()
 
     def fit_opening_window(self):
-        # Measure once with the post-import controls present, before the first paint.
+        # Size the window for every workspace before the first paint.
         screen = self.screen().availableGeometry()
         nav = self.nav.view
-        self.edit_tools.show()
-        self.reset_all.show()
         self.ensurePolished()
         for widget in self.rail.findChildren(QWidget):
             widget.ensurePolished()
@@ -226,8 +224,6 @@ class Window(ConfiguratorFrame):
         layout.invalidate()
         fixed = layout.sizeHint().height() - nav.sizeHint().height()
         rows = sum(nav.sizeHintForRow(i) for i in range(nav.count()))
-        self.edit_tools.hide()
-        self.reset_all.hide()
         height = fixed + rows + 2*nav.frameWidth()
         self.resize(min(1350,screen.width()-24), min(height,screen.height()-(24 if self.window_controls else 48)))
 
@@ -276,7 +272,6 @@ class Window(ConfiguratorFrame):
         self.app_version.setStyleSheet('font-size:12px; font-weight:500; letter-spacing:0px;')
         side.addWidget(self.app_version)
         self.open_button = launch = OpenMissionButton(self.welcome.choose_mission, sidebar=True)
-        QShortcut('Ctrl+O', launch).activated.connect(self.welcome.choose_mission)
         side.addWidget(launch)
         side.addSpacing(0 if short else 6)
         self.workspace_title=label('WORKSPACE','kicker')
@@ -294,22 +289,6 @@ class Window(ConfiguratorFrame):
         self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Unit Loadouts & Liveries','Mission Map Workshop','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop','Quickstart Config Wizard'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
-        self.edit_tools = QWidget()
-        edit_layout = QVBoxLayout(self.edit_tools)
-        edit_layout.setContentsMargins(0,0,0,0)
-        self.find_button = QPushButton('★ Favorites and Recent…')
-        self.find_button.setToolTip('Search all settings, pinned settings and recent changes (Ctrl+Shift+F).')
-        self.find_button.clicked.connect(self.browse_settings)
-        edit_layout.addWidget(self.find_button)
-        history_row = QHBoxLayout()
-        edit_layout.addLayout(history_row)
-        self.undo_button, self.redo_button = QPushButton('Undo'), QPushButton('Redo')
-        for button, forward in ((self.undo_button,False),(self.redo_button,True)):
-            history_row.addWidget(button)
-            button.setEnabled(False)
-            button.clicked.connect(lambda _, redo=forward: self.step_history(redo))
-        side.addWidget(self.edit_tools)
-        self.edit_tools.hide()
         self.data_pack_button = data = QPushButton('Data Pack')
         data.hide()
         menu=QMenu(data)
@@ -326,31 +305,17 @@ class Window(ConfiguratorFrame):
         self.footer_download.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.deck.controls.layout().addWidget(self.footer_download)
         QWidget.setTabOrder(self.deck.support, self.footer_download)
-        self.reset_all = QPushButton('Reset All Edits')
-        self.reset_all.clicked.connect(self.reset)
-        side.addWidget(self.reset_all)
         side.addSpacing(4)
         self.dcs_button = QPushButton('Launch DCS', objectName='photoControl')
         self.dcs_button.setToolTip('Start DCS World. Choose the installation folder on first use or change it in App Settings.')
         self.dcs_button.clicked.connect(self.launch_dcs)
         side.addWidget(self.dcs_button)
-        self.update_button = QPushButton('Check for Updates', objectName='photoControl')
-        checks = QMenu(self.update_button)
-        checks.addAction('Configurator', self.updates)
-        checks.addAction('TTI SP Missions', self.mission_updates)
-        self.update_button.setMenu(checks)
-        self.update_button.setToolTip('Check the Configurator on GitHub or compare your local missions with the TTI website.')
-        side.addWidget(self.update_button)
-        self.settings_button = QPushButton(settings_icon(), 'App Settings', objectName='photoControl')
-        self.settings_button.setToolTip('Themes, text size, backgrounds and startup preferences (Ctrl+,)')
-        self.settings_button.clicked.connect(self.app_settings)
-        QShortcut('Ctrl+,', self).activated.connect(self.app_settings)
-        side.addWidget(self.settings_button)
 
         # Keep the same navigation rail while switching only the right pane.
         self.screens = WorkspaceStack()
         self.screens.addWidget(self.welcome)
         self.screens.addWidget(self.deck)
+        self.menu_bar = WorkspaceMenus(self)
         right = QVBoxLayout()
         right.setSpacing(0)
         right.addWidget(self.screens,1)
@@ -378,16 +343,6 @@ class Window(ConfiguratorFrame):
         self.current_era_combo = MenuCombo()
         for k,v in ERAS.items():self.current_era_combo.addItem(v,k)
         self.current_era_combo.setEnabled(False); self.current_era_combo.currentIndexChanged.connect(self.change_current_era); era_box.addWidget(self.current_era_combo); hh.addLayout(era_box)
-        self.unload_button = QPushButton('Unload Mission')
-        self.unload_button.setToolTip('Close this mission and return to the welcome screen.')
-        self.unload_button.clicked.connect(self.unload_mission)
-        mission_tools = QVBoxLayout()
-        mission_tools.setSpacing(4)
-        self.edit_status = QPushButton('Review Changes', objectName='photoControl')
-        self.edit_status.clicked.connect(self.review_changes)
-        mission_tools.addWidget(self.edit_status)
-        mission_tools.addWidget(self.unload_button)
-        hh.insertLayout(hh.count()-1, mission_tools)
         self.status_timer = QTimer(header)
         self.status_timer.setInterval(450)
         self.status_timer.timeout.connect(self.sync_edit_status)
@@ -395,31 +350,20 @@ class Window(ConfiguratorFrame):
         self.validation_timer.setSingleShot(True)
         self.validation_timer.setInterval(350)
         self.validation_timer.timeout.connect(self.refresh_validation)
-        for shortcut, callback in [('Ctrl+Z',self.step_history),('Ctrl+Y',lambda:self.step_history(True)),
-                                   ('Ctrl+Shift+Z',lambda:self.step_history(True)),
-                                   ('Ctrl+Shift+F',self.global_search)]:
-            QShortcut(shortcut, header).activated.connect(callback)
         self.header=header; main.addWidget(header)
         shadow(header)
         top=QHBoxLayout(); self.title=label('Mission Overview','heading'); self.title.setWordWrap(True); top.addWidget(self.title,1)
-        self.mission_actions = []
         top.setSpacing(8)
-        actions = [
-            ('Load Preset…', self.load, 'Replace reusable settings with a compatible JSON preset. For aircraft profiles, use Player Aircraft → Aircraft Options.'),
-            ('Save Settings Preset…', self.save, 'Save reusable settings, slot availability and start types. Map edits, AI loadouts and kneeboard choices are excluded. For aircraft options, use Save Aircraft Profile.'),
-            ('Export Lua to Saved Games…', self.saved, 'Write external Lua settings for DCS and optionally create a companion MIZ. Lua files alone exclude aircraft and map edits.'),
-            ('Export New MIZ…', self.export, 'Create a new mission copy with your edits. The original stays intact. External settings require matching Lua files.'),
-        ]
-        for name,fn,tip in actions:
-            b=QPushButton(name)
-            b.setToolTip(tip)
-            b.setAccessibleDescription(tip)
-            b.clicked.connect(fn)
-            top.addWidget(b)
-            self.mission_actions.append(b)
-            if fn == self.export:
-                b.setObjectName('primary')
-                shadow(b, 10, 2)
+        self.edit_status = QPushButton('Review Changes', objectName='photoControl')
+        self.edit_status.clicked.connect(self.menu_bar.review.trigger)
+        self.export_button = QPushButton(self.menu_bar.export.text(), objectName='primary')
+        self.export_button.clicked.connect(self.menu_bar.export.trigger)
+        self.export_button.setToolTip(self.menu_bar.export.toolTip())
+        self.export_button.setAccessibleDescription(self.menu_bar.export.toolTip())
+        shadow(self.export_button, 10, 2)
+        for button in (self.edit_status, self.export_button):
+            button.setMinimumSize(148, 33)
+            top.addWidget(button)
         self.actions_bar=QWidget(objectName="missionActions"); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar)
         self.zone_tabs=QTabBar()
         self.zone_tabs.setExpanding(False)
@@ -489,6 +433,7 @@ class Window(ConfiguratorFrame):
         self.quick_bar.hide()
         self.main_layout = main
         self.search_index = main.indexOf(self.search)
+        toolbar.setSpacing(9)
         toolbar.addStretch()
         self.collapse=QPushButton('Collapse Section'); self.collapse.clicked.connect(self.toggle_section)
         self.filters=QWidget(); fl=QHBoxLayout(self.filters); fl.setContentsMargins(0,0,0,0)
@@ -511,12 +456,6 @@ class Window(ConfiguratorFrame):
         self.defense_table.toggled.connect(lambda _: self.search.clear())
         self.defense_table.toggled.connect(self.refresh_page)
         fl.addWidget(self.section)
-        self.map_shortcuts=[]
-        for section,layer in [('Mission Map Workshop','Enemy CAP'),('Blue Bullseye','Blue Bullseye')]:
-            button=QPushButton(section)
-            button.clicked.connect(lambda _, name=layer: self.open_mission_map(name))
-            fl.addWidget(button)
-            self.map_shortcuts.append(button)
         fl.addWidget(self.defense_pool.era)
         fl.addWidget(self.defense_table)
         fl.addWidget(self.rat_side)
@@ -691,8 +630,14 @@ class Window(ConfiguratorFrame):
             chart.map_background = preference
             chart.update()
 
-    def app_settings(self):
+    def app_settings(self, section=None):
         gallery = themes.Gallery(self, STYLE)
+        if section == 'themes':
+            gallery.tabs.setCurrentIndex(1)
+        elif section in ('font', 'backgrounds'):
+            control = gallery.font_choice if section == 'font' else gallery.map_background
+            control.setFocus()
+            gallery.tabs.widget(0).ensureWidgetVisible(control)
         gallery.exec()
         gallery.deleteLater()
 
@@ -791,6 +736,10 @@ class Window(ConfiguratorFrame):
         return self.model is not None and self.model.pending_state(freeze=False) != self.exported_state
 
     def eventFilter(self, obj, event):
+        # Refresh history before Qt decides if an immediate undo/redo is enabled.
+        if (event.type() == QEvent.ShortcutOverride and event.key() in (Qt.Key_Z, Qt.Key_Y)
+                and event.modifiers() & Qt.ControlModifier and self.isActiveWindow()):
+            self.capture_edits()
         # Separate consecutive clicks even if both happen between status refreshes.
         if event.type() in (QEvent.MouseButtonPress, QEvent.KeyPress) and self.isActiveWindow():
             if event.type() == QEvent.MouseButtonPress or event.key() in (Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
@@ -825,10 +774,12 @@ class Window(ConfiguratorFrame):
                          'QPushButton:focus {border-color:white;}'
                          f'QPushButton:pressed {{color:{fill}; background:{ink};}}')
             self.edit_status.setStyleSheet(style)
-            # QPushButton.setText resets the shortcut.
-            self.edit_status.setShortcut('Ctrl+Shift+R')
             self.edit_status.setToolTip(tip)
             self.edit_status.setAccessibleDescription(tip)
+
+    def show_overview(self):
+        self.nav.setCurrentRow(0)
+        self.overview_tabs.setCurrentIndex(0)
 
     def review_changes(self):
         self.nav.setCurrentRow(0)
@@ -920,8 +871,8 @@ class Window(ConfiguratorFrame):
         self.model=m; self.era_index=era_index(m); self.mission_identity=identity(m); self.briefing_data,self.briefing_source=briefing(m); self._synced_era=None; self.sync_header()
         self.header_updates.opened()
         self.session = EditSession(m)
+        self.menu_bar.mission_opened()
         self.validation_timer.stop()
-        self.edit_tools.show()
         self.update_history()
         self.refresh_validation()
         QApplication.instance().installEventFilter(self)
@@ -1105,7 +1056,7 @@ class Window(ConfiguratorFrame):
             self.zone_tabs.setCurrentIndex(1)
             return
         if target[0]=='source':
-            self.nav.setCurrentRow(3)
+            self.show_overview()
             self.source_check.setFocus()
             return
         if target[0]=='options':
@@ -1317,7 +1268,6 @@ class Window(ConfiguratorFrame):
             self.stack.setCurrentWidget(self.table_page)
         self.pin_button.hide()
         self.help_button.hide()
-        self.reset_all.setVisible(self.model is not None)
         if self.model is None and i != 1:
             if not self.welcome.finished:
                 self.deck.timer.stop()
@@ -1336,8 +1286,6 @@ class Window(ConfiguratorFrame):
         if hasattr(self,'quick_bar'):
             themes.skins.update_shortcuts(self)
         self.sync_source(i)
-        for action in self.mission_actions:
-            action.setVisible(bool(self.model) and i != 1)
         self.actions_bar.setVisible(i != 1 and (bool(self.model) or i != 0))
         self.subtitle.setVisible(i not in (0,1))
         if reset and i==13:
@@ -1375,17 +1323,17 @@ class Window(ConfiguratorFrame):
         self.modified.setVisible(not pool)
         self.reset_selected_button.setVisible(not pool)
         if pool:self.advanced.hide()
-        if (bands or pool) and self.main_layout.indexOf(self.search) >= 0:
+        inline_search = bands or pool or i == 3
+        if inline_search and self.main_layout.indexOf(self.search) >= 0:
             self.settings_toolbar.layout().insertWidget(0, self.search, 1)
-        elif not (bands or pool) and self.main_layout.indexOf(self.search) < 0:
+        elif not inline_search and self.main_layout.indexOf(self.search) < 0:
             self.main_layout.insertWidget(self.search_index, self.search)
             self.search.setPlaceholderText('Search by setting, template, aircraft, or description…')
+        if i == 3:self.search.setPlaceholderText('Search this section…')
         if bands:self.search.setPlaceholderText('Find a band or reference…')
         if pool:self.search.setPlaceholderText('Find a unit, origin or template ID…')
         self.collapse.setVisible(True)
         self.section.setVisible(i!=13)
-        for button in self.map_shortcuts:
-            button.setVisible(i==3)
         self.band_view.setVisible(bands and not self.band_table.isChecked())
         self.band_button.setVisible(bands)
         self.band_table.setVisible(bands)
@@ -1986,10 +1934,10 @@ class Window(ConfiguratorFrame):
 
     def update_history(self):
         history = self.session
-        for button, stack, title in ((self.undo_button, history.undo, 'Undo'), (self.redo_button, history.redo, 'Redo')):
-            button.setEnabled(bool(stack))
-            detail = history.current.title if button is self.undo_button else stack[-1].title if stack else ''
-            button.setToolTip(f'{title} {detail}' if stack else f'Nothing to {title.lower()}')
+        for action, stack, title in ((self.menu_bar.undo, history.undo, 'Undo'), (self.menu_bar.redo, history.redo, 'Redo')):
+            action.setEnabled(bool(stack))
+            detail = history.current.title if action is self.menu_bar.undo else stack[-1].title if stack else ''
+            action.setToolTip(f'{title} {detail}' if stack else f'Nothing to {title.lower()}')
         self.update_advanced()
 
     def update_advanced(self):
@@ -2174,7 +2122,7 @@ class Window(ConfiguratorFrame):
         self.run(lambda:(self.model.load_preset(json.loads(pathlib.Path(p).read_text(encoding='utf-8-sig'))),self.page(self.nav.currentRow())))
     def sync_source(self, page):
         m = self.model
-        self.source_panel.setVisible(bool(m) and page in (0,3))
+        self.source_panel.setVisible(bool(m) and page == 0)
         if not m:
             return
         self.source_check.setChecked(m.use_saved)
@@ -2214,7 +2162,7 @@ class Window(ConfiguratorFrame):
             '1. For trusted missions only, close DCS and review DCS File Access. The default '
             'loader needs lfs. Saving progress also needs io. Enabling these affects every mission '
             'in the selected DCS installation. See Documentation → DCS File Access.\n\n'
-            '2. Click Export Lua to Saved Games and select the parent profile folder. '
+            '2. Choose File → Export Lua to Saved Games and select the parent profile folder. '
             'If you export elsewhere, copy the entire settings folder to the path above.\n\n'
             '3. Fly the exported MIZ with this option enabled. External files override the '
             'embedded settings. Missing files can stop mission initialization. '

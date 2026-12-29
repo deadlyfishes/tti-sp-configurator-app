@@ -32,11 +32,11 @@ Select **Install**, approve the Windows prompt if needed, then **Launch**. Once 
 
 Both options are in the Configurator, including the portable version. The launcher bundled with a mission only handles setup and opening the Configurator.
 
-Select **Launch DCS** near the bottom of the sidebar. The first time, choose your DCS World installation folder or the bin folder containing DCS.exe. To change or forget the path, open **App Settings → General → DCS World**. In DCS, open your exported mission from **My Missions**.
+Select **Launch DCS** near the bottom of the sidebar. The first time, choose your DCS World installation folder or the bin folder containing DCS.exe. To change or forget the path, open **Edit → App Settings → General → DCS World**. In DCS, open your exported mission from **My Missions**.
 
-When you open a release mission, the Configurator compares its built-in version with the public TTI changelog. The first successful check is reused while the app stays open. **TTI SP update** in the mission header opens the terrain download page. **Configurator update** shows the release notes and asks before downloading and restarting. Skipped app versions stay hidden. Use **App Settings → General → Startup** to control the two automatic checks separately.
+When you open a release mission, the Configurator compares its built-in version with the public TTI changelog. The first successful check is reused while the app stays open. **TTI SP update** in the mission header opens the terrain download page. **Configurator update** shows the release notes and asks before downloading and restarting. Skipped app versions stay hidden. Use **Edit → App Settings → General → Startup** to control the two automatic checks separately.
 
-Choose **Check for Updates → TTI SP Missions** to compare the open mission and the .miz files in Saved Games against the [TTI SP changelog](https://throughtheinferno.com/tti-sp-changelog/). The folder scan runs only on request. It searches Saved Games\DCS\Missions and Saved Games\DCS.openbeta\Missions, including subfolders. **Choose Folder** remembers a custom location. **Saved Games** restores the default search.
+Choose **Help → Check for Updates → TTI SP Missions** to compare the open mission and the .miz files in Saved Games against the [TTI SP changelog](https://throughtheinferno.com/tti-sp-changelog/). The folder scan runs only on request. It searches Saved Games\DCS\Missions and Saved Games\DCS.openbeta\Missions, including subfolders. **Choose Folder** remembers a custom location. **Saved Games** restores the default search.
 
 The Configurator reads the release inside the .miz, so you can rename your exports. Test builds and older missions with only a filename label are listed separately. You can read local labels offline. No mission files or paths are uploaded. **Download Missions** opens the terrain downloads in your browser. Keep your custom missions and export your settings before moving to a fresh copy.
 
@@ -52,7 +52,7 @@ The Configurator reads the release inside the .miz, so you can rename your expor
 2. Pick the current mission era. In **Player Aircraft**, keep at least one playable slot. Cold and hot starts preserve the existing ramp, ground or carrier location.
 3. Review **Mission Overview → Settings Recap** and **Changes**. Select **Validate Mission** and read any warnings. Validation checks structure. Always test the result in DCS.
 4. For a self-contained mission, leave **Use External Lua Settings in DCS** off. Select **Export New MIZ**, save under a new name and open that copy in DCS via **Mission**.
-5. **Save Settings Preset** and **Load Preset** reuse settings between compatible missions. Use **Aircraft Options → Save Aircraft Profile** to transfer options to the same aircraft type in another mission. Keep an exported MIZ for AI payloads, map edits and kneeboard choices. **Unload Mission** takes you back to the welcome screen.
+5. **File → Save Settings Preset** and **File → Load Preset** reuse settings between compatible missions. Use **Aircraft Options → Save Aircraft Profile** to transfer options to the same aircraft type in another mission. Keep an exported MIZ for AI payloads, map edits and kneeboard choices. **Edit → Reset All Edits** restores the loaded mission. **File → Unload Mission** takes you back to the welcome screen.
 
 ### Quickstart Config Wizard
 
@@ -123,11 +123,11 @@ Suggestions use small lists of representative DCS types. Exact dates, variants a
 
 ### Saved Games and Persistence
 
-External settings are optional. **Export Lua to Saved Games** writes Lua settings to the selected profile. Check the required folder and filenames in **Documentation → Saved Games** for your loaded mission. Use the companion MIZ to read those files. Missions sharing a settings folder use the same files. Back them up first.
+External settings are optional. **File → Export Lua to Saved Games** writes Lua settings to the selected profile. Check the required folder and filenames in **Documentation → Saved Games** for your loaded mission. Use the companion MIZ to read those files. Missions sharing a settings folder use the same files. Back them up first.
 
 ### DCS File Access
 
-Close DCS and its updater. In **Mission Overview → DCS File Access** or **App Settings → General → DCS World**, review the selected installation and the backup folder. Choose **Enable File Access** only for trusted missions. Selecting a DCS path or opening a MIZ never changes DCS automatically.
+Close DCS and its updater. In **Mission Overview → DCS File Access** or **Edit → App Settings → General → DCS World**, review the selected installation and the backup folder. Choose **Enable File Access** only for trusted missions. Selecting a DCS path or opening a MIZ never changes DCS automatically.
 
 The Configurator backs up **Scripts\MissionScripting.lua** outside the installation. It comments out the existing restriction for **lfs** to let TTI locate Saved Games. The checked progress option also allows **io** to read and write files. Clear that option before enabling if you only need external settings. The original **os** restriction stays in place. Use External Lua Settings in DCS and Save completed mission zones remain separate mission options.
 
@@ -184,7 +184,7 @@ Open **Mission Map Workshop → Convoys** in the sidebar. This tab appears when 
 * Turn on **DCS Roads** to see the main road network at every zoom level. More detail appears as you zoom in. Check **Show roads only at 5 NM or closer** to hide the overlay when the lower-left scale bar reads more than 5 NM. Distance checks and snapping still work.
 * Use **Zoom to Point** to inspect the 500 m search ring. **Snap to Road** previews the nearest candidate. Confirm the position with **Apply Position** or **Add Here**. A warning appears when the nearest candidate is outside the ring. DCS determines whether the road is connected and usable.
 
-Roads are read locally from the installed terrain. Choose your DCS installation in **App Settings** if needed. Uncheck **DCS Roads** to cancel loading. You can edit points and export without a road preview. **Export New MIZ** saves the starts. Presets and Saved Games Lua files exclude map edits. Road data stays on your computer.
+Roads are read locally from the installed terrain. Choose your DCS installation in **Edit → App Settings** if needed. Uncheck **DCS Roads** to cancel loading. You can edit points and export without a road preview. **Export New MIZ** saves the starts. Presets and Saved Games Lua files exclude map edits. Road data stays on your computer.
 
 ### Carrier Movement and Wind over Deck
 
@@ -327,7 +327,7 @@ Open a TTI MIZ and select **Ground Mission Zones → Check and Manage Zones**. V
 
 - **Add Missing Zones** fills gaps up to the highest existing number. Each new zone gets a unique ID and copies the nearest numbered original, preferring the lower number on ties. Review each new position in DCS for terrain, roads, other triggers and mission logic. The map shows zone centers. Click a point to select its numbered zone.
 - **Delete Zones** removes the requested count from the highest numbers down. **Delete All Except MissionZone-1** keeps one template for a rebuild. Filters never change which numbers are removed. Check the confirmation list before proceeding.
-- **Use sidebar Undo and Redo to restore staged zone edits in this session.** Each confirmed operation first exports a timestamped backup MIZ of the current state, including pending edits, to TTI Zone Backups beside the source or a folder you choose. If backup fails, nothing changes. Open that file to recover. Use Export New MIZ to save the edited layout to a new file. Presets and Saved Games Lua exports exclude zone changes.
+- **Use Undo and Redo in the Edit menu to restore staged zone edits in this session.** Each confirmed operation first exports a timestamped backup MIZ of the current state, including pending edits, to TTI Zone Backups beside the source or a folder you choose. If backup fails, nothing changes. Open that file to recover. Use Export New MIZ to save the edited layout to a new file. Presets and Saved Games Lua exports exclude zone changes.
 - Keep your persistence files separate. Check old saved progress and any custom trigger references before using a different layout. No scripts or persistence files are automatically rewritten to match zone changes.
 
 Easy, Hard and SEAD use `mainBlueAirbase`. Helicopter and Infantry use `mainBlueAirbase_helo` when available, otherwise the main reference. A nearby airfield supplies the label. If the main reference is absent, the map can use a marked player airfield estimate. Distances use DCS grid coordinates. The offline coastline is approximate and may omit small islands or inland water. Confirm terrain and placement in the DCS Mission Editor.
@@ -352,7 +352,7 @@ The local override folder is ignored by Git. Windows builds include it, so remov
 
 ## Find Settings and Undo Changes
 
-- **Ctrl+Shift+F** opens search with Favorites and Recently changed. Select a settings row and use **F1** for details or **Ctrl+D** to pin it. Favorites are saved locally and appear when the corresponding setting exists in a mission.
+- **Edit → Global Search** (**Ctrl+Shift+F**) searches all settings. **View → Favorites and Recent** opens your pinned or recently changed settings. Select a settings row and use **F1** for details or **Ctrl+D** to pin it. Favorites are saved locally and appear when the corresponding setting exists in a mission.
 - **Advanced Settings** remembers your preference. A count shows hidden edits across the mission. Open Global Search → Hidden edits to review them. Opening an advanced search result reveals it without changing the saved preference. Inactive controls show what must change to enable them.
 - **Ctrl+Z** undoes a mission edit. **Ctrl+Y** or **Ctrl+Shift+Z** redoes it. History holds up to 60 steps for the open mission. Rapid adjustments may be grouped. Exported files, backup files, preferences and data packs are outside mission history. **Undo Map Move** works on map changes only.
 - An amber **!** beside a workspace marks an export validation issue. Hover for details or use **Validate Mission** on Mission Overview for a full check.
@@ -361,13 +361,13 @@ The local override folder is ignored by Git. Windows builds include it, so remov
 
 ![Filter F-16 slots, set hot starts and review the orange pending status](demos/pending-edits.gif)
 
-Click the status above **Unload Mission** or press **Ctrl+Shift+R** to see what differs from the imported mission. Press **Enter** on a linked row to edit it. Orange **Pending edits** means the current setup differs from the last MIZ export or, before the first export, the imported setup. Saving a settings preset or aircraft profile leaves that status unchanged.
+Click the status next to **Export New MIZ**, choose **Edit → Review Changes** or press **Ctrl+Shift+R** to see what differs from the imported mission. Press **Enter** on a linked row to edit it. Orange **Pending edits** means the current setup differs from the last MIZ export or, before the first export, the imported setup. Saving a settings preset or aircraft profile leaves that status unchanged.
 
 The export dialog shows playable slots, kneeboard mode, settings source and changes grouped by area. A Saved Games companion requires the matching external Lua files. After exporting, green **MIZ exported** means the current setup matches that copy. The Changes tab still compares it with the imported mission.
 
 ## App Settings and Themes
 
-Open **App Settings** at the bottom of the sidebar or press **Ctrl+,**. Preferences stay on this computer and leave the mission, presets and exported MIZ files unchanged.
+Choose **Edit → App Settings** or press **Ctrl+,**. For appearance options, **View → Visual Settings** takes you straight to themes, text or backgrounds. Preferences stay on this computer and leave the mission, presets and exported MIZ files unchanged.
 
 ![General preferences in App Settings](../assets/guide/app-settings.jpg)
 
@@ -383,7 +383,7 @@ Open **App Settings** at the bottom of the sidebar or press **Ctrl+,**. Preferen
 
 ![Choose a theme in the Configurator](../assets/guide/themes.jpg)
 
-Select **Themes** in **App Settings**. Click a tile to preview the welcome screen or your open mission. **Save Settings** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. **TTI Classic** is the original blue theme with rounded controls. New profiles use Classic. Existing theme choices are preserved. **TTI Operations** is available in the gallery. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art Credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
+Choose **View → Visual Settings → Themes** or open the **Themes** tab in **App Settings**. Click a tile to preview the welcome screen or your open mission. **Save Settings** remembers the look on this computer. **Cancel** or **Esc** restores your previous selection. **TTI Classic** is the original blue theme with rounded controls. New profiles use Classic. Existing theme choices are preserved. **TTI Operations** is available in the gallery. Themes leave mission data, map symbols and exported files unchanged. The launcher and simulator styles are independent interpretations using local fonts. **Art Credits** lists the [artists, sources and licenses](../assets/themes/CREDITS.txt) for the special editions.
 
 The gallery includes **Red & Black** in Original. Falcon BMS 4.37, Assetto Corsa · CM, War Thunder, ARC Raiders and League of Legends include a shortcut bar when a mission is open. Reference names identify styles in the picker. The workspace uses TTI branding throughout. Gun Nut remains available under Legacy while it is your saved selection. Applying another theme retires it from your picker.
 
@@ -393,7 +393,7 @@ To use your own screenshot, select a tile, click **Choose Screenshot…** and ch
 
 ## Updating and Recovery
 
-The Windows app checks for published releases in the background at startup. Use **Check for Updates → Configurator** above **App Settings** at the bottom of the sidebar to check manually or switch off startup checks. **Skip Version** hides automatic prompts for that release. **Remind Me Later** checks again on the next launch. An offline check never interrupts startup.
+The Windows app checks for published releases in the background at startup. For a manual check, choose **Help → Check for Updates → Configurator**. To switch off automatic checks, open **Edit → App Settings → General → Startup**. **Skip Version** hides automatic prompts for that release. **Remind Me Later** checks again on the next launch. An offline check never interrupts startup.
 
 Read the release notes before choosing **Download & install**. Save any mission and photo changes when prompted. A cancelled or failed save stops the update. Leave the app in a writable folder and close other copies before installing. For protected installations, use the launcher as described above.
 

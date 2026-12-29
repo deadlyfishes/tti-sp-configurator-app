@@ -103,7 +103,8 @@ class AppTools(unittest.TestCase):
             self.fail('Mission check did not finish')
         with patch.object(mr,'defaults',return_value=(self.root,)), \
              patch.object(mr,'latest',side_effect=['2.9.1c', OSError()]) as check:
-            actions=self.w.update_button.menu().actions()
+            self.assertIs(self.w.menu_bar.help.actions()[-1].menu(), self.w.menu_bar.updates)
+            actions=self.w.menu_bar.updates.actions()
             self.assertEqual([a.text() for a in actions],['Configurator','TTI SP Missions'])
             check.assert_not_called()
             with patch.object(ui.MissionUpdates,'exec',lambda d: wait(d)) as _:

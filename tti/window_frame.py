@@ -1,7 +1,7 @@
 """Configurator window controls. Dialogs keep their platform title bars."""
 import sys
 
-from PySide6.QtCore import QEvent, QRectF, Qt, QVariantAnimation
+from PySide6.QtCore import QEvent, QPoint, QRectF, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QRadialGradient, QRegion
 from PySide6.QtWidgets import QAbstractButton, QApplication, QHBoxLayout, QMainWindow, QWidget
 
@@ -185,5 +185,8 @@ class ConfiguratorFrame(QMainWindow):
                 return 10 if left else 11  # HTLEFT, HTRIGHT
         controls = self.window_controls
         if controls and y < controls.height() and x < controls.x():
+            bar = getattr(self, 'menu_bar', None)
+            if bar and bar.isVisible() and bar.rect().contains(bar.mapFrom(self, QPoint(int(x), int(y)))):
+                return None
             return 2  # HTCAPTION
         return None

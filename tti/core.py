@@ -180,7 +180,7 @@ class Mission:
             self.runtime_findings = runtime_checks(z, self.ai.sources)
             if self.compatibility.blocked:
                 raise ValueError(self.compatibility.state+' • '+self.compatibility.detail+
-                                 '\nUse Check for Updates on the welcome screen.')
+                                 '\nChoose Help → Check for Updates → Configurator.')
         self.slots=groups(self.m)
         self.starts={s.group_id:v for s in self.slots if (v:=start_of(self.m,s))}
         self.changes={}; self.disabled=set(); self.additions={}

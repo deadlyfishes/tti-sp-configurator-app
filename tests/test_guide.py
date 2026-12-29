@@ -67,7 +67,7 @@ class GuideTests(unittest.TestCase):
         w = self.w
         w.nav.setCurrentRow(1)
         guide = w.doc
-        self.assertFalse(w.unload_button.isVisible())
+        self.assertFalse(w.menu_bar.unload.isEnabled())
         self.assertEqual(guide.active, 'TTI Overview')
         guide.search.setText('audit')
         self.assertIsNone(guide.active)
@@ -155,19 +155,19 @@ class GuideTests(unittest.TestCase):
         w.nav.setCurrentRow(1)
         w.doc.dev.click()
         w.doc.search.setText('Audit')
-        self.assertTrue(w.unload_button.isVisible())
+        self.assertTrue(w.menu_bar.unload.isEnabled())
         from PySide6.QtCore import QTimer
         def cancel():
             box = self.app.activeModalWidget()
             self.assertEqual(box.defaultButton(), box.button(QMessageBox.Cancel))
             box.reject()
         QTimer.singleShot(0, cancel)
-        w.unload_button.click()
+        w.menu_bar.unload.trigger()
         self.assertIs(w.model, model)
         self.assertTrue(w.model.start_changes)
         QTimer.singleShot(0, lambda: next(b for b in self.app.activeModalWidget().buttons()
                                         if b.text() == 'Discard Changes').click())
-        w.unload_button.click()
+        w.menu_bar.unload.trigger()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
         self.assertIsNone(w.model)
         self.assertEqual(w.nav.currentRow(), 0)
@@ -193,7 +193,7 @@ class GuideTests(unittest.TestCase):
         self.assertIsNone(w.model)
         self.assertEqual(w.overview_tabs.currentIndex(), 0)
         self.assertFalse(hasattr(w, 'roster_source'))
-        self.assertFalse(w.unload_button.isVisible())
+        self.assertFalse(w.menu_bar.unload.isEnabled())
 
     def test_downloads_support_and_overview_controls(self):
         from PySide6.QtWidgets import QPushButton
@@ -210,4 +210,7 @@ class GuideTests(unittest.TestCase):
         w.nav.setCurrentRow(0)
         buttons = {b.text() for b in w.findChildren(QPushButton)}
         self.assertNotIn('Performance preset', buttons)
-        self.assertTrue({'Validate Mission', 'Load Preset…', 'Save Settings Preset…'} <= buttons)
+        self.assertIn('Validate Mission', buttons)
+        presets = {'Load Preset…', 'Save Settings Preset…'}
+        self.assertTrue(presets.isdisjoint(buttons))
+        self.assertTrue(presets <= {a.text() for a in w.menu_bar.file.actions() if a.isEnabled()})

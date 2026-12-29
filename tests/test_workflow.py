@@ -31,6 +31,34 @@ class WorkflowTests(unittest.TestCase):
         self.w.close()
         self.w.deleteLater()
 
+    def test_menu_history_and_shortcuts(self):
+        w = self.w
+        bar = w.menu_bar
+        self.assertTrue(all(a.isEnabled() for a in bar.mission_actions))
+        self.assertFalse(bar.undo.isEnabled() or bar.redo.isEnabled())
+        w.nav.setCurrentRow(15)
+        w.kneeboard_panel.buttons[2].click()
+        QTest.keyClick(w, Qt.Key_Z, Qt.ControlModifier)
+        self.assertEqual(w.model.kneeboard, MODES[0])
+        self.assertFalse(bar.undo.isEnabled())
+        self.assertTrue(bar.redo.isEnabled())
+        QTest.keyClick(w, Qt.Key_Y, Qt.ControlModifier)
+        self.assertEqual(w.model.kneeboard, MODES[2])
+        bar.undo.trigger()
+        self.assertEqual(w.model.kneeboard, MODES[0])
+        QTest.keyClick(w, Qt.Key_Z, Qt.ControlModifier | Qt.ShiftModifier)
+        self.assertEqual(w.model.kneeboard, MODES[2])
+        w.nav.setCurrentRow(1)
+        QTest.keyClick(w, Qt.Key_R, Qt.ControlModifier | Qt.ShiftModifier)
+        self.assertEqual((w.nav.currentRow(), w.overview_tabs.currentIndex()), (0, 2))
+        with patch.object(QMessageBox, 'question', return_value=QMessageBox.No) as ask:
+            bar.reset_all.trigger()
+            ask.assert_called_once()
+        self.assertTrue(w.has_pending_edits())
+        with patch.object(MissionSave, 'choose', return_value='') as choose:
+            w.export_button.click()
+            choose.assert_called_once()
+
     def test_pending_export_and_reset(self):
         w = self.w
         original = w.model
@@ -107,7 +135,7 @@ class WorkflowTests(unittest.TestCase):
         QTest.qWait(550)
         self.assertIn('Pending edits', w.edit_status.text())
         self.assertIn('#ffb052', w.edit_status.styleSheet())
-        self.assertEqual(w.edit_status.shortcut().toString(), 'Ctrl+Shift+R')
+        self.assertEqual(w.menu_bar.review.shortcut().toString(), 'Ctrl+Shift+R')
         self.assertIn('Kneeboard (1)', export_summary(m))
         self.assertIn(MODES[2], export_summary(m))
         w.edit_status.click()
@@ -128,12 +156,13 @@ class WorkflowTests(unittest.TestCase):
 
     def test_navigation_and_zone_preview(self):
         w = self.w
-        self.assertTrue(all(b.toolTip() for b in w.mission_actions))
+        self.assertEqual(w.export_button.toolTip(), w.menu_bar.export.toolTip())
         w.open_mission_map()
         self.assertIs(w.stack.currentWidget(), w.map_panel)
         self.assertEqual(w.nav.view.currentItem().text(), 'Mission Map Workshop')
         w.nav.setCurrentRow(3)
-        w.map_shortcuts[1].click()
+        w.menu_bar.view.actions()[1].trigger()
+        w.map_panel.layer.setCurrentText('Blue Bullseye')
         self.assertIs(w.stack.currentWidget(), w.map_panel)
         self.assertTrue(w.blue_panel.isVisible())
         self.assertFalse(w.map_panel.editor.isVisible())

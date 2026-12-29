@@ -153,19 +153,48 @@ class WelcomeTests(unittest.TestCase):
                     self.assertTrue(w.welcome.photos.isVisible())
                     self.assertEqual(w.deck.timer.interval(),60000)
                     with patch('tti.themes.Gallery.exec', return_value=0) as opened:
-                        w.settings_button.click()
+                        w.menu_bar.settings.trigger()
                         opened.assert_called_once()
                 finally:
                     w.close()
                     w.deleteLater()
                     self.app.sendPostedEvents(None, QEvent.DeferredDelete)
 
+    def test_caption_menus_and_visual_settings(self):
+        w = self.window
+        bar = w.menu_bar
+        self.assertEqual([a.text() for a in bar.actions()], ['&File', '&Edit', '&View', '&Help'])
+        self.assertFalse(any(a.isEnabled() for a in bar.mission_actions))
+        self.assertTrue(bar.settings.isEnabled())
+        self.assertIs(bar.view.actions()[-1].menu(), bar.visual)
+        self.assertEqual(bar.visual.actions()[0].text(), 'Themes…')
+        opened = []
+        def inspect(gallery):
+            opened.append((gallery.tabs.currentIndex(), gallery.focusWidget()))
+        with patch('tti.themes.Gallery.exec', inspect):
+            bar.visual.actions()[0].trigger()
+            bar.visual.actions()[1].trigger()
+            bar.visual.actions()[2].trigger()
+            QTest.keyClick(w, Qt.Key_Comma, Qt.ControlModifier)
+        self.assertEqual([tab for tab, _ in opened], [1, 0, 0, 0])
+        self.assertEqual(opened[1][1].accessibleName(), 'Interface Font')
+        self.assertEqual(opened[2][1].accessibleName(), 'Map Background')
+        for page in (0, 1, 0):
+            w.nav.setCurrentRow(page)
+            self.app.processEvents()
+            for action in bar.actions():
+                center = bar.mapTo(w, bar.actionGeometry(action).center())
+                self.assertIs(w.childAt(center), bar)
+                self.assertIsNone(w.frame_hit(center.x(), center.y()))
+        if w.window_controls:
+            self.assertEqual(w.frame_hit(w.width() // 2, 15), 2)
+
     def test_sidebar_before_open(self):
         from PySide6.QtWidgets import QPushButton
         home, w = self.home, self.window
         self.assertTrue(w.nav.view.isVisible() and w.badge.isVisible())
         self.assertTrue(w.welcome.download.isVisible() and w.open_button.isVisible())
-        self.assertFalse(w.reset_all.isVisible())
+        self.assertFalse(w.menu_bar.reset_all.isEnabled())
         self.assertTrue(all(b.mapTo(home, b.rect().center()).y() > home.height() // 2
                             for b in home.findChildren(QPushButton) if b.isVisible()))
         for page in w.nav.order[2:]:
@@ -177,7 +206,7 @@ class WelcomeTests(unittest.TestCase):
         with patch('app.QFileDialog.getOpenFileName', return_value=(str(miz), '')):
             w.open_button.click()
         self.assertTrue(w.table_page.isVisible())
-        self.assertTrue(w.reset_all.isVisible())
+        self.assertTrue(w.menu_bar.reset_all.isEnabled())
         self.assertFalse(w.welcome.download.isVisible())
         self.assertEqual(w.nav.currentRow(), 2)
 

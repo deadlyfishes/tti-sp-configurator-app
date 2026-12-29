@@ -428,7 +428,7 @@ class MapEditor(QWidget):
                               'Choose the installation folder in App Settings.')
         top.addWidget(self.roads)
         self.undo=QPushButton('Undo Map Move')
-        self.undo.setToolTip('Revert the latest map edit. Sidebar Undo and Redo cover the whole mission.')
+        self.undo.setToolTip('Revert the latest map edit. Undo and Redo in the Edit menu cover the whole mission.')
         top.addWidget(self.undo)
         self.view=Canvas()
         reset=self.view.reset_button()

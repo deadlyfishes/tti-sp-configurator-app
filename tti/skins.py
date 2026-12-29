@@ -249,13 +249,14 @@ def layout(window, key, t):
     tight = key in ('ops','janes','bms','arma','ru','lomac','gun','cm','wt','blocks','f18','f16','f14','su27','term','pip','cs','win95')
     pad = 10 if tight else 18 if named else 24
     height = window.screen().availableGeometry().height()
-    # Keep the mission controls clear of the floating window buttons.
-    top = window.window_controls.height() + 2 if window.window_controls else (10 if tight else 18)
+    window.menu_bar.apply_theme(t, pad)
+    top = max(window.menu_bar.geometry().bottom() + 3,
+              window.window_controls.height() + 2 if window.window_controls else 0)
     window.main_layout.setContentsMargins(pad, top, pad, 6 if height < 850 else 10 if tight else 16)
     window.main_layout.setSpacing(4 if height < 760 else 6 if tight or height < 850 else 12)
     side = window.rail.layout()
-    side.setSpacing(2 if height < 760 else 4 if height < 900 or key == 'original' else 5)
-    margins = (14, 12, 14, 10) if key == 'original' else (14, 16, 14, 14)
+    side.setSpacing(2 if height < 760 else 4 if height < 900 else 6)
+    margins = (14, 18, 14, 18) if key == 'original' else (14, 16, 14, 14)
     side.setContentsMargins(*((14,5,14,5) if height < 760 else (9,10,9,10) if tight else margins))
     # Only move the launch control. Navigation row IDs and tab order stay stable.
     side.removeWidget(window.open_button)
@@ -275,7 +276,7 @@ def layout(window, key, t):
     main.insertWidget(0,window.quick_bar)
     update_shortcuts(window)
     window.header.layout().setDirection(QBoxLayout.RightToLeft if key in ('msfs','janes','wt','fort') else QBoxLayout.LeftToRight)
-    for widget in (window.header,window.open_button,window.mission_actions[-1]):
+    for widget in (window.header,window.open_button,window.export_button):
         widget.graphicsEffect().setEnabled(not tight)
     overview(window,key)
 

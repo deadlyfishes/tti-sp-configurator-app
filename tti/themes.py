@@ -110,7 +110,7 @@ def stylesheet(source, key):
         QLabel#guideSection {letter-spacing:0px;}
         QListWidget#navigation, QLabel#muted, QLabel#credit, QPushButton, QTabBar::tab,
         QHeaderView::section, QPushButton#missions, QToolTip {font-size:14px;}
-        QListWidget#navigation::item {padding:6px 8px;}
+        QListWidget#navigation::item {padding:8px;}
         QTabBar::tab {padding:6px 14px;}
         QWidget#missionActions QPushButton {padding-top:6px;padding-bottom:6px;}
         QLabel#kicker, QLabel#metricLabel {font-size:12px;}
@@ -361,9 +361,6 @@ def refresh(window, key):
     home.open_miz.set_classic(classic)
     home.bottom.setSpacing(19 if classic else -1)
     home.community_bar.layout().setSpacing(9 if classic else -1)
-    # Place any pending workspace prompt below the controls, over the full photo.
-    top = window.window_controls.height() + 2 if window.window_controls else 18
-    home.layout().setContentsMargins(32, top, 30 if classic else 32, 27 if classic else 30)
     if classic:
         extra = """
         #welcome QPushButton#missions {background:transparent;border-color:transparent;color:#bce4ff;padding:6px 8px;}
@@ -383,6 +380,9 @@ def refresh(window, key):
     home.caption.setVisible(key in caption)
     window.workspace_title.setText('WORKSPACE' + ('    '+t.mark if t.mark else ''))
     skins.layout(window,key,t)
+    # Keep the pending workspace prompt below the same caption as the editor.
+    top = window.main_layout.contentsMargins().top()
+    home.layout().setContentsMargins(32, top, 30 if classic else 32, 27 if classic else 30)
     nav = window.nav.view
     normal = t.base if t.paper else mix(t.accent,'#ffffff',.5)
     selected = t.base if key in ('arma','msfs','fort','arc','pip','f18','cs','term','slack') else t.accent
