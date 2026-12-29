@@ -28,6 +28,53 @@ class WelcomeTests(unittest.TestCase):
         self.window.deleteLater()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
 
+    def test_title_bar_controls_and_close_guard(self):
+        w = self.window
+        bar = w.title_bar
+        self.assertTrue(w.windowFlags() & Qt.FramelessWindowHint)
+        self.assertEqual(w.frame_hit(120, 15), 2)
+        for button in (bar.minimize, bar.maximize, bar.close_button):
+            self.assertIsNone(w.frame_hit(button.geometry().center().x(), 15))
+        self.assertEqual(w.frame_hit(1, 1), 13)
+        self.assertEqual(w.frame_hit(w.width()-1, w.height()-1), 17)
+        QTest.mouseClick(bar.maximize, Qt.LeftButton)
+        self.assertTrue(w.isMaximized())
+        self.assertEqual(bar.maximize.accessibleName(), 'Restore')
+        self.assertIsNone(w.frame_hit(w.width()-1, w.height()-1))
+        QTest.mouseDClick(bar, Qt.LeftButton)
+        self.assertFalse(w.isMaximized())
+        self.assertEqual(bar.maximize.accessibleName(), 'Maximize')
+        QTest.mouseClick(bar.minimize, Qt.LeftButton)
+        self.assertTrue(w.isMinimized())
+        w.showNormal()
+        with patch.object(w, 'confirm_changes', return_value=False) as confirm:
+            QTest.mouseClick(bar.close_button, Qt.LeftButton)
+            confirm.assert_called_once_with('Close Configurator')
+            self.assertTrue(w.isVisible())
+
+    def test_classic_actions_and_editor_shortcut(self):
+        from tti import themes
+        w = self.window
+        themes.refresh(w, 'original')
+        for button in (w.open_button, w.welcome.open_miz):
+            self.assertEqual(button.text(), 'Open Mission')
+            self.assertFalse(button.icon().isNull())
+            self.assertTrue(button.graphicsEffect().isEnabled())
+        w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
+        self.app.processEvents()
+        with patch('app.QFileDialog.getOpenFileName', return_value=('', '')) as choose:
+            QTest.keyClick(w, Qt.Key_O, Qt.ControlModifier)
+            choose.assert_called_once()
+            choose.reset_mock()
+            w.unload_mission()
+            self.app.processEvents()
+            QTest.keyClick(w, Qt.Key_O, Qt.ControlModifier)
+            choose.assert_called_once()
+        themes.refresh(w, 'steam')
+        self.assertFalse(w.welcome.open_miz.graphicsEffect().isEnabled())
+        themes.refresh(w, 'original')
+        self.assertTrue(w.welcome.open_miz.graphicsEffect().isEnabled())
+
     def test_immediate_open_cancel_and_unload(self):
         home, w = self.home, self.window
         self.assertTrue(home.open_miz.isVisible())

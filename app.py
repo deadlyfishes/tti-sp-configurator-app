@@ -76,7 +76,8 @@ QScrollBar:horizontal {background:#162231;height:11px;margin:0;border:none;}
 QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
-from tti.appearance import configure_fonts, decorate_navigation, settings_icon, shadow
+from tti.appearance import WorkspaceDelegate, configure_fonts, decorate_navigation, settings_icon, shadow
+from tti.window_frame import ConfiguratorFrame
 from tti.flightdeck import FlightDeck, THEME
 from tti import themes
 STYLE += THEME
@@ -189,11 +190,12 @@ class DefenseCombo(MenuCombo):
         option.currentText = option.currentText.partition('  ·  ')[0]
 
 
-class Window(QMainWindow):
+class Window(ConfiguratorFrame):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
+        self.install_frame()
         self.notice = QStatusBar()
         self.notice.setSizeGripEnabled(False)
         self.notice.hide()
@@ -225,8 +227,9 @@ class Window(QMainWindow):
         rows = sum(nav.sizeHintForRow(i) for i in range(nav.count()))
         self.edit_tools.hide()
         self.reset_all.hide()
-        height = fixed + rows + 2*nav.frameWidth()
-        self.resize(min(1350,screen.width()-24), min(height,screen.height()-48))
+        bar = self.menuWidget()
+        height = (bar.height() if bar else 0) + fixed + rows + 2*nav.frameWidth()
+        self.resize(min(1350,screen.width()-24), min(height,screen.height()-(24 if bar else 48)))
 
     def build_workspace(self):
         self.model = None
@@ -243,7 +246,7 @@ class Window(QMainWindow):
         self.session = None
         self.validation = None
         self.pins = set(self.deck.settings.value('settings/favorites', [], type=list) or [])
-        from tti.welcome import Welcome, MissionDownload
+        from tti.welcome import Welcome, MissionDownload, OpenMissionButton
         self.welcome = Welcome(self)
         shell = QWidget()
         self.setCentralWidget(shell)
@@ -267,23 +270,20 @@ class Window(QMainWindow):
         self.skin_logo.setAccessibleName('Through The Inferno')
         self.skin_logo.hide()
         side.addWidget(self.skin_logo,0,Qt.AlignHCenter)
-        version = label(f'v{VERSION}', 'muted')
-        version.setAlignment(Qt.AlignCenter)
-        side.addWidget(version)
-        self.open_button = launch = QPushButton('Open Mission…')
-        launch.setObjectName('primary')
-        shadow(launch, 12)
-        launch.clicked.connect(self.welcome.choose_mission)
+        side.addSpacing(3 if short else 6)
+        self.open_button = launch = OpenMissionButton(self.welcome.choose_mission, sidebar=True)
+        QShortcut('Ctrl+O', launch).activated.connect(self.welcome.choose_mission)
         side.addWidget(launch)
-        side.addSpacing(0 if short else 10)
+        side.addSpacing(0 if short else 6)
         self.workspace_title=label('WORKSPACE','kicker')
         side.addWidget(self.workspace_title)
         self.workspace_title.setVisible(not short)
         navigation=QListWidget()
         # Pick a fixed density at startup. Manual resizing never changes row spacing.
-        if screen.height() < 970:
+        if screen.height() < 1016:
             navigation.setStyleSheet('QListWidget#navigation::item {padding-top:1px;padding-bottom:1px;}')
         navigation.setObjectName('navigation')
+        navigation.setItemDelegate(WorkspaceDelegate(navigation))
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)

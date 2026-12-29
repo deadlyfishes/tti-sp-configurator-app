@@ -48,7 +48,7 @@ The Configurator reads the release inside the .miz, so you can rename your expor
 
 ## Your First Mission
 
-1. Select **Open MIZ** or **Open Mission** and choose a TTI Single Player `.miz` file. Keep it zipped. Confirm the terrain, version and compatibility in the header.
+1. Select **Open Mission** or press **Ctrl+O** and choose a TTI Single Player `.miz` file. Keep it zipped. Confirm the terrain, version and compatibility in the header.
 2. Pick the current mission era. In **Player Aircraft**, keep at least one playable slot. Cold and hot starts preserve the existing ramp, ground or carrier location.
 3. Review **Mission Overview → Settings Recap** and **Changes**. Select **Validate Mission** and read any warnings. Validation checks structure. Always test the result in DCS.
 4. For a self-contained mission, leave **Use External Lua Settings in DCS** off. Select **Export New MIZ**, save under a new name and open that copy in DCS via **Mission**.

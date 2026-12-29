@@ -1,17 +1,20 @@
 """Play the intro once, then share the editor’s photo rotation."""
-from PySide6.QtCore import Qt, QTimer, QUrl, QSize, QRect, QVariantAnimation, QEasingCurve
-from PySide6.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixmap, QShortcut, QRegion
+from PySide6.QtCore import Qt, QTimer, QUrl, QSize, QRect, QRectF, QVariantAnimation, QEasingCurve
+from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QIcon, QImage, QLinearGradient,
+                           QPainter, QPen, QPixmap, QRegion)
 from PySide6.QtWidgets import (QWidget, QPushButton, QLabel, QHBoxLayout, QVBoxLayout,
                                QStyle, QStyleOptionButton, QStylePainter, QSizePolicy, QBoxLayout)
-from tti.compatibility import VERSION
 from tti.core import ROOT
 from tti.flightdeck import PhotoStrip
+from tti.appearance import shadow
 
 MEDIA = ROOT / 'assets' / 'intro'
 MISSIONS = 'https://throughtheinferno.com/single-player-missions/'
 ICONS = {
     'download': 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
     'folder': 'M2 16V5q0-1 1-1h6l3 3h7q1 0 1 1v2M2 19l3-9h17l-3 9Z',
+    'openFolder': ('M1 6a2 2 0 0 1 2-2h5c1.6 0 2 2.4 4 2.4h7q2 0 2 2v.4H6q-2 0-2.6 2.4L1 18Z'
+                   'M2 20l3-8.4q.4-1.1 1.6-1.1h15.6q1.7 0 1.1 1.8l-2.4 6.6q-.4 1.1-2 1.1Z'),
     'pause': 'M8 5v14M16 5v14',
     'play': 'M6 4l13 8-13 8Z',
     'replay': 'M3 4v6h6M3 10a9 9 0 1 1 1 7',
@@ -23,11 +26,89 @@ ICONS = {
 
 def symbol(name, color='#eeeef1'):
     pix = QPixmap()
+    ink = f'fill="{color}"' if name == 'openFolder' else f'stroke="{color}" fill="none"'
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24">'
-           f'<path d="{ICONS[name]}" stroke="{color}" stroke-width="{3 if name=="pause" else 1.8}" '
-           'stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>')
+           f'<path d="{ICONS[name]}" {ink} stroke-width="{3 if name=="pause" else 1.8}" '
+           'stroke-linecap="round" stroke-linejoin="round"/></svg>')
     pix.loadFromData(svg.encode(), 'SVG')
     return QIcon(pix)
+
+
+class OpenMissionButton(QPushButton):
+    """The same file picker from the sidebar and welcome screen."""
+    def __init__(self, action, *, sidebar=False):
+        super().__init__(objectName='primary' if sidebar else 'openMiz')
+        self.sidebar = sidebar
+        self.classic = False
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip('Open a TTI mission (.miz)  •  Ctrl+O')
+        self.clicked.connect(action)
+        shadow(self, 12 if sidebar else 21, 3 if sidebar else 6)
+        self.pressed.connect(lambda: self.graphicsEffect().setOffset(0, 2))
+        self.released.connect(lambda: self.graphicsEffect().setOffset(0, 3 if sidebar else 6))
+
+    def set_classic(self, classic):
+        self.classic = classic
+        if self.sidebar:
+            self.setText('Open Mission' if classic else 'Open Mission…')
+            self.setIcon(symbol('openFolder', '#ffc05a') if classic else QIcon())
+        else:
+            self.setText('Open Mission' if classic else 'OPEN MIZ')
+            self.setIcon(symbol('openFolder' if classic else 'folder', '#221807'))
+            self.setIconSize(QSize(21, 21))
+            self.setFixedSize(QSize(226, 64) if classic else QSize(202, 50))
+            self.graphicsEffect().setColor(QColor(0, 2, 8, 192))
+            self.graphicsEffect().setEnabled(classic)
+        self.update()
+
+    def paintEvent(self, event):
+        if not self.classic:
+            return super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        hover, down = self.underMouse(), self.isDown()
+        focus = self.hasFocus() and self.window().testAttribute(Qt.WA_KeyboardFocusChange)
+        font = self.font()
+        font.setBold(True)
+        if self.sidebar:
+            rect = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+            if down:
+                p.translate(0, 1)
+            p.setPen(QPen(QColor('#fff1c9'), 2) if focus else Qt.NoPen)
+            p.setBrush(QColor('#14283b' if down else '#304962' if hover else '#1c334c'))
+            p.drawRoundedRect(rect, rect.height()/2, rect.height()/2)
+            self.icon().paint(p, QRect(15, self.height()//2-9, 18, 18))
+            font.setPixelSize(14)
+            font.setLetterSpacing(QFont.AbsoluteSpacing, -.3)
+            p.setFont(font)
+            p.setPen(QColor('#f3f7fe'))
+            p.drawText(self.rect().adjusted(43, 0, -62, 0), Qt.AlignVCenter, self.text())
+            font.setWeight(QFont.Medium)
+            font.setPixelSize(12)
+            font.setLetterSpacing(QFont.AbsoluteSpacing, 0)
+            p.setFont(font)
+            p.setPen(QColor('#e2ecf5' if hover else '#adbed2'))
+            p.drawText(self.rect().adjusted(0, 0, -22, 0), Qt.AlignVCenter | Qt.AlignRight, 'Ctrl+O')
+            return
+
+        rect = QRectF(self.rect()).adjusted(5, 5, -5, -7)
+        rect.translate(0, 2 if down else -1 if hover else 0)
+        if focus:
+            p.setPen(QPen(QColor('#f2faff'), 2))
+            p.drawRoundedRect(rect.adjusted(-4, -4, 4, 4), 30, 30)
+        fill = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+        fill.setColorAt(0, QColor('#eda123' if down else '#ffda7e' if hover else '#ffca61'))
+        fill.setColorAt(1, QColor('#eba02b' if down else '#ffb93e' if hover else '#ffab28'))
+        p.setBrush(fill)
+        p.setPen(Qt.NoPen)
+        p.drawRoundedRect(rect, rect.height()/2, rect.height()/2)
+        font.setLetterSpacing(QFont.AbsoluteSpacing, -.35)
+        font.setPixelSize(17)
+        x = round((self.width() - QFontMetricsF(font).horizontalAdvance(self.text()) - 32)/2)
+        self.icon().paint(p, QRect(x, int(rect.center().y())-11, 22, 22))
+        p.setFont(font)
+        p.setPen(QColor('#221807'))
+        p.drawText(rect.adjusted(x+32-rect.left(), 0, 0, 0), Qt.AlignVCenter, self.text())
 
 
 class MissionDownload(QPushButton):
@@ -108,9 +189,6 @@ class Welcome(QWidget):
         self.caption = caption = QLabel('TTI MISSION CONFIGURATOR')
         caption.setStyleSheet('font-weight:700; font-size:13px; letter-spacing:1.1px;')
         top.addWidget(caption)
-        self.version = version = QLabel('v' + VERSION)
-        version.setStyleSheet('color:#ffbd59; font-size:12px;')
-        top.addWidget(version)
         top.addStretch()
         self.pending = QLabel()
         self.pending.setStyleSheet('color:#ffcd7c; font-size:13px; font-weight:600;')
@@ -119,8 +197,8 @@ class Welcome(QWidget):
         def button(row, name, label, action, style=''):
             widget = QPushButton(label, objectName=style)
             widget.setCursor(Qt.PointingHandCursor)
-            widget.setIcon(symbol(name, '#17110a' if style == 'openMiz' else '#eeeef1'))
-            widget.setIconSize(QSize(21, 21) if style == 'openMiz' else QSize(17, 17))
+            widget.setIcon(symbol(name))
+            widget.setIconSize(QSize(17, 17))
             widget.clicked.connect(action)
             row.addWidget(widget)
             return widget
@@ -135,19 +213,18 @@ class Welcome(QWidget):
         self.support = button(bottom, 'heart', deck.support.text(), deck.support.click)
         self.download = MissionDownload(deck)
         bottom.addWidget(self.download)
-        self.open_miz = button(self.bottom, 'folder', 'OPEN MIZ', self.choose_mission, 'openMiz')
-        self.open_miz.setFixedSize(202, 50)
-        self.bottom.setAlignment(self.open_miz, Qt.AlignRight)
-        self.open_miz.setToolTip('Open a TTI mission (.miz)')
-        self.open_shortcut = QShortcut('Ctrl+O', self)
-        self.open_shortcut.activated.connect(self.choose_mission)
+        self.open_miz = OpenMissionButton(self.choose_mission)
+        self.bottom.addWidget(self.open_miz, 0, Qt.AlignRight)
 
     def resizeEvent(self, event):
-        # Give Open MIZ its own row before any of the community links get clipped.
+        self.fit_footer()
+        super().resizeEvent(event)
+
+    def fit_footer(self):
+        # Give Open Mission its own row before any community links get clipped.
         needed = self.community_bar.sizeHint().width() + self.bottom.spacing() + self.open_miz.width()
         self.bottom.setDirection(QBoxLayout.TopToBottom if self.layout().contentsRect().width() < needed
                                  else QBoxLayout.LeftToRight)
-        super().resizeEvent(event)
 
     def choose_mission(self):
         playing = self.player is not None and self.player.isPlaying()

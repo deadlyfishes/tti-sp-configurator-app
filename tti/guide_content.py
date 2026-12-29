@@ -51,7 +51,7 @@ def chapters(model):
           r'%USERPROFILE%\Saved Games\DCS\Missions'
           '\n\nCopy the .miz here. If you use another DCS profile, such as DCS.openbeta, use its Missions folder instead.'),
          ('3   Optional • Customize a Copy',
-          'Choose Open MIZ in the lower right of the welcome screen or Open Mission in the sidebar. Select your .miz. Check compatibility and keep a slot you can fly in Player Aircraft. For a self-contained copy, leave Use External Lua Settings in DCS off. Choose Export New MIZ and save a new name such as TTI-Dawn.miz in the same Missions folder. Skip Export Lua to Saved Games unless you want external Lua settings.'),
+          'Choose Open Mission in the sidebar or press Ctrl+O. Select your .miz. Check compatibility and keep a slot you can fly in Player Aircraft. For a self-contained copy, leave Use External Lua Settings in DCS off. Choose Export New MIZ and save a new name such as TTI-Dawn.miz in the same Missions folder. Skip Export Lua to Saved Games unless you want external Lua settings.'),
          ('4   Open Mission in DCS World',
           'Start DCS and choose Mission on the main menu. You can skip the Mission Editor for a normal flight.'),
          ('5   Choose Your File',
@@ -65,7 +65,7 @@ def chapters(model):
                     (7, 'dcs-editor', 'Mission Editor • Flight menu')),
         action=('TTI SP Missions', 'https://throughtheinferno.com/single-player-missions/'))
     yield START, Topic('Getting Started',
-        'Select TTI SP Missions to get a TTI Single Player .miz file. Look just to the right of Support This Project at the bottom of the window. Choose Open MIZ at the lower right, Open Mission in the sidebar or Ctrl+O. You can select a workspace before opening the file to go straight there. The intro fades into the aircraft slideshow. Use the round button to pause or replay the video. Documentation works without a mission. Choose Mission Overview to return to the start screen.',
+        'Select TTI SP Missions to get a TTI Single Player .miz file. Look just to the right of Support This Project at the bottom of the window. Choose Open Mission in the sidebar or press Ctrl+O. The lower-right button on the welcome screen does the same thing. Some themes call it Open MIZ. You can select a workspace before opening the file to go straight there. The intro fades into the aircraft slideshow. Use the round button to pause or replay the video. Documentation works without a mission. Choose Mission Overview to return to the start screen.',
         (('Check the Mission Header',
           'Confirm the terrain, version and compatibility message. A test revision can differ from a public release. Unverified means the mission lacks a recognized declaration. Check for Updates if the required configurator version is newer.'),
          ('Set the Era, Then Pick a Workspace',

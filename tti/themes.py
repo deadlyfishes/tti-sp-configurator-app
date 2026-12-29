@@ -245,11 +245,23 @@ def configured_style(source, key, settings=None, *, font=None, size=None):
 def refresh(window, key):
     t = THEMES[key]
     window.theme_key = key
+    if window.menuWidget():
+        window.title_bar.set_theme(t)
     window.deck.tint = None if key == 'original' else t.base
     window.deck.set_wallpaper(key)
     home = window.welcome
-    extra = ''
-    if key != 'original':
+    classic = key == 'original'
+    window.open_button.set_classic(classic)
+    home.open_miz.set_classic(classic)
+    home.bottom.setSpacing(19 if classic else -1)
+    home.community_bar.layout().setSpacing(9 if classic else -1)
+    home.layout().setContentsMargins(32, 18, 30 if classic else 32, 27 if classic else 30)
+    if classic:
+        extra = """
+        #welcome QPushButton#missions {background:transparent;border-color:transparent;color:#bce4ff;padding:6px 8px;}
+        #welcome QPushButton#missions:hover,#welcome QPushButton#missions:focus {background:#205578;border-color:#89d9ff;}
+        """
+    else:
         extra = f"""
         #welcome QPushButton#openMiz {{background:{gradient(t.accent,t.secondary)};border-radius:{t.radius}px;font-family:"{t.font}","Inter";}}
         #welcome QPushButton#openMiz:hover {{background:white;}}
@@ -257,15 +269,16 @@ def refresh(window, key):
         #welcome QPushButton#missions:hover {{background:{mix(t.panel,t.accent,.25)};}}
         """
     home.setStyleSheet(home.original_style + extra)
-    home.version.setStyleSheet(f'color:{t.accent if extra else "#ffbd59"};font-size:12px;')
+    home.fit_footer()
     caption = {'slack':'# tti-sp-ops','lomac':'Through The INFERNO','cm':'TTI Configurator'}
     home.caption.setText(caption.get(key,'TTI MISSION CONFIGURATOR'))
+    home.caption.setVisible(key in caption)
     window.workspace_title.setText('WORKSPACE' + ('    '+t.mark if t.mark else ''))
     skins.layout(window,key,t)
     nav = window.nav.view
     normal = t.base if t.paper else mix(t.accent,'#ffffff',.5)
     selected = t.base if key in ('arma','msfs','fort','arc','pip','f18','cs','term','slack') else t.accent
-    if extra:
+    if not classic:
         decorate_navigation(nav, window.nav.order, normal, selected)
     else:
         decorate_navigation(nav, window.nav.order)

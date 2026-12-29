@@ -1,9 +1,10 @@
 """Desktop appearance. All resources work offline in both source and frozen builds."""
 from functools import lru_cache
 
-from PySide6.QtCore import QSize
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPalette, QPixmap
-from PySide6.QtWidgets import QGraphicsDropShadowEffect, QToolTip
+from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QIcon, QLinearGradient,
+                           QPainter, QPalette, QPixmap)
+from PySide6.QtWidgets import QGraphicsDropShadowEffect, QStyle, QStyledItemDelegate, QToolTip
 
 from tti.core import ROOT
 
@@ -36,6 +37,45 @@ def shadow(widget, blur=18, offset=3):
     effect.setOffset(0, offset)
     effect.setColor(QColor(1, 7, 16, 112))
     widget.setGraphicsEffect(effect)
+
+
+class WorkspaceDelegate(QStyledItemDelegate):
+    """Paint only the active Classic row. Keep Qt's layout, hover and other themes."""
+    def paint(self, painter, option, index):
+        if not (option.state & QStyle.State_Selected and
+                getattr(option.widget.window(), 'theme_key', None) == 'original'):
+            return super().paint(painter, option, index)
+
+        self.initStyleOption(option, index)
+        r = QRectF(option.rect)
+        painter.save()
+        painter.setRenderHint(QPainter.Antialiasing)
+        fill = QLinearGradient(r.topLeft(), r.topRight())
+        fill.setColorAt(0, QColor('#203851'))
+        fill.setColorAt(1, QColor('#192d43'))
+        painter.setBrush(fill)
+        painter.setPen(Qt.NoPen)
+        painter.drawRoundedRect(r.adjusted(0, 1, 0, -1), 7, 7)
+
+        # Use the model icon so a validation warning still replaces the aircraft.
+        icon = QRectF(r.left()+14, r.center().y()-9, 18, 18)
+        option.icon.paint(painter, icon.toRect(), Qt.AlignCenter, QIcon.Selected)
+        text = r.adjusted(38, 0, -29, 0)
+        font = QFont(option.font)
+        font.setWeight(QFont.DemiBold)
+        # Leave space for the stripes on longer names such as Zeus Commands Workshop.
+        spare = text.width() - QFontMetricsF(font).horizontalAdvance(option.text)
+        font.setLetterSpacing(QFont.AbsoluteSpacing, min(-.08, (spare - 1) / max(1, len(option.text))))
+        painter.setFont(font)
+        painter.setPen(Qt.white)
+        label = painter.fontMetrics().elidedText(option.text, Qt.ElideRight, int(text.width()))
+        painter.drawText(text, Qt.AlignLeft | Qt.AlignVCenter, label)
+
+        painter.translate(r.right()-18.5, r.center().y())
+        painter.shear(-.35, 0)
+        for x in (0, 6):
+            painter.fillRect(QRectF(x-1.75, -5, 3.5, 10), QColor('#ffc052'))
+        painter.restore()
 
 
 # Workspace IDs are independent of sidebar display order.

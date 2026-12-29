@@ -248,19 +248,28 @@ def layout(window, key, t):
         window.workspace_title.setText(FACES[key][3])
     tight = key in ('ops','janes','bms','arma','ru','lomac','gun','cm','wt','blocks','f18','f16','f14','su27','term','pip','cs','win95')
     pad = 10 if tight else 18 if named else 24
-    window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
-    window.main_layout.setSpacing(4 if window.screen().availableGeometry().height() < 760 else 6 if tight else 10)
-    side = window.rail.layout()
     height = window.screen().availableGeometry().height()
-    side.setSpacing(2 if height < 760 else 4 if height < 900 else 5)
-    side.setContentsMargins(*((14,5,14,5) if height < 760 else (9,10,9,10) if tight else (14,16,14,14)))
+    # The app title now shares the available height with the editor on small screens.
+    if height < 850:
+        window.main_layout.setContentsMargins(pad, 8, pad, 6)
+        window.main_layout.setSpacing(4 if height < 760 else 6)
+    else:
+        window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
+        window.main_layout.setSpacing(6 if tight else 10)
+    side = window.rail.layout()
+    side.setSpacing(2 if height < 760 else 4 if height < 900 or key == 'original' else 5)
+    margins = (14, 12, 14, 10) if key == 'original' else (14, 16, 14, 14)
+    side.setContentsMargins(*((14,5,14,5) if height < 760 else (9,10,9,10) if tight else margins))
     # Only move the launch control. Navigation row IDs and tab order stay stable.
     side.removeWidget(window.open_button)
     pos = side.indexOf(window.workspace_title)-1
     if key in ('steam','blizzard','msfs','fort','arc','lol'):
         pos = side.indexOf(window.nav.view)+1
     side.insertWidget(pos,window.open_button)
-    window.open_button.setMinimumHeight(47 if key in ('steam','blizzard','msfs','fort','arc','lol') else 0)
+    if key == 'original':
+        window.open_button.setMinimumHeight(34 if height < 760 else 40)
+    else:
+        window.open_button.setMinimumHeight(47 if key in ('steam','blizzard','msfs','fort','arc','lol') else 0)
     # Compact instrument layouts place the title bar above the mission strip.
     main = window.main_layout
     main.removeWidget(window.actions_bar)
