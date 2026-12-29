@@ -224,21 +224,31 @@ def classic_controls(text_size):
     QPushButton, QFrame#rail QPushButton, QWidget#missionActions QPushButton,
     QWidget#slotActions QPushButton {font-size:SIZEpx;letter-spacing:0px;}
     QPushButton {
-        color:#e4effb; font-weight:600; padding:7px 12px; border-radius:9px;
-        background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #263f59,stop:1 #1b3149);
-        border:1px solid #2e465e; border-top-color:#425d76; border-bottom-color:#091729;
+        color:#e5eff9; font-weight:500; padding:7px 12px; border-radius:5px;
+        background:#213851; border:1px solid #30475d;
     }
-    QPushButton:hover, QPushButton#photoControl:hover {
-        color:#ffffff; background:#2a4c69; border-color:#4581a5; border-top-color:#78c9ed;
-        border-bottom-color:#11283d;
+    QPushButton#photoControl, QPushButton#mapUndo {
+        background:#162739; color:#d0dfef; border:1px solid transparent;
+    }
+    QPushButton#mapSnap {background:#142c40; color:#96dbff; border:1px solid #36617d;}
+    QPushButton:hover, QPushButton#photoControl:hover, QPushButton#mapUndo:hover,
+    QPushButton#mapSnap:hover {
+        color:white; background:#2a4c69; border-color:#5484a9;
     }
     QPushButton:checked {color:#b9ebff; background:#194262; border-color:#4483a7;}
-    QPushButton:pressed, QPushButton#photoControl:pressed {
+    QPushButton:pressed, QPushButton#photoControl:pressed, QPushButton#mapUndo:pressed,
+    QPushButton#mapSnap:pressed {
         background:#12283f; border-color:#395d77;
     }
-    QPushButton:disabled {background:#17293e; color:#849bb3; border-color:#203449;}
-    QPushButton#photoControl {
-        background:#142940; color:#d2e2f2; border:1px solid #233e56; border-radius:8px;
+    QPushButton#mapApply {
+        color:#031a2a; background:#67c7f2; font-weight:700; border:1px solid transparent;
+        border-radius:6px;
+    }
+    QPushButton#mapApply:hover {background:#9ce3ff;}
+    QPushButton#mapApply:pressed {background:#45afe5;}
+    QPushButton:disabled, QPushButton#photoControl:disabled, QPushButton#mapUndo:disabled,
+    QPushButton#mapSnap:disabled, QPushButton#mapApply:disabled {
+        background:#172636; color:#8da2b9; border-color:transparent;
     }
     QPushButton#primary {
         background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #8bdcff,stop:1 #4db7ef);
@@ -248,11 +258,22 @@ def classic_controls(text_size):
     QPushButton#primary:hover {background:#9ce3ff;border-top-color:#dcf6ff;}
     QPushButton#primary:pressed {background:#45afe5;border-color:#2287bd;}
     QPushButton#primary:disabled {background:#223b52;border-color:#2e475e;color:#96abc0;}
-    QPushButton:focus, QPushButton#photoControl:focus, QPushButton#primary:focus {
+    QPushButton:focus, QPushButton#photoControl:focus, QPushButton#mapUndo:focus,
+    QPushButton#mapSnap:focus {
         border-color:#93dcff;
     }
-    QFrame#rail QPushButton {border-radius:13px; padding-top:6px; padding-bottom:6px;}
-    QFrame#rail QPushButton#photoControl {border-radius:13px;}
+    QPushButton#primary:focus, QPushButton#mapApply:focus {border-color:white;}
+    QFrame#rail QPushButton {padding-top:6px; padding-bottom:6px;}
+    QWidget#editorFooter > QPushButton {
+        background:transparent; border:1px solid transparent; color:#c1d2e3;
+        font-weight:500; padding:6px 8px;
+    }
+    QWidget#editorFooter > QPushButton#missions:!hover:!focus {color:#92d6f8;}
+    QWidget#editorFooter > QPushButton:hover, QWidget#editorFooter > QPushButton:focus {
+        background:#142940; color:white; text-decoration:underline;
+    }
+    QWidget#editorFooter > QPushButton:focus {border-color:#93dcff;}
+    QWidget#editorFooter > QPushButton:pressed {background:#102337;}
     QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTimeEdit {
         color:#dfedfb; border-radius:8px; selection-background-color:#245a7a;
         background:#102136; border:1px solid #304860; border-top-color:#273d54;
@@ -398,6 +419,7 @@ def refresh(window, key):
     home.community_bar.layout().setSpacing(9 if classic else -1)
     if classic:
         extra = """
+        #welcome QPushButton {font-weight:500;}
         #welcome QPushButton#missions {background:transparent;border-color:transparent;color:#bce4ff;padding:6px 8px;}
         #welcome QPushButton#missions:hover,#welcome QPushButton#missions:focus {background:#205578;border-color:#89d9ff;}
         """

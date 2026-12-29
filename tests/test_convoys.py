@@ -82,6 +82,8 @@ class ConvoyTests(unittest.TestCase):
         e.place(1234,5678)
         e.apply.click()
         self.assertEqual(p.convoy_keys(),['convoyPoint-1'])
+        self.assertIn('1 start ', e.status.text())
+        self.assertIn('1 map edit staged', e.status.text())
         self.assertEqual(p.position('convoyPoint-1'),(1234,5678))
         self.assertFalse(e.view.lines or e.view.attacks)
         e.axes[0].setValue(4321)

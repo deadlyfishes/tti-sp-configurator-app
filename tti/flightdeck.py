@@ -141,11 +141,13 @@ class FlightDeck(QWidget):
                           ('TTI Website', 'https://throughtheinferno.com/')]:
             link = QPushButton(text)
             link.setObjectName('photoControl')
+            link.setCursor(Qt.PointingHandCursor)
             link.setToolTip(url)
             link.clicked.connect(lambda _, target=url: self.open_link(target))
             bar.addWidget(link)
             self.links.append(link)
         self.support=QPushButton('Support This Project',objectName='photoControl')
+        self.support.setCursor(Qt.PointingHandCursor)
         self.support.clicked.connect(self.show_support)
         bar.addWidget(self.support)
         self.sync()

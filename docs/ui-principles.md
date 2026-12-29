@@ -22,6 +22,8 @@ Every theme should let a pilot answer three questions at a glance. Which mission
 
 **TTI Classic** is the default. Keep its rounded blue panels, Inter in Compact size and natural letter spacing. **TTI Operations** remains an optional graphite theme. Preserve saved choices.
 
+- Give everyday buttons a solid fill, medium-weight text and a 5 px corner radius. Keep **Open Mission** rounded with a shadow and **Export New MIZ** prominent. On the map, outline **Snap to Road** to show it previews a move. Highlight **Apply Position** to show it stages the edit.
+- Keep community links in the footer as text. Show a pointer and underline on hover, and a visible outline for keyboard focus.
 - In **Ground Mission Zones**, start with all distance rings visible and hold the scale steady while editing unless **Fit Zone in View** is enabled. Use **Focus** for one band. The inner dashed boundary and outer solid boundary correspond to the two stops on the ruler. Green squares fall in range, including both endpoints. Gray dots fall outside. For overlapping boundaries, use **Open Full Map**.
 - Keep place names visually secondary to editable tracks. Use one red spawn key for routes, retain local enemy warnings when choosing a destination and show the spawn ID on hover. A coast outline is approximate. Measure from mission coordinates.
 - Keep a common grid for both kneeboard pages. Read down the radio column to compare frequencies, then across to the matching callsign and channel. Check the shortest and longest supported cards at cockpit size.

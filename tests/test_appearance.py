@@ -78,6 +78,39 @@ class AppearanceTests(unittest.TestCase):
             self.assertLessEqual(w.height(), 720)
             self.assertLessEqual(w.nav.view.sizeHintForColumn(0), w.nav.view.viewport().width())
 
+    def test_classic_action_hierarchy_and_footer(self):
+        from app import STYLE, themes
+        from PySide6.QtGui import QFont
+        self.addCleanup(self.app.setStyleSheet, self.app.styleSheet())
+        self.app.setStyleSheet(themes.configured_style(STYLE, 'original', font='Inter', size='Compact'))
+        w = Window()
+        self.addCleanup(w.close)
+        themes.refresh(w, 'original')
+        w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+        w.resize(1280, 720)
+        w.show()
+        w.nav.setCurrentRow(10)
+        self.app.processEvents()
+        tools = w.map_panel
+        self.assertEqual(tools.add_point.font().weight(), QFont.Medium)
+        self.assertGreater(tools.apply.font().weight(), tools.add_point.font().weight())
+        self.assertTrue(w.export_button.font().bold())
+        # Sample clear space at the left edge, away from the label and border.
+        def fill(button):
+            image = button.grab().toImage()
+            x = round(10 * image.devicePixelRatio())
+            return [image.pixelColor(x, y) for y in (image.height()//4, 3*image.height()//4)]
+        top, bottom = fill(tools.add_point)
+        self.assertEqual(top, bottom)
+        top, bottom = fill(w.export_button)
+        self.assertNotEqual(top, bottom)
+        for link in [*w.deck.links, w.deck.support, w.footer_download]:
+            self.assertEqual(link.cursor().shape(), Qt.PointingHandCursor)
+            self.assertGreaterEqual(link.width(), link.sizeHint().width())
+            link.setFocus(Qt.TabFocusReason)
+            self.assertTrue(link.hasFocus())
+        self.assertFalse(w.has_pending_edits())
+
     def test_classic_fields_and_scroll_fade(self):
         from tti.appearance import ScrollFade
         from app import STYLE, themes

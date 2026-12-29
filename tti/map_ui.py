@@ -20,6 +20,10 @@ WARNING = (LAYOUT_NOTE + '\n\nMoving this slot leaves Main Blue and its distance
            'Stay near Main Blue for the intended mission distances. Check enemy aircraft spawn zones before moving.')
 
 
+def _count_label(count, noun):
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+
+
 def track_paths(markers):
     groups={}
     for key in markers:
@@ -429,7 +433,7 @@ class MapEditor(QWidget):
         self.roads.setToolTip('Preview roads from your local DCS terrain. Uncheck to cancel loading. '
                               'Choose the installation folder in App Settings.')
         top.addWidget(self.roads)
-        self.undo=QPushButton('Undo Map Move')
+        self.undo=QPushButton('Undo Map Move', objectName='mapUndo')
         self.undo.setToolTip('Revert the latest map edit. Undo and Redo in the Edit menu cover the whole mission.')
         top.addWidget(self.undo)
         self.view=Canvas()
@@ -514,11 +518,11 @@ class MapEditor(QWidget):
         side.addWidget(self.road_info)
         self.choose_roads = QPushButton('Choose DCS Folder…')
         side.addWidget(self.choose_roads)
-        self.snap = QPushButton('Snap to Road')
+        self.snap = QPushButton('Snap to Road', objectName='mapSnap')
         self.snap.setToolTip('Preview the closest road position. Choose Apply Position to stage it.')
         side.addWidget(self.snap)
         side.addStretch()
-        self.apply=QPushButton('Apply Position')
+        self.apply=QPushButton('Apply Position', objectName='mapApply')
         side.addWidget(self.apply)
         self.status=QLabel()
         self.status.setWordWrap(True)
@@ -646,7 +650,8 @@ class MapEditor(QWidget):
         view.lines=[]
         view.focus=key
         self.undo.setEnabled(bool(p.undo_stack))
-        self.status.setText(f'{p.count()} map edits staged. Click or drag the target. Drag the background to pan and scroll to zoom.')
+        edits = _count_label(p.count(), 'map edit')
+        self.status.setText(f'{edits} staged. Click or drag the target. Drag the background to pan and scroll to zoom.')
         self.info.clear()
         self.layout_note.setVisible(key is not None and (name==AIR or key in (MAIN,HELO)))
         if name==AIR:
@@ -772,7 +777,9 @@ class MapEditor(QWidget):
                           if self.adding else
                           'Select a start to move it, or choose Add Point. The ring shows the 500 m road search.'
                           if keys else 'No ground convoy starts. Choose Add Point to place the first one.')
-        self.status.setText(f'{len(keys)} starts   •   {p.count()} map edits staged   •   '
+        starts = _count_label(len(keys), 'start')
+        edits = _count_label(p.count(), 'map edit')
+        self.status.setText(f'{starts}   •   {edits} staged   •   '
                             'TTI chooses a route at runtime. DCS checks which roads the convoy can use.')
         if key or self.adding:
             self.set_pos(view.markers[key] if key else view.frame()[0])
