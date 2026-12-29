@@ -3,9 +3,7 @@ import sys
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QAbstractButton, QApplication, QHBoxLayout, QLabel, QMainWindow, QWidget
-
-from tti.compatibility import VERSION
+from PySide6.QtWidgets import QAbstractButton, QApplication, QHBoxLayout, QMainWindow, QWidget
 
 if sys.platform == 'win32':
     import ctypes
@@ -50,35 +48,19 @@ class CaptionButton(QAbstractButton):
             p.drawLine(5, -5, -5, 5)
 
 
-class TitleBar(QWidget):
+class WindowControls(QWidget):
+    """Only the three buttons overlay the content. There is no full-width widget."""
     def __init__(self, window):
-        super().__init__(window, objectName='titleBar')
-        self.setAttribute(Qt.WA_StyledBackground)
-        self.setFixedHeight(32)
+        super().__init__(window)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(12, 0, 0, 0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        mark = QLabel()
-        mark.setPixmap(window.windowIcon().pixmap(18, 18))
-        layout.addWidget(mark)
-        layout.addSpacing(9)
-        layout.addWidget(QLabel('TTI MISSION CONFIGURATOR'))
-        layout.addSpacing(9)
-        layout.addWidget(QLabel('v' + VERSION, objectName='version'))
-        layout.addStretch()
         self.minimize = CaptionButton('Minimize', window.showMinimized)
         self.maximize = CaptionButton('Maximize', self.toggle_maximized)
         self.close_button = CaptionButton('Close', window.close)
         for button in (self.minimize, self.maximize, self.close_button):
             layout.addWidget(button)
-
-    def set_theme(self, theme):
-        self.setStyleSheet(f"""
-            #titleBar {{background:{theme.base};border-bottom:1px solid {theme.panel};}}
-            #titleBar QLabel {{background:transparent;color:#e1eaf5;font-size:12px;
-                              font-weight:700;letter-spacing:0.8px;}}
-            #titleBar QLabel#version {{color:{theme.secondary};font-weight:500;letter-spacing:0;}}
-        """)
+        self.setFixedSize(layout.sizeHint())
 
     def toggle_maximized(self):
         window = self.window()
@@ -87,24 +69,16 @@ class TitleBar(QWidget):
         else:
             window.showMaximized()
 
-    def mouseDoubleClickEvent(self, event):
-        if event.button() == Qt.LeftButton:
-            self.toggle_maximized()
-
-    def mousePressEvent(self, event):
-        if event.button() == Qt.LeftButton:
-            self.window().windowHandle().startSystemMove()
-
-
 class ConfiguratorFrame(QMainWindow):
-    """Keep the title bar alive when unloading and rebuilding the central workspace."""
+    """Keep window controls alive when unloading and rebuilding the central workspace."""
+    window_controls = None
+
     def install_frame(self):
         # Edge sizing below uses Windows hit tests. Keep native resizing on other desktops.
         if QApplication.platformName() not in ('windows', 'offscreen'):
             return
         self.setWindowFlag(Qt.FramelessWindowHint)
-        self.title_bar = TitleBar(self)
-        self.setMenuWidget(self.title_bar)
+        self.window_controls = WindowControls(self)
         if QApplication.platformName() == 'windows':
             # Retain Windows' resizable frame behavior without painting its caption.
             hwnd = wintypes.HWND(int(self.winId()))
@@ -112,15 +86,32 @@ class ConfiguratorFrame(QMainWindow):
             style = user.GetWindowLongW(hwnd, -16)  # GWL_STYLE
             user.SetWindowLongW(hwnd, -16, style | 0x00040000)  # WS_THICKFRAME
 
+    def position_controls(self):
+        controls = self.window_controls
+        if controls:
+            controls.move(self.width() - controls.width(), 0)
+            controls.raise_()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.position_controls()
+
+    def mouseDoubleClickEvent(self, event):
+        pos = event.position()
+        if event.button() == Qt.LeftButton and self.frame_hit(pos.x(), pos.y()) == 2:
+            self.window_controls.toggle_maximized()
+        else:
+            super().mouseDoubleClickEvent(event)
+
     def changeEvent(self, event):
         super().changeEvent(event)
-        if event.type() == QEvent.WindowStateChange and hasattr(self, 'title_bar'):
-            self.title_bar.maximize.set_label('Restore' if self.isMaximized() else 'Maximize')
+        if event.type() == QEvent.WindowStateChange and self.window_controls:
+            self.window_controls.maximize.set_label('Restore' if self.isMaximized() else 'Maximize')
 
     def nativeEvent(self, kind, message):
         if sys.platform == 'win32' and kind == b'windows_generic_MSG':
             msg = wintypes.MSG.from_address(int(message))
-            if msg.message == 0x0084 and hasattr(self, 'title_bar'):  # WM_NCHITTEST
+            if msg.message == 0x0084 and self.window_controls:  # WM_NCHITTEST
                 # Screen coordinates are signed on monitors left of the primary display.
                 pt = wintypes.POINT(ctypes.c_short(msg.lParam).value,
                                     ctypes.c_short(msg.lParam >> 16).value)
@@ -141,6 +132,7 @@ class ConfiguratorFrame(QMainWindow):
                 return 16 if left else 17 if right else 15  # bottom corners and edge
             if left or right:
                 return 10 if left else 11  # HTLEFT, HTRIGHT
-        if y < self.title_bar.height() and x < self.title_bar.minimize.x():
+        controls = self.window_controls
+        if controls and y < controls.height() and x < controls.x():
             return 2  # HTCAPTION
         return None

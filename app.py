@@ -227,9 +227,8 @@ class Window(ConfiguratorFrame):
         rows = sum(nav.sizeHintForRow(i) for i in range(nav.count()))
         self.edit_tools.hide()
         self.reset_all.hide()
-        bar = self.menuWidget()
-        height = (bar.height() if bar else 0) + fixed + rows + 2*nav.frameWidth()
-        self.resize(min(1350,screen.width()-24), min(height,screen.height()-(24 if bar else 48)))
+        height = fixed + rows + 2*nav.frameWidth()
+        self.resize(min(1350,screen.width()-24), min(height,screen.height()-(24 if self.window_controls else 48)))
 
     def build_workspace(self):
         self.model = None
@@ -250,6 +249,7 @@ class Window(ConfiguratorFrame):
         self.welcome = Welcome(self)
         shell = QWidget()
         self.setCentralWidget(shell)
+        self.position_controls()
         layout=QHBoxLayout(shell)
         layout.setContentsMargins(0,0,0,0)
         layout.setSpacing(0)

@@ -249,13 +249,10 @@ def layout(window, key, t):
     tight = key in ('ops','janes','bms','arma','ru','lomac','gun','cm','wt','blocks','f18','f16','f14','su27','term','pip','cs','win95')
     pad = 10 if tight else 18 if named else 24
     height = window.screen().availableGeometry().height()
-    # The app title now shares the available height with the editor on small screens.
-    if height < 850:
-        window.main_layout.setContentsMargins(pad, 8, pad, 6)
-        window.main_layout.setSpacing(4 if height < 760 else 6)
-    else:
-        window.main_layout.setContentsMargins(pad,10 if tight else 18,pad,10 if tight else 14)
-        window.main_layout.setSpacing(6 if tight else 10)
+    # Keep the mission controls clear of the floating window buttons.
+    top = window.window_controls.height() + 2 if window.window_controls else (10 if tight else 18)
+    window.main_layout.setContentsMargins(pad, top, pad, 6 if height < 850 else 10 if tight else 14)
+    window.main_layout.setSpacing(4 if height < 760 else 6 if tight or height < 850 else 10)
     side = window.rail.layout()
     side.setSpacing(2 if height < 760 else 4 if height < 900 or key == 'original' else 5)
     margins = (14, 12, 14, 10) if key == 'original' else (14, 16, 14, 14)

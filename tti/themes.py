@@ -245,8 +245,6 @@ def configured_style(source, key, settings=None, *, font=None, size=None):
 def refresh(window, key):
     t = THEMES[key]
     window.theme_key = key
-    if window.menuWidget():
-        window.title_bar.set_theme(t)
     window.deck.tint = None if key == 'original' else t.base
     window.deck.set_wallpaper(key)
     home = window.welcome
@@ -255,7 +253,9 @@ def refresh(window, key):
     home.open_miz.set_classic(classic)
     home.bottom.setSpacing(19 if classic else -1)
     home.community_bar.layout().setSpacing(9 if classic else -1)
-    home.layout().setContentsMargins(32, 18, 30 if classic else 32, 27 if classic else 30)
+    # Place any pending workspace prompt below the controls, over the full photo.
+    top = window.window_controls.height() + 2 if window.window_controls else 18
+    home.layout().setContentsMargins(32, top, 30 if classic else 32, 27 if classic else 30)
     if classic:
         extra = """
         #welcome QPushButton#missions {background:transparent;border-color:transparent;color:#bce4ff;padding:6px 8px;}

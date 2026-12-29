@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtTest import QTest
-from PySide6.QtCore import Qt, QEvent
+from PySide6.QtCore import Qt, QEvent, QPoint, QRect
 from app import QApplication, Window, ROOT, install_theme
 from tti.welcome import MISSIONS
 
@@ -28,29 +28,51 @@ class WelcomeTests(unittest.TestCase):
         self.window.deleteLater()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
 
-    def test_title_bar_controls_and_close_guard(self):
+    def test_floating_controls_and_close_guard(self):
         w = self.window
-        bar = w.title_bar
+        controls = w.window_controls
         self.assertTrue(w.windowFlags() & Qt.FramelessWindowHint)
+        self.assertIsNone(w.menuWidget())
+        self.assertEqual(w.centralWidget().geometry(), w.rect())
+        self.assertEqual(controls.geometry().topRight(), w.rect().topRight())
         self.assertEqual(w.frame_hit(120, 15), 2)
-        for button in (bar.minimize, bar.maximize, bar.close_button):
-            self.assertIsNone(w.frame_hit(button.geometry().center().x(), 15))
+        for button in (controls.minimize, controls.maximize, controls.close_button):
+            center = button.mapTo(w, button.rect().center())
+            self.assertIs(w.childAt(center), button)
+            self.assertIsNone(w.frame_hit(center.x(), center.y()))
         self.assertEqual(w.frame_hit(1, 1), 13)
         self.assertEqual(w.frame_hit(w.width()-1, w.height()-1), 17)
-        QTest.mouseClick(bar.maximize, Qt.LeftButton)
+        QTest.mouseClick(controls.maximize, Qt.LeftButton)
         self.assertTrue(w.isMaximized())
-        self.assertEqual(bar.maximize.accessibleName(), 'Restore')
+        self.assertEqual(controls.maximize.accessibleName(), 'Restore')
         self.assertIsNone(w.frame_hit(w.width()-1, w.height()-1))
-        QTest.mouseDClick(bar, Qt.LeftButton)
+        QTest.mouseDClick(w, Qt.LeftButton, pos=QPoint(120, 15))
         self.assertFalse(w.isMaximized())
-        self.assertEqual(bar.maximize.accessibleName(), 'Maximize')
-        QTest.mouseClick(bar.minimize, Qt.LeftButton)
+        self.assertEqual(controls.maximize.accessibleName(), 'Maximize')
+        QTest.mouseClick(controls.minimize, Qt.LeftButton)
         self.assertTrue(w.isMinimized())
         w.showNormal()
         with patch.object(w, 'confirm_changes', return_value=False) as confirm:
-            QTest.mouseClick(bar.close_button, Qt.LeftButton)
+            QTest.mouseClick(controls.close_button, Qt.LeftButton)
             confirm.assert_called_once_with('Close Configurator')
             self.assertTrue(w.isVisible())
+
+    def test_controls_stay_above_workspace_after_resize_and_unload(self):
+        w = self.window
+        controls = w.window_controls
+        w.resize(1120, 720)
+        w.nav.setCurrentRow(2)
+        self.app.processEvents()
+        prompt = w.welcome.pending
+        self.assertFalse(controls.geometry().intersects(QRect(prompt.mapTo(w, QPoint()), prompt.size())))
+        w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
+        self.app.processEvents()
+        self.assertGreaterEqual(w.header.mapTo(w, QPoint()).y(), controls.height())
+        w.unload_mission()
+        self.app.processEvents()
+        self.assertEqual(controls.geometry().topRight(), w.rect().topRight())
+        close = controls.close_button
+        self.assertIs(w.childAt(close.mapTo(w, close.rect().center())), close)
 
     def test_classic_actions_and_editor_shortcut(self):
         from tti import themes

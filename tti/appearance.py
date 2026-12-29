@@ -60,21 +60,18 @@ class WorkspaceDelegate(QStyledItemDelegate):
         # Use the model icon so a validation warning still replaces the aircraft.
         icon = QRectF(r.left()+14, r.center().y()-9, 18, 18)
         option.icon.paint(painter, icon.toRect(), Qt.AlignCenter, QIcon.Selected)
-        text = r.adjusted(38, 0, -29, 0)
+        text = r.adjusted(38, 0, -9, 0)
         font = QFont(option.font)
         font.setWeight(QFont.DemiBold)
-        # Leave space for the stripes on longer names such as Zeus Commands Workshop.
+        # Keep the longest workspace names readable when the scrollbar appears.
         spare = text.width() - QFontMetricsF(font).horizontalAdvance(option.text)
-        font.setLetterSpacing(QFont.AbsoluteSpacing, min(-.08, (spare - 1) / max(1, len(option.text))))
+        if spare < 0:
+            font.setLetterSpacing(QFont.AbsoluteSpacing, (spare - 1) / max(1, len(option.text)))
         painter.setFont(font)
         painter.setPen(Qt.white)
         label = painter.fontMetrics().elidedText(option.text, Qt.ElideRight, int(text.width()))
         painter.drawText(text, Qt.AlignLeft | Qt.AlignVCenter, label)
 
-        painter.translate(r.right()-18.5, r.center().y())
-        painter.shear(-.35, 0)
-        for x in (0, 6):
-            painter.fillRect(QRectF(x-1.75, -5, 3.5, 10), QColor('#ffc052'))
         painter.restore()
 
 
