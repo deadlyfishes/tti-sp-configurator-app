@@ -105,7 +105,9 @@ class AppTools(unittest.TestCase):
              patch.object(mr,'latest',side_effect=['2.9.1c', OSError()]) as check:
             self.assertIs(self.w.menu_bar.help.actions()[-1].menu(), self.w.menu_bar.updates)
             actions=self.w.menu_bar.updates.actions()
-            self.assertEqual([a.text() for a in actions],['Configurator','TTI SP Missions'])
+            self.assertEqual([a.text() for a in actions[:2]],['Configurator','TTI SP Missions'])
+            self.assertTrue(actions[-1].isCheckable())
+            self.assertIs(actions[-1], self.w.menu_bar.auto_updates)
             check.assert_not_called()
             with patch.object(ui.MissionUpdates,'exec',lambda d: wait(d)) as _:
                 actions[1].trigger()

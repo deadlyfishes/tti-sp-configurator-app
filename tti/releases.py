@@ -25,9 +25,13 @@ class Release:
     digest: str = ''
 
 
+def published(data):
+    return (isinstance(data, dict) and data.get('draft') is False and
+            data.get('prerelease') is False and bool(data.get('published_at')))
+
+
 def candidate(data, current=VERSION):
-    if (not isinstance(data, dict) or data.get('draft') is not False or
-            data.get('prerelease') is not False or not data.get('published_at')):
+    if not published(data):
         return None
     tag = data.get('tag_name')
     if version_key(tag) <= version_key(current):
@@ -67,17 +71,20 @@ def fetch(url):
     return build_opener(GitHubRedirects()).open(request, timeout=15)
 
 
-def check():
+def check(*, require_published=False):
     try:
         with fetch(LATEST) as response:
             raw = response.read(MAX_INFO + 1)
     except HTTPError as e:
-        if e.code == 404:
+        if e.code == 404 and not require_published:
             return None
         raise
     if len(raw) > MAX_INFO:
         raise ValueError('Release information exceeds the size limit.')
-    return candidate(json.loads(raw))
+    data = json.loads(raw)
+    if require_published and not published(data):
+        raise ValueError('Could not verify the latest published Configurator release.')
+    return candidate(data)
 
 
 def download(release, path, progress):

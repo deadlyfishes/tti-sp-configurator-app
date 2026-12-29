@@ -47,6 +47,26 @@ class ConvoyTests(unittest.TestCase):
         self.assertEqual(len(z.convoy_issues),5)
         self.assertIn('Duplicate',z.convoy_issues[0])
 
+    def test_roads_start_checked_and_respect_an_explicit_opt_out(self):
+        editor = MapEditor()
+        self.addCleanup(editor.close)
+        mission = Mission(self.path)
+        with patch.object(editor.view.roads, 'start') as start:
+            editor.bind(mission)
+            self.assertTrue(editor.roads.isChecked())
+            start.assert_not_called()
+            editor.show()
+            start.assert_called_once()
+            self.assertTrue(editor.road_limit.isVisible())
+            self.assertFalse(editor.road_limit.isChecked())
+            editor.roads.click()
+            editor.hide()
+            editor.show()
+            editor.bind(mission)
+            editor.layer.setCurrentText(CONVOY)
+            self.assertFalse(editor.roads.isChecked())
+            start.assert_called_once()
+
     def test_first_point_undo_reset_and_zero_start_prompt(self):
         m = Mission(self.path)
         e = MapEditor()

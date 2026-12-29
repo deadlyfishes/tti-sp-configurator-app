@@ -296,7 +296,16 @@ def classic_controls(text_size):
     QTableWidget QLineEdit {
         padding:4px 7px; border-radius:6px; border:1px solid transparent; background:transparent;
     }
-    QTableWidget#aiStores QComboBox {margin:4px 6px;padding:3px 8px;}
+    QTableWidget#aiStores {alternate-background-color:#101f33;}
+    QTableWidget#aiStores QHeaderView::section {padding:7px 14px;}
+    QTableWidget#aiStores QComboBox {
+        margin:4px 8px 4px 4px; padding:3px 9px; background:#1a3148;
+        border:1px solid #2a465f; border-radius:7px;
+    }
+    QTableWidget#aiStores QComboBox:hover {background:#213f5b; border-color:#5484a9;}
+    QTableWidget#aiStores QComboBox:focus, QTableWidget#aiStores QComboBox:on {
+        background:#152e45; border-color:#65caff;
+    }
     QTableWidget QComboBox:hover, QTableWidget QSpinBox:hover, QTableWidget QDoubleSpinBox:hover,
     QTableWidget QLineEdit:hover {background:#1e3850; border-color:#355877;}
     QTableWidget QComboBox:focus, QTableWidget QComboBox:on, QTableWidget QSpinBox:focus,
@@ -315,6 +324,14 @@ def classic_controls(text_size):
         background:#376084;
     }
     QTabBar::tab {padding:7px 13px;border-top-left-radius:6px;border-top-right-radius:6px;}
+    QTabBar#workspaceTabs::tab {
+        padding:7px 11px; margin-right:5px; border-radius:7px;
+        border:1px solid #38536c; background:#12263b; color:#d6e5f4;
+    }
+    QTabBar#workspaceTabs::tab:hover {background:#204463; border-color:#6698b9; color:white;}
+    QTabBar#workspaceTabs::tab:selected {
+        background:#7ad3ff; color:#071c30; border-color:#9fe3ff; font-weight:600;
+    }
     """.replace('SIZE', str(text_size))
 
 
@@ -344,6 +361,8 @@ def configured_style(source, key, settings=None, *, font=None, size=None):
         """
     if key == 'original':
         css += classic_controls(14+step)
+    else:
+        css += 'QTabBar#workspaceTabs::tab {margin-right:5px;}'
     return css
 
 
@@ -606,8 +625,8 @@ class Gallery(QDialog):
         self.auto.setChecked(self.prefs.value(AUTO, True, type=bool))
         form.addRow(self.intro)
         form.addRow(self.auto)
-        self.auto_missions = QCheckBox('Check the TTI website when opening a mission')
-        self.auto_missions.setToolTip('Compare the open mission with the public release. Saved Games is scanned only on request.')
+        self.auto_missions = QCheckBox('Check for TTI mission updates at startup')
+        self.auto_missions.setToolTip('Compare missions as you open them with the public release. Saved Games is scanned only on request.')
         self.auto_missions.setChecked(self.window.header_updates.automatic())
         form.addRow(self.auto_missions)
         form = section('DCS WORLD')
@@ -750,7 +769,7 @@ class Gallery(QDialog):
             prefs.setValue(AUTO, self.auto.isChecked())
             from tti.header_updates import AUTO_MISSIONS
             self.prefs.setValue(AUTO_MISSIONS, self.auto_missions.isChecked())
-            self.window.header_updates.opened()
+            self.window.menu_bar.sync_auto_updates()
             if self.dcs_folder:
                 prefs.setValue(dcs.FOLDER, self.dcs_folder)
             else:

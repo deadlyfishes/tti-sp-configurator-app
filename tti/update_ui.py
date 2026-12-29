@@ -19,6 +19,8 @@ from tti.compatibility import VERSION
 from tti.install import DATA, EXE, HELPER, PREFIX, linked, metadata
 
 AUTO = 'updates/checkOnStartup'
+AUTO_LABEL = 'Check for mission and Configurator updates at startup'
+AUTO_TIP = 'Set both checks together. Change them individually in Edit → App Settings → General.'
 SKIP = 'updates/skip'
 
 
@@ -66,8 +68,7 @@ def stage(release, send, cancelled):
 
 def startup(window, args):
     """Run once per app launch, never on mission unload or UI reconstruction."""
-    window.header_updates.started = True
-    window.header_updates.opened()
+    window.header_updates.startup()
     if installed() and len(args) == 2 and args[0] in ('--tti-updated', '--tti-restored'):
         if not re.fullmatch(re.escape(PREFIX) + r'[a-z0-9_]{8}', args[1]):
             return
@@ -87,7 +88,10 @@ def startup(window, args):
                     'The new version could not start. Your previous installation has been restored.')
         QTimer.singleShot(500, ready)
     elif installed() and window.deck.settings.value(AUTO, True, type=bool):
-        QTimer.singleShot(1800, lambda: show_updates(window, automatic=True))
+        def check_app():
+            if window.deck.settings.value(AUTO, True, type=bool):
+                show_updates(window, automatic=True)
+        QTimer.singleShot(1800, check_app)
 
 
 def show_updates(window, automatic=False, offer=None):
@@ -142,9 +146,14 @@ class UpdateDialog(QDialog):
         self.bar.hide()
         layout.addWidget(self.bar)
         layout.addStretch()
-        self.auto = QCheckBox('Check for Configurator updates at startup')
-        self.auto.setChecked(self.settings.value(AUTO, True, type=bool))
-        self.auto.toggled.connect(lambda value: self.settings.setValue(AUTO, value))
+        self.auto = QCheckBox(AUTO_LABEL)
+        self.auto.setToolTip(AUTO_TIP)
+        mission, app = parent.header_updates.startup_choices()
+        if mission != app:
+            self.auto.setCheckState(Qt.PartiallyChecked)
+        else:
+            self.auto.setChecked(app)
+        self.auto.clicked.connect(self.set_automatic)
         layout.addWidget(self.auto)
         buttons = QHBoxLayout()
         layout.addLayout(buttons)
@@ -171,7 +180,11 @@ class UpdateDialog(QDialog):
         if offer:
             self.display(offer)
         else:
-            self.run_job('check', releases.check)
+            self.run_job('check', lambda: releases.check(require_published=True))
+
+    def set_automatic(self, enabled):
+        self.auto.setTristate(False)
+        self.window.header_updates.set_auto_updates(enabled)
 
     def run_job(self, kind, fn):
         events = self.events
@@ -230,6 +243,8 @@ class UpdateDialog(QDialog):
             return
 
     def failed(self, reason):
+        if not self.installing:
+            self.window.header_updates.app_result(None, verified=False)
         if self.automatic:
             self.reject()
             return
@@ -243,8 +258,7 @@ class UpdateDialog(QDialog):
 
     def display(self, release):
         if not self.automatic or self.settings.value(AUTO, True, type=bool):
-            self.window.header_updates.app = release
-            self.window.header_updates.refresh()
+            self.window.header_updates.app_result(release)
         if self.automatic:
             if (self.window.model or not release or not release.url or self.settings.value(SKIP) == release.tag or
                     not self.settings.value(AUTO, True, type=bool)):

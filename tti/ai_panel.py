@@ -34,13 +34,16 @@ class AIPanel(QWidget):
         right=QWidget();r=QVBoxLayout(right);r.setContentsMargins(0,0,0,0);split.addWidget(right)
         split.setStretchFactor(0,1);split.setStretchFactor(1,3);split.setSizes([240,720])
         self.title=QLabel('Select a template');self.title.setWordWrap(True);r.addWidget(self.title)
-        self.table=QTableWidget();self.table.setColumnCount(2);self.table.setHorizontalHeaderLabels(['Station','Compatible Simulator Store'])
+        self.table=QTableWidget();self.table.setColumnCount(2);self.table.setHorizontalHeaderLabels(['Station','Store'])
+        self.table.horizontalHeaderItem(1).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.table.horizontalHeaderItem(1).setToolTip('Choose a compatible store for each station or enter a CLSID manually.')
         self.table.setObjectName('aiStores')
         self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.table.verticalHeader().hide();self.table.verticalHeader().setDefaultSectionSize(40)
-        self.table.horizontalHeader().setSectionResizeMode(0,QHeaderView.Fixed);self.table.setColumnWidth(0,76)
-        self.table.horizontalHeader().setStretchLastSection(True);self.table.setMinimumHeight(100)
+        self.table.verticalHeader().hide();self.table.verticalHeader().setDefaultSectionSize(42)
+        self.table.horizontalHeader().setSectionResizeMode(0,QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.horizontalHeader().geometriesChanged.connect(self.fit_stations)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers);r.addWidget(self.table,1)
         self.extra=QToolButton();self.extra.setText('Aircraft settings · fuel, ammunition and countermeasures');self.extra.setCheckable(True);self.extra.setToolButtonStyle(Qt.ToolButtonTextBesideIcon);self.extra.setArrowType(Qt.RightArrow);r.addWidget(self.extra)
         self.extra_panel=QWidget();self.form=QGridLayout(self.extra_panel);self.form.setContentsMargins(0,0,0,0);self.form.setSpacing(6);r.addWidget(self.extra_panel)
@@ -48,7 +51,16 @@ class AIPanel(QWidget):
         actions=QHBoxLayout();r.addLayout(actions)
         for label,tip,fn in [('Restore Defaults','Restore the imported template',self.reset),('Copy loadout…','Copy a same-aircraft template',self.copy),('Export databases…','Export both AI Lua databases',self.export)]:
             b=QPushButton(label);b.setToolTip(tip);b.clicked.connect(fn);actions.addWidget(b)
+        r.addStretch()
         self.side.currentIndexChanged.connect(self.refresh);self.search.textChanged.connect(self.refresh);self.modified.toggled.connect(self.refresh);self.list.currentItemChanged.connect(self.select)
+
+    def fit_stations(self):
+        # A short payload ends at the last station. Long lists scroll within the panel.
+        table = self.table
+        height = table.horizontalHeader().sizeHint().height() + table.verticalHeader().length() + 2 * table.frameWidth()
+        table.setMinimumHeight(min(height, 100))
+        table.setMaximumHeight(height)
+
     def show_reference(self):
         if self.reference is None:
             self.reference = StoreReference(self)
@@ -84,9 +96,11 @@ class AIPanel(QWidget):
             w=self.form.takeAt(0).widget()
             if w:w.deleteLater()
         if not self.key:
+            self.table.hide()
             self.title.setText('Select a template');return
         k=self.key;t=self.model.templates[k];p=self.model.current(k);self.title.setText(self.aircraft_name(t.aircraft)+' • '+t.name)
         station_ids = self.model.station_ids(k)
+        self.table.setVisible(bool(station_ids))
         if not station_ids:
             self.title.setText(self.title.text()+'\nNo known pylon stations. Expand Aircraft settings to edit the available quantities.')
         for i in station_ids:
@@ -108,6 +122,7 @@ class AIPanel(QWidget):
             c.setEditable(True);c.setInsertPolicy(QComboBox.NoInsert)
             c.completer().setFilterMode(Qt.MatchContains);c.completer().setCaseSensitivity(Qt.CaseInsensitive)
             c.setCurrentIndex(0 if v is None else c.findData(v));c.activated.connect(lambda index,c=c,k=k,i=i:self.change_station(c,k,i,index));self.table.setCellWidget(row,1,c)
+        self.fit_stations()
         for j,(field,v) in enumerate(values(p).items()):
             spin=DecimalField();spin.setDecimals(3 if field=='fuel' else 0);spin.setRange(0,max(v,100 if field=='gun' else 1000000));spin.setValue(v);spin.valueChanged.connect(lambda x,k=k,f=field:self.window.run(lambda:self.model.set_values(k,{f:x})));self.form.addWidget(QLabel(field.replace('_',' ').title()),j//3,(j%3)*2);self.form.addWidget(spin,j//3,(j%3)*2+1)
     def change_station(self,combo,key,station,index):

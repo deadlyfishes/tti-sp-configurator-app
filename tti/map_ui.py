@@ -328,6 +328,7 @@ class MapLayers(QTabBar):
     def __init__(self):
         super().__init__()
         self.setAccessibleName('Mission Map layers')
+        self.setObjectName('workspaceTabs')
         self.setExpanding(False)
         self.setDrawBase(False)
         self.choice = combo()
@@ -424,6 +425,7 @@ class MapEditor(QWidget):
         self.item.setAccessibleName('Object or aircraft')
         top.addWidget(self.item,1)
         self.roads=QCheckBox('DCS Roads')
+        self.roads.setChecked(True)
         self.roads.setToolTip('Preview roads from your local DCS terrain. Uncheck to cancel loading. '
                               'Choose the installation folder in App Settings.')
         top.addWidget(self.roads)
@@ -545,7 +547,6 @@ class MapEditor(QWidget):
     def bind(self,model):
         old = self.layer.currentText()
         if not self.plan or self.plan.model is not model:
-            self.roads.setChecked(False)
             self.view.roads.stop(clear=True)
             old = ''
         try:
@@ -564,6 +565,8 @@ class MapEditor(QWidget):
             return
         self.map_error.hide()
         self.layer.show()
+        if self.isVisible() and self.roads.isChecked() and not self.view.roads.enabled:
+            self.toggle_roads(True)
         self.layer.bind(p,old)
 
     def select_layer(self,*args):
@@ -794,9 +797,14 @@ class MapEditor(QWidget):
         v.zoom_factor = min(v.max_zoom, min(v.width(),v.height()) / (2400*v.frame()[1]))
         self.road_preview()
 
+    def showEvent(self,event):
+        super().showEvent(event)
+        if self.plan and self.roads.isChecked() and not self.view.roads.enabled:
+            self.toggle_roads(True)
+
     def hideEvent(self,event):
         if self.view.roads.loading:
-            self.roads.setChecked(False)
+            self.view.roads.stop()
         super().hideEvent(event)
 
     def toggle_roads(self,enabled):

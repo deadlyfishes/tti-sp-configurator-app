@@ -38,6 +38,15 @@ class ReleaseTests(unittest.TestCase):
             self.assertIsNone(r.candidate(data))
         with patch.object(r, 'fetch', side_effect=HTTPError(r.LATEST, 404, '', {}, None)):
             self.assertIsNone(r.check())
+            with self.assertRaises(HTTPError):
+                r.check(require_published=True)
+        for data in ({}, release('v'+VERSION), dict(release(), draft=True)):
+            with patch.object(r, 'fetch', return_value=io.BytesIO(json.dumps(data).encode())):
+                if data.get('draft') is False:
+                    self.assertIsNone(r.check(require_published=True))
+                else:
+                    with self.assertRaises(ValueError):
+                        r.check(require_published=True)
         with patch.object(r, 'fetch', side_effect=HTTPError(r.LATEST, 403, '', {}, None)):
             with self.assertRaises(HTTPError):
                 r.check()
@@ -209,6 +218,85 @@ class DialogTests(unittest.TestCase):
                 return
             QTest.qWait(40)
         self.fail('Update check did not finish')
+
+    def test_startup_menu_and_verified_versions(self):
+        from dataclasses import replace
+        from tti import mission_releases
+        w = self.w
+        h = w.header_updates
+        toggle = w.menu_bar.auto_updates
+        self.assertTrue(toggle.isChecked())
+        self.assertFalse(h.app_check.isVisible())
+        toggle.trigger()
+        self.assertEqual(h.startup_choices(), (False, False))
+        with patch.object(ui, 'installed', return_value=True), patch.object(ui.QTimer, 'singleShot') as timer, \
+             patch.object(mission_releases, 'latest') as latest:
+            ui.startup(w, [])
+            timer.assert_not_called()
+            latest.assert_not_called()
+        toggle.trigger()
+        self.assertEqual(h.startup_choices(), (True, True))
+        with patch.object(ui, 'installed', return_value=True), patch.object(ui.QTimer, 'singleShot') as timer, \
+             patch.object(mission_releases, 'latest', return_value='2.9.1c') as latest, \
+             patch.object(mission_releases, 'scan') as scan, patch.object(r, 'check', return_value=None):
+            ui.startup(w, [])
+            self.assertIsNone(w.model)
+            timer.call_args.args[1]()
+            self.wait_for_reply()
+            for _ in range(50):
+                if not h.running:
+                    break
+                QTest.qWait(20)
+            self.assertTrue(h.app_check.isVisible())
+            self.assertEqual(w.app_version.toolTip(), 'Configurator App up to date!')
+            self.assertFalse(h.mission_check.isVisible())
+            w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+            info = replace(w.model.compatibility, status='RELEASE', version='2.9.1c')
+            w.model.compatibility = info
+            h.opened()
+            self.assertTrue(h.mission_check.isVisible())
+            self.assertEqual(h.mission_check.toolTip(), 'Mission up to date!')
+            self.assertEqual(w.mission_meta.toolTip(), 'Mission up to date!')
+            w.model.compatibility = replace(info, status='TEST')
+            h.opened()
+            self.assertFalse(h.mission_check.isVisible())
+            w.model.compatibility = replace(info, version='2.9.1b')
+            h.opened()
+            self.assertFalse(h.mission_check.isVisible())
+            self.assertTrue(h.mission_button.isVisible())
+            latest.assert_called_once_with()
+            scan.assert_not_called()
+        h.mission_result(None)
+        self.assertFalse(h.mission_check.isVisible())
+        w.unload_mission()
+        self.app.processEvents()
+        self.assertTrue(h.app_check.isVisible())
+        self.assertFalse(h.mission_check.isVisible())
+        with patch.object(r, 'check', side_effect=OSError('offline')):
+            ui.show_updates(w, True)
+            self.wait_for_reply()
+            self.assertFalse(h.app_check.isVisible())
+
+    def test_individual_startup_choices_preserved_until_toggled(self):
+        w = self.w
+        w.deck.settings.setValue(ui.AUTO, False)
+        w.menu_bar.sync_auto_updates()
+        toggle = w.menu_bar.auto_updates
+        self.assertFalse(toggle.isChecked())
+        self.assertIn('mission only', toggle.text())
+        self.assertEqual(w.header_updates.startup_choices(), (True, False))
+        with patch.object(r, 'check', return_value=None):
+            w.updates()
+            self.wait_for_reply()
+            box = w.update_dialog.auto
+            self.assertTrue(box.isTristate())
+            box.click()
+            self.assertEqual(w.header_updates.startup_choices(), (True, True))
+            self.assertTrue(toggle.isChecked())
+            box.click()
+            self.assertEqual(w.header_updates.startup_choices(), (False, False))
+            self.assertFalse(toggle.isChecked())
+            w.update_dialog.reject()
 
     def test_independent_header_alerts(self):
         from dataclasses import replace

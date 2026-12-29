@@ -4,11 +4,11 @@ from threading import Thread
 
 from PySide6.QtCore import Qt, QSize, QTimer, QEvent, QObject
 from PySide6.QtGui import QIcon, QPixmap
-from PySide6.QtWidgets import QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from tti import mission_releases
 from tti.compatibility import VERSION, version_key
-from tti.update_ui import SKIP, show_updates
+from tti.update_ui import AUTO, SKIP, show_updates
 from tti.welcome import MISSIONS
 
 AUTO_MISSIONS = 'updates/checkOpenMission'
@@ -36,12 +36,37 @@ class HeaderUpdates(QObject):
         super().__init__(window)
         self.window = window
         self.app = self.mission = None
+        self.app_checked = False
         self.running = False
         self.started = False
         self.events = SimpleQueue()
         self.timer = QTimer(window, interval=120)
         self.timer.timeout.connect(self.poll)
         self.generation = 0
+
+    def version_row(self, label, kind, *, centered=False):
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(5)
+        if centered:
+            row.addStretch()
+        row.addWidget(label)
+        check = QLabel()
+        icon = QPixmap()
+        icon.loadFromData(b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="40" height="40">'
+                          b'<circle cx="10" cy="10" r="9" fill="#71e6ab"/>'
+                          b'<path d="M5.6 10.1 8.6 13.1 14.4 7" fill="none" stroke="#0b2930" '
+                          b'stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+        check.setPixmap(icon.scaled(16, 16, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        check.setFixedSize(16, 16)
+        check.hide()
+        row.addWidget(check)
+        row.addStretch()
+        if kind == 'app':
+            self.app_check = check
+        else:
+            self.mission_check = check
+        return row
 
     def controls(self, header):
         self.header = header
@@ -71,11 +96,26 @@ class HeaderUpdates(QObject):
     def automatic(self):
         return self.window.deck.settings.value(AUTO_MISSIONS, True, type=bool)
 
+    def startup_choices(self):
+        return self.automatic(), self.window.deck.settings.value(AUTO, True, type=bool)
+
+    def set_auto_updates(self, enabled):
+        for key in (AUTO, AUTO_MISSIONS):
+            self.window.deck.settings.setValue(key, enabled)
+        self.window.menu_bar.sync_auto_updates()
+
+    def startup(self):
+        self.started = True
+        self.check_missions()
+
     def opened(self):
         self.refresh()
         model = self.window.model
-        if (not self.started or not model or model.compatibility.status != 'RELEASE' or
-                not self.automatic() or self.running or self.mission):
+        if model and model.compatibility.status == 'RELEASE':
+            self.check_missions()
+
+    def check_missions(self):
+        if not self.started or not self.automatic() or self.running or self.mission:
             return
         # Fetch only a public heading. The optional Saved Games scan is manual.
         events, generation = self.events, self.generation
@@ -86,6 +126,7 @@ class HeaderUpdates(QObject):
                 latest = None
             events.put((generation, latest))
         self.running = True
+        self.refresh()
         self.timer.start()
         Thread(target=work, daemon=True).start()
 
@@ -98,14 +139,47 @@ class HeaderUpdates(QObject):
         self.timer.stop()
         if generation == self.generation and self.automatic():
             self.mission_result(latest)
+        else:
+            self.refresh()
 
     def mission_result(self, latest):
         self.generation += 1
         self.mission = latest
         self.refresh()
 
+    def app_result(self, release, *, verified=True):
+        self.app_checked = verified
+        self.app = release
+        self.refresh()
+
     def refresh(self):
         info = self.window.model.compatibility if self.window.model else None
+        app_current = self.app_checked and self.app is None
+        mission_current = bool(info and info.status == 'RELEASE' and info.version and self.mission
+                               and version_key(self.mission) == version_key(info.version))
+        self.app_check.setVisible(app_current)
+        self.mission_check.setVisible(mission_current)
+        if app_current:
+            app_tip = 'Configurator App up to date!'
+        elif self.app:
+            app_tip = f'Configurator {self.app.tag} is available.'
+        else:
+            app_tip = 'Configurator version not verified. Use Help → Check for Updates → Configurator.'
+        if mission_current:
+            mission_tip = 'Mission up to date!'
+        elif not info or info.status != 'RELEASE' or not info.version:
+            mission_tip = 'Only release missions with a version can be compared.'
+        elif self.mission:
+            mission_tip = f'Latest published mission is v{self.mission}.'
+        elif self.running:
+            mission_tip = 'Checking the latest TTI SP release…'
+        else:
+            mission_tip = 'Mission version not verified. Use Help → Check for Updates → TTI SP Missions.'
+        for label, check, tip in ((self.window.app_version, self.app_check, app_tip),
+                                  (self.window.mission_meta, self.mission_check, mission_tip)):
+            label.setToolTip(tip)
+            check.setToolTip(tip)
+            check.setAccessibleName(tip)
         show_mission = bool(info and self.mission and info.status == 'RELEASE' and info.version
                             and version_key(self.mission) > version_key(info.version))
         self.mission_button.setVisible(show_mission)

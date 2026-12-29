@@ -2,6 +2,8 @@
 from PySide6.QtWidgets import QMenuBar
 
 from tti.appearance import settings_icon
+from tti.core import ROOT
+from tti.update_ui import AUTO_LABEL, AUTO_TIP
 
 
 class WorkspaceMenus(QMenuBar):
@@ -72,9 +74,23 @@ class WorkspaceMenus(QMenuBar):
         self.updates = self.help.addMenu('Check for Updates')
         command(self.updates, 'Configurator', window.updates)
         command(self.updates, 'TTI SP Missions', window.mission_updates)
+        self.updates.addSeparator()
+        self.auto_updates = self.updates.addAction(AUTO_LABEL)
+        self.auto_updates.setCheckable(True)
+        self.auto_updates.setToolTip(AUTO_TIP)
+        self.updates.setToolTipsVisible(True)
+        self.auto_updates.triggered.connect(window.header_updates.set_auto_updates)
+        self.updates.aboutToShow.connect(self.sync_auto_updates)
+        self.sync_auto_updates()
 
         # The stack raises the incoming workspace over its siblings when switching.
         window.screens.currentChanged.connect(self.raise_)
+
+    def sync_auto_updates(self):
+        mission, app = self.window().header_updates.startup_choices()
+        self.auto_updates.setChecked(mission and app)
+        suffix = '' if mission == app else (' (mission only)' if mission else ' (app only)')
+        self.auto_updates.setText(AUTO_LABEL + suffix)
 
     def mission_opened(self):
         for action in self.mission_actions:
@@ -90,6 +106,13 @@ class WorkspaceMenus(QMenuBar):
             QMenu {{background:{theme.base}; color:#e4edf6; padding:5px; border:1px solid {theme.panel};}}
             QMenu::item {{padding:7px 32px 7px 16px; border-radius:4px;}}
             QMenu::item:disabled {{color:#8291a3;}}
+            QMenu::indicator:non-exclusive {{
+                width:14px; height:14px; margin-left:5px; border:1px solid #7791a8;
+                border-radius:3px; background:#182535;
+            }}
+            QMenu::indicator:non-exclusive:checked {{
+                background:#65caff; border-color:#ace7ff; image:url("{(ROOT/'assets'/'check.svg').as_posix()}");
+            }}
             QMenu::separator {{height:1px; margin:4px 9px; background:{theme.panel};}}
         """)
         hint = self.sizeHint()
