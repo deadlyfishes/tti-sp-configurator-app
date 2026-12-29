@@ -23,6 +23,11 @@ from tti.bands import COLORS, HELO_BANDS, BAND_NAMES
 from tti.directions import preferred, spans, STRENGTH, direction_key, parse
 COASTS=json.loads((ROOT/'assets/terrain/coasts.json').read_text(encoding='utf8'))
 
+def scale_bar_nm(scale):
+    """Distance on the lower-left map scale, in nautical miles."""
+    steps = (0.1,.25,.5,1,2,5,10,20,25,50,100,200,500,1000)
+    return min(steps,key=lambda n:abs(n*scale*NM-76))
+
 
 class ZoneMap(QWidget):
     picked=Signal(int)
@@ -218,7 +223,7 @@ class ZoneMap(QWidget):
             p.setPen(QPen(QColor('#93a79e'),1))
             p.drawPath(land)
         self.paint_underlay(p,(cx,cy),s)
-        step=min([0.1,.25,.5,1,2,5,10,20,25,50,100,200,500,1000],key=lambda n:abs(n*s*NM-76))
+        step=scale_bar_nm(s)
         pixels=step*NM*s
         p.setPen(QPen(QColor(183,205,212,25),1))
         if pixels>4:

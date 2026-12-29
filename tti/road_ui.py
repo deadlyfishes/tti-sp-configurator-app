@@ -111,7 +111,7 @@ class RoadLayer(QObject):
         return self.enabled and self.loading is None and self.index is not None and not self.error
 
     def paint(self, painter, size, center, scale):
-        if not self.ready() or scale < .035:
+        if not self.ready() or scale <= 0:
             return
         # Reuse the on-screen road layer during point drags. Only panning, zoom
         # or a resize changes this image. Never open an RN4 from paintEvent.
@@ -145,10 +145,52 @@ class RoadLayer(QObject):
         self.parent().update()
 
 
+def render_overview(index, image, center, scale, cancelled):
+    """Use precomputed main roads at wide zooms, never the full segment grid."""
+    w,h = image.width(),image.height()
+    cx,cy = center
+    side = roads.OVERVIEW_TILE
+    top,bottom = floor((cx+h/(2*scale))/side),floor((cx-h/(2*scale))/side)
+    left,right = floor((cy-w/(2*scale))/side),floor((cy+w/(2*scale))/side)
+    # Bound even an extreme zoom out by the number of populated overview tiles.
+    def visible(paths):
+        return [path for (i,j),path in paths.items() if bottom<=i<=top and left<=j<=right]
+
+    network, highways = visible(index.overview), visible(index.highways)
+    p = QPainter(image)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.translate(w/2-cy*scale, h/2+cx*scale)
+    p.scale(scale,scale)
+    for paths,color,width in ((network,'#f4d296',1), (highways,'#ffda8b',1.35)):
+        pen = QPen(QColor(color),width)
+        pen.setCosmetic(True)
+        p.setPen(pen)
+        for path in paths:
+            if cancelled and cancelled():
+                p.end()
+                return QImage()
+            p.drawPath(path)
+        # Dim dense networks as a single layer, so overlapping roads in cities
+        # cannot wash out the terrain. Keep sparse coast roads easy to follow.
+        if paths is network and scale < .006:
+            density = sum(path.elementCount() for path in network) / max(1,w*h)
+            opacity = max(.20, min(1., .55/(density+.30)))
+            if opacity < 1:
+                p.save()
+                p.resetTransform()
+                p.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+                p.fillRect(image.rect(),QColor(0,0,0,round(255*opacity)))
+                p.restore()
+    p.end()
+    return image
+
+
 def render(index, size, center, scale, cancelled=None):
     """Only visit tiles intersecting the view. Minor roads appear at close zoom."""
     image = QImage(size, QImage.Format_ARGB32_Premultiplied)
     image.fill(Qt.transparent)
+    if scale < .035:
+        return render_overview(index, image, center, scale, cancelled)
     w,h = size.width(), size.height()
     cx,cy = center
     detail = scale >= .09

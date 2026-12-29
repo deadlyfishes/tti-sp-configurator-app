@@ -8,6 +8,7 @@ from tti import dcs
 from tti.zones import CONVOY
 from tti.roads import SEARCH
 from tti.road_ui import RoadLayer, draw_search
+from tti.zone_map import scale_bar_nm
 from tti.bullseye_ui import BullseyeMap
 from tti.inputs import Choice, DecimalField
 from tti.map_plan import MapPlan, TANKERS, MAIN, HELO
@@ -58,15 +59,30 @@ class Canvas(BullseyeMap):
         self.destinations = {}
         self.selected_airport = None
         self.convoy = False
+        self.limit_roads = False
         self.roads = RoadLayer(self)
         self.candidate = None
         self.setMouseTracking(True)
 
     def paint_underlay(self, painter, center, scale):
-        self.roads.paint(painter,self.size(),center,scale)
+        if self.roads_visible(scale):
+            self.roads.paint(painter,self.size(),center,scale)
         if self.convoy and self.target:
             candidate = self.screen(self.candidate) if self.candidate else None
             draw_search(painter,self.screen(self.target),SEARCH*scale,candidate)
+
+    def roads_visible(self,scale):
+        return not self.limit_roads or scale_bar_nm(scale) <= 5
+
+    def reset_view(self):
+        super().reset_view()
+        if getattr(self,'limit_roads',False):
+            self.navigated.emit()
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if self.limit_roads:
+            self.navigated.emit()
 
     def marker_at(self, pos):
         if not self.convoy or self.focus is None:
@@ -405,6 +421,10 @@ class MapEditor(QScrollArea):
         self.info.setStyleSheet('color:#aeddf9;font-size:13px')
         self.info.setTextInteractionFlags(Qt.TextSelectableByMouse)
         side.addWidget(self.info)
+        self.road_limit = QCheckBox('Show roads only at 5 NM or closer')
+        self.road_limit.setToolTip('Use the scale bar at the lower left. Nearest-road distance and snapping work at every zoom.')
+        self.road_limit.hide()
+        side.addWidget(self.road_limit)
         self.road_info = QLabel()
         self.road_info.setWordWrap(True)
         self.road_info.setTextFormat(Qt.PlainText)
@@ -431,6 +451,7 @@ class MapEditor(QScrollArea):
         self.view.navigated.connect(self.road_preview)
         self.view.reset_requested.connect(self.road_preview)
         self.roads.toggled.connect(self.toggle_roads)
+        self.road_limit.toggled.connect(self.limit_road_zoom)
         self.choose_roads.clicked.connect(self.choose_folder)
         self.add_point.clicked.connect(self.begin_add)
         self.delete_point.clicked.connect(self.delete_convoy)
@@ -692,12 +713,17 @@ class MapEditor(QScrollArea):
         super().hideEvent(event)
 
     def toggle_roads(self,enabled):
+        self.road_limit.setVisible(enabled)
         if enabled and self.plan:
             prefs = QSettings('Through The Inferno','Mission Configurator')
             folder = self.road_folder or prefs.value(dcs.FOLDER,'',type=str)
             self.view.roads.start(self.plan.terrain,folder)
         else:
             self.view.roads.stop()
+        self.road_preview()
+
+    def limit_road_zoom(self,enabled):
+        self.view.limit_roads = enabled
         self.road_preview()
 
     def choose_folder(self):
@@ -730,8 +756,8 @@ class MapEditor(QScrollArea):
                     color = '#ffcf78'
                 else:
                     color = '#94e8c2'
-            if view.frame()[1] < .035:
-                message += '\nZoom in to see roads.'
+            if not view.roads_visible(view.frame()[1]):
+                message += '\nZoom in until the scale bar reads 5 NM to see roads.'
         self.snap.setEnabled(view.candidate is not None)
         self.road_info.setText(message)
         if self.road_info.styleSheet() != 'color:'+color:

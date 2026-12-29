@@ -9,8 +9,11 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QSize
 from tti import roads
-from tti.map_ui import Canvas
+from tti.map_ui import Canvas, MapEditor
+from tti.road_ui import render
+from tti.zone_map import scale_bar_nm, NM
 from tti.dcs_road_reader import UnsupportedRoadFile, is_candidate
 
 
@@ -70,6 +73,32 @@ class RoadTests(unittest.TestCase):
         self.assertEqual(index.nearest((5,-14)),((5,-15),1))
         self.assertEqual(index.nearest((500,1000)),((750,750),125000))
         self.assertEqual(index.nearest((-50000,-50000))[0],(-25000,-25000))
+
+    def test_overview_and_zoom_filter(self):
+        editor = MapEditor()
+        self.addCleanup(editor.deleteLater)
+        canvas = editor.view
+        index = self.load()
+        self.assertFalse(editor.road_limit.isChecked())
+        for label in (100,25,10,5,2,1,.1):
+            scale = 76/(NM*label)
+            self.assertEqual(scale_bar_nm(scale),label)
+            self.assertTrue(canvas.roads_visible(scale))
+            image = render(index, QSize(96,96), (25,0), scale)
+            self.assertTrue(any(image.pixelColor(48,y).alpha() for y in (47,48)),label)
+        editor.road_limit.setChecked(True)
+        for label in (25,10,5,2,.1):
+            self.assertEqual(canvas.roads_visible(76/(NM*label)),label<=5)
+        editor.road_limit.setChecked(False)
+        self.assertTrue(canvas.roads_visible(76/(NM*25)))
+
+    def test_wide_view_keeps_crossing_highways_and_exact_snap(self):
+        self.path.write_bytes(network(b'motorway', ((100.,-45000.),(100.,45000.))))
+        index = self.load()
+        self.assertEqual(len(index.highways),6)
+        image = render(index, QSize(96,96), (100,0), .002)
+        self.assertTrue(image.pixelColor(48,48).alpha())
+        self.assertEqual(index.nearest((105,0)),((100,0),25))
 
     def test_malformed_or_unsupported(self):
         for kind in ('rail_branch','rw','tramway','motorway_line','sidewalk','taxiway','vpp_center'):

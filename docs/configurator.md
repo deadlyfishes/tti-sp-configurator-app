@@ -181,7 +181,8 @@ In **General Mission Settings → Mission Map**, choose **Convoy Spawn Points**.
 * Select a point on the map or in the list, then drag it or enter X and Y in metres. Choose **Apply Position**. Moving a point keeps its original visibility and properties.
 * Choose **Add Point**, place the crosshair and choose **Add Here**. New points are visible 5 m circular trigger zones. You can add the first point to an empty layer.
 * **Delete Point** removes the selected start. **Undo Map Edit** reverses the last map edit. **Reset Points** restores the original convoy starts and keeps changes to other layers.
-* Turn on **DCS Roads** and use **Zoom to Point** to inspect the 500 m search ring. **Snap to Road** previews the nearest candidate. Confirm the position with **Apply Position** or **Add Here**. A warning appears when the nearest candidate is outside the ring. DCS determines whether the road is connected and usable.
+* Turn on **DCS Roads** to see the main road network at every zoom level. More detail appears as you zoom in. Check **Show roads only at 5 NM or closer** to hide the overlay when the lower-left scale bar reads more than 5 NM. Distance checks and snapping still work.
+* Use **Zoom to Point** to inspect the 500 m search ring. **Snap to Road** previews the nearest candidate. Confirm the position with **Apply Position** or **Add Here**. A warning appears when the nearest candidate is outside the ring. DCS determines whether the road is connected and usable.
 
 Roads are read locally from the installed terrain. Choose your DCS installation in **App Settings** if needed. Uncheck **DCS Roads** to cancel loading. You can edit points and export without a road preview. **Export New MIZ** saves the starts. Presets and Saved Games Lua files exclude map edits. Road data stays on your computer.
 
