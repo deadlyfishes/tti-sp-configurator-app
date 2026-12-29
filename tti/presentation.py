@@ -1,6 +1,8 @@
 """Player-facing text and documented enumerations; raw identifiers remain in core."""
 import re, csv, pathlib
+from tti import native_jtac
 OPTIONS={
+native_jtac.MODULATION:native_jtac.MODES,
 'mission_era':['modern','cold_war','korean_war','ww2'],
 'voice_lines_audio':['enabled','silent','ui_sounds'],
 'respawnA2aConstantMethod':['kill','time'],
@@ -50,7 +52,7 @@ def choices(k):
     if k.endswith('_ObjectiveSize'):return ['small','medium','large','random']
     return OPTIONS.get(k,[])
 DISPLAY={'ww2':'World War II','cold_war':'Cold War','korean_war':'Korean War','modern':'Modern','ui_sounds':'UI sounds only','enabled':'Voice and UI sounds','silent':'Silent','onHeloSpawn':'On helicopter entry','onMissionStart':'At mission start','kill':'When destroyed','time':'Timed respawn','free':'Weapons free','hold':'Weapons hold','return':'Return fire'}
-def display(v):return DISPLAY.get(v,v.replace('_',' ').capitalize())
+def display(v):return v if v in native_jtac.MODES else DISPLAY.get(v,v.replace('_',' ').capitalize())
 AIRCRAFT={
 'F-104G':('F-104 Starfighter','Cold War','Supersonic fighter / interceptor'),
 'Mi-8MT':('Mi-8MTV-2','Cold War','Utility and transport helicopter'),

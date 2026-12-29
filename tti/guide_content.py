@@ -152,7 +152,8 @@ def chapters(model):
     yield FLY, Topic('Air-to-Ground Missions',
         'Set the objectives, timing and ground units you want to encounter. Use the section menu to switch between mission systems.',
         (('Choose Missions', 'Use Automatic Starts to set timing. Mission Sequence mode and its limits are hidden. Objectives adjusts what the mission asks you to complete. Open the separate Ground Mission Zones workspace to choose how far you want to fly.'),
-         ('Set Up Troops in Contact', 'Choose Troops in Contact for the enable switch and automatic start timing. The F10 menu can remain available for manual requests when automatic starts are off. Check whether the reference is the player, a point or a named zone such as TroopsInContactZone-1.'),
+         ('Request a Radio 9-Line', 'If your mission supports Native DCS JTAC, open Mission Settings to check the AXEMAN 1-1 channel. See Native DCS JTAC (9-line) in the Features Guide for the F10 request and radio check-in.'),
+         ('Set Up Troops in Contact', 'Choose Troops in Contact to set the timer and spawn reference. You can keep manual F10 requests available with the timer off. Urban search chance controls how often TTI looks near buildings. The squads can still use clear ground.'),
          ('Choose Ground Forces', 'Set convoy behavior and rosters separately from reinforcement settings. In Ground Unit Spawn Pools pick an era and role before moving units. Open Home Airfield Defenses to change the anti-air units at your starting base.'),
          ('Filter Ground Units', 'Choose Filter Units to select eras, countries and a unit type. Add All Shown adds the visible results to one pool. Use the Quick Spawn Pool Filtering Wizard to choose opponents manually or by conflict. Review the Red pools in this section before applying. Pools with no matches stay unchanged.')), 5, 'ground')
     yield FLY, Topic('Home Airfield Defenses',
@@ -229,6 +230,7 @@ def chapters(model):
             chapter.lead, chapter.steps,
             10 if chapter.title=='Move ground convoys' and dynamic_convoys else chapter.page,
             section={'Move mission zones':'Check and Manage Zones', 'Air defense zones':'Home Airfield Defenses',
+                     'Native DCS JTAC (9-line)':'Mission Settings', 'Troops in Contact':'Troops in Contact',
                      'Move reference points':'Blue Bases', 'Move support tracks':'Tankers',
                      'Move CPS air spawns':'Enemy CAP', 'Move carrier routes':'Carriers',
                      'Move ground convoys':'Convoys' if dynamic_convoys else 'Convoy Settings & Rosters'}.get(chapter.title,''),

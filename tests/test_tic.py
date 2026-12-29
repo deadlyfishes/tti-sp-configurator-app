@@ -26,7 +26,7 @@ class TroopsInContact(unittest.TestCase):
         self.assertEqual(next(fields('other = {\n "PLAYER",\n}')).kind,'pool')
 
     def test_section(self):
-        self.assertEqual(len(tic.CONTROLS),22)
+        self.assertEqual(len(tic.CONTROLS),23)
         for key in tic.CONTROLS:
             self.assertEqual(location('Mission Settings.lua',key),(5,'Troops in Contact'))
             self.assertFalse(advanced(key))

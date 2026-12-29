@@ -1,7 +1,9 @@
 """Exclusive, stable mission setting classification by original Lua identifiers."""
 import re
+from tti import native_jtac
 
 def category(source,key):
+    if source=='Mission Settings.lua' and key in native_jtac.KEYS: return 'Ground'
     if source=='Mission Era.lua': return 'General'
     if source=='RAT Settings.lua': return 'Traffic'
     if source=='CTLD and CSAR Settings.lua': return 'Logistics'

@@ -1,5 +1,5 @@
 """UI-only classification and edit tracking; never rewrites Lua identifiers."""
-from tti import tic
+from tti import native_jtac, tic
 from tti.categories import category
 from tti.band_references import REFERENCE_KEYS
 from tti.core import fields
@@ -35,6 +35,8 @@ def reset_field(model,n,f):
 def original_roster(model,n,t):
     return {f.key for f in fields(model.scripts[n]) if f.table==t and f.kind=='pool' and f.value=='true'}
 def dependencies(key):
+    if key in native_jtac.RADIO:
+        return [(native_jtac.ENABLE, 'true')]
     if key.startswith('mainAirbaseAntiAirType_'):
         return [('enable_friendly_airbase_aa_'+key.rsplit('_',1)[1], 'true')]
     if '_MissionDist_' in key:return [('randomAnyZone_'+key.split('_')[0],'false')]

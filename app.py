@@ -24,7 +24,7 @@ from tti.pack_editor import PackEditor
 from tti.categories import category
 from tti.qol import *
 from tti.compatibility import VERSION
-from tti import tic
+from tti import native_jtac, tic
 from tti.lua_audit import notices
 from tti.identity import identity,briefing,fallback,ERAS,era_field,current_era
 from PySide6.QtCore import QSignalBlocker
@@ -1477,6 +1477,8 @@ class Window(ConfiguratorFrame):
                     if i==6 and rat_side(f.key)=='Shared':
                         display_name='Shared • '+display_name
                     group=tic.CONTROLS[f.key][0] if f.key in tic.CONTROLS else n.replace('.lua','')
+                    if f.key in native_jtac.KEYS:
+                        group=native_jtac.GROUP
                     self.rows.append((f,[display_name,group,description],n))
             if defenses and pool:
                 if self.defense_pool.bind(self.model, self.rows):
@@ -1495,7 +1497,8 @@ class Window(ConfiguratorFrame):
                 from tti.zones import current
                 try:
                     count=sum(bool(re.fullmatch(r'TroopsInContactZone-(?:[1-9]\d?|100)',z.name)) for z in current(self.model).all)
-                    note=f'{count} TIC zones found.' if count else 'No TIC zones found. Add TroopsInContactZone-1 in DCS before using ZONE.'
+                    note=('1 TIC zone found.' if count==1 else f'{count} TIC zones found.' if count
+                          else 'No TIC zones found. Add TroopsInContactZone-1 in DCS before using ZONE.')
                 except (ValueError,KeyError,IndexError):
                     note='TIC zones could not be checked.'
                 self.subtitle.setText('Select one or more spawn references. '+note if self.rows else 'This mission has no Troops in Contact settings. Open a mission with TIC settings in Mission Settings.lua.')
@@ -1550,15 +1553,27 @@ class Window(ConfiguratorFrame):
                             combo.setToolTip(combo.currentText())
                         combo.setCurrentIndex(combo.findData(current)); combo.currentIndexChanged.connect(lambda _,c=combo,f=obj,source=n:self.store(source,f,quote(c.currentData()) if f.kind=='string' else c.currentData()))
                         self.table.setCellWidget(r,0,combo)
+                    elif obj.kind=='number' and obj.key==native_jtac.FREQUENCY:
+                        spin=DecimalField()
+                        spin.setAccessibleName(cols[0])
+                        spin.setDecimals(3)
+                        # Never clamp the existing channel on a band change. The pair
+                        # is validated together in the live status and before export.
+                        spin.setRange(-1000000,1000000)
+                        spin.setSuffix(' MHz')
+                        spin.setValue(float(val))
+                        spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,f'{value:.3f}'))
+                        self.table.setCellWidget(r,0,spin)
                     elif obj.kind=='number' and obj.key in tic.CONTROLS:
                         suffix,minimum=tic.CONTROLS[obj.key][3:]
-                        decimal=suffix in (' min',' NM',' sec')
+                        decimal=suffix in (' min',' NM',' sec','%')
                         spin=TicNumber() if decimal else IntegerField()
                         if decimal:spin.setDecimals(3)
-                        spin.setRange(minimum,1000000000)
+                        spin.setRange(minimum,100 if obj.key==tic.URBAN else 1000000000)
                         spin.setSuffix(suffix)
                         spin.setValue(float(val) if decimal else int(float(val)))
-                        spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,str(value)))
+                        spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,
+                            f'{value:g}' if f.key==tic.URBAN else str(value)))
                         self.table.setCellWidget(r,0,spin)
                     elif obj.kind=='number' and ('seconds' in obj.context.lower() or obj.key in {'sam_respawn_time','constantAirSpawnDelayAfterKilled','carrier_ref_point_update_time','carrier_hold_scan_interval','heloTransportDelayTime'} or 'respawn_time_' in obj.key):
                         holder=QWidget(); h=QHBoxLayout(holder); h.setContentsMargins(0,0,0,0)
@@ -1842,13 +1857,27 @@ class Window(ConfiguratorFrame):
         self.update_collapse()
     def apply_dependencies(self):
         if not self.model or self.nav.currentRow()<3:return
+        radio = {}
+        issue = ''
+        if self.section_key() == (5,'Mission Settings'):
+            radio = {key:self.session.value(self.session.keys[key]) for key in native_jtac.KEYS
+                     if key in self.session.keys}
+            if radio:
+                radio['mission_era'] = quote(current_era(self.model))
+                status = native_jtac.status(radio)
+                issue = native_jtac.channel_error(radio)
+                self.subtitle.setText('Invalid JTAC channel  •  '+issue if issue else status)
         self.table.blockSignals(True)
         for r,(f,cols,n) in enumerate(self.rows):
             if not n or not dependencies(f.key):continue
             blocked = self.session.requirements((n,f.key), self.pack, blocked_only=True)
             reason = 'Inactive • Requires ' + ', '.join(blocked) if blocked else ''
+            if issue and f.key in native_jtac.RADIO:
+                reason = '\n'.join(filter(None,(issue,reason)))
             widget=self.table.cellWidget(r,0)
             if widget:
+                if f.key==native_jtac.FREQUENCY and isinstance(widget, DecimalField):
+                    widget.setSingleStep(0.001 if radio.get(native_jtac.MODULATION)=='"AM"' else 0.025)
                 widget.setEnabled(not blocked)
                 hint = widget.currentText() if isinstance(widget, DefenseCombo) else ''
                 widget.setToolTip('\n'.join(filter(None, (hint,reason))))
@@ -1863,7 +1892,10 @@ class Window(ConfiguratorFrame):
                     text = reason + '\n' + text
                 cell.setText(text)
                 cell.setToolTip('\n'.join(filter(None,(reason,cols[column-1],'Lua key: '+f.key))))
-                cell.setData(Qt.ForegroundRole, QColor('#99aabd') if blocked and column!=3 else None)
+                if issue and f.key in native_jtac.RADIO and column==1:
+                    cell.setForeground(QColor('#ffb454'))
+                else:
+                    cell.setData(Qt.ForegroundRole, QColor('#99aabd') if blocked and column!=3 else None)
         self.table_resize.start()
         self.table.blockSignals(False)
     def convoy_field_keys(self,pool):

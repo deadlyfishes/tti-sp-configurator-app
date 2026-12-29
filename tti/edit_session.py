@@ -3,6 +3,7 @@ from collections import deque
 from dataclasses import dataclass
 from copy import deepcopy
 
+from tti import native_jtac, tic
 from tti.core import fields, unquote
 from tti.carrier_settings import AUDIENCES, NOTIFICATIONS
 from tti.datapack import setting
@@ -31,6 +32,10 @@ AREAS = {
 
 
 def readable(value, key=None):
+    if key == native_jtac.FREQUENCY:
+        return native_jtac.frequency(value)
+    if key == tic.URBAN:
+        return value+'%'
     if key == NOTIFICATIONS:
         return AUDIENCES.get(value, value)
     if value in ('true', 'false'):
@@ -75,6 +80,9 @@ class EditSession:
 
     def requirements(self, ref, pack, blocked_only=False):
         lines = []
+        if ref[1] in native_jtac.RADIO and 'mission_era' in self.keys:
+            if not blocked_only or self.value(self.keys['mission_era']) not in native_jtac.ERAS:
+                lines.append('Modern or Cold War')
         for key, expected in dependencies(ref[1]):
             parent = self.keys.get(key)
             if parent is None:

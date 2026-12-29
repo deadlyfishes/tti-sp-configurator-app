@@ -8,7 +8,7 @@ EditState = namedtuple('EditState', (
     'player_options loadouts kneeboard startup_guides zones bullseye positions'
 ))
 
-from tti import tic
+from tti import native_jtac, tic
 from tti.carrier_settings import AUDIENCES, NOTIFICATIONS
 from tti.compatibility import KEYS, SETTINGS, inspect as compatibility_info
 from tti.rosters import databases,pool_side,role
@@ -69,6 +69,8 @@ def edit_script(s, changes):
         if f.line not in changes: continue
         v=changes[f.line]
         if v==f.value: continue
+        if not isinstance(v,str):
+            raise ValueError(f'Invalid Lua value for {f.key}.')
         line=lines[f.line]; eol=line[len(line.rstrip('\r\n')):]; line=line.rstrip('\r\n')
         if f.kind=='pool' or f.table==tic.REFERENCES:
             if v not in ('true','false'): raise ValueError(f.key)
@@ -262,6 +264,8 @@ class Mission:
                 if f.key.startswith('mainAirbaseAntiAirType_') and unquote(changes[f.line]) not in self.airbase_defenses():
                     report(5, f'{f.key} requires a Blue air defense template from this mission.')
         for message in tic.errors(vals): report(5, message)
+        if issue := native_jtac.channel_error(vals):
+            report(5, issue)
         from tti.directions import direction_errors
         for message in direction_errors(vals,self.free_angles): report(13, message)
         for k,v in vals.items():
@@ -506,14 +510,19 @@ class Mission:
                 if n == SETTINGS and not i['table'] and i['key'] in SEQUENCE_KEYS:
                     continue
                 k=(i['line'],i['key'],i['table'])
-                # New carrier controls shift the line numbers of existing settings.
-                # Only remap an unambiguous scalar in the same carrier script.
-                if k not in fs and n == CARRIER and not i['table']:
+                # New mission and carrier controls can shift later settings.
+                # Match only unique settings or TIC references in the same script.
+                scalar = n in (CARRIER, SETTINGS) and not i['table']
+                reference = n == SETTINGS and i['table'] == tic.REFERENCES
+                if k not in fs and (scalar or reference):
                     matches = [ref for ref in fs if ref[1:] == k[1:]]
                     if len(matches) == 1:
                         k = matches[0]
                 if k not in fs: raise ValueError('Preset differs from mission: '+i['key'])
-                changes.setdefault(n,{})[fs[k].line]=i['value']
+                value = i['value']
+                if n == SETTINGS and i['key'] == native_jtac.FREQUENCY:
+                    value = native_jtac.preset_frequency(value)
+                changes.setdefault(n,{})[fs[k].line]=value
         disabled=set(p['disabled'])
         if not disabled <= {s.group_id for s in self.slots}: raise ValueError('Unknown slot IDs')
         starts={int(k):v for k,v in p.get('starts',{}).items()}

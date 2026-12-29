@@ -433,6 +433,22 @@
       "name": "Red sea convoy max units",
       "description": "Number of vessels generated in an enemy sea convoy. The roster controls which eligible types may be drawn."
     },
+    "Mission Settings.lua::enable_native_jtac": {
+      "name": "Native DCS JTAC (9-line)",
+      "description": "Request a radio 9-line from AXEMAN 1-1 in Modern or Cold War missions. One assignment at a time. Works with or without AFAC drones."
+    },
+    "Mission Settings.lua::native_jtac_frequency": {
+      "name": "JTAC frequency",
+      "description": "Tune your aircraft to this frequency in MHz to check in with AXEMAN. FM uses 30.000 to 76.000 MHz in 0.025 MHz steps. Check that your aircraft can tune the selected channel."
+    },
+    "Mission Settings.lua::native_jtac_modulation": {
+      "name": "JTAC modulation",
+      "description": "Select FM or AM for AXEMAN. Use the same modulation on your aircraft radio."
+    },
+    "Mission Settings.lua::troops_in_contact_urban_preference": {
+      "name": "Urban search chance",
+      "description": "Chance of looking near buildings for a Troops in Contact site. Set 0% for random sites or 100% to always try an urban search. If no suitable site is found, the squads use clear ground."
+    },
     "Mission Settings.lua::enable_jtac_drones": {
       "name": "Enable JTAC drones",
       "description": "Turn jtac drones on or off for this mission."

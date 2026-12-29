@@ -1,7 +1,7 @@
 """Read-only projection of the currently edited mission, not a runtime simulation."""
 from collections import defaultdict
 from dataclasses import dataclass
-from tti import tic
+from tti import native_jtac, tic
 from tti.carrier_settings import AUDIENCES, WIND_LABELS
 from tti.core import fields,unquote
 from tti.qol import location,dependencies,different,SECTIONS
@@ -22,6 +22,7 @@ class Entry:
     target:tuple=()
     changed:bool=False
 def pretty(f,v):
+    if f.key==native_jtac.FREQUENCY:return native_jtac.frequency(v)
     if f.kind=='carrier_notice':return AUDIENCES.get(v,v)
     if f.kind=='bool':return 'Enabled' if v=='true' else 'Disabled'
     if f.kind=='string':return display(unquote(v)) if f.key in ('mission_era','voice_lines_audio','respawnA2aConstantMethod','ctld_load_method','csar_load_method','fighter_jet_combat_mode') else unquote(v)
@@ -106,6 +107,10 @@ def snapshot(model,pack):
     for n,f,v,name,desc in scalars:
         p,sec=location(n,f.key)
         inactive=[names.get(k,k) for k,expected in dependencies(f.key) if k in vals and vals[k]!=expected]
+        if f.key in native_jtac.KEYS and 'mission_era' in vals and vals['mission_era'] not in native_jtac.ERAS:
+            inactive.append('requires Modern or Cold War')
+        if f.key==native_jtac.ENABLE:
+            desc=native_jtac.status(vals)+'\n'+desc
         note=('Inactive under current configuration: '+', '.join(inactive)+'. ' if inactive else '')+desc
         entries.append(Entry(p,sec,name,pretty(f,f.value),pretty(f,v),note,('setting',n,f.key),different(model,n,f)))
     for s in model.slots:
@@ -180,6 +185,7 @@ def report(model,pack,changed=False):
             if e.section!=last:lines.append('  '+e.section);last=e.section
             lines.append('    '+e.label+': '+(e.original+' → ' if changed else '')+e.current)
             if e.target[0]=='pool' or e.note.startswith('Inactive'):lines.append('      '+e.note.replace('\n','\n      '))
+            elif e.note.startswith('AXEMAN 1-1'):lines.append('      '+e.note.splitlines()[0])
         lines.append('')
     if changed and not any(e.changed for e in entries):lines.append('No modifications from imported defaults.')
     return '\n'.join(lines)
