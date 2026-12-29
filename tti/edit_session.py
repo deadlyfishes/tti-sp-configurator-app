@@ -26,7 +26,7 @@ AREAS = {
     'loadouts': ('AI loadouts', 9), 'kneeboard': ('Kneeboard', 15),
     'startup_guides': ('Quick aircraft start guides', 15),
     'zones': ('Ground zones', 13), 'bullseye': ('Blue Bullseye', 10),
-    'positions': ('Mission Map Workshop', 10),
+    'positions': ('Mission Map Editor', 10),
 }
 
 

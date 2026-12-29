@@ -287,7 +287,7 @@ class Window(ConfiguratorFrame):
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Unit Loadouts & Liveries','Mission Map Workshop','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop','Quickstart Config Wizard'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Unit Loadouts & Liveries','Mission Map Editor','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop','Quickstart Config Wizard'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
         self.data_pack_button = data = QPushButton('Data Pack')
@@ -954,7 +954,7 @@ class Window(ConfiguratorFrame):
             info.addWidget(path)
         info.addWidget(label(self.image_credit(),'muted'))
         line.addLayout(info,1)
-        edit_map=QPushButton('Open Mission Map Workshop…')
+        edit_map=QPushButton('Open Mission Map Editor…')
         edit_map.clicked.connect(lambda: self.open_mission_map())
         line.addWidget(edit_map)
         photo=QPushButton('Mission Image')
@@ -1381,9 +1381,9 @@ class Window(ConfiguratorFrame):
             self.quickstart.bind()
             return
         if i==10:
-            self.subtitle.setText('Select a tab to edit positions. Export New MIZ saves map edits. Presets and Lua files exclude them.')
             self.stack.setCurrentWidget(self.map_panel)
             self.map_panel.bind(self.model)
+            self.subtitle.setText(self.map_panel.description())
             return
         if i==8:
             self.advanced.hide()

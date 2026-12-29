@@ -1,6 +1,6 @@
 # Configurator Reference
 
-[Home](../README.md) · [First Mission](#your-first-mission) · [Workspace Guide](#workspace-guide) · [Mission Map Workshop](#moving-aircraft-bases-and-mission-objects) · [Export](#review-changes-before-export)
+[Home](../README.md) · [First Mission](#your-first-mission) · [Workspace Guide](#workspace-guide) · [Mission Map Editor](#moving-aircraft-bases-and-mission-objects) · [Export](#review-changes-before-export)
 
 ## Install and Run
 
@@ -83,7 +83,7 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | Workspace | What to Change or Check |
 | --- | --- |
 | General Mission Settings | Mission progression, support services, notifications and persistence. Search globally or show modified settings only. |
-| Mission Map Workshop | Move bases, aircraft, Blue bullseye, enemy spawns, support tracks and carriers. Use Convoys to edit dynamic starts and preview DCS roads. |
+| Mission Map Editor | Move bases, aircraft, Blue bullseye, enemy spawns, support tracks and carriers. Use Convoys to edit dynamic starts and preview DCS roads. |
 | Air-to-Air Missions | Automatic Starts, group sizes, difficulty, EWRS and aircraft spawn pools. |
 | Air-to-Ground Missions | Objectives, Troops in Contact, convoys, reinforcements, ground pools and Home Airfield Defenses. |
 | Ground Mission Zones | Focus one band to see green squares and the count in range. Switch to Check and Manage Zones for numbering and repairs. |
@@ -137,11 +137,11 @@ Only enable DCS File Access for trusted missions and scripts. Read **Documentati
 
 ## Moving Aircraft, Bases and Mission Objects
 
-**Start in the Configurator.** Use **Mission Map Workshop** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
+**Start in the Configurator.** Use **Mission Map Editor** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
 
 **Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones → Distance Bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
 
-**Move the ATIS relay with Main Blue.** In **Mission Map Workshop → Blue Bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply Position** and **Undo Map Move** affect the base and relay together. If no stand is available, free one or choose another field.
+**Move the ATIS relay with Main Blue.** In **Mission Map Editor → Blue Bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply Position** and **Undo Map Move** affect the base and relay together. If no stand is available, free one or choose another field.
 
 Use **Export New MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
@@ -159,13 +159,13 @@ Choose **Any Direction** to clear one band, or set preference to 0% to pause all
 
 ### Arrange Enemy CAP Spawns
 
-Open **Mission Map Workshop → Enemy CAP → Arrange CPS Zones**. Sweep across the map or click directions around Main Blue. Drag the gold area to rotate it and either round endpoint to adjust its width. The From and To fields accept exact grid bearings. The preview spreads CPS-1 through CPS-10 across those sectors. Right-click a gold area or use **Remove Direction** to redistribute all ten spawns across the remaining areas. Removing the last area returns the preview to the current positions. Each zone keeps its current distance unless you choose **Set a New Distance Range**. Then you can drag the blue squares or enter exact distances. Red circles show the proposed centers. Check terrain, player starts and support tracks before using **Apply 10 Positions**. You can still move a single point, undo the batch with **Undo Map Move**, or restore the imported CPS layout.
+Open **Mission Map Editor → Enemy CAP → Arrange CPS Zones**. Sweep across the map or click directions around Main Blue. Drag the gold area to rotate it and either round endpoint to adjust its width. The From and To fields accept exact grid bearings. The preview spreads CPS-1 through CPS-10 across those sectors. Right-click a gold area or use **Remove Direction** to redistribute all ten spawns across the remaining areas. Removing the last area returns the preview to the current positions. Each zone keeps its current distance unless you choose **Set a New Distance Range**. Then you can drag the blue squares or enter exact distances. Red circles show the proposed centers. Check terrain, player starts and support tracks before using **Apply 10 Positions**. You can still move a single point, undo the batch with **Undo Map Move**, or restore the imported CPS layout.
 
 These are fixed positions in the exported MIZ. The zones keep their sizes, and the existing TTI scripts choose among them in flight. Moving Main Blue later does not move CPS zones. Bomber spawns, helicopter spawns and patrol waypoints stay in place. WWII fighters use **CPS_HELO** instead, so use **Helos** if you want to move that shared point. Export a new MIZ and check the layout in DCS.
 
-## Mission Map Workshop and Aircraft Profiles
+## Mission Map Editor and Aircraft Profiles
 
-Open **Mission Map Workshop**. Select a tab and an object, then drag the orange target or enter coordinates. **Apply Position** stages that change. **Undo Map Move** steps back through map edits. Use **Export New MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
+Open **Mission Map Editor**. Select a tab and an object, then drag the orange target or enter coordinates. **Apply Position** stages that change. **Undo Map Move** steps back through map edits. Use **Export New MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
 
 ![All tanker legs with CAP spawns, ground zones and Main Blue](../assets/guide/tankers.jpg)
 
@@ -176,7 +176,7 @@ Open **Mission Map Workshop**. Select a tab and an object, then drag the orange 
 
 ### Convoy Spawn Points
 
-Open **Mission Map Workshop → Convoys** in the sidebar. This tab appears when the mission supports dynamic ground convoy starts. Each numbered point is an independent start. Gaps in the numbers are fine. TTI chooses the route in DCS, up to 100 statute miles.
+Open **Mission Map Editor → Convoys** in the sidebar. This tab appears when the mission supports dynamic ground convoy starts. Each numbered point is an independent start. Gaps in the numbers are fine. TTI chooses the route in DCS, up to 100 statute miles.
 
 * Select a point on the map or in the list, then drag it or enter X and Y in metres. Choose **Apply Position**. Moving a point keeps its original visibility and properties.
 * Choose **Add Point**, place the crosshair and choose **Add Here**. New points are visible 5 m circular trigger zones. You can add the first point to an empty layer.
@@ -212,7 +212,7 @@ In **Player Aircraft**, choose an eligible single-aircraft land slot and select 
 
 ## Visual Blue Bullseye Editor
 
-Load a mission and choose **Mission Map Workshop → Blue Bullseye**. Click the map to place the orange target or drag it to adjust. The yellow diamond marks the start. The distance in nautical miles and the coordinate readout update as you move.
+Load a mission and choose **Mission Map Editor → Blue Bullseye**. Click the map to place the orange target or drag it to adjust. The yellow diamond marks the start. The distance in nautical miles and the coordinate readout update as you move.
 
 Drag the background to pan, scroll to zoom at the pointer, or select **Reset View** to fit the start, mission zones and bullseye. For an exact location, choose a reference or type DCS X and Y in metres.
 

@@ -10,7 +10,7 @@ from tti.datapack import setting
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
 from tti.bands import BAND_NAMES
-PAGE_NAMES={15:'Kneeboard Workshop',2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Unit Loadouts & Liveries',10:'Mission Map Workshop',11:'Weather & Time',13:'Ground Mission Zones',14:'Standard Mission Options'}
+PAGE_NAMES={15:'Kneeboard Workshop',2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Unit Loadouts & Liveries',10:'Mission Map Editor',11:'Weather & Time',13:'Ground Mission Zones',14:'Standard Mission Options'}
 @dataclass
 class Entry:
     page:int

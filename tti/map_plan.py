@@ -412,7 +412,7 @@ class MapPlan:
         zones = ZoneList(body)
         records = [z for z in zones.all if z.name not in self.deleted_convoys]
         if len(records) + len(self.deleted_convoys) != len(zones.all):
-            raise ValueError('Convoy start list changed. Review Mission Map Workshop before exporting.')
+            raise ValueError('Convoy start list changed. Review Mission Map Editor before exporting.')
         uid = max((z.uid for z in zones.all), default=0)
         for name, pos in self.added_convoys.items():
             if convoy_number(name) in zones.convoy_ids:

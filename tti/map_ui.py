@@ -569,6 +569,22 @@ class MapEditor(QWidget):
             self.toggle_roads(True)
         self.layer.bind(p,old)
 
+    def description(self):
+        if not self.plan:
+            return 'Move Blue Bullseye. Save with Export New MIZ.'
+        tabs = {self.layer.tabText(i) for i in range(self.layer.count())}
+        def sentence(verb, items):
+            labels = [label for tab, label in items if tab in tabs]
+            if not labels:
+                return ''
+            if len(labels) > 2:
+                labels[-1] = 'and ' + labels[-1]
+            return verb + ' ' + (', ' if len(labels) > 2 else ' and ').join(labels) + '. '
+        return (sentence('Move', [('Blue Bases', 'bases'), ('Player Aircraft', 'aircraft'), ('Enemy CAP', 'enemy spawns')])
+                + sentence('Edit', [('Support Aircraft', 'support tracks'), ('Carriers', 'carrier routes'),
+                                    ('Convoys', 'convoy starting points')])
+                + 'Save with Export New MIZ.')
+
     def select_layer(self,*args):
         if not self.plan:
             return

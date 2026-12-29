@@ -336,9 +336,9 @@ def classic_controls(text_size):
         background:#1d3952; color:white; border-color:#4c7291;
     }
     QTabBar#workspaceTabs::tab:selected {
-        margin-top:0; padding-top:8px; padding-bottom:8px;
+        margin-top:0; padding-top:9px; padding-bottom:9px;
         background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #275879,stop:1 #192f46);
-        border-color:#496984; border-top:3px solid #70d3ff; border-bottom-color:#192f46;
+        border-color:#496984; border-bottom-color:#192f46;
         color:#ffffff; font-weight:600;
     }
     """.replace('SIZE', str(text_size))

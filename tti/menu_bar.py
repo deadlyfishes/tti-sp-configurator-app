@@ -59,7 +59,7 @@ class WorkspaceMenus(QMenuBar):
 
         self.view = self.addMenu('&View')
         command(self.view, 'Mission Overview', window.show_overview, mission=True)
-        command(self.view, 'Mission Map Workshop', window.open_mission_map, mission=True)
+        command(self.view, 'Mission Map Editor', window.open_mission_map, mission=True)
         command(self.view, 'Favorites and Recent…', window.browse_settings, mission=True)
         self.view.addSeparator()
         self.visual = self.view.addMenu('Visual Settings')

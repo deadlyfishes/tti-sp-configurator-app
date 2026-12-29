@@ -8,11 +8,11 @@ Try the original mission first. The optional [Quickstart Config Wizard](configur
 
 ## Moving Aircraft, Bases and Mission Objects
 
-**Start in the Configurator.** Use **Mission Map Workshop** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
+**Start in the Configurator.** Use **Mission Map Editor** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
 
 **Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones → Distance Bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
 
-**Move the ATIS relay with Main Blue.** In **Mission Map Workshop → Blue Bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply Position** and **Undo** affect the base and relay together. If no stand is available, free one or choose another field.
+**Move the ATIS relay with Main Blue.** In **Mission Map Editor → Blue Bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply Position** and **Undo** affect the base and relay together. If no stand is available, free one or choose another field.
 
 Use **Export New MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
@@ -198,7 +198,7 @@ Flying from a cold start? Add [optional aircraft start guides](configurator.md#o
 1. **Choose the page**<br>Page one lists radios. Page two shows weather, the mission start and Blue Bullseye. Standard TTI reference replaces both with one reference radio sheet. Both radio sheets omit carriers and the AIRBOSS recovery tanker on maps without carrier operations. Keep original leaves every page untouched.
 2. **Read the columns**<br>Radio values are MHz AM unless marked otherwise. TACAN gives channel and band. A/A identifies an air-to-air beacon. ICLS is a separate landing channel. Use the DCS kneeboard page controls to find Radio & TACAN.
 3. **Find the right tanker**<br>Choose boom or basket to match your module. The mission sheet shows configured true airspeed in KTAS when known. The standard sheet carries the earlier reference speeds. A listed tanker can wait for a compatible player unless forced to start.
-4. **Check changes**<br>Open Mission Map Workshop → Blue Bullseye. Click the map or drag the orange target. Select Apply Position and use Export New MIZ in Mission Settings mode to refresh the second kneeboard page.
+4. **Check changes**<br>Open Mission Map Editor → Blue Bullseye. Click the map or drag the orange target. Select Apply Position and use Export New MIZ in Mission Settings mode to refresh the second kneeboard page.
 
 ![Kneeboard Style applies to the preview, saved JPGs and generated pages in the exported MIZ.](../assets/guide/kneeboard.jpg)
 
@@ -331,7 +331,7 @@ Check the highlighted range and zone count after moving or rebuilding the layout
 
 Missions are designed around the original Blue base. Moving the reference can change which zones qualify. Player slots, objectives and support tracks stay in place.
 
-1. **Find both anchors**<br>In Mission Map Workshop → Blue Bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.
+1. **Find both anchors**<br>In Mission Map Editor → Blue Bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.
 2. **Try it without editing**<br>In flight use MISSION SPAWNING MENU → Ground Mission Spawn Reference Point Settings. Choose the regular or HELOS MY CURRENT POS. command. Request a new ground task and compare its bearing and range.
 3. **Follow a carrier**<br>In the same branch choose TO MOVING CARRIER POS. and an available ship for the desired reference. The STOP update commands stop following the ship. Use MY CURRENT POS. again to establish a particular fixed reference.
 4. **Cross-check**<br>For a permanent configuration set the carrier references and refresh interval in the configurator. The preview uses starting positions. Once the ship moves, the eligible set can change. Test with a fresh request, not an existing assignment.
@@ -346,7 +346,7 @@ Check the fixed-wing and helicopter origins independently.
 
 ## 18. Move Ground Convoys
 
-Open Mission Map Workshop → Convoys to move or add a start, turn on DCS Roads and use Snap to Road. Choose Apply Position for an existing start or Add Here for a new one. Export a new MIZ. TTI chooses the route at runtime. The steps below apply only to older missions with fixed Convoy1 through Convoy10 groups.
+Open Mission Map Editor → Convoys to move or add a start. DCS Roads is on by default. Use Snap to Road to preview the nearest road. Choose Apply Position for an existing start or Add Here for a new one. Export a new MIZ. TTI chooses the route at runtime. The steps below apply only to older missions with fixed Convoy1 through Convoy10 groups.
 
 1. **Select the group**<br>Open the mission copy in DCS Mission Editor. Find Convoy1 in the group list and select the vehicle group. Confirm its group name. A waypoint named convoy1 or a unit called Convoy1_temp-1-1 is not the group identifier.
 2. **Relocate the start**<br>Move the group’s start to the new road and inspect the remaining route. Reposition each waypoint that still points to the old area. Keep the group name, activation state and existing actions. Place the first segment where the entire column can form.
@@ -382,7 +382,7 @@ Example crossing between independently selected ship start and destination zones
 
 CPS zones determine where air groups can appear. Waypoint zones influence the route after spawning. Move both sets if you want the whole encounter in a different part of the map.
 
-1. **Move the fighter pool**<br>In Mission Map Workshop → Enemy CAP, drag each CPS point and select Apply Position. Check CPS-1 through CPS-10 and the separate CPS zone. Use the DCS Mission Editor to change radii.
+1. **Move the fighter pool**<br>In Mission Map Editor → Enemy CAP, drag each CPS point and select Apply Position. Check CPS-1 through CPS-10 and the separate CPS zone. Use the DCS Mission Editor to change radii.
 2. **Check the exceptions**<br>CPS_HELO is used for helicopter spawns and for the WWII fighter pool in this build. CPS_bomb1, CPS_bomb2 and CPS_bomb3 serve bomber and anti-ship air spawns. Review a2a_bombing_target_1 separately. Preserve underscores and hyphens.
 3. **Move the patrol area**<br>Inspect a2a_wpt_init and a2a_wpt_1 through a2a_wpt_5. Reposition the route references as needed. The script can shuffle waypoints and vary the route. Do not count on numerical order. Check terrain clearance and starting altitude.
 4. **Test multiple requests**<br>Start with automatic fighters off. Request an Easy flight and check the initial position, then the subsequent path. Repeat across several spawns. Test a bomber and a helicopter separately. A random air traffic flight is not a CPS test.
@@ -397,7 +397,7 @@ Select a CPS point to see its distance from Main Blue.
 
 ## 21. Move Support Tracks
 
-In the Configurator, open Mission Map Workshop → Support Aircraft. Choose Tankers or AWACS. Drag each endpoint and select Apply Position after each move.
+In the Configurator, open Mission Map Editor → Support Aircraft. Choose Tankers or AWACS. Drag each endpoint and select Apply Position after each move.
 
 1. **Move a boom track**<br>Select tanker_boom_fast_01_init and tanker_boom_fast_01_wpt. Move both centers into the desired area. The slower boom track uses tanker_boom_slow_01_init and tanker_boom_slow_01_wpt.
 2. **Move basket and AWACS**<br>Use tanker_basket_01_init and tanker_basket_01_wpt for the basket tanker. Move awacs_01_init and awacs_01_wpt for AWACS. Keep the names intact and allow room for turns away from other tracks and terrain.
@@ -431,7 +431,7 @@ Assign the two home airfield groups separately from the random SAM areas.
 
 ## 23. Move Carrier Routes
 
-In Mission Map Workshop → Carriers, select an enabled carrier. Hannover supports carriers. Ramstein excludes them.
+In Mission Map Editor → Carriers, select an enabled carrier. Hannover supports carriers. Ramstein excludes them.
 
 1. **Locate the carrier**<br>Choose Ship position and drag the start in the Configurator. Select Apply Position. The escorts and linked deck starts move with the ship.
 2. **Reposition the formation**<br>Select and apply each waypoint separately. Keep the formation in deep water. Use the DCS Mission Editor if you prefer it or need to change tasks or beacon actions.
@@ -450,7 +450,7 @@ Keep the carrier group, escorts and linked aircraft together when reviewing the 
 
 Start in the Configurator and export a new MIZ. Use the DCS Mission Editor if you prefer it or need to add aircraft groups or edit unsupported objects.
 
-1. **Choose the correct tool**<br>Use Mission Map Workshop for bases, spawns and support routes. Use Player Aircraft → Move to Airbase for an existing land slot. Apply each move and review the distance bands.
+1. **Choose the correct tool**<br>Use Mission Map Editor for bases, spawns and support routes. Use Player Aircraft → Move to Airbase for an existing land slot. Apply each move and review the distance bands.
 2. **Save the right files**<br>For a self-contained copy turn off loading settings from Saved Games, validate and export a new MIZ. With external loading enabled, export the matching Lua set to the exact folder shown in the app. External files alone cannot move an editor object or refresh a kneeboard image.
 3. **Test the exported copy**<br>Reopen the exported file and verify the era, slots, counts and card. Fly that same filename. Request one task, check intel and confirm completion. If a menu is absent, check aircraft eligibility, map, settings, startup messages and script status first.
 4. **Report a problem**<br>Keep a clean comparison file. Note terrain, TTI version, configurator version, aircraft, precise menu path and whether you loaded external files. Include the first relevant script error from the active DCS profile’s Logs folder when asking for help.
