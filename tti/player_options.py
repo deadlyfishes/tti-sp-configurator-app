@@ -1,7 +1,9 @@
 """Typed player-slot adjustments. Never execute or rebuild the mission table."""
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 import math
 import re
+from tti.aircraft_choices import numeric_menu
 from tti.core import TOKEN, STR, quote, unquote
 from tti.zones import tables
 from tti.operations import CATALOG
@@ -60,8 +62,22 @@ class Option:
     span:tuple|None=None
     path:tuple=()
 
+    def choice_code(self,value):
+        # MIZs and older profiles can spell the same number as 1, 1.0 or 1e0.
+        if (self.choices and value not in self.choices and not self.raw.startswith('"')
+                and self.raw not in ('true','false') and re.fullmatch(r'[-+]?[\d.]+(?:[Ee][-+]?\d+)?',value)):
+            try:
+                number=Decimal(value)
+                return next((k for k in self.choices if Decimal(k)==number),value)
+            except InvalidOperation:
+                pass
+        return value
+
     def value(self):
-        return unquote(self.raw) if self.raw.startswith('"') else self.raw
+        return unquote(self.raw) if self.raw.startswith('"') else self.choice_code(self.raw)
+
+    def display(self,value):
+        return (self.choices or {}).get(value,value)
 
     def encode(self,value):
         if value==self.value():
@@ -81,7 +97,8 @@ class Option:
         if not re.fullmatch(r'-?\d+(?:\.\d+)?',value) or not math.isfinite(float(value)):
             raise ValueError('Enter a finite number.')
         v=float(value)
-        if self.section=='Module options' and self.raw.lstrip('-').isdigit() and not value.lstrip('-').isdigit():
+        # Explicit lists can mix whole and fractional IDs, e.g. MB-339A gun bursts.
+        if self.section=='Module options' and not self.choices and self.raw.lstrip('-').isdigit() and not value.lstrip('-').isdigit():
             raise ValueError('Use a whole-number module code.')
         if self.key in ('fuel','gun','ammo_type','chaff','flare','start_time','ropeLength') and v<0:
             raise ValueError('Use a non-negative value.')
@@ -142,8 +159,14 @@ def options(model,slot):
             elif key=='livery_id':
                 choices=dict(CATALOG.get(slot.aircraft,{}))
                 choices[unquote(raw)]=choices.get(unquote(raw),unquote(raw))
+            elif not raw.startswith('"') and (menu:=numeric_menu(slot.aircraft,suffix,key)):
+                title,codes=menu
+                choices={str(code):name for code,name in codes.items()}
             left,right=hit.span(1)
-            result.append(Option(section,title,slot.start+left,slot.start+right,raw,key,choices,path=path+(key,)))
+            option=Option(section,title,slot.start+left,slot.start+right,raw,key,choices,path=path+(key,))
+            if choices and option.value() not in choices:
+                choices[raw]=f'Imported value ({raw})'
+            result.append(option)
     base=('units','1','payload','pylons')
     if base in records:
         catalogue=model.ai.catalog

@@ -54,6 +54,7 @@ def differences(filename,aircraft,options,values):
             value.encode('utf8')
             if len(value)>32767:
                 raise ValueError()
+            value=o.choice_code(value)
             o.encode(value)
         except ValueError:
             skipped.append(o.section+' / '+o.name)

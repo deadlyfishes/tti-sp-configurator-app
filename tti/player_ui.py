@@ -33,9 +33,8 @@ class ReviewProfile(QDialog):
         t.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         for row,(i,value) in enumerate(changes):
             o=parent.options[i]
-            choices=o.choices or {}
             current=parent.value(i)
-            for col,text in enumerate((o.section,o.name,choices.get(current,current),choices.get(value,value))):
+            for col,text in enumerate((o.section,o.name,o.display(current),o.display(value))):
                 item=QTableWidgetItem(text)
                 item.setToolTip(text)
                 if col==0:
@@ -69,7 +68,7 @@ class PlayerOptions(QDialog):
         heading.setToolTip('DCS type: '+slot.aircraft)
         heading.setWordWrap(True)
         layout.addWidget(heading)
-        hint=QLabel('Changes apply only to this slot in the exported MIZ. Numeric module codes use DCS values. '
+        hint=QLabel('Changes apply only to this slot in the exported MIZ. Hover over a choice to see its DCS value. '
                     'Check callsign IDs against the display name, radio bands, store compatibility and payload limits in DCS.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -89,7 +88,7 @@ class PlayerOptions(QDialog):
         bar=QHBoxLayout()
         layout.addLayout(bar)
         self.search=QLineEdit()
-        self.search.setPlaceholderText('Search properties, radio channels or original values…')
+        self.search.setPlaceholderText('Search properties, choices, radio channels or original values…')
         self.section=Choice()
         bar.addWidget(self.section)
         bar.addWidget(self.search,1)
@@ -101,8 +100,8 @@ class PlayerOptions(QDialog):
         t.setSelectionBehavior(QAbstractItemView.SelectRows)
         t.horizontalHeader().setSectionResizeMode(3,QHeaderView.Stretch)
         t.setColumnWidth(0,140)
-        t.setColumnWidth(1,212)
-        t.setColumnWidth(2,145)
+        t.setColumnWidth(1,222)
+        t.setColumnWidth(2,178)
         layout.addWidget(t,1)
         self.options=options(model,slot)
         self.widgets=[]
@@ -112,9 +111,9 @@ class PlayerOptions(QDialog):
         self.section.addItems(sorted({o.section for o in self.options}))
         for i,o in enumerate(self.options):
             old=o.value()
-            for j,title in enumerate([o.section,o.name,(o.choices or {}).get(old,old)]):
+            for j,title in enumerate([o.section,o.name,o.display(old)]):
                 item=QTableWidgetItem(title)
-                item.setToolTip(o.key+'   /   '+old)
+                item.setToolTip(o.name+'  ·  '+o.display(old)+'\n'+o.key+' = '+old)
                 t.setItem(i,j,item)
             if o.choices:
                 widget=Choice()
@@ -122,7 +121,7 @@ class PlayerOptions(QDialog):
                 widget.setMinimumContentsLength(10)
                 for value,text in o.choices.items():
                     widget.addItem(text,value)
-                    widget.setItemData(widget.count()-1,value,Qt.ToolTipRole)
+                    widget.setItemData(widget.count()-1,text+'\nDCS value: '+value,Qt.ToolTipRole)
                 if o.key=='livery_id':
                     widget.setEditable(True)
                     widget.setInsertPolicy(QComboBox.NoInsert)
@@ -204,7 +203,8 @@ class PlayerOptions(QDialog):
     def filter(self,*args):
         query=self.search.text().casefold()
         for i,o in enumerate(self.options):
-            match=query in ' '.join([o.name,o.section,o.key,o.value()]).casefold()
+            labels=o.choices.values() if o.choices and not o.station and o.key!='livery_id' else ()
+            match=query in ' '.join([o.name,o.section,o.key,o.value(),o.display(o.value()),*labels]).casefold()
             self.table.setRowHidden(i,not match or bool(self.section.currentIndex() and o.section!=self.section.currentText()))
 
     def validated(self):

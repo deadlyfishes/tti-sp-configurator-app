@@ -121,7 +121,7 @@ def snapshot(model,pack):
     for s in model.slots:
         if s.group_id not in model.disabled:
             for option,value in model.player_options.get(s.group_id,[]):
-                entries.append(Entry(2,'Aircraft Options',s.name+' / '+option.name,option.value() or 'Empty',value or 'Empty',
+                entries.append(Entry(2,'Aircraft Options',s.name+' / '+option.name,option.display(option.value()) or 'Empty',option.display(value) or 'Empty',
                                      option.section,('slot',s.group_id),True))
         if s.group_id in model.start_changes:
             start=model.starts[s.group_id]
