@@ -6,7 +6,8 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QVBoxLayout, QHBoxLayo
     QFormLayout, QPushButton, QLabel, QCheckBox, QComboBox,
     QLineEdit, QListWidget, QListWidgetItem, QFileDialog, QMessageBox)
 from tti.core import fields, unquote
-from tti.operations import (CARRIER, DEFAULTS, WIND, SKINS, skin_type, validate_wind,
+from tti.carrier_settings import EXTRA_TARGETS, WIND_LABELS
+from tti.operations import (CARRIER, DEFAULTS, apply_native_wind, SKINS, skin_type, validate_wind,
                             wind_values)
 
 
@@ -24,20 +25,26 @@ class WindDialog(QDialog):
         self.resize(540, 410)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel('Wind over Deck', objectName='missionHeading'))
-        layout.addWidget(note('CVN-7X adjusts course and speed to meet the target when safe. '
-                              'The existing player proximity hold still applies.'))
         current = wind_values(m.edited()[CARRIER])
+        if EXTRA_TARGETS.keys() & current.keys():
+            layout.addWidget(note('Set the target airflow over each flight deck. Each carrier adjusts its course and speed '
+                                  'for local wind. All decks share the ship speed limits and travel leg.'))
+        else:
+            layout.addWidget(note('CVN-7X adjusts course and speed to meet the target when safe. '
+                                  'The existing player proximity hold still applies.'))
         self.inputs = {}
         form = QFormLayout()
         layout.addLayout(form)
-        for key,title in WIND.items():
+        for key,title in WIND_LABELS.items():
+            if key in EXTRA_TARGETS and key not in current:
+                continue
             if key == 'carrier_wod_enable':
                 widget = QCheckBox()
                 widget.setChecked(current.get(key,'false')=='true')
             else:
                 widget = DecimalField()
                 widget.setRange(0, 10000)
-                widget.setValue(float(current.get(key, DEFAULTS[key])))
+                widget.setValue(float(current[key] if key in current else DEFAULTS[key]))
             self.inputs[key] = widget
             form.addRow(title,widget)
         if m.controller == 'legacy':
@@ -58,7 +65,7 @@ class WindDialog(QDialog):
     def restore(self):
         self.model.wind.clear()
         for f in fields(self.model.scripts[CARRIER]):
-            if f.key in WIND:
+            if f.key in self.inputs:
                 self.model.changes.get(CARRIER,{}).pop(f.line,None)
         self.accept()
 
@@ -67,20 +74,14 @@ class WindDialog(QDialog):
                 else format(w.value(),'.2f').rstrip('0').rstrip('.') for k,w in self.inputs.items()}
         try:
             validate_wind(data)
+            m = self.model
+            if m.controller == 'native' and apply_native_wind(m.scripts[CARRIER], m.changes, data):
+                m.wind.clear()
+            else:
+                m.wind = data
         except ValueError as exc:
             QMessageBox.warning(self,'Wind settings',str(exc))
             return
-        m = self.model
-        native = wind_values(m.scripts[CARRIER])
-        if native.keys()==WIND.keys() and m.controller=='native':
-            for f in fields(m.scripts[CARRIER]):
-                if f.key in WIND:
-                    if f.value == data[f.key]:
-                        m.changes.get(CARRIER,{}).pop(f.line,None)
-                    else:
-                        m.changes.setdefault(CARRIER,{})[f.line] = data[f.key]
-        else:
-            m.wind = data
         self.accept()
 
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from copy import deepcopy
 
 from tti.core import fields, unquote
+from tti.carrier_settings import AUDIENCES, NOTIFICATIONS
 from tti.datapack import setting
 from tti.presentation import human, display
 from tti.qol import dependencies, location, advanced
@@ -29,7 +30,9 @@ AREAS = {
 }
 
 
-def readable(value):
+def readable(value, key=None):
+    if key == NOTIFICATIONS:
+        return AUDIENCES.get(value, value)
     if value in ('true', 'false'):
         return 'On' if value == 'true' else 'Off'
     if value.startswith('"'):

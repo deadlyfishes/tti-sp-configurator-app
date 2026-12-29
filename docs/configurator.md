@@ -174,6 +174,14 @@ Open **General Mission Settings → Mission Map**. Select a layer and an object,
 * **Blue Bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. In Dynamic ATIS missions the main radio relay follows Main Blue.
 * **Carrier tracks** appear for supported missions. Cold War Germany supports carrier operations in Hannover. Ramstein is inland and excludes them. The mission map and kneeboard use the embedded map variant. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
 
+### Carrier Movement and Wind over Deck
+
+In **Carrier Settings**, use **Carrier movement notifications** to choose **Everyone**, **Carrier aircraft only** or **Off**. The middle option sends each ship’s movement messages to Blue pilots flying an aircraft type assigned to that deck. The choice leaves audio, carrier activation and ship movement unchanged.
+
+Open **Wind over Deck** to set the target airflow for each supported deck. The original target applies to the CVN. Missions with separate targets also let you adjust the LHA, Kuznetsov and Essex. Ship speed limits and travel leg apply to all decks. For example, a ship making 25 kt into a 10 kt headwind can achieve 35 kt over the deck.
+
+These controls follow the settings in the loaded mission. Older missions keep their existing controls. Save a preset to reuse your changes in another compatible mission. If you use external settings, export the matching Lua files to Saved Games too.
+
 ### Move a Player Aircraft
 
 In **Player Aircraft**, choose an eligible single-aircraft land slot and select **Move to Airbase**. Click a plane icon or choose a Blue or neutral field from the list. The selected icon turns gold. Choose a compatible free ramp stand and confirm. Red rings mark enemy spawns. Stay near Main Blue for predictable distance bands and check parking clearance in DCS.

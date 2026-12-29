@@ -181,8 +181,9 @@ def chapters(model):
     yield FLY, Topic('Carrier Settings',
         'Configure carrier operations, recovery support and AIRBOSS behavior for the ships your mission includes.',
         (('Choose Your Ship', 'Search for the carrier or service you use. Check the recovery case, tanker and support settings for that ship. Confirm the corresponding service is enabled. The moving reference switches are also available in Ground Mission Zones.'),
-         ('Review Wind over Deck', 'Open Wind over Deck to review the installed controller and its wind target. Automatic turns can depend on nearby players and the carrier’s current state. If the controller is unavailable, use a mission with a compatible AIRBOSS script.'),
-         ('Save the Route Behavior', 'Check surface winds under Weather & Time. Export New MIZ to carry changes to the embedded wind controller into DCS.')), 7, 'carrier')
+         ('Choose Who Gets Movement Messages', 'If the mission includes Carrier movement notifications, choose Everyone, Carrier aircraft only or Off. Carrier aircraft only sends each ship’s messages to Blue pilots flying an aircraft type assigned to that deck. Audio, spawning and movement stay the same.'),
+         ('Review Wind over Deck', 'Open Wind over Deck to set the target airflow in knots. Missions with separate targets let you adjust the CVN, LHA, Kuznetsov and Essex independently. Ship speed limits and travel leg apply to all decks. A headwind can help a ship reach a target above its speed limit.'),
+         ('Save the Route Behavior', 'Check surface winds under Weather & Time. Nearby players and carrier activity can affect automatic turns. Choose Export New MIZ to save a copy. If you load settings from Saved Games, export the matching Lua files too.')), 7, 'carrier')
     yield FLY, Topic('CTLD & CSAR',
         'CTLD handles transport and logistics. CSAR covers combat search and rescue.',
         (('Plan a Transport Flight', 'Review Logistics Settings for troop transport, cargo and sling loading. Compare pickup and delivery requirements with the helicopter you intend to fly.'),

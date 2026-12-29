@@ -9,7 +9,8 @@ from tti.presentation import human,choices,display,aircraft
 from tti.pool_tools import countries, metadata
 from tti.classification import artwork_class
 from tti.rosters import pool_name,pool_side
-from tti.operations import rat_group, rat_side, WIND, Liveries
+from tti.operations import rat_group, rat_side, Liveries
+from tti.carrier_settings import AUDIENCES, WIND_LABELS
 from tti.operation_ui import WindDialog, LiveryDialog
 from tti.player_eras import ERA_NOTE
 from tti.band_references import REFERENCE_KEYS
@@ -1504,8 +1505,6 @@ class Window(ConfiguratorFrame):
                     display_name,description=setting(self.pack,n,f.key,human(f.key),f.context)
                     if i==6 and rat_side(f.key)=='Shared':
                         display_name='Shared • '+display_name
-                    if f.key in WIND:
-                        display_name=WIND[f.key]
                     group=tic.CONTROLS[f.key][0] if f.key in tic.CONTROLS else n.replace('.lua','')
                     self.rows.append((f,[display_name,group,description],n))
             if defenses and pool:
@@ -1549,7 +1548,16 @@ class Window(ConfiguratorFrame):
                 slot_checkbox(v, obj, self.model, blocked)
             else:
                 val=self.model.changes.get(n,{}).get(obj.line,obj.value)
-                if obj.kind in ('bool','pool'):
+                if obj.kind=='carrier_notice':
+                    combo=MenuCombo()
+                    for raw, label in AUDIENCES.items():
+                        combo.addItem(label,raw)
+                    if val not in AUDIENCES:
+                        combo.addItem(val,val)
+                    combo.setCurrentIndex(combo.findData(val))
+                    combo.currentIndexChanged.connect(lambda _,c=combo,f=obj,source=n:self.store(source,f,c.currentData()))
+                    self.table.setCellWidget(r,0,combo)
+                elif obj.kind in ('bool','pool'):
                     v.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable|Qt.ItemIsUserCheckable); v.setCheckState(Qt.Checked if val=='true' else Qt.Unchecked)
                 else:
                     defense = obj.key.startswith('mainAirbaseAntiAirType_')
@@ -1589,11 +1597,14 @@ class Window(ConfiguratorFrame):
                             sp.valueChanged.connect(lambda _,m=mins,s=secs,f=obj,source=n:self.store(source,f,str(m.value()*60+s.value()))); h.addWidget(sp)
                         self.table.setCellWidget(r,0,holder)
                     elif obj.kind=='number':
-                        decimal = '.' in obj.value or '.' in val
+                        decimal = obj.key in WIND_LABELS or '.' in obj.value or '.' in val
                         spin=DecimalField() if decimal else IntegerField()
                         if decimal and 'MissionDist_' in obj.key:
                             spin.setDecimals(3)
-                        spin.setRange(0 if 'MissionDist_' in obj.key else -1000000000,1000000000)
+                        if obj.key in WIND_LABELS:
+                            spin.setRange(0,10000)
+                        else:
+                            spin.setRange(0 if 'MissionDist_' in obj.key else -1000000000,1000000000)
                         spin.setValue(float(val) if decimal else int(float(val)))
                         spin.valueChanged.connect(lambda value,f=obj,source=n:self.store(source,f,str(value)))
                         if 'MissionDist_' in obj.key:
@@ -1821,7 +1832,7 @@ class Window(ConfiguratorFrame):
             self.apply_dependencies()
         if obj.key=="mission_era":self.sync_header()
         if self.modified.isChecked() and self.stack.currentWidget()==self.table_page:self.filter(self.search.text())
-        if obj.kind in ('bool','string'):
+        if obj.kind in ('bool','string','carrier_notice'):
             self.capture_edits()
     def change(self,item):
         if item.column()!=0 or not self.model or item.row()>=len(self.rows):return

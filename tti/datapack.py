@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from tti.core import fields
+from tti.carrier_settings import DESCRIPTIONS as CARRIER_HELP, LABELS as CARRIER_LABELS
 from tti import tic
 from tti.catalog import unit,unit_type,player_info,player_era
 from tti.presentation import human
@@ -56,6 +57,8 @@ def merge(base,overrides):
 def setting(pack,source,key,name,description):
     if key in tic.CONTROLS:
         name,description=tic.CONTROLS[key][1:3]
+    elif key in CARRIER_HELP:
+        name,description=CARRIER_LABELS[key],CARRIER_HELP[key]
     r=pack['settings'].get(source+'::'+key,{})
     return r.get('name',name),r.get('description',description)
 def decorate(pack,typ,name,role,origin,era):

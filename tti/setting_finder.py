@@ -112,7 +112,7 @@ class SettingFinder(QDialog):
         else:
             name, desc, page, section = self.entries[ref]
             field = self.session.index[ref]
-            lines = [name, desc, '', f'Current   {readable(self.session.value(ref))}      Imported   {readable(field.value)}']
+            lines = [name, desc, '', f'Current   {readable(self.session.value(ref), field.key)}      Imported   {readable(field.value, field.key)}']
             for requirement in self.session.requirements(ref, self.owner.pack):
                 lines.append('Requires   ' + requirement)
             if advanced(ref[1]) and page not in (8, 13):

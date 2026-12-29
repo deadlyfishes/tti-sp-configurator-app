@@ -6,19 +6,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from tti.core import ROOT, TOKEN, fields, quote, unquote, edit_script
+from tti.carrier_settings import WIND, WIND_LABELS
 
 FILES = ROOT / 'assets' / 'tti'
 CARRIER = 'Carrier and Airboss Settings.lua'
 BOSS = 'AIRBOSS_TTI_SP.lua'
 SKINS = 'Aircraft_Liveries_TTI_SP.lua'
 LEGACY = 'f72819484f271024d65b322c403f0d179d9b8cc32654523b0e32bff0878a2075'
-WIND = {
-    'carrier_wod_enable': 'Dynamic wind over deck',
-    'carrier_wod_target_kts': 'Target wind over deck (kt)',
-    'carrier_wod_min_ship_kts': 'Minimum ship speed (kt)',
-    'carrier_wod_max_ship_kts': 'Maximum ship speed (kt)',
-    'carrier_wod_leg_nm': 'Travel leg (NM)',
-}
 DEFAULTS = {f.key:f.value for f in fields((FILES/CARRIER).read_text()) if f.key in WIND}
 
 
@@ -43,24 +37,47 @@ def controller(z):
 
 
 def wind_values(script):
-    return {f.key:f.value for f in fields(script) if f.key in WIND}
+    return {f.key:f.value for f in fields(script) if f.key in WIND_LABELS}
 
 
 def validate_wind(values):
-    if set(values)!=set(WIND) or values['carrier_wod_enable'] not in ('true','false'):
+    if not WIND.keys() <= values.keys() <= WIND_LABELS.keys() or values['carrier_wod_enable'] not in ('true','false'):
         raise ValueError('Incomplete wind settings')
     for key, value in values.items():
-        if key != 'carrier_wod_enable' and not re.fullmatch(r'\d+(?:\.\d+)?', value):
-            raise ValueError('Invalid value for '+WIND[key])
+        if key != 'carrier_wod_enable' and (not isinstance(value, str) or not re.fullmatch(r'\d+(?:\.\d+)?', value)):
+            raise ValueError('Invalid value for '+WIND_LABELS[key])
+        if key.endswith('_target_kts') and float(value) <= 0:
+            raise ValueError(WIND_LABELS[key]+' must be greater than zero.')
     if float(values['carrier_wod_min_ship_kts']) > float(values['carrier_wod_max_ship_kts']):
         raise ValueError('Minimum ship speed exceeds maximum ship speed.')
-    if float(values['carrier_wod_leg_nm']) < 1 or float(values['carrier_wod_target_kts']) <= 0:
-        raise ValueError('Use a positive wind target and a leg of at least 1 NM.')
+    if float(values['carrier_wod_leg_nm']) < 1:
+        raise ValueError('Use a travel leg of at least 1 NM.')
+
+
+def apply_native_wind(script, changes, values):
+    """Use one set of edits for the table, Wind over Deck and older presets."""
+    controls = {f.key:f for f in fields(script) if f.key in WIND_LABELS}
+    if not WIND.keys() <= controls.keys():
+        return False
+    if not values.keys() <= controls.keys():
+        raise ValueError('This mission does not include the selected deck wind targets.')
+    edits = changes.setdefault(CARRIER, {})
+    for key, value in values.items():
+        f = controls[key]
+        if f.value == value or (f.kind == 'number' and float(f.value) == float(value)):
+            edits.pop(f.line, None)
+        else:
+            edits[f.line] = value
+    if not edits:
+        changes.pop(CARRIER, None)
+    return True
 
 
 def add_wind(script, values):
     validate_wind(values)
     old = wind_values(script)
+    if values.keys() - WIND.keys() - old.keys():
+        raise ValueError('This mission does not include the selected deck wind targets.')
     changes = {f.line:values[f.key] for f in fields(script) if f.key in values}
     script = edit_script(script,changes)
     missing = [k+' = '+values[k] for k in DEFAULTS if k not in old]

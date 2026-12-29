@@ -9,6 +9,7 @@ EditState = namedtuple('EditState', (
 ))
 
 from tti import tic
+from tti.carrier_settings import AUDIENCES, NOTIFICATIONS
 from tti.compatibility import KEYS, SETTINGS, inspect as compatibility_info
 from tti.rosters import databases,pool_side,role
 
@@ -53,7 +54,13 @@ def fields(s):
             if p: yield Field(i,unquote(p[3]),'false' if p[2] else 'true',' '.join(comments[-3:]),'pool',table); continue
         else:
             a=ASSIGN.match(line)
-            if a and a[2] not in KEYS and a[2] not in SEQUENCE_KEYS: yield Field(i,a[2],a[4],' '.join(comments[-3:]),'bool' if a[4] in ('true','false') else 'string' if a[4].startswith('"') else 'number'); continue
+            if a and a[2] not in KEYS and a[2] not in SEQUENCE_KEYS:
+                if a[2] == NOTIFICATIONS:
+                    kind = 'carrier_notice'
+                else:
+                    kind = 'bool' if a[4] in ('true','false') else 'string' if a[4].startswith('"') else 'number'
+                yield Field(i,a[2],a[4],' '.join(comments[-3:]),kind)
+                continue
         if line.strip().startswith('--'): comments.append(line.strip().lstrip('-').strip())
         elif not line.strip(): comments=[]
 def edit_script(s, changes):
@@ -67,6 +74,8 @@ def edit_script(s, changes):
             if v not in ('true','false'): raise ValueError(f.key)
             p=POOL.match(line); line=p[1]+('' if v=='true' else '--')+p[3]+p[4]
         else:
+            if f.kind=='carrier_notice' and (not isinstance(v,str) or v not in AUDIENCES):
+                raise ValueError('Invalid carrier movement notification setting.')
             if f.kind=='bool' and v not in ('true','false'): raise ValueError(f.key)
             if f.kind=='number' and not re.fullmatch(r'[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?',v): raise ValueError(f.key)
             if f.kind=='string' and not re.fullmatch(STR,v): raise ValueError(f.key)
@@ -285,7 +294,7 @@ class Mission:
             except ValueError as exc: report(page, str(exc))
         try:
             wind=wind_values(edited[CARRIER])
-            if wind.keys()==WIND.keys():
+            if WIND.keys() <= wind.keys():
                 validate_wind(wind)
             if wind.get('carrier_wod_enable')=='true' and self.controller!='native' and not (self.controller=='legacy' and self.wind) and (self.wind or wind != wind_values(self.scripts[CARRIER])):
                 report(7, 'No recognized wind controller. Update AIRBOSS in the source mission first.')
@@ -481,6 +490,7 @@ class Mission:
     def preset(self):
         return {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
     def load_preset(self,p):
+        from tti.operations import CARRIER, apply_native_wind, validate_wind
         if isinstance(p,dict) and p.get("format")=="tti-aircraft":
             raise ValueError("Select a matching slot under Player Aircraft, then use Aircraft Options > Load Aircraft Profile.")
         changes={}
@@ -491,16 +501,23 @@ class Mission:
                 if n == SETTINGS and not i['table'] and i['key'] in SEQUENCE_KEYS:
                     continue
                 k=(i['line'],i['key'],i['table'])
+                # New carrier controls shift the line numbers of existing settings.
+                # Only remap an unambiguous scalar in the same carrier script.
+                if k not in fs and n == CARRIER and not i['table']:
+                    matches = [ref for ref in fs if ref[1:] == k[1:]]
+                    if len(matches) == 1:
+                        k = matches[0]
                 if k not in fs: raise ValueError('Preset differs from mission: '+i['key'])
-                changes.setdefault(n,{})[i['line']]=i['value']
+                changes.setdefault(n,{})[fs[k].line]=i['value']
         disabled=set(p['disabled'])
         if not disabled <= {s.group_id for s in self.slots}: raise ValueError('Unknown slot IDs')
         starts={int(k):v for k,v in p.get('starts',{}).items()}
         skins=dict(p.get('liveries',{}))
         wind=dict(p.get('wind',{}))
         if wind:
-            from tti.operations import validate_wind
             validate_wind(wind)
+            if self.controller == 'native' and apply_native_wind(self.scripts[CARRIER], changes, wind):
+                wind = {}
         use_saved = p.get('use_saved',self.source.original)
         if type(use_saved) is not bool: raise ValueError('Invalid settings source')
         if use_saved and self.source.issue: raise ValueError(self.source.issue)

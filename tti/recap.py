@@ -2,6 +2,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from tti import tic
+from tti.carrier_settings import AUDIENCES, WIND_LABELS
 from tti.core import fields,unquote
 from tti.qol import location,dependencies,different,SECTIONS
 from tti.presentation import human,display
@@ -21,6 +22,7 @@ class Entry:
     target:tuple=()
     changed:bool=False
 def pretty(f,v):
+    if f.kind=='carrier_notice':return AUDIENCES.get(v,v)
     if f.kind=='bool':return 'Enabled' if v=='true' else 'Disabled'
     if f.kind=='string':return display(unquote(v)) if f.key in ('mission_era','voice_lines_audio','respawnA2aConstantMethod','ctld_load_method','csar_load_method','fighter_jet_combat_mode') else unquote(v)
     if f.key in tic.CONTROLS:return v+tic.CONTROLS[f.key][3]
@@ -94,9 +96,8 @@ def snapshot(model,pack):
                              describe(key,model.weather.original[key]),describe(key,value),
                              'MIZ only',('weather',key),True))
     if model.wind:
-        from tti.operations import WIND
         for key,value in model.wind.items():
-            entries.append(Entry(7,'Wind over Deck',WIND[key],'Imported script',value,
+            entries.append(Entry(7,'Wind over Deck',WIND_LABELS[key],'Imported script',value,
                                  'Wind settings',('wind',key),True))
     from tti.ai_loadouts import stations,values
     for k,t in model.ai.templates.items():

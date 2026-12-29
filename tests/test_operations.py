@@ -8,8 +8,9 @@ from pathlib import Path
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from app import QApplication, Window, WindDialog, LiveryDialog
-from tti.core import Mission, ROOT, fields
-from tti.operations import BOSS, SKINS, CARRIER, DEFAULTS, FILES, wind_values, rat_group
+from tti.core import Mission, ROOT, fields, edit_script
+from tti.operations import BOSS, SKINS, CARRIER, DEFAULTS, FILES, wind_values, rat_group, validate_wind
+from tti.carrier_settings import AUDIENCES, NOTIFICATIONS, EXTRA_TARGETS
 from tti.recap import snapshot
 from tti.datapack import empty
 
@@ -19,6 +20,84 @@ RED='red_FA_18C_hornet_livery_id'
 
 
 class Operations(unittest.TestCase):
+    def test_carrier_literals_and_wind_limits(self):
+        for original in ('true', '"carrier_aircraft_only"', 'false'):
+            source = f'{NOTIFICATIONS} = {original} -- movement only\r\nother = true\r\n'
+            for raw in ('true', '"carrier_aircraft_only"', 'false'):
+                self.assertEqual(edit_script(source, {0:raw}), source.replace(original,raw,1))
+            for invalid in ('"true"', '"all"', '1', 'true; other = false'):
+                with self.assertRaises(ValueError):
+                    edit_script(source, {0:invalid})
+            with self.assertRaises(ValueError):
+                edit_script(source, {1:'"carrier_aircraft_only"'})
+        for key in EXTRA_TARGETS:
+            validate_wind({**DEFAULTS, key:'35'})  # Headwind can exceed the ship speed limit.
+            for invalid in ('0', '-1', '"25"'):
+                with self.assertRaises(ValueError):
+                    validate_wind({**DEFAULTS, key:invalid})
+
+    def test_per_deck_wind_and_notifications(self):
+        app = QApplication.instance() or QApplication([])
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # Build an inline settings fixture without distributing a test mission.
+        base = Mission(FIXTURE)
+        base.wind = dict(DEFAULTS)
+        old_path = folder/'single.miz'
+        base.export(old_path)
+        old = Mission(old_path)
+        target = next(f for f in fields(old.scripts[CARRIER]) if f.key=='carrier_wod_target_kts')
+        old.changes[CARRIER] = {target.line:'27'}
+        base.scripts[CARRIER] += (
+            '\ncarrier_control_notifications_enable = true\n'
+            'carrier_wod_lha_target_kts = 25\n'
+            'carrier_wod_kuz_target_kts = 35\n'
+            'carrier_wod_essex_target_kts = 30\n')
+        path = folder/'decks.miz'
+        base.export(path)
+        w = Window()
+        self.addCleanup(w.deleteLater)
+        w.import_path(path)
+        w.nav.setCurrentRow(7)
+        m = w.model
+        self.assertEqual(m.controller,'native')
+        # An upgrade preset from a legacy mission must not shadow later table edits.
+        m.load_preset(dict(base.preset(),wind=dict(DEFAULTS,carrier_wod_target_kts='26')))
+        self.assertFalse(m.wind)
+        self.assertEqual(wind_values(m.edited()[CARRIER])['carrier_wod_target_kts'],'26')
+        m.load_preset(old.preset())
+        self.assertEqual(wind_values(m.edited()[CARRIER])['carrier_wod_target_kts'],'27')
+        row = next(i for i,(f,_,_) in enumerate(w.rows) if f.key==NOTIFICATIONS)
+        combo = w.table.cellWidget(row,0)
+        self.assertEqual([combo.itemData(i) for i in range(combo.count())],list(AUDIENCES))
+        combo.setCurrentIndex(combo.findData('"carrier_aircraft_only"'))
+        d = WindDialog(w)
+        self.assertEqual(set(d.inputs),DEFAULTS.keys() | EXTRA_TARGETS.keys())
+        self.assertEqual(d.inputs['carrier_wod_kuz_target_kts'].value(),35)
+        d.inputs['carrier_wod_kuz_target_kts'].setValue(36.5)
+        d.apply()
+        self.assertFalse(m.wind)
+        self.assertEqual(len(m.changed_settings()),3)
+        original = m.edited()[CARRIER]
+        preset = json.loads(json.dumps(m.preset()))
+        WindDialog(w).restore()
+        self.assertEqual(wind_values(m.edited()[CARRIER]),wind_values(m.scripts[CARRIER]))
+        self.assertEqual(len(m.changed_settings()),1)
+        m.load_preset(preset)
+        self.assertEqual(m.edited()[CARRIER],original)
+        with self.assertRaisesRegex(ValueError,'Preset differs'):
+            old.load_preset(preset)
+        out = folder/'export.miz'
+        m.export(out)
+        n = Mission(out)
+        self.assertEqual(n.scripts[CARRIER],original)
+        self.assertEqual(wind_values(original)['carrier_wod_kuz_target_kts'],'36.5')
+        notice = next(f for f in fields(original) if f.key==NOTIFICATIONS)
+        self.assertEqual(notice.value,'"carrier_aircraft_only"')
+        n.changes[CARRIER] = {notice.line:'false'}
+        self.assertIn(NOTIFICATIONS+' = false',n.edited()[CARRIER])
+        with zipfile.ZipFile(path) as before, zipfile.ZipFile(out) as after:
+            self.assertEqual(before.read(m.boss_path),after.read(m.boss_path))
+
     def test_combined_export(self):
         m=Mission(FIXTURE)
         self.assertEqual(m.controller,'legacy')
@@ -161,6 +240,8 @@ class Operations(unittest.TestCase):
         self.assertFalse(w.model.start_changes)
         w.nav.setCurrentRow(7)
         d=WindDialog(w)
+        self.assertEqual(set(d.inputs),set(DEFAULTS))
+        self.assertFalse(any(f.key==NOTIFICATIONS for f,_,_ in w.rows))
         d.inputs['carrier_wod_enable'].setChecked(True)
         d.apply()
         self.assertEqual(w.model.wind,DEFAULTS)
