@@ -31,15 +31,18 @@ class SortTest(unittest.TestCase):
         w = self.w
         w.nav.setCurrentRow(2)
         original = [s.group_id for s in w.model.slots]
+        displayed = [s.group_id for s, _, _ in w.rows]
+        self.assertEqual(w.rows[0][1][-1], 'Fighter')
         w.table.selectRow(4)
         for column in (1,2,3,4):
             for desc in (False,True):
                 self.click(column)
                 texts = [w.table.item(i,column).text().casefold() for i in range(len(w.rows))]
                 self.assertEqual(texts,sorted(texts, reverse=desc))
-                self.assertEqual(w.rows[w.table.currentRow()][0].group_id,original[4])
+                self.assertEqual(w.rows[w.table.currentRow()][0].group_id,displayed[4])
             self.click(column)
-            self.assertEqual([row[0].group_id for row in w.rows], original)
+            self.assertEqual([row[0].group_id for row in w.rows], displayed)
+            self.assertEqual([s.group_id for s in w.model.slots], original)
         self.click(1)
         w.search.setText('F-16')
         row = next(i for i in range(len(w.rows)) if not w.table.isRowHidden(i))

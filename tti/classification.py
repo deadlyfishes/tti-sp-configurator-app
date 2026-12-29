@@ -32,16 +32,23 @@ def classify(role,domain,key='',override='',typ=''):
     return 'Other'
 
 
-# Only artwork varies by type. The class defaults are a B-52 and a C-130,
-# which also cover the B-52H, C-130 and C-130J-30 without duplicate assets.
+# Only artwork varies by type. The default silhouettes are a B-52, C-130 and AH-64.
 AIRCRAFT_ICON_ROLES = {
     'b1b': 'Bomber', 'b17g': 'Bomber',
     'c17a': 'Transport', 'il76md': 'Transport', 'an26b': 'Transport',
+    'uh60': 'Helicopter', 'ch47': 'Helicopter', 'mi24': 'Helicopter', 'uh1': 'Helicopter',
+}
+HELICOPTER_ART = {
+    'uh60a': 'uh60', 'uh60l': 'uh60', 'uh60m': 'uh60', 'sh60b': 'uh60',
+    'ch47d': 'ch47', 'ch47f': 'ch47', 'ch47fbl1': 'ch47',
+    'mi24p': 'mi24', 'mi24v': 'mi24', 'uh1h': 'uh1',
 }
 
 
 def artwork_class(cls, typ):
     code = typ.lower().replace('-', '').replace('_', '')
+    if cls == 'Helicopter':
+        code = HELICOPTER_ART.get(code, code)
     return code if AIRCRAFT_ICON_ROLES.get(code) == cls else cls
 
 

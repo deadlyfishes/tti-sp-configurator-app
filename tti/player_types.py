@@ -11,6 +11,13 @@ from tti.unit_icons import unit_pixmap
 # Keep catalogue names intact so existing artwork and data packs still work.
 TYPES = {'CAP': 'Fighter', 'Attacker': 'Attacker', 'Transport': 'Transport',
          'Helicopter': 'Helicopter', 'WWII': 'WWII', 'Bomber': 'Bomber', 'Other': 'Other'}
+TYPE_ORDER = {label: rank for rank, label in enumerate(TYPES.values())}
+
+
+def player_order(row):
+    """Follow the filter bar, preserving mission order for identically named slots."""
+    _, columns, _ = row
+    return TYPE_ORDER[columns[-1]], columns[0].casefold()
 
 
 def player_type(classification):

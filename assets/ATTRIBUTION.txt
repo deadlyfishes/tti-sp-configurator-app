@@ -12,6 +12,11 @@ https://github.com/RexKramer1/AircraftShapesSVG/tree/0743718760c42a5e91801adc053
   c17a.svg       C17.svg
   il76md.svg     IL76.svg
   an26b.svg      AN26.svg
+  helicopter.svg H64.svg (AH-64 Apache, also the helicopter class icon)
+  uh60.svg       H60.svg
+  ch47.svg       H47.svg
+  mi24.svg       MI24.svg
+  uh1.svg        UH1.svg
 
 classes/b17g.svg uses B-17.svg by MS3FGX from World War II Aircraft Silhouettes. Adapted for TTI by retaining the solid silhouette, centering it in a square and applying the TTI palette. Original and adaptation licensed under Creative Commons Attribution-ShareAlike 4.0 International.
 https://github.com/MS3FGX/WWII-Aircraft-Silhouettes/blob/42656416d1458a6d5ef9dab9a20894bf495652d2/SVG/USA/B-17.svg

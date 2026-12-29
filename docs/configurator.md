@@ -194,6 +194,10 @@ Open **Wind over Deck** to set the target airflow for each supported deck. The o
 
 These controls follow the settings in the loaded mission. Older missions keep their existing controls. Save a preset to reuse your changes in another compatible mission. If you use external settings, export the matching Lua files to Saved Games too.
 
+### Find a Player Aircraft
+
+**Player Aircraft** lists fighters first, with names in alphabetical order within each type. Select one or more types to narrow the list. Click a column heading to sort, click again to reverse the order and a third time to restore the default grouping. Sorting the list keeps the original group order in your exported MIZ.
+
 ### Move a Player Aircraft
 
 In **Player Aircraft**, choose an eligible single-aircraft land slot and select **Move to Airbase**. Click a plane icon or choose a Blue or neutral field from the list. The selected icon turns gold. Choose a compatible free ramp stand and confirm. Red rings mark enemy spawns. Stay near Main Blue for predictable distance bands and check parking clearance in DCS.

@@ -41,6 +41,7 @@ class LocalIcons(unittest.TestCase):
         families = {
             'Bomber': ['B-1B', 'B-17G', 'B-52H'],
             'Transport': ['C-130', 'C-17A', 'IL-76MD', 'An-26B'],
+            'Helicopter': ['AH-64D_BLK_II', 'UH-60A', 'CH-47Fbl1', 'Mi-24P', 'UH-1H'],
         }
         for size in (22, 26, 32, 108):
             seen = []
@@ -57,6 +58,16 @@ class LocalIcons(unittest.TestCase):
             self.assertEqual(artwork_class(role,typ), role)
         self.assertEqual(artwork_class('Transport','Il_76MD'), artwork_class('Transport','IL-76MD'))
         self.assertEqual(artwork_class('Bomber','b17g'), artwork_class('Bomber','B-17G'))
+
+    def test_helicopter_families_and_class_override(self):
+        for typ, asset in [('SH-60B','uh60'), ('UH_60L','uh60'), ('CH-47D','ch47'),
+                           ('Mi-24V','mi24'), ('UH-1H','uh1'), ('Mi-8MT','Helicopter'),
+                           ('AH-64D_BLK_II','Helicopter'), ('Ka-50','Helicopter')]:
+            self.assertEqual(artwork_class('Helicopter',typ),asset)
+        self.assertEqual(artwork_class('Transport','UH-60A'),'Transport')
+        (self.folder/'helicopter.hide').touch()
+        for typ in ('UH-60A', 'CH-47D', 'Mi-24P', 'UH-1H', 'AH-64D_BLK_II'):
+            self.assertTrue(unit_pixmap(artwork_class('Helicopter',typ)).isNull())
 
     def test_missing_aircraft_art_uses_category(self):
         missing = self.folder/'missing.svg'

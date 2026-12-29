@@ -65,7 +65,11 @@ class PlayerTypesTest(unittest.TestCase):
 
     def test_header_sort_and_return_to_settings(self):
         w = self.w
-        original = [slot.group_id for slot in w.model.slots]
+        original = [slot.group_id for slot, _ in self.visible()]
+        self.assertEqual(w.rows[0][1][-1], 'Fighter')
+        order = ['Fighter','Attacker','Transport','Helicopter','WWII','Bomber','Other']
+        keys = [(order.index(cols[-1]), cols[0].casefold()) for _, cols, _ in w.rows]
+        self.assertEqual(keys, sorted(keys))
         header = w.table.horizontalHeader()
         self.assertEqual(header.logicalIndex(2), 5)
         self.assertEqual(w.table.horizontalHeaderItem(5).text(), 'Type')

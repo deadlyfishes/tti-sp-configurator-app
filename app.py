@@ -14,7 +14,7 @@ from tti.carrier_settings import AUDIENCES, WIND_LABELS
 from tti.operation_ui import WindDialog, LiveryDialog
 from tti.player_eras import ERA_NOTE
 from tti.band_references import REFERENCE_KEYS
-from tti.player_types import PlayerTypeFilter, player_type
+from tti.player_types import PlayerTypeFilter, player_order, player_type
 from tti.carrier_slots import SHIPS, blocked_slots
 from tti.carrier_ui import availability, lock_decks, slot_checkbox
 from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
@@ -1177,21 +1177,22 @@ class Window(ConfiguratorFrame):
         column, descending = self.sorts.get(self.section_key(), (None, False))
         header = self.table.horizontalHeader()
         header.setSortIndicatorShown(column is not None)
+        if page == 2:
+            self.rows.sort(key=player_order)
         if column is not None:
             header.setSortIndicator(column, Qt.DescendingOrder if descending else Qt.AscendingOrder)
             if column == 0:
                 self.rows.sort(key=lambda row: row[0].group_id in self.model.disabled, reverse=descending)
             else:
-                if page == 2 and column == 5:
-                    self.rows.sort(key=lambda row: row[1][0].casefold())
                 self.rows.sort(key=lambda row: row[1][column-1].casefold(), reverse=descending)
         for idx in range(self.table.columnCount()):
             if idx == 0 and page != 2:
                 continue
             hint = 'Available first' if idx == 0 else 'A–Z'
             note = ERA_NOTE + '\n\n' if page == 2 and idx == 2 else ''
+            default = 'fighters first, A–Z within each type' if page == 2 else 'original order'
             self.table.horizontalHeaderItem(idx).setToolTip(note +
-                f'Click to sort ({hint}), click again to reverse, then click to restore original order.')
+                f'Click to sort ({hint}), click again to reverse, then click to restore {default}.')
 
     def standalone_liveries(self, choose):
         path=None
