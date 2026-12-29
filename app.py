@@ -193,7 +193,7 @@ class DefenseCombo(MenuCombo):
 class Window(ConfiguratorFrame):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(f'TTI Mission Configurator  •  v{VERSION}')
+        self.setWindowTitle(f'TTI Mission Configurator · v{VERSION}')
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.install_frame()
         self.notice = QStatusBar()
@@ -270,7 +270,10 @@ class Window(ConfiguratorFrame):
         self.skin_logo.setAccessibleName('Through The Inferno')
         self.skin_logo.hide()
         side.addWidget(self.skin_logo,0,Qt.AlignHCenter)
-        side.addSpacing(3 if short else 6)
+        self.app_version = QLabel(self.windowTitle(), objectName='muted')
+        self.app_version.setAlignment(Qt.AlignCenter)
+        self.app_version.setStyleSheet('font-size:12px; font-weight:500; letter-spacing:0px;')
+        side.addWidget(self.app_version)
         self.open_button = launch = OpenMissionButton(self.welcome.choose_mission, sidebar=True)
         QShortcut('Ctrl+O', launch).activated.connect(self.welcome.choose_mission)
         side.addWidget(launch)

@@ -6,6 +6,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtTest import QTest
 from PySide6.QtCore import Qt, QEvent, QPoint, QRect
 from app import QApplication, Window, ROOT, install_theme
+from tti.compatibility import VERSION
 from tti.welcome import MISSIONS
 
 
@@ -78,12 +79,18 @@ class WelcomeTests(unittest.TestCase):
         from tti import themes
         w = self.window
         themes.refresh(w, 'original')
+        self.assertEqual(w.app_version.text(), f'TTI Mission Configurator · v{VERSION}')
+        self.assertTrue(w.app_version.isVisible())
+        self.assertLess(w.badge.geometry().bottom(), w.app_version.y())
+        self.assertLess(w.app_version.geometry().bottom(), w.open_button.y())
+        self.assertLessEqual(w.app_version.sizeHint().width(), w.app_version.width())
         for button in (w.open_button, w.welcome.open_miz):
             self.assertEqual(button.text(), 'Open Mission')
             self.assertFalse(button.icon().isNull())
             self.assertTrue(button.graphicsEffect().isEnabled())
         w.import_path(next((ROOT / 'tests/fixtures').glob('*.miz')))
         self.app.processEvents()
+        self.assertTrue(w.app_version.isVisible())
         with patch('app.QFileDialog.getOpenFileName', return_value=('', '')) as choose:
             QTest.keyClick(w, Qt.Key_O, Qt.ControlModifier)
             choose.assert_called_once()
@@ -93,6 +100,8 @@ class WelcomeTests(unittest.TestCase):
             QTest.keyClick(w, Qt.Key_O, Qt.ControlModifier)
             choose.assert_called_once()
         themes.refresh(w, 'steam')
+        self.assertTrue(w.app_version.isVisible())
+        self.assertEqual(w.app_version.text(), w.windowTitle())
         self.assertFalse(w.welcome.open_miz.graphicsEffect().isEnabled())
         themes.refresh(w, 'original')
         self.assertTrue(w.welcome.open_miz.graphicsEffect().isEnabled())
