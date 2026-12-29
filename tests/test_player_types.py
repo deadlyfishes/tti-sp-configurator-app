@@ -7,6 +7,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import Qt, QPoint
 from PySide6.QtTest import QTest
 from app import QApplication, Mission, ROOT, Window
+from tti.modules_ui import Modules
+from tti.player_names import PLAYER_NAMES
 
 
 class PlayerTypesTest(unittest.TestCase):
@@ -38,6 +40,27 @@ class PlayerTypesTest(unittest.TestCase):
     def visible(self):
         return [(slot, cols[-1]) for i, (slot, cols, _) in enumerate(self.w.rows)
                 if not self.w.table.isRowHidden(i)]
+
+    def test_player_names_and_type_search(self):
+        w = self.w
+        before = w.model.preset()
+        for i, (slot, cols, _) in enumerate(w.rows):
+            self.assertEqual(cols[0], PLAYER_NAMES[slot.aircraft])
+            self.assertIn(slot.aircraft, w.table.item(i, 1).toolTip())
+        for query in ('F-14BU', 'F-14B(U) Tomcat'):
+            w.search.setText(query)
+            self.assertEqual({s.aircraft for s, _ in self.visible()}, {'F-14BU'})
+        w.table.selectRow(next(i for i in range(len(w.rows)) if not w.table.isRowHidden(i)))
+        self.assertEqual(w.detail_name.text(), 'F-14B(U) Tomcat')
+        modules = Modules(w, w.model)
+        modules.search.setText('Fulcrum')
+        i = modules.types.index('MiG-29 Fulcrum')
+        self.assertFalse(modules.table.isRowHidden(i))
+        self.assertEqual(modules.table.item(i, 0).text(), 'MiG-29A Fulcrum')
+        modules.table.item(i, 0).setCheckState(Qt.Checked)
+        self.assertIn('MiG-29 Fulcrum', modules.selected())
+        modules.reject()
+        self.assertEqual(w.model.preset(), before)
 
     def test_multi_select_and_search(self):
         w = self.w

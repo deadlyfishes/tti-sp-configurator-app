@@ -17,9 +17,9 @@ from tti.band_references import REFERENCE_KEYS
 from tti.player_types import PlayerTypeFilter, player_order, player_type
 from tti.carrier_slots import SHIPS, blocked_slots
 from tti.carrier_ui import availability, lock_decks, slot_checkbox
-from tti.catalog import era_index,unit,player_era,origin,unit_type,player_info
+from tti.catalog import era_index,unit,player_era,origin,unit_type
 from tti.photos import player_picture,unit_picture
-from tti.datapack import empty,load,setting,decorate
+from tti.datapack import empty,load,setting,decorate,player_details
 from tti.pack_editor import PackEditor
 from tti.categories import category
 from tti.qol import *
@@ -705,7 +705,7 @@ class Window(ConfiguratorFrame):
     def unit_class(self,typ,role,domain,key=''):
         return classify(role,domain,key,self.pack['units'].get(typ,{}).get('classification',''),typ)
     def player_class(self,slot):
-        name,role,country=player_info(slot); _,role,_,_=decorate(self.pack,slot.aircraft,name,role,country,'')
+        _,role,_,_=player_details(self.pack,slot)
         return self.unit_class(slot.aircraft,role,'air')
     def flag_icon(self,country):
         return self.unit_icon(None,country)
@@ -1449,7 +1449,7 @@ class Window(ConfiguratorFrame):
             self.subtitle.setText(ERA_NOTE)
             headers=['Available','Aircraft','Era','Start Location','Origin','Type']
             for slot in self.model.slots:
-                name,role,country=player_info(slot); era=player_era(self.model,slot,self.era_index); name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,era)
+                name,role,country,era=player_details(self.pack,slot,player_era(self.model,slot,self.era_index))
                 start=self.model.starts.get(slot.group_id)
                 start_location=(start.location+' · '+self.model.start_changes.get(slot.group_id,start.mode)) if start else 'As authored'
                 if self.model.map_plan and slot.group_id in self.model.map_plan.aircraft:
@@ -1585,6 +1585,8 @@ class Window(ConfiguratorFrame):
             self.table.setItem(r,0,v)
             for c,x in enumerate(cols,1):
                 item=QTableWidgetItem(x); item.setToolTip(x+('\nLua key: '+obj.key if n else '')); item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsSelectable)
+                if i==2 and c==1:
+                    item.setToolTip(f'{x}\nDCS type: {obj.aircraft}\nMission slot: {obj.name}')
                 if c==5 and i==2:
                     item.setIcon(self.unit_icon(artwork_class(self.player_class(obj),obj.aircraft),''))
                 if c==4 and i==2:
@@ -1728,10 +1730,10 @@ class Window(ConfiguratorFrame):
     def detail_update(self):
         r=self.table.currentRow()
         if self.nav.currentRow()!=2 or not 0<=r<len(self.rows) or self.table.isRowHidden(r):return
-        self.air_photo.setEnabled(True); slot=self.rows[r][0]; name,role,country=player_info(slot)
+        self.air_photo.setEnabled(True); slot=self.rows[r][0]
         self.slot_options.setEnabled(slot.safe and slot.count==1)
         self.slot_options.setText('Aircraft Options…' + (' • edited' if self.model.player_options.get(slot.group_id) else ''))
-        name,role,country,era=decorate(self.pack,slot.aircraft,name,role,country,player_era(self.model,slot,self.era_index))
+        name,role,country,era=player_details(self.pack,slot,player_era(self.model,slot,self.era_index))
         image, credit = player_picture(self.pack, slot.aircraft, self.player_class(slot))
         image.setDevicePixelRatio(self.devicePixelRatioF())
         size = (QSize(215, 160) if credit else QSize(108, 108)) * self.devicePixelRatioF()
@@ -1784,7 +1786,8 @@ class Window(ConfiguratorFrame):
             wrong_type = bool(selected) and cols[-1] not in selected
             if user_types is not None and obj.aircraft not in user_types:
                 wrong_type=True
-            match = s.casefold() in (' '.join(cols)+' '+getattr(obj,'key','')).casefold()
+            search_key = obj.aircraft if players else getattr(obj,'key','')
+            match = s.casefold() in (' '.join(cols)+' '+search_key).casefold()
             advanced_only = n and self.nav.currentRow()!=8 and not self.advanced.isChecked() and advanced(obj.key)
             unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes or obj.group_id in self.model.player_options or (self.model.map_plan and obj.group_id in self.model.map_plan.aircraft))
             self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))

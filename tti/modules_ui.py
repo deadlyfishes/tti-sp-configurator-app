@@ -5,6 +5,7 @@ import re
 from PySide6.QtCore import Qt,QSettings
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QTableWidget,
     QTableWidgetItem,QHeaderView,QPushButton,QFileDialog,QMessageBox,QAbstractItemView)
+from tti.datapack import player_details
 
 ALIASES={
  'HEATBLUR_F-14 F14 F-14':['F-14A-135-GR','F-14B'],
@@ -79,7 +80,11 @@ class Modules(QDialog):
         self.resize(740,580)
         self.model=model
         self.saved=favorites()
-        self.types=sorted({s.aircraft for s in model.slots})
+        slots = {}
+        for slot in model.slots:
+            slots.setdefault(slot.aircraft, slot)
+        names = {typ: player_details(getattr(parent, 'pack', None), slot)[0] for typ, slot in slots.items()}
+        self.types=sorted(slots, key=lambda typ: (names[typ].casefold(), typ))
         layout=QVBoxLayout(self)
         title=QLabel('My aircraft',objectName='heading')
         layout.addWidget(title)
@@ -103,14 +108,15 @@ class Modules(QDialog):
         t.setHorizontalHeaderLabels(['I Fly This','Mission Slot','Installation Hint'])
         t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.verticalHeader().hide()
-        t.setColumnWidth(0,195)
+        t.setColumnWidth(0,235)
         t.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch)
         t.setColumnWidth(2,155)
         for i,typ in enumerate(self.types):
-            item=QTableWidgetItem(typ)
+            item=QTableWidgetItem(names[typ])
+            item.setToolTip(f'{names[typ]}\nDCS type: {typ}')
             item.setCheckState(Qt.Checked if typ in self.saved else Qt.Unchecked)
             t.setItem(i,0,item)
-            t.setItem(i,1,QTableWidgetItem(next(s.name for s in model.slots if s.aircraft==typ)))
+            t.setItem(i,1,QTableWidgetItem(slots[typ].name))
             t.setItem(i,2,QTableWidgetItem('Not checked'))
         self.search.textChanged.connect(self.filter)
         layout.addWidget(t)
@@ -122,8 +128,9 @@ class Modules(QDialog):
             buttons.addWidget(button)
 
     def filter(self,text):
-        for i in range(len(self.types)):
-            self.table.setRowHidden(i,text.casefold() not in ' '.join(self.table.item(i,j).text() for j in (0,1)).casefold())
+        for i,typ in enumerate(self.types):
+            fields = (self.table.item(i,0).text(), self.table.item(i,1).text(), typ)
+            self.table.setRowHidden(i,text.casefold() not in ' '.join(fields).casefold())
 
     def find(self):
         choices=list(discover())

@@ -6,7 +6,7 @@ from tti.carrier_settings import AUDIENCES, WIND_LABELS
 from tti.core import fields,unquote
 from tti.qol import location,dependencies,different,SECTIONS
 from tti.presentation import human,display
-from tti.datapack import setting
+from tti.datapack import setting, player_details
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
 from tti.bands import BAND_NAMES
@@ -117,7 +117,7 @@ def snapshot(model,pack):
             start=model.starts[s.group_id]
             entries.append(Entry(2,'Player starts',s.name,start.mode,model.start_changes[s.group_id],
                                  start.location,('slot',s.group_id),True))
-        typ=s.aircraft; name=pack['units'].get(typ,{}).get('name',typ)
+        name=player_details(pack,s)[0]
         if s.group_id in model.deck_slots:
             name += ' · ' + model.deck_slots[s.group_id]
         entries.append(Entry(2,'Aircraft availability',name+f' ({s.count} '+('slot)' if s.count==1 else 'slots)'),'Available','Disabled' if s.group_id in model.disabled else 'Available',f'{s.count} player slot(s)',('slot',s.group_id),s.group_id in model.disabled))

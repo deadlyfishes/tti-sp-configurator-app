@@ -5,6 +5,7 @@ from tti.core import fields
 from tti.carrier_settings import DESCRIPTIONS as CARRIER_HELP, LABELS as CARRIER_LABELS
 from tti import tic
 from tti.catalog import unit,unit_type,player_info,player_era
+from tti.player_names import PLAYER_NAMES, SHARED_NAMES
 from tti.presentation import human
 from tti.photos import MANIFEST,photo
 from tti.custom_images import embedded_bytes,cached_photo
@@ -64,6 +65,18 @@ def setting(pack,source,key,name,description):
 def decorate(pack,typ,name,role,origin,era):
     r=pack['units'].get(typ,{})
     return r.get('name') or name,r.get('role') or role,r.get('origin') or origin,r.get('era') or era
+
+def player_details(pack, slot, era=''):
+    """Use the player label for stock data packs, retaining custom unit metadata."""
+    name, role, origin = player_info(slot)
+    if not pack:
+        return name, role, origin, era
+    typ = slot.aircraft
+    label, role, origin, era = decorate(pack, typ, name, role, origin, era)
+    if typ in PLAYER_NAMES and label == SHARED_NAMES.get(typ, typ):
+        label = name
+    return label, role, origin, era
+
 def picture(pack,typ,domain):
     from tti.photos import ROOT
     key=pack['units'].get(typ,{}).get('photo')

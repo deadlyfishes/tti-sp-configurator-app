@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,
     QTableWidget,QTableWidgetItem,QHeaderView,QPushButton,QMessageBox,QAbstractItemView,
     QDialogButtonBox,QComboBox,QFileDialog,QCheckBox)
 from tti.aircraft_profile import profile,differences,preselect
+from tti.datapack import player_details
 from tti.inputs import Choice
 from tti.player_options import options
 
@@ -17,7 +18,7 @@ class ReviewProfile(QDialog):
         self.setWindowTitle('Review Aircraft Profile')
         self.resize(820,540)
         layout=QVBoxLayout(self)
-        hint=QLabel(f'{len(changes)} differences for {parent.slot.aircraft}. Select the values to copy. '
+        hint=QLabel(f'{len(changes)} differences for {parent.aircraft_name}. Select the values to copy. '
                     'Check mission-specific IDs, flight settings and radio channels before applying.')
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -62,8 +63,12 @@ class PlayerOptions(QDialog):
         self.resize(900,640)
         self.model=model
         self.slot=slot
+        self.aircraft_name=player_details(getattr(parent,'pack',None),slot)[0]
         layout=QVBoxLayout(self)
-        layout.addWidget(QLabel(slot.name+'   /   '+slot.aircraft,objectName='heading'))
+        heading=QLabel(self.aircraft_name+'   /   '+slot.name,objectName='heading')
+        heading.setToolTip('DCS type: '+slot.aircraft)
+        heading.setWordWrap(True)
+        layout.addWidget(heading)
         hint=QLabel('Changes apply only to this slot in the exported MIZ. Numeric module codes use DCS values. '
                     'Check callsign IDs against the display name, radio bands, store compatibility and payload limits in DCS.')
         hint.setWordWrap(True)

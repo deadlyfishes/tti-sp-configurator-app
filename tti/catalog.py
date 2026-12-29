@@ -1,6 +1,7 @@
 """Presentation metadata; never changes template identifiers or eligibility."""
 import re
 from tti.player_eras import PLAYER_ERAS
+from tti.player_names import PLAYER_NAMES
 from collections import defaultdict
 from tti.core import fields
 from tti.presentation import AIRCRAFT, aircraft
@@ -70,7 +71,7 @@ for typ,name,role,country in [
 def player_info(slot):
     name,era,role=aircraft(slot)
     name,role,country=KNOWN.get(slot.aircraft,(name,role,origin(slot.aircraft)))
-    return name,role,country
+    return PLAYER_NAMES.get(slot.aircraft, name),role,country
 
 # Additional exact DCS identifiers. Generic scenery and ambiguous commercial
 # vehicles intentionally retain an unspecified origin.
