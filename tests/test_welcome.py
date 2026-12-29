@@ -36,6 +36,11 @@ class WelcomeTests(unittest.TestCase):
         self.assertIsNone(w.menuWidget())
         self.assertEqual(w.centralWidget().geometry(), w.rect())
         self.assertEqual(controls.geometry().topRight(), w.rect().topRight())
+        self.assertLessEqual(controls.width(),116)
+        self.assertLessEqual(controls.height(),28)
+        if not w.native_corners:
+            self.assertFalse(w.mask().contains(QPoint(0,0)))
+            self.assertTrue(w.mask().contains(w.rect().center()))
         self.assertEqual(w.frame_hit(120, 15), 2)
         for button in (controls.minimize, controls.maximize, controls.close_button):
             center = button.mapTo(w, button.rect().center())
@@ -45,6 +50,7 @@ class WelcomeTests(unittest.TestCase):
         self.assertEqual(w.frame_hit(w.width()-1, w.height()-1), 17)
         QTest.mouseClick(controls.maximize, Qt.LeftButton)
         self.assertTrue(w.isMaximized())
+        self.assertTrue(w.mask().isEmpty())
         self.assertEqual(controls.maximize.accessibleName(), 'Restore')
         self.assertIsNone(w.frame_hit(w.width()-1, w.height()-1))
         QTest.mouseDClick(w, Qt.LeftButton, pos=QPoint(120, 15))

@@ -3,7 +3,7 @@ from math import ceil
 
 from tti.inputs import Choice
 from PySide6.QtCore import QPointF, QSize, Qt
-from PySide6.QtGui import QColor, QTextLayout, QTextOption
+from PySide6.QtGui import QColor, QPainter, QTextLayout, QTextOption
 from PySide6.QtWidgets import (QListView, QStyle, QStyledItemDelegate,
                                QStyleOptionComboBox, QStylePainter)
 
@@ -46,7 +46,10 @@ class MenuLabel(QStyledItemDelegate):
         rect = option.rect
         painter.setClipRect(rect)
         if option.state & (QStyle.State_Selected | QStyle.State_MouseOver):
-            painter.fillRect(rect, QColor('#26506e'))
+            painter.setRenderHint(QPainter.Antialiasing)
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(QColor('#244964'))
+            painter.drawRoundedRect(rect.adjusted(1,1,-1,-1),5,5)
         painter.setPen(QColor('#eef5fe' if option.state & QStyle.State_Enabled else '#8496ac'))
         layout, height = wrapped(index.data() or '', option.font, rect.width() - 22)
         layout.draw(painter, QPointF(rect.x()+11, rect.y()+(rect.height()-height)//2))

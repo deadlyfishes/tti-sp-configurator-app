@@ -77,7 +77,7 @@ QScrollBar:horizontal {background:#162231;height:11px;margin:0;border:none;}
 QScrollBar::handle:horizontal {background:#456078;border-radius:5px;min-width:25px;}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal {width:0px;}
 """
-from tti.appearance import WorkspaceDelegate, configure_fonts, decorate_navigation, settings_icon, shadow
+from tti.appearance import WorkspaceDelegate, add_scroll_fades, configure_fonts, decorate_navigation, settings_icon, shadow
 from tti.window_frame import ConfiguratorFrame
 from tti.flightdeck import FlightDeck, THEME
 from tti import themes
@@ -162,7 +162,7 @@ class WorkspaceStack(QStackedWidget):
 
 class WorkspaceNavigation:
     # Keep stable page IDs for filters, presets, recap jumps and keyboard navigation.
-    order=(0,1,16,2,3,4,5,13,6,7,8,9,10,11,14,12,15)
+    order=(0,1,16,2,3,10,4,5,13,6,7,8,9,11,14,12,15)
     def __init__(self,view):
         self.view=view
 
@@ -291,7 +291,7 @@ class Window(ConfiguratorFrame):
         navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         side.addWidget(navigation,1)
         self.nav=WorkspaceNavigation(navigation)
-        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Aircraft Loadouts','Aircraft Liveries','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop','Quickstart Config Wizard'])
+        self.nav.addItems(['Mission Overview','Documentation','Player Aircraft','General Mission Settings','Air-to-Air Missions','Air-to-Ground Missions','Random Air Traffic','Carrier Settings','CTLD & CSAR','AI Unit Loadouts & Liveries','Mission Map Workshop','Weather & Time','Zeus Commands Workshop','Ground Mission Zones','Standard Mission Options','Kneeboard Workshop','Quickstart Config Wizard'])
         rail.setFixedWidth(max(246,navigation.sizeHintForColumn(0)+navigation.verticalScrollBar().sizeHint().width()+34))
         self.nav.view.currentRowChanged.connect(lambda _:self.page(self.nav.currentRow()))
         self.edit_tools = QWidget()
@@ -359,15 +359,19 @@ class Window(ConfiguratorFrame):
         main=QVBoxLayout(self.deck)
         main.setContentsMargins(24,18,24,14)
         main.setSpacing(10)
-        header=QFrame(); header.setObjectName('missionHeader'); hh=QHBoxLayout(header); hh.setContentsMargins(10,6,10,6)
+        header=QFrame(); header.setObjectName('missionHeader'); hh=QHBoxLayout(header)
+        hh.setContentsMargins(16,8,16,8)
+        hh.setSpacing(12)
         self.mission_image=QLabel(); self.mission_image.setFixedSize(138,68); hh.addWidget(self.mission_image)
-        info=QVBoxLayout(); self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
+        info=QVBoxLayout(); info.setSpacing(4)
+        self.mission_name=label('No mission loaded','missionHeading'); self.mission_meta=label('Open a mission to begin','muted'); info.addWidget(self.mission_name); info.addWidget(self.mission_meta); hh.addLayout(info,1)
         self.compatibility_status=label('','muted')
         self.compatibility_status.setProperty('compatibility',True)
         self.compatibility_status.setTextFormat(Qt.PlainText)
         info.addWidget(self.compatibility_status)
         hh.addLayout(self.header_updates.controls(header))
         era_box = QVBoxLayout()
+        era_box.setSpacing(4)
         self.era_heading = label('CURRENT MISSION ERA', 'metricLabel')
         self.era_heading.setWordWrap(False)
         era_box.addWidget(self.era_heading)
@@ -399,6 +403,7 @@ class Window(ConfiguratorFrame):
         shadow(header)
         top=QHBoxLayout(); self.title=label('Mission Overview','heading'); self.title.setWordWrap(True); top.addWidget(self.title,1)
         self.mission_actions = []
+        top.setSpacing(8)
         actions = [
             ('Load Preset…', self.load, 'Replace reusable settings with a compatible JSON preset. For aircraft profiles, use Player Aircraft → Aircraft Options.'),
             ('Save Settings Preset…', self.save, 'Save reusable settings, slot availability and start types. Map edits, AI loadouts and kneeboard choices are excluded. For aircraft options, use Save Aircraft Profile.'),
@@ -418,10 +423,19 @@ class Window(ConfiguratorFrame):
         self.actions_bar=QWidget(objectName="missionActions"); self.actions_bar.setLayout(top); top.setContentsMargins(0,0,0,0); main.addWidget(self.actions_bar)
         self.zone_tabs=QTabBar()
         self.zone_tabs.setExpanding(False)
+        self.zone_tabs.setDrawBase(False)
         self.zone_tabs.addTab('Distance Bands')
         self.zone_tabs.addTab('Check and Manage Zones')
         self.zone_tabs.currentChanged.connect(self.refresh_page)
         main.addWidget(self.zone_tabs)
+        self.ai_tabs = QTabBar()
+        self.ai_tabs.setAccessibleName('AI aircraft editor')
+        self.ai_tabs.setExpanding(False)
+        self.ai_tabs.setDrawBase(False)
+        self.ai_tabs.addTab('Loadouts')
+        self.ai_tabs.addTab('Liveries')
+        self.ai_tabs.currentChanged.connect(self.refresh_page)
+        main.addWidget(self.ai_tabs)
         self.subtitle=label('Import a TTI mission to begin. Your original mission will never be modified.','muted'); main.addWidget(self.subtitle)
         self.source_panel = QFrame(objectName='panel')
         source_layout = QHBoxLayout(self.source_panel)
@@ -498,9 +512,9 @@ class Window(ConfiguratorFrame):
         self.defense_table.toggled.connect(self.refresh_page)
         fl.addWidget(self.section)
         self.map_shortcuts=[]
-        for section in ('Mission Map', 'Blue Bullseye'):
+        for section,layer in [('Mission Map Workshop','Enemy CAP'),('Blue Bullseye','Blue Bullseye')]:
             button=QPushButton(section)
-            button.clicked.connect(lambda _, name=section: self.section.setCurrentText(name))
+            button.clicked.connect(lambda _, name=layer: self.open_mission_map(name))
             fl.addWidget(button)
             self.map_shortcuts.append(button)
         fl.addWidget(self.defense_pool.era)
@@ -643,11 +657,9 @@ class Window(ConfiguratorFrame):
         self.zeus_panel = ZeusPanel()
         self.stack.addWidget(self.zeus_panel)
         from tti.kneeboard_ui import Workshop
-        from tti.bullseye_ui import Bullseye
-        self.blue_panel = Bullseye()
-        self.stack.addWidget(self.blue_panel)
         from tti.map_ui import MapEditor
         self.map_panel = MapEditor()
+        self.blue_panel = self.map_panel.bullseye
         self.map_panel.edited.connect(self.capture_edits)
         self.stack.addWidget(self.map_panel)
         self.kneeboard_panel = Workshop(self.deck.settings)
@@ -665,6 +677,7 @@ class Window(ConfiguratorFrame):
         from tti.quickstart_ui import Quickstart
         self.quickstart = Quickstart(self)
         self.stack.addWidget(self.quickstart)
+        add_scroll_fades(shell)
         self.nav.setCurrentRow(0)
 
         themes.refresh(self, themes.saved(self.deck.settings))
@@ -897,6 +910,8 @@ class Window(ConfiguratorFrame):
             self.stack.removeWidget(self.livery_panel)
             self.livery_panel.deleteLater()
             self.livery_panel = None
+        with QSignalBlocker(self.ai_tabs):
+            self.ai_tabs.setCurrentIndex(0)
         self.welcome.release()
         self.last_export = None
         with QSignalBlocker(self.advanced):
@@ -975,8 +990,8 @@ class Window(ConfiguratorFrame):
             info.addWidget(path)
         info.addWidget(label(self.image_credit(),'muted'))
         line.addLayout(info,1)
-        edit_map=QPushButton('Edit Mission Map…')
-        edit_map.clicked.connect(self.open_mission_map)
+        edit_map=QPushButton('Open Mission Map Workshop…')
+        edit_map.clicked.connect(lambda: self.open_mission_map())
         line.addWidget(edit_map)
         photo=QPushButton('Mission Image')
         menu=QMenu(photo)
@@ -1080,12 +1095,10 @@ class Window(ConfiguratorFrame):
             self.refresh_page()
             return
         if target[0]=='map':
-            self.nav.setCurrentRow(3)
-            self.section.setCurrentText('Mission Map')
+            self.open_mission_map(*target[1:])
             return
         if target[0]=='bullseye':
-            self.nav.setCurrentRow(3)
-            self.section.setCurrentText('Blue Bullseye')
+            self.open_mission_map('Blue Bullseye')
             return
         if target[0]=='zones':
             self.nav.setCurrentRow(13)
@@ -1104,7 +1117,7 @@ class Window(ConfiguratorFrame):
             self.weather_panel.tabs.setCurrentIndex(0)
             return
         if target[0]=='livery':
-            self.nav.setCurrentRow(10)
+            self.open_ai('Liveries')
             self.livery_panel.modified.setChecked(False)
             self.livery_panel.side.setCurrentText(target[1].split('_')[0].title())
             self.livery_panel.search.setText(target[1])
@@ -1114,7 +1127,11 @@ class Window(ConfiguratorFrame):
             self.edit_wind()
             return
         if target[0]=='ai':
-            self.nav.setCurrentRow(9);self.ai_panel.side.setCurrentText('Blue' if '_Blue_' in target[1] else 'Red');self.ai_panel.search.setText(target[2]);return
+            self.open_ai('Loadouts')
+            self.ai_panel.modified.setChecked(False)
+            self.ai_panel.side.setCurrentText('Blue' if '_Blue_' in target[1] else 'Red')
+            self.ai_panel.search.setText(target[2])
+            return
         self.search.clear(); self.modified.setChecked(False)
         if target[0]=='slot':
             self.nav.setCurrentRow(2)
@@ -1228,9 +1245,9 @@ class Window(ConfiguratorFrame):
             LiveryDialog(self,skins).exec()
         self.run(open_editor)
 
-    def edit_liveries(self):
-        if self.model:
-            LiveryDialog(self).exec()
+    def open_ai(self, tab):
+        self.nav.setCurrentRow(9)
+        self.ai_tabs.setCurrentIndex(int(tab == 'Liveries'))
 
     def edit_wind(self):
         if self.model and WindDialog(self).exec():
@@ -1255,17 +1272,20 @@ class Window(ConfiguratorFrame):
             self.run(lambda:PlayerOptions(self,self.model,slot).exec())
             self.detail_update()
 
-    def open_mission_map(self):
-        self.nav.setCurrentRow(3)
-        self.section.setCurrentText('Mission Map')
+    def open_mission_map(self, layer='', key=None):
+        self.nav.setCurrentRow(10)
+        if layer and self.model:
+            self.map_panel.layer.setCurrentText(layer)
+            if key is not None and self.map_panel.layer.currentText() == layer:
+                items = self.map_panel.item
+                index = next((i for i in range(items.count()) if items.itemData(i)==key), None)
+                if index is not None:
+                    items.setCurrentIndex(index)
 
     def open_airbase_map(self):
         r=self.table.currentRow()
         gid=self.rows[r][0].group_id if 0<=r<len(self.rows) else None
-        self.open_mission_map()
-        self.map_panel.layer.setCurrentText('Move Aircraft to Airbase')
-        if gid is not None:
-            self.map_panel.item.setCurrentIndex(self.map_panel.item.findData(gid))
+        self.open_mission_map('Move Aircraft to Airbase',gid)
 
     def bulk_temperature(self, mode):
         if not self.model or self.nav.currentRow()!=2:
@@ -1324,6 +1344,7 @@ class Window(ConfiguratorFrame):
             with QSignalBlocker(self.zone_tabs):
                 self.zone_tabs.setCurrentIndex(0)
         self.zone_tabs.setVisible(i==13 and bool(self.model))
+        self.ai_tabs.setVisible(i==9 and bool(self.model))
         editing_zones = i==13 and self.zone_tabs.currentIndex()==1
         bands = i==13 and not editing_zones and bool(self.model)
         self.settings_toolbar.setVisible(i not in (0,1,9,10,11,12,14,15) and not editing_zones)
@@ -1364,7 +1385,7 @@ class Window(ConfiguratorFrame):
         self.collapse.setVisible(True)
         self.section.setVisible(i!=13)
         for button in self.map_shortcuts:
-            button.setVisible(i==3 and self.section.currentText()!=button.text())
+            button.setVisible(i==3)
         self.band_view.setVisible(bands and not self.band_table.isChecked())
         self.band_button.setVisible(bands)
         self.band_table.setVisible(bands)
@@ -1398,26 +1419,10 @@ class Window(ConfiguratorFrame):
             self.stack.setCurrentWidget(self.quickstart)
             self.quickstart.bind()
             return
-        if i==3 and self.section.currentText()=='Mission Map':
-            self.source_panel.hide()
-            self.title.setText('Mission Map')
-            self.settings_toolbar.hide()
-            self.search.hide()
-            self.collapse.hide()
-            self.stack.show()
-            self.subtitle.setText('Move a marker, choose Apply Position, then export a new MIZ. Presets and Lua files exclude map edits.')
+        if i==10:
+            self.subtitle.setText('Select a tab to edit positions. Export New MIZ saves map edits. Presets and Lua files exclude them.')
             self.stack.setCurrentWidget(self.map_panel)
             self.map_panel.bind(self.model)
-            return
-        if i==3 and self.section.currentText()=='Blue Bullseye':
-            self.source_panel.hide()
-            self.title.setText('Blue Bullseye')
-            self.settings_toolbar.hide()
-            self.search.hide()
-            self.subtitle.setText('Choose Apply Position, then export a new MIZ. Presets and Lua files exclude bullseye edits.')
-            self.stack.setCurrentWidget(self.blue_panel)
-            self.blue_panel.bind(self.model)
-            self.update_collapse()
             return
         if i==8:
             self.advanced.hide()
@@ -1456,13 +1461,16 @@ class Window(ConfiguratorFrame):
             self.stack.setCurrentWidget(self.weather_panel)
             self.weather_panel.bind(self.model)
             return
-        if i==10:
+        if i==9 and self.ai_tabs.currentIndex()==1:
             self.subtitle.setText('Choose liveries from any country for Blue or Red AI aircraft.')
             if self.livery_panel is None:
                 self.livery_panel = LiveryDialog(self)
                 self.livery_panel.setWindowFlags(Qt.Widget)
                 self.livery_panel.close_button.hide()
                 self.livery_panel.heading.hide()
+                self.livery_panel.layout().setContentsMargins(0,0,0,0)
+                self.livery_panel.layout().setSpacing(8)
+                add_scroll_fades(self.livery_panel)
                 self.stack.addWidget(self.livery_panel)
             self.stack.setCurrentWidget(self.livery_panel)
             self.livery_panel.refresh()
@@ -1626,7 +1634,7 @@ class Window(ConfiguratorFrame):
                 if i==2 and c==3 and obj.group_id in self.model.starts:
                     start=self.model.starts[obj.group_id]
                     combo=MenuCombo()
-                    combo.setStyleSheet('QComboBox {padding: 4px; background: #1a2a3c;}')
+                    combo.setStyleSheet('QComboBox {padding:4px;}')
                     for mode in ('Cold','Hot'):
                         combo.addItem(start.location+' · '+mode,mode)
                     combo.setCurrentIndex(combo.findData(self.model.start_changes.get(obj.group_id,start.mode)))
@@ -1639,7 +1647,7 @@ class Window(ConfiguratorFrame):
         if i == 2:
             header.moveSection(header.visualIndex(5), 2)
         header.setStretchLastSection(i != 2)
-        widths = (82, 178, 82, 140, 146, 125) if i == 2 else (220, 245, 120)
+        widths = (82, 178, 82, 140, 146, 125) if i == 2 else (212, 262, 120)
         for column, width in enumerate(widths):
             self.table.setColumnWidth(column, width)
         if i == 2:
@@ -2076,14 +2084,19 @@ class Window(ConfiguratorFrame):
             if key == 'additions':
                 self.review_changes()
                 return
+            if key in ('loadouts','liveries'):
+                self.open_ai('Liveries' if key=='liveries' else 'Loadouts')
+                return
+            if key in ('positions','bullseye'):
+                self.open_mission_map('Blue Bullseye' if key=='bullseye' else 'Enemy CAP')
+                return
             self.nav.setCurrentRow(AREAS[key][1])
             self.search.clear()
             self.modified.setChecked(False)
             if key == 'zones':
                 self.zone_tabs.setCurrentIndex(1)
-            elif key in ('positions', 'bullseye', 'buildables'):
-                self.section.setCurrentText({'positions':'Mission Map', 'bullseye':'Blue Bullseye',
-                                             'buildables':'CTLD Buildables'}[key])
+            elif key == 'buildables':
+                self.section.setCurrentText('CTLD Buildables')
             elif key == 'wind':
                 self.edit_wind()
             elif key == 'use_saved':

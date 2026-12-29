@@ -10,7 +10,7 @@ from tti.datapack import setting
 from tti.rosters import pool_name
 from tti.identity import identity,current_era,ERAS
 from tti.bands import BAND_NAMES
-PAGE_NAMES={15:'Kneeboard Workshop',2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Aircraft Loadouts',10:'Aircraft Liveries',11:'Weather & Time',13:'Ground Mission Zones',14:'Standard Mission Options'}
+PAGE_NAMES={15:'Kneeboard Workshop',2:'Player aircraft',3:'General mission settings',4:'Air-to-air missions',5:'Air-to-ground missions',6:'Random air traffic',7:'Carrier operations',8:'CTLD & CSAR',9:'AI Unit Loadouts & Liveries',10:'Mission Map Workshop',11:'Weather & Time',13:'Ground Mission Zones',14:'Standard Mission Options'}
 @dataclass
 class Entry:
     page:int
@@ -61,13 +61,13 @@ def snapshot(model,pack):
         entries.append(Entry(8,'CTLD Buildables',f'F10 slot {index+1}',old,new,
                              'Blue ground construction menu',('ctld',index),old!=new))
     if model.map_plan:
-        for label,old,new in model.map_plan.summary():
-            entries.append(Entry(3,'Mission Map',label,old,new,'MIZ only',('map',),True))
+        for layer,label,old,new,key in model.map_plan.summary():
+            entries.append(Entry(10,layer,label,old,new,'MIZ only',('map',layer,key),True))
     if model.bullseye is not None:
         from tti.navigation import original
         def xy(point):
             return f'X {point[0]:.1f} / Y {point[1]:.1f} m'
-        entries.append(Entry(3,'Blue Bullseye','Blue Bullseye',xy(original(model)),xy(model.bullseye),
+        entries.append(Entry(10,'Blue Bullseye','Blue Bullseye',xy(original(model)),xy(model.bullseye),
                              'Fixed DCS map position. MIZ only.',('bullseye',),True))
     if model.zone_edit:
         from tti.zones import ZoneList
@@ -85,7 +85,7 @@ def snapshot(model,pack):
         link = key in model.liveries.spawn_links
         original = 'default' if link else unquote(model.liveries.entries[key].value)
         note = 'Link Blue F-4E CAP to the selected livery' if link else 'Shared AI variable'
-        entries.append(Entry(10,'AI Liveries',key,original,value,note,('livery',key),True))
+        entries.append(Entry(9,'Liveries',key,original,value,note,('livery',key),True))
     from tti.mission_options import NAMES,describe as option_text
     for key,value in model.options.changes.items():
         entries.append(Entry(14,'Standard Mission Options',NAMES[key],option_text(key,model.options.original.get(key)),

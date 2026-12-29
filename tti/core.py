@@ -286,13 +286,13 @@ class Mission:
         from tti.navigation import edits as blue_edits
         from tti.player_options import edits as player_edits
         checks = [
-            (3, lambda: blue_edits(self)),
+            (10, lambda: blue_edits(self)),
             (2, lambda: list(player_edits(self))),
-            (3, lambda: self.map_plan and self.map_plan.count() and list(self.map_plan.edits())),
+            (10, lambda: self.map_plan and self.map_plan.count() and list(self.map_plan.edits())),
             (14, lambda: self.options.validate(self.options.changes)),
             (11, lambda: self.weather.validate(self.weather.changes)),
             (2, lambda: list(start_edits(self))),
-            (10, lambda: self.liveries.changes and self.liveries.render()),
+            (9, lambda: self.liveries.changes and self.liveries.render()),
         ]
         for page, check in checks:
             try: check()

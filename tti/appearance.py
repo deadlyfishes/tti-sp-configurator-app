@@ -1,10 +1,12 @@
 """Desktop appearance. All resources work offline in both source and frozen builds."""
 from functools import lru_cache
 
-from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtCore import QEvent, QRectF, QSize, Qt
 from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QIcon, QLinearGradient,
                            QPainter, QPalette, QPixmap)
-from PySide6.QtWidgets import QGraphicsDropShadowEffect, QStyle, QStyledItemDelegate, QToolTip
+from PySide6.QtWidgets import (QAbstractScrollArea, QGraphicsDropShadowEffect, QListWidget,
+                               QScrollArea, QStyle, QStyledItemDelegate, QTableWidget,
+                               QToolTip, QTreeWidget, QWidget)
 
 from tti.core import ROOT
 
@@ -37,6 +39,53 @@ def shadow(widget, blur=18, offset=3):
     effect.setOffset(0, offset)
     effect.setColor(QColor(1, 7, 16, 112))
     widget.setGraphicsEffect(effect)
+
+
+class ScrollFade(QWidget):
+    """Hint at additional rows, without covering scrollbars or intercepting clicks."""
+    def __init__(self, area):
+        # A viewport child moves with the cells when a Qt item view scrolls.
+        super().__init__(area)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.view = area.viewport()
+        self.bar = area.verticalScrollBar()
+        self.view.installEventFilter(self)
+        self.bar.rangeChanged.connect(self.sync)
+        self.bar.valueChanged.connect(self.sync)
+        self.sync()
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QEvent.Move, QEvent.Resize, QEvent.Show):
+            self.sync()
+        return False
+
+    def sync(self, *args):
+        rect = self.view.geometry()
+        if rect.height() < 120 or self.bar.value() >= self.bar.maximum():
+            self.hide()
+            return
+        height = min(44, rect.height()//9)
+        self.setGeometry(rect.left(), rect.bottom()+1-height, rect.width(), height)
+        self.show()
+        self.raise_()
+
+    def paintEvent(self, event):
+        from tti.themes import THEMES
+        theme = THEMES[getattr(self.window(),'theme_key','original')]
+        color = QColor(theme.paper or theme.base)
+        fade = QLinearGradient(0, 0, 0, self.height())
+        for stop, opacity in ((0,0),(.35,40),(.72,138),(1,233)):
+            color.setAlpha(opacity)
+            fade.setColorAt(stop, color)
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), fade)
+
+
+def add_scroll_fades(root):
+    for area in root.findChildren(QAbstractScrollArea):
+        if isinstance(area,(QScrollArea,QListWidget,QTableWidget,QTreeWidget)):
+            ScrollFade(area)
 
 
 class WorkspaceDelegate(QStyledItemDelegate):
@@ -79,7 +128,7 @@ class WorkspaceDelegate(QStyledItemDelegate):
 _WORKSPACES = {
     0: 'overview', 1: 'documentation', 3: 'general', 4: 'air-combat',
     5: 'ground-attack', 6: 'traffic', 7: 'carrier', 8: 'logistics',
-    9: 'loadouts', 10: 'liveries', 11: 'weather', 12: 'zeus',
+    9: 'loadouts', 10: 'mission-map', 11: 'weather', 12: 'zeus',
     13: 'ground-zones', 14: 'options', 15: 'kneeboard', 16: 'quickstart',
 }
 

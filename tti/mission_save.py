@@ -121,7 +121,7 @@ class MissionSave(QFileDialog):
             from PySide6.QtWidgets import QMessageBox
             if QMessageBox.warning(self.parentWidget(), 'No Ground Convoy Starts',
                     'Ground convoy missions are enabled, but there are no usable spawn points. '
-                    'Add a start under Mission Map → Convoy Spawn Points to make them available.\n\n'
+                    'Add a start under Mission Map Workshop → Convoys to make them available.\n\n'
                     'Export anyway?', QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel) != QMessageBox.Yes:
                 return ''
         if not self.exec():

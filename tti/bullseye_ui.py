@@ -110,6 +110,8 @@ class Bullseye(QScrollArea):
         content = QWidget()
         self.setWidget(content)
         layout = QVBoxLayout(content)
+        layout.setContentsMargins(0,0,0,0)
+        layout.setSpacing(12)
         header = QHBoxLayout()
         tip = QLabel('Click to place the target. Drag the target to move it, drag the map to pan, or scroll to zoom.')
         tip.setWordWrap(True)

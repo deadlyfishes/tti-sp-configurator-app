@@ -5,7 +5,7 @@ Every theme should let a pilot answer three questions at a glance. Which mission
 ## Design for the Next Decision
 
 - **Keep the primary action obvious.** Highlight Export New MIZ. Keep settings presets, aircraft profiles and external Lua visually secondary. Label each action by the result it produces.
-- **Keep important choices visible.** A player should be able to find Mission Map and Blue Bullseye without opening each dropdown. Put advanced controls one level deeper and keep them searchable.
+- **Keep important choices visible.** A player should be able to find Mission Map Workshop and Blue Bullseye without opening each dropdown. Put advanced controls one level deeper and keep them searchable.
 - **Explain scope before a click.** Use “Disable Visible Slots” for a filtered bulk edit. Show the zone names before deletion. Put optional detail in a tooltip and repeat critical exclusions in the relevant workflow.
 - **Distinguish a preview, a pending edit and a saved file.** On a map, show the proposed marker, the Apply Position action and the path to export. A successful export should clear the pending warning. Modified entries should still describe differences from the imported mission.
 - **Keep the pilot oriented.** Pair map colors with shapes or labels. Use consistent symbols for friendly airfields and enemy spawns. Include units for distances, speeds and elevations. Preserve familiar DCS names such as CAP, SEAD and F10.

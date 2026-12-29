@@ -251,8 +251,8 @@ def layout(window, key, t):
     height = window.screen().availableGeometry().height()
     # Keep the mission controls clear of the floating window buttons.
     top = window.window_controls.height() + 2 if window.window_controls else (10 if tight else 18)
-    window.main_layout.setContentsMargins(pad, top, pad, 6 if height < 850 else 10 if tight else 14)
-    window.main_layout.setSpacing(4 if height < 760 else 6 if tight or height < 850 else 10)
+    window.main_layout.setContentsMargins(pad, top, pad, 6 if height < 850 else 10 if tight else 16)
+    window.main_layout.setSpacing(4 if height < 760 else 6 if tight or height < 850 else 12)
     side = window.rail.layout()
     side.setSpacing(2 if height < 760 else 4 if height < 900 or key == 'original' else 5)
     margins = (14, 12, 14, 10) if key == 'original' else (14, 16, 14, 14)

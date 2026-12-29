@@ -126,6 +126,14 @@ class GuideTests(unittest.TestCase):
         self.assertEqual((w.nav.currentRow(), w.section.currentText()), (13, 'Distance Bands'))
         self.assertIs(w.stack.currentWidget(), w.band_editor)
         for _, topic in chapters(w.model):
+            if topic.shot in ('loadouts', 'liveries', 'bullseye', 'mission-map'):
+                w.nav.setCurrentRow(1)
+                guide.open_page(topic)
+                if topic.page == 9:
+                    self.assertIs(w.stack.currentWidget(), w.livery_panel if topic.shot=='liveries' else w.ai_panel)
+                else:
+                    self.assertIs(w.stack.currentWidget(), w.map_panel)
+                    self.assertEqual(w.map_panel.layer.currentText(),topic.section)
             if topic.shot in ('zones','defenses'):
                 w.nav.setCurrentRow(1)
                 guide.open_page(topic)

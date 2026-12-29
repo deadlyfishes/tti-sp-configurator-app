@@ -1,6 +1,6 @@
 # Configurator Reference
 
-[Home](../README.md) · [First Mission](#your-first-mission) · [Workspace Guide](#workspace-guide) · [Mission Map](#moving-aircraft-bases-and-mission-objects) · [Export](#review-changes-before-export)
+[Home](../README.md) · [First Mission](#your-first-mission) · [Workspace Guide](#workspace-guide) · [Mission Map Workshop](#moving-aircraft-bases-and-mission-objects) · [Export](#review-changes-before-export)
 
 ## Install and Run
 
@@ -83,20 +83,20 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | Workspace | What to Change or Check |
 | --- | --- |
 | General Mission Settings | Mission progression, support services, notifications and persistence. Search globally or show modified settings only. |
+| Mission Map Workshop | Move bases, aircraft, Blue bullseye, enemy spawns, support tracks and carriers. Use Convoys to edit dynamic starts and preview DCS roads. |
 | Air-to-Air Missions | Automatic Starts, group sizes, difficulty, EWRS and aircraft spawn pools. |
 | Air-to-Ground Missions | Objectives, Troops in Contact, convoys, reinforcements, ground pools and Home Airfield Defenses. |
 | Ground Mission Zones | Focus one band to see green squares and the count in range. Switch to Check and Manage Zones for numbering and repairs. |
 | Random Air Traffic | Control activity and edit pools by coalition and era. |
 | Carrier Settings | Configure carrier services, recovery behavior and wind over deck. |
 | CTLD & CSAR | Set transport rules, construction costs, equipment and rescue encounters. |
-| AI Aircraft Loadouts | Edit Blue and Red AI stores or paste a manual CLSID. Check custom combinations in DCS. |
-| Aircraft Liveries | Search AI Liveries or enter a custom name from description.lua or its containing folder. Install the skin separately. |
+| AI Unit Loadouts & Liveries | Use **Loadouts** to change AI stores or enter a custom CLSID. Use **Liveries** to select a skin or enter its name from description.lua or the skin folder. Install custom skins separately. |
 | Weather & Time | Choose cloud presets, preview live or pasted METAR, and set mission time independently. |
 | Standard Mission Options | Enforce selected DCS Mission Editor settings. Leave an option unenforced to allow pilot preferences. |
 | Zeus Commands Workshop | Click to copy a command. Paste it into a new F10 marker in DCS, verify the side and location, then remove the marker. |
 | Kneeboard Workshop | Preview the radio and navigation pages, add optional aircraft start guides or preserve existing pages. |
 
-**Blue F-4E in older missions** • If the AI flight still uses the default skin, open **Aircraft Liveries**, select **Blue** and the **F-4E**, then click **Apply Livery** even if the right skin is already selected. Use **Export New MIZ** to update the flight. Exporting the livery Lua alone leaves the old spawn template in place.
+**Blue F-4E in older missions** • If the AI flight still uses the default skin, open **AI Unit Loadouts & Liveries → Liveries**, select **Blue** and the **F-4E**, then click **Apply Livery** even if the right skin is already selected. Use **Export New MIZ** to update the flight. Exporting the livery Lua alone leaves the old spawn template in place.
 
 ### Filter Units and Choose Opponents
 
@@ -106,7 +106,7 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 - **Quick Spawn Pool Filtering Wizard** edits Red pools in the current air, ground or convoy section. Pick countries and eras manually, or choose a suggested conflict and the side you want to face. **Pool Era** controls which suggestions appear. Blue forces, liveries and the mission era stay unchanged.
 - **Review Red Pools** shows which rosters would change. Hover over a row for unit names. By default, each pool keeps its existing matches. Including additional eligible units can make Easy and Hard identical. Uncheck any pool you want to keep. Empty pools and pools without matches stay unchanged.
 - **Match Red AI liveries to selected countries** is optional in the air pool review. The wizard looks for country or service markings in skin IDs and names for the checked aircraft. Review each proposal. Hover to see which templates share the change across pools and eras. Locked assignments, existing edits and ambiguous matches are skipped. Export a new MIZ to save the skins.
-- **Aircraft Liveries → Match Country** suggests a skin for each visible AI entry on the selected side using catalogue names. Check the proposed IDs before applying. Existing edits start unchecked. Locked and unmatched entries stay unchanged. The wizard leaves paint schemes alone unless you opt in.
+- **AI Unit Loadouts & Liveries → Liveries → Match Country** suggests a skin for each visible AI entry on the selected side using catalogue names. Check the proposed IDs before applying. Existing edits start unchecked. Locked and unmatched entries stay unchanged. The wizard leaves paint schemes alone unless you opt in.
 
 Use Undo to reverse a batch. Export a new MIZ when ready.
 
@@ -137,11 +137,11 @@ Only enable DCS File Access for trusted missions and scripts. Read **Documentati
 
 ## Moving Aircraft, Bases and Mission Objects
 
-**Start in the Configurator.** Use **General Mission Settings → Mission Map** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
+**Start in the Configurator.** Use **Mission Map Workshop** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
 
 **Before moving your start**, consider how the mission was designed. The mission designer places objectives, support assets and enemy spawns around the original Blue airbase. Moving a player slot can change flight times and exposure to threats. Moving the Blue reference can change which zones fall inside the mission distance bands. The objectives and support tracks stay where they were. For the intended pacing, start near the original base. After a move, check **Ground Mission Zones → Distance Bands**, tanker coverage and the red enemy spawn rings. Moving the helo reference carries its linked FARP.
 
-**Move the ATIS relay with Main Blue.** In **General Mission Settings → Mission Map → Blue Bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply Position** and **Undo Map Move** affect the base and relay together. If no stand is available, free one or choose another field.
+**Move the ATIS relay with Main Blue.** In **Mission Map Workshop → Blue Bases**, select **mainBlueAirbase** and a Blue field. In Dynamic ATIS missions, **Auto** prefers a free helicopter pad, then a compatible shared ramp. Pick a stand to override Auto. The purple ring previews the relay. **Apply Position** and **Undo Map Move** affect the base and relay together. If no stand is available, free one or choose another field.
 
 Use **Export New MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
@@ -159,24 +159,24 @@ Choose **Any Direction** to clear one band, or set preference to 0% to pause all
 
 ### Arrange Enemy CAP Spawns
 
-Open **General Mission Settings → Mission Map → Enemy CAP → Arrange CPS Zones**. Sweep across the map or click directions around Main Blue. Drag the gold area to rotate it and either round endpoint to adjust its width. The From and To fields accept exact grid bearings. The preview spreads CPS-1 through CPS-10 across those sectors. Right-click a gold area or use **Remove Direction** to redistribute all ten spawns across the remaining areas. Removing the last area returns the preview to the current positions. Each zone keeps its current distance unless you choose **Set a New Distance Range**. Then you can drag the blue squares or enter exact distances. Red circles show the proposed centers. Check terrain, player starts and support tracks before using **Apply 10 Positions**. You can still move a single point, undo the batch with **Undo Map Move**, or restore the imported CPS layout.
+Open **Mission Map Workshop → Enemy CAP → Arrange CPS Zones**. Sweep across the map or click directions around Main Blue. Drag the gold area to rotate it and either round endpoint to adjust its width. The From and To fields accept exact grid bearings. The preview spreads CPS-1 through CPS-10 across those sectors. Right-click a gold area or use **Remove Direction** to redistribute all ten spawns across the remaining areas. Removing the last area returns the preview to the current positions. Each zone keeps its current distance unless you choose **Set a New Distance Range**. Then you can drag the blue squares or enter exact distances. Red circles show the proposed centers. Check terrain, player starts and support tracks before using **Apply 10 Positions**. You can still move a single point, undo the batch with **Undo Map Move**, or restore the imported CPS layout.
 
-These are fixed positions in the exported MIZ. The zones keep their sizes, and the existing TTI scripts choose among them in flight. Moving Main Blue later does not move CPS zones. Bomber spawns, helicopter spawns and patrol waypoints stay in place. WWII fighters use **CPS_HELO** instead, so use **Enemy Helicopters** if you want to move that shared point. Export a new MIZ and check the layout in DCS.
+These are fixed positions in the exported MIZ. The zones keep their sizes, and the existing TTI scripts choose among them in flight. Moving Main Blue later does not move CPS zones. Bomber spawns, helicopter spawns and patrol waypoints stay in place. WWII fighters use **CPS_HELO** instead, so use **Helos** if you want to move that shared point. Export a new MIZ and check the layout in DCS.
 
-## Mission Map and Aircraft Profiles
+## Mission Map Workshop and Aircraft Profiles
 
-Open **General Mission Settings → Mission Map**. Select a layer and an object, then drag the orange target or enter coordinates. **Apply Position** stages that change. **Undo Map Move** steps back through map edits. Use **Export New MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
+Open **Mission Map Workshop**. Select a tab and an object, then drag the orange target or enter coordinates. **Apply Position** stages that change. **Undo Map Move** steps back through map edits. Use **Export New MIZ** to keep them. General presets and Saved Games Lua files omit these positions.
 
 ![All tanker legs with CAP spawns, ground zones and Main Blue](../assets/guide/tankers.jpg)
 
-* **Tankers and AWACS** show connected tracks as you drag. On the tanker map, cyan squares show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker Aircraft Types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
-* **Enemy Bombers** shows the possible approaches to waypoint 1. The dashed orange line links the bombing task to its target. The flight continues to waypoint 2. Only CPS selections show a dashed line home.
+* **Support Aircraft → Tankers or AWACS** shows connected tracks as you drag. On the tanker map, cyan squares show ground mission zones, red rings mark enemy CAP spawns and the gold diamond marks Main Blue. Use **Tanker Aircraft Types** for boom or drogue assignments. Verify mod type IDs and fuel in DCS.
+* **Bombers** shows the possible approaches to waypoint 1. The dashed orange line links the bombing task to its target. The flight continues to waypoint 2. Only CPS selections show a dashed line home.
 * **Blue Bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. In Dynamic ATIS missions the main radio relay follows Main Blue.
 * **Carrier tracks** appear for supported missions. Cold War Germany supports carrier operations in Hannover. Ramstein is inland and excludes them. The mission map and kneeboard use the embedded map variant. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
 
 ### Convoy Spawn Points
 
-In **General Mission Settings → Mission Map**, choose **Convoy Spawn Points**. This layer appears when the mission supports dynamic ground convoy starts. Each numbered point is an independent start. Gaps in the numbers are fine. TTI chooses the route in DCS, up to 100 statute miles.
+Open **Mission Map Workshop → Convoys** in the sidebar. This tab appears when the mission supports dynamic ground convoy starts. Each numbered point is an independent start. Gaps in the numbers are fine. TTI chooses the route in DCS, up to 100 statute miles.
 
 * Select a point on the map or in the list, then drag it or enter X and Y in metres. Choose **Apply Position**. Moving a point keeps its original visibility and properties.
 * Choose **Add Point**, place the crosshair and choose **Add Here**. New points are visible 5 m circular trigger zones. You can add the first point to an empty layer.
@@ -212,7 +212,7 @@ In **Player Aircraft**, choose an eligible single-aircraft land slot and select 
 
 ## Visual Blue Bullseye Editor
 
-Load a mission and choose **General Mission Settings → Blue Bullseye**. Click the map to place the orange target or drag it to adjust. The yellow diamond marks the start. The distance in nautical miles and the coordinate readout update as you move.
+Load a mission and choose **Mission Map Workshop → Blue Bullseye**. Click the map to place the orange target or drag it to adjust. The yellow diamond marks the start. The distance in nautical miles and the coordinate readout update as you move.
 
 Drag the background to pan, scroll to zoom at the pointer, or select **Reset View** to fit the start, mission zones and bullseye. For an exact location, choose a reference or type DCS X and Y in metres.
 

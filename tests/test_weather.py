@@ -197,7 +197,8 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(w.model.weather.changes['clouds.base'],1637)
         p.restore()
         self.assertFalse(w.model.weather.changes)
-        w.nav.setCurrentRow(10)
+        w.nav.setCurrentRow(9)
+        w.ai_tabs.setCurrentIndex(1)
         panel=w.livery_panel
         panel.search.setText('hornet')
         from PySide6.QtCore import QTimer

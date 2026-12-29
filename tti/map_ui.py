@@ -3,19 +3,17 @@ import math
 from PySide6.QtCore import Qt, QPointF, QRectF, QSignalBlocker, QSettings, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout, QPushButton,
-                               QScrollArea, QComboBox, QMessageBox, QCheckBox)
+                               QScrollArea, QComboBox, QMessageBox, QCheckBox, QTabBar)
 from tti import dcs
 from tti.zones import CONVOY
 from tti.roads import SEARCH
 from tti.road_ui import RoadLayer, draw_search
 from tti.zone_map import scale_bar_nm
-from tti.bullseye_ui import BullseyeMap
+from tti.bullseye_ui import Bullseye, BullseyeMap
 from tti.inputs import Choice, DecimalField
-from tti.map_plan import MapPlan, TANKERS, MAIN, HELO
+from tti.map_plan import MapPlan, TANKERS, MAIN, HELO, AIR, TYPES
 from tti.navigation import formats, zone_points
 
-AIR = 'Move Aircraft to Airbase'
-TYPES = 'Tanker Aircraft Types'
 LAYOUT_NOTE = ('The mission designer placed zones and support assets around the original Blue airbase. '
                'Moving your start can change flight times and bring you closer to enemy spawns.')
 WARNING = (LAYOUT_NOTE + '\n\nMoving this slot leaves Main Blue and its distance bands in place. '
@@ -323,7 +321,71 @@ def fill(box, items, selected=None):
                 box.setCurrentIndex(box.count()-1)
 
 
-class MapEditor(QScrollArea):
+class MapLayers(QTabBar):
+    """One tab per task. Only support flights and ships need a second choice."""
+    changed = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self.setAccessibleName('Mission Map layers')
+        self.setExpanding(False)
+        self.setDrawBase(False)
+        self.choice = combo()
+        self.choice.setAccessibleName('Map layer')
+        self.currentChanged.connect(self.select_tab)
+        self.choice.currentIndexChanged.connect(lambda _: self.changed.emit())
+
+    def bind(self, plan, previous):
+        support = [name for name in ('Tankers','AWACS') if name in plan.layers]
+        if plan.types:
+            support.append(TYPES)
+        def available(name):
+            return [name] if name in plan.layers else []
+        groups = [
+            ('Blue Bases', available('Blue Bases')),
+            ('Player Aircraft', [AIR]),
+            ('Blue Bullseye', ['Blue Bullseye']),
+            ('Enemy CAP', available('Enemy CAP')),
+            ('Bombers', available('Enemy Bombers')),
+            ('Helos', available('Enemy Helicopters')),
+            ('Convoys', available(CONVOY)),
+            ('Support Aircraft', support),
+            ('Carriers', plan.carrier_names()),
+        ]
+        with QSignalBlocker(self):
+            while self.count():
+                self.removeTab(0)
+            for title, names in groups:
+                if not names:
+                    continue
+                index = self.addTab(title)
+                self.setTabData(index, names)
+                self.setTabToolTip(index, ' • '.join(names))
+        self.setCurrentText(previous or 'Enemy CAP', default=True)
+
+    def currentText(self):
+        return self.choice.currentText()
+
+    def setCurrentText(self, name, default=False):
+        for index in range(self.count()):
+            if name in self.tabData(index) or self.tabText(index) == name:
+                break
+        else:
+            if not default:
+                return
+            index = 0
+        with QSignalBlocker(self):
+            self.setCurrentIndex(index)
+        self.select_tab(index, name)
+
+    def select_tab(self, index, name=None):
+        layers = self.tabData(index)
+        fill(self.choice, [(k,k) for k in layers], name)
+        self.choice.setVisible(len(layers)>1 or self.tabText(index) in ('Support Aircraft','Carriers'))
+        self.changed.emit()
+
+
+class MapEditor(QWidget):
     edited = Signal()
 
     def __init__(self):
@@ -332,15 +394,32 @@ class MapEditor(QScrollArea):
         self.adding = False
         self.before_add = None
         self.road_folder = ''
-        self.setWidgetResizable(True)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0,0,0,0)
+        outer.setSpacing(16)
+        self.layer = MapLayers()
+        outer.addWidget(self.layer)
+        self.map_error = QLabel()
+        self.map_error.setTextFormat(Qt.PlainText)
+        self.map_error.setWordWrap(True)
+        self.map_error.hide()
+        outer.addWidget(self.map_error)
+        self.bullseye = Bullseye()
+        self.bullseye.hide()
+        outer.addWidget(self.bullseye,1)
+        self.editor = QScrollArea()
+        self.editor.setFrameShape(QScrollArea.NoFrame)
+        self.editor.setWidgetResizable(True)
+        outer.addWidget(self.editor,1)
         body=QWidget()
-        self.setWidget(body)
+        self.editor.setWidget(body)
         layout=QVBoxLayout(body)
+        layout.setContentsMargins(0,0,0,0)
+        layout.setSpacing(12)
         top=QHBoxLayout()
+        top.setSpacing(8)
         layout.addLayout(top)
-        self.layer=combo()
-        self.layer.setAccessibleName('Map layer')
-        top.addWidget(self.layer,1)
+        top.addWidget(self.layer.choice,1)
         self.item=combo()
         self.item.setAccessibleName('Object or aircraft')
         top.addWidget(self.item,1)
@@ -356,13 +435,15 @@ class MapEditor(QScrollArea):
         reset.setToolTip('Fit all points on this layer')
         top.addWidget(reset)
         row=QHBoxLayout()
+        row.setSpacing(16)
         layout.addLayout(row,1)
         row.addWidget(self.view,1)
         controls=QWidget()
         controls.setFixedWidth(324)
         row.addWidget(controls)
         side=QVBoxLayout(controls)
-        side.setContentsMargins(5,0,0,0)
+        side.setContentsMargins(0,0,0,0)
+        side.setSpacing(8)
         self.hint=QLabel()
         self.hint.setWordWrap(True)
         side.addWidget(self.hint)
@@ -440,7 +521,7 @@ class MapEditor(QScrollArea):
         self.status=QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
-        self.layer.currentIndexChanged.connect(self.select_layer)
+        self.layer.changed.connect(self.select_layer)
         self.item.currentIndexChanged.connect(self.select_item)
         self.airport.currentIndexChanged.connect(self.select_airport)
         self.stand.currentIndexChanged.connect(self.select_stand)
@@ -463,7 +544,7 @@ class MapEditor(QScrollArea):
 
     def bind(self,model):
         old = self.layer.currentText()
-        if self.plan and self.plan.model is not model:
+        if not self.plan or self.plan.model is not model:
             self.roads.setChecked(False)
             self.view.roads.stop(clear=True)
             old = ''
@@ -472,18 +553,18 @@ class MapEditor(QScrollArea):
                 model.map_plan=MapPlan(model)
             self.plan=p=model.map_plan
         except (ValueError,KeyError,IndexError,TypeError) as exc:
+            # Bullseye reads the coalition reference independently of the map layers.
             self.plan=None
-            self.widget().setEnabled(False)
-            self.view.hide()
-            self.status.setText('Map unavailable for this mission: '+str(exc))
+            self.layer.hide()
+            self.editor.hide()
+            self.map_error.setText('Only Blue Bullseye is available. Could not load the other map layers. '+str(exc))
+            self.map_error.show()
+            self.bullseye.bind(model)
+            self.bullseye.show()
             return
-        self.widget().setEnabled(True)
-        self.view.show()
-        layers=list(p.layers)+p.carrier_names()+[AIR]
-        if p.types:
-            layers.append(TYPES)
-        fill(self.layer,[(k,k) for k in layers],old)
-        self.select_layer()
+        self.map_error.hide()
+        self.layer.show()
+        self.layer.bind(p,old)
 
     def select_layer(self,*args):
         if not self.plan:
@@ -491,6 +572,12 @@ class MapEditor(QScrollArea):
         name=self.layer.currentText()
         p=self.plan
         self.adding = False
+        bullseye = name == 'Blue Bullseye'
+        self.editor.setVisible(not bullseye)
+        self.bullseye.setVisible(bullseye)
+        if bullseye:
+            self.bullseye.bind(p.model)
+            return
         if name==CONVOY:
             self.refresh_convoys(self.item.currentData())
             return
@@ -504,7 +591,7 @@ class MapEditor(QScrollArea):
         else:
             items=[(f'Enemy CAP spawn {k[4:]} ({k})' if name=='Enemy CAP' and k.upper().startswith('CPS-') else k,k)
                    for k in p.layers[name]]
-        fill(self.item,items)
+        fill(self.item,items,MAIN if name=='Blue Bases' else None)
         self.select_item()
 
     def select_item(self,*args):

@@ -277,6 +277,12 @@ class Guide(QWidget):
         self.scroll.verticalScrollBar().setValue(0)
 
     def open_page(self, topic):
+        if topic.page==9:
+            self.owner.open_ai(topic.section)
+            return
+        if topic.page==10:
+            self.owner.open_mission_map(topic.section)
+            return
         self.owner.nav.setCurrentRow(topic.page)
         if topic.page==13:
             self.owner.zone_tabs.setCurrentIndex(int(topic.section=='Check and Manage Zones'))

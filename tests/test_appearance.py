@@ -77,3 +77,34 @@ class AppearanceTests(unittest.TestCase):
             self.app.processEvents()
             self.assertLessEqual(w.height(), 720)
             self.assertLessEqual(w.nav.view.sizeHintForColumn(0), w.nav.view.viewport().width())
+
+    def test_classic_fields_and_scroll_fade(self):
+        from tti.appearance import ScrollFade
+        from app import STYLE, themes
+        from PySide6.QtCore import Qt
+        self.addCleanup(self.app.setStyleSheet, self.app.styleSheet())
+        self.app.setStyleSheet(themes.configured_style(STYLE,'original',font='Inter',size='Compact'))
+        w = Window()
+        self.addCleanup(w.close)
+        w.import_path(next((ROOT/'tests/fixtures').glob('*.miz')))
+        w.resize(1350,760)
+        w.show()
+        w.nav.setCurrentRow(2)
+        self.app.processEvents()
+        for field in (w.table, w.search, w.section, w.modified, w.map_panel.axes[0]):
+            self.assertEqual(field.font().pixelSize(), w.nav.view.font().pixelSize())
+        for table in (w.table, w.ai_panel.table):
+            self.assertTrue(table.alternatingRowColors())
+            self.assertFalse(table.showGrid())
+        fade = w.table.findChild(ScrollFade)
+        self.assertTrue(fade.isVisible())
+        self.assertTrue(fade.testAttribute(Qt.WA_TransparentForMouseEvents))
+        self.assertEqual(fade.geometry().bottom(),w.table.viewport().geometry().bottom())
+        bar = w.table.verticalScrollBar()
+        bar.setValue(bar.maximum())
+        self.assertFalse(fade.isVisible())
+        bar.setValue(bar.minimum())
+        self.assertTrue(fade.isVisible())
+        w.search.setText('no-aircraft-matches-this')
+        self.app.processEvents()
+        self.assertFalse(fade.isVisible())

@@ -10,6 +10,7 @@ See Apache-2.0.txt and Pictogrammers-LICENSE.txt.
 overview.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/view-dashboard/
 documentation.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/book-open-page-variant/
 general.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/tune/
+mission-map.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/map/
 air-combat.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/radar/
 ground-attack.svg  |  Google  |  https://pictogrammers.com/library/mdi/icon/crosshairs-gps/
 traffic.svg  |  Michael Irigoyen  |  https://pictogrammers.com/library/mdi/icon/airport/

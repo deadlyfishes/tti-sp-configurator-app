@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButto
     QMessageBox,QFileDialog,QLineEdit)
 from tti.zones import current,apply,PREFIX
 
-HELP = """Use General Mission Settings → Mission Map in the Configurator for bases, enemy air spawns and support tracks. Check ground mission coverage and numbering here. To move or reshape a numbered MissionZone, open the exported copy in the DCS Mission Editor and select Trigger Zones. Choose usable terrain for the units you expect to spawn.
+HELP = """Use Mission Map Workshop in the Configurator for bases, enemy air spawns and support tracks. Check ground mission coverage and numbering here. To move or reshape a numbered MissionZone, open the exported copy in the DCS Mission Editor and select Trigger Zones. Choose usable terrain for the units you expect to spawn.
 
 Keep the names consecutive from MissionZone-1. For example, a set ending at MissionZone-100 must include MissionZone-65. The order in the file does not matter.
 

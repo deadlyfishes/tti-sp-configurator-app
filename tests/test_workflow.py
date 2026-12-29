@@ -131,8 +131,12 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(all(b.toolTip() for b in w.mission_actions))
         w.open_mission_map()
         self.assertIs(w.stack.currentWidget(), w.map_panel)
+        self.assertEqual(w.nav.view.currentItem().text(), 'Mission Map Workshop')
+        w.nav.setCurrentRow(3)
         w.map_shortcuts[1].click()
-        self.assertIs(w.stack.currentWidget(), w.blue_panel)
+        self.assertIs(w.stack.currentWidget(), w.map_panel)
+        self.assertTrue(w.blue_panel.isVisible())
+        self.assertFalse(w.map_panel.editor.isVisible())
         w.nav.setCurrentRow(13)
         w.zone_tabs.setCurrentIndex(1)
         self.app.processEvents()
@@ -155,3 +159,57 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(w.nav.currentRow(), 4)
         self.assertEqual(w.rows[w.table.currentRow()][0].key, 'backup_cap_autospawn_enable')
         self.assertFalse(w.has_pending_edits())
+
+    def test_map_and_ai_workspace_shortcuts(self):
+        w = self.w
+        self.assertEqual(w.nav.count(),17)
+        self.assertEqual(w.nav.order.index(10),w.nav.order.index(3)+1)
+        w.nav.setCurrentRow(9)
+        self.assertEqual(w.title.text(),'AI Unit Loadouts & Liveries')
+        self.assertIs(w.stack.currentWidget(),w.ai_panel)
+        w.ai_panel.search.setText('F-16')
+        w.ai_tabs.setCurrentIndex(1)
+        self.assertIs(w.stack.currentWidget(),w.livery_panel)
+        w.livery_panel.search.setText('Hornet')
+        w.open_setting(('', 'loadouts'))
+        self.assertIs(w.stack.currentWidget(),w.ai_panel)
+        self.assertEqual(w.ai_panel.search.text(),'F-16')
+        w.open_setting(('', 'liveries'))
+        self.assertIs(w.stack.currentWidget(),w.livery_panel)
+        self.assertEqual(w.livery_panel.search.text(),'Hornet')
+        w.jump_target(('bullseye',))
+        self.assertEqual(w.map_panel.layer.currentText(),'Blue Bullseye')
+        w.open_setting(('', 'positions'))
+        self.assertTrue(w.map_panel.editor.isVisible())
+        w.nav.setCurrentRow(2)
+        w.open_airbase_map()
+        self.assertEqual(w.map_panel.layer.currentText(),'Move Aircraft to Airbase')
+        self.assertFalse(w.has_pending_edits())
+
+    def test_recap_opens_the_edited_map_point(self):
+        from tti.recap import snapshot
+        w = self.w
+        w.open_mission_map('Tankers')
+        editor = w.map_panel
+        editor.item.setCurrentIndex(1)
+        key = editor.item.currentData()
+        editor.axes[0].setValue(editor.axes[0].value()+25)
+        editor.apply.click()
+        w.open_mission_map('Blue Bullseye')
+        rows, _, _ = snapshot(w.model, w.pack)
+        entry = next(row for row in rows if row.target and row.target[0]=='map')
+        self.assertEqual(entry.page,10)
+        w.jump_target(entry.target)
+        self.assertEqual(editor.layer.currentText(),'Tankers')
+        self.assertEqual(editor.item.currentData(),key)
+
+    def test_bullseye_still_works_when_map_plan_is_unavailable(self):
+        w = self.w
+        with patch('tti.map_ui.MapPlan',side_effect=ValueError('Duplicate zone')):
+            w.open_mission_map('Blue Bullseye')
+        self.assertTrue(w.map_panel.map_error.isVisible())
+        self.assertTrue(w.blue_panel.isVisible())
+        self.assertIs(w.blue_panel.model,w.model)
+        w.refresh_page()
+        self.assertFalse(w.map_panel.map_error.isVisible())
+        self.assertTrue(w.map_panel.editor.isVisible())

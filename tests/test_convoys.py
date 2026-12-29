@@ -52,7 +52,9 @@ class ConvoyTests(unittest.TestCase):
         e = MapEditor()
         self.addCleanup(e.deleteLater)
         e.bind(m)
-        e.layer.setCurrentText(CONVOY)
+        tabs = [e.layer.tabText(i) for i in range(e.layer.count())]
+        e.layer.setCurrentIndex(tabs.index('Convoys'))
+        self.assertTrue(e.layer.choice.isHidden())
         p = m.map_plan
         self.assertEqual(e.layer.currentText(),CONVOY)
         self.assertFalse(p.convoy_keys())

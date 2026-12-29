@@ -13,6 +13,8 @@ from tti.band_references import CARRIERS
 from tti.kneeboard import direct, inputs, airfield, carrier_theatre, map_flags
 
 MAIN = 'mainBlueAirbase'
+AIR = 'Move Aircraft to Airbase'
+TYPES = 'Tanker Aircraft Types'
 HELO = MAIN + '_helo'
 RELAY = 'Radio Relay Main'
 PADS = ('farpNoPad-1', 'noFarp-1', 'farpNoFarp-1')
@@ -410,7 +412,7 @@ class MapPlan:
         zones = ZoneList(body)
         records = [z for z in zones.all if z.name not in self.deleted_convoys]
         if len(records) + len(self.deleted_convoys) != len(zones.all):
-            raise ValueError('Convoy start list changed. Review Mission Map before exporting.')
+            raise ValueError('Convoy start list changed. Review Mission Map Workshop before exporting.')
         uid = max((z.uid for z in zones.all), default=0)
         for name, pos in self.added_convoys.items():
             if convoy_number(name) in zones.convoy_ids:
@@ -510,19 +512,20 @@ class MapPlan:
         def xy(pos):
             return 'X %.1f  Y %.1f m' % tuple(pos)
         for name,pos in self.positions.items():
-            yield name,xy(self.zones[name]),xy(pos)
+            layer = next((k for k,keys in self.layers.items() if name in keys), '')
+            yield layer,name,xy(self.zones[name]),xy(pos),name
         for name,pos in self.added_convoys.items():
-            yield name,'New start',xy(pos)
+            yield CONVOY,name,'New start',xy(pos),name
         for name in sorted(self.deleted_convoys, key=convoy_number):
-            yield name,xy(self.zones[name]),'Deleted'
+            yield CONVOY,name,xy(self.zones[name]),'Deleted',None
         for (name,index),pos in self.routes.items():
-            yield f'{name} • point {index}',xy(self.carriers[name].route[index].xy()),xy(pos)
+            yield name,f'{name} • point {index}',xy(self.carriers[name].route[index].xy()),xy(pos),(name,index)
         for gid,(airport,stand) in self.aircraft.items():
             g=self.groups[gid]
             if gid not in self.model.disabled:
-                yield g.name,xy(g.xy()),self.fields[airport][0]+' • stand '+stand[1]
+                yield AIR,g.name,xy(g.xy()),self.fields[airport][0]+' • stand '+stand[1],gid
         for key,typ in self.tankers.items():
-            yield TANKERS[key],self.types[key],typ
+            yield TYPES,TANKERS[key],self.types[key],typ,key
 
     def carrier_names(self):
         from tti.core import fields

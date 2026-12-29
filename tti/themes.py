@@ -13,7 +13,7 @@ from tti import skins, relief, dcs
 from tti.inputs import Choice
 from tti.compatibility import VERSION
 from tti.update_ui import AUTO
-from PySide6.QtWidgets import QCheckBox, QTabWidget, QFormLayout
+from PySide6.QtWidgets import QCheckBox, QTabWidget, QFormLayout, QTableWidget
 
 KEY = 'appearance/theme'
 
@@ -215,6 +215,109 @@ DEFAULT_FONT = 'Inter'
 DEFAULT_SIZE = 'Compact'
 
 
+def classic_controls(text_size):
+    # Use the sidebar's type scale throughout the editor. Let primary actions,
+    # headings and the two custom Open Mission buttons keep their own hierarchy.
+    return """
+    QLineEdit, QComboBox, QAbstractSpinBox, QCheckBox, QRadioButton,
+    QTreeView, QTableView, QListView, QHeaderView::section, QTabBar::tab, QMenu,
+    QPushButton, QFrame#rail QPushButton, QWidget#missionActions QPushButton,
+    QWidget#slotActions QPushButton {font-size:SIZEpx;letter-spacing:0px;}
+    QPushButton {
+        color:#e4effb; font-weight:600; padding:7px 12px; border-radius:9px;
+        background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #263f59,stop:1 #1b3149);
+        border:1px solid #2e465e; border-top-color:#425d76; border-bottom-color:#091729;
+    }
+    QPushButton:hover, QPushButton#photoControl:hover {
+        color:#ffffff; background:#2a4c69; border-color:#4581a5; border-top-color:#78c9ed;
+        border-bottom-color:#11283d;
+    }
+    QPushButton:checked {color:#b9ebff; background:#194262; border-color:#4483a7;}
+    QPushButton:pressed, QPushButton#photoControl:pressed {
+        background:#12283f; border-color:#395d77;
+    }
+    QPushButton:disabled {background:#17293e; color:#849bb3; border-color:#203449;}
+    QPushButton#photoControl {
+        background:#142940; color:#d2e2f2; border:1px solid #233e56; border-radius:8px;
+    }
+    QPushButton#primary {
+        background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #8bdcff,stop:1 #4db7ef);
+        border:1px solid #63c8fa; border-top-color:#b2eaff; border-bottom-color:#2178aa;
+        border-radius:9px;
+    }
+    QPushButton#primary:hover {background:#9ce3ff;border-top-color:#dcf6ff;}
+    QPushButton#primary:pressed {background:#45afe5;border-color:#2287bd;}
+    QPushButton#primary:disabled {background:#223b52;border-color:#2e475e;color:#96abc0;}
+    QPushButton:focus, QPushButton#photoControl:focus, QPushButton#primary:focus {
+        border-color:#93dcff;
+    }
+    QFrame#rail QPushButton {border-radius:13px; padding-top:6px; padding-bottom:6px;}
+    QFrame#rail QPushButton#photoControl {border-radius:13px;}
+    QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QTimeEdit {
+        color:#dfedfb; border-radius:8px; selection-background-color:#245a7a;
+        background:#102136; border:1px solid #304860; border-top-color:#273d54;
+        border-bottom-color:#405970; padding:7px 10px;
+    }
+    QComboBox {padding-right:6px;}
+    QComboBox::drop-down {width:26px; border:none;}
+    QComboBox QAbstractItemView {
+        background:#14283f; border:1px solid #446079; padding:3px; outline:none;
+    }
+    QComboBox QAbstractItemView::item {
+        min-height:22px; padding:4px 9px; margin:1px; border-radius:5px;
+    }
+    QComboBox QAbstractItemView::item:selected {background:#244964; color:#c3eeff;}
+    QSpinBox, QDoubleSpinBox, QTimeEdit {padding:5px 6px;}
+    QSpinBox::up-button, QDoubleSpinBox::up-button {
+        width:22px; background:#223c55; border-top-right-radius:7px;
+    }
+    QSpinBox::down-button, QDoubleSpinBox::down-button {
+        width:22px; background:#1b334b; border-bottom-right-radius:7px;
+    }
+    QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+    QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {background:#315d7d;}
+    QLineEdit:hover, QComboBox:hover, QAbstractSpinBox:hover {
+        border-color:#557c99; background:#152c44;
+    }
+    QLineEdit:focus, QComboBox:focus, QComboBox:on, QAbstractSpinBox:focus {
+        background:#132941; border-color:#65caff; color:white;
+    }
+    QComboBox:disabled, QLineEdit:disabled, QAbstractSpinBox:disabled {
+        color:#859bb0; background:#102033; border-color:#26394c;
+    }
+    QAbstractSpinBox QLineEdit, QComboBox QLineEdit {
+        background:transparent; padding:0; border:none;
+    }
+    QHeaderView::section {background:#1c324a; color:#bed3e7; padding:8px;}
+    QTableWidget#missionFields::item {padding:4px 5px;}
+    QTableWidget, QTreeWidget, QListWidget {color:#d8e6f5;}
+    QTableWidget {alternate-background-color:#15263a;}
+    QTableWidget QComboBox, QTableWidget QSpinBox, QTableWidget QDoubleSpinBox,
+    QTableWidget QLineEdit {
+        padding:4px 7px; border-radius:6px; border:1px solid transparent; background:transparent;
+    }
+    QTableWidget#aiStores QComboBox {margin:4px 6px;padding:3px 8px;}
+    QTableWidget QComboBox:hover, QTableWidget QSpinBox:hover, QTableWidget QDoubleSpinBox:hover,
+    QTableWidget QLineEdit:hover {background:#1e3850; border-color:#355877;}
+    QTableWidget QComboBox:focus, QTableWidget QComboBox:on, QTableWidget QSpinBox:focus,
+    QTableWidget QDoubleSpinBox:focus, QTableWidget QLineEdit:focus {
+        background:#152e45; border-color:#65caff;
+    }
+    QTableWidget QAbstractSpinBox QLineEdit, QTableWidget QComboBox QLineEdit {
+        background:transparent; border:none; padding:0;
+    }
+    QTableWidget QSpinBox::up-button, QTableWidget QDoubleSpinBox::up-button,
+    QTableWidget QSpinBox::down-button, QTableWidget QDoubleSpinBox::down-button {
+        background:transparent; border:none; border-radius:4px;
+    }
+    QTableWidget QSpinBox::up-button:hover, QTableWidget QDoubleSpinBox::up-button:hover,
+    QTableWidget QSpinBox::down-button:hover, QTableWidget QDoubleSpinBox::down-button:hover {
+        background:#376084;
+    }
+    QTabBar::tab {padding:7px 13px;border-top-left-radius:6px;border-top-right-radius:6px;}
+    """.replace('SIZE', str(text_size))
+
+
 def configured_style(source, key, settings=None, *, font=None, size=None):
     prefs = settings or QSettings('Through The Inferno', 'Mission Configurator')
     if font is None:
@@ -239,6 +342,8 @@ def configured_style(source, key, settings=None, *, font=None, size=None):
         QCheckBox, QRadioButton {{font-size:{base}px;}}
         QListWidget#navigation, QLabel#muted, QLabel#credit {{font-size:{base-1}px;}}
         """
+    if key == 'original':
+        css += classic_controls(14+step)
     return css
 
 
@@ -249,6 +354,9 @@ def refresh(window, key):
     window.deck.set_wallpaper(key)
     home = window.welcome
     classic = key == 'original'
+    for table in window.stack.findChildren(QTableWidget):
+        if table.alternatingRowColors():
+            table.setShowGrid(not classic)
     window.open_button.set_classic(classic)
     home.open_miz.set_classic(classic)
     home.bottom.setSpacing(19 if classic else -1)

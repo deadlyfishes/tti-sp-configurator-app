@@ -21,12 +21,12 @@ AREAS = {
     'additions': ('Spawn pools', 0), 'buildables': ('CTLD Buildables', 8),
     'use_saved': ('Settings source', 0), 'options': ('DCS options', 14),
     'weather': ('Weather and time', 11), 'wind': ('Wind over Deck', 7),
-    'liveries': ('AI Liveries', 10), 'disabled': ('Player slots', 2),
+    'liveries': ('AI Liveries', 9), 'disabled': ('Player slots', 2),
     'starts': ('Aircraft start types', 2), 'player_options': ('Aircraft Options', 2),
     'loadouts': ('AI loadouts', 9), 'kneeboard': ('Kneeboard', 15),
     'startup_guides': ('Quick aircraft start guides', 15),
-    'zones': ('Ground zones', 13), 'bullseye': ('Blue Bullseye', 3),
-    'positions': ('Mission Map', 3),
+    'zones': ('Ground zones', 13), 'bullseye': ('Blue Bullseye', 10),
+    'positions': ('Mission Map Workshop', 10),
 }
 
 
