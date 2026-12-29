@@ -6,6 +6,7 @@ from PySide6.QtGui import QDesktopServices, QColor, QLinearGradient, QPainter, Q
 from PySide6.QtWidgets import QMessageBox, QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QSizePolicy
 from tti.core import ROOT
 
+# Append new photos so a saved index still selects the same wallpaper.
 PHOTOS = (
     ('FA-18.jpg', 'USN', 'F/A-18 Hornet', 'PH3 Jayme Pastoric'),
     ('F-16.jpg', 'USAF', 'F-16 Fighting Falcon', 'MSgt Benjamin Bloker'),
@@ -29,7 +30,21 @@ PHOTOS = (
     ('dcs-ed-viper.webp', 'DCS World', 'F-16C Viper', 'Eagle Dynamics'),
     ('dcs-ed-tomcat.webp', 'DCS World', 'F-14 Tomcat', 'Eagle Dynamics'),
     ('dcs-ed-bones.webp', 'DCS World', 'F-14A Tomcat', 'Eagle Dynamics'),
+    ('dcs-j11a-formation.webp', 'DCS World', 'J-11A Formation', 'deadlyfishes'),
+    ('dcs-night-formation.webp', 'DCS World', 'Night Formation (NVG)', 'deadlyfishes'),
+    ('dcs-overlook-2.webp', 'DCS World', 'City Overlook 2', 'deadlyfishes'),
+    ('dcs-hornet-low-pass.webp', 'DCS World', 'F/A-18C Low Pass', 'deadlyfishes'),
+    ('dcs-canyon-formation.webp', 'DCS World', 'Canyon Formation', 'deadlyfishes'),
+    ('dcs-huey-sunset.webp', 'DCS World', 'Huey Sunset', 'deadlyfishes'),
 )
+
+
+# Fraction of excess width/height to hide at the left/top when filling the window.
+PHOTO_ALIGNMENT = {
+    'dcs-j11a-formation.webp': (.88, .5),
+    'dcs-canyon-formation.webp': (.15, 0),
+    'dcs-huey-sunset.webp': (.78, .5),
+}
 
 
 def wallpaper_frame(filename, image):
@@ -42,6 +57,12 @@ def wallpaper_frame(filename, image):
         frame.adjust(0, 0, 0, -26)
     elif filename == 'dcs-warthog.webp':
         frame.adjust(0, 34, 0, 0)
+    elif filename == 'dcs-j11a-formation.webp':
+        # Exclude the partial wingtip on the left and the DCS telemetry strip.
+        frame.adjust(36, 0, 0, -26)
+    elif filename in ('dcs-canyon-formation.webp', 'dcs-huey-sunset.webp'):
+        # DCS message indicator at the left edge.
+        frame.adjust(32, 0, 0, 0)
     return frame
 
 
@@ -256,11 +277,16 @@ class FlightDeck(QWidget):
             image = self.images[i] if self.wallpaper.isNull() else self.wallpaper
             if image.isNull():
                 return
-            source = wallpaper_frame(PHOTOS[i][0], image) if self.wallpaper.isNull() else image.rect()
+            filename = PHOTOS[i][0] if self.wallpaper.isNull() else ''
+            source = wallpaper_frame(filename, image)
             size = source.size().scaled(area.size(), Qt.KeepAspectRatioByExpanding)
             rect = image.rect()
             rect.setSize(size)
             rect.moveCenter(area.center())
+            if filename in PHOTO_ALIGNMENT:
+                x, y = PHOTO_ALIGNMENT[filename]
+                rect.moveLeft(area.left() - round((size.width() - area.width()) * x))
+                rect.moveTop(area.top() - round((size.height() - area.height()) * y))
             if not self.wallpaper.isNull() and self.photo_focus and not editing:
                 # Keep the face in the gap above the mission overview panels.
                 top = round(area.height()*.37-size.height()*self.photo_focus)

@@ -28,7 +28,18 @@ F-14A Tomcat   /   dcs-ed-bones.webp
 DCS World • Fear the Bones!
 Original file • ftb19.webp
 
-DCS World screenshots by deadlyfishes • AH-64D Apache, F-16C Viper, A-10 Thunderbolt II, City overlook and A-10 over Kabul.
+DCS World screenshots by deadlyfishes
+AH-64D Apache   /   dcs-apache.webp
+F-16C Viper   /   dcs-viper.webp
+A-10 Thunderbolt II   /   dcs-warthog.webp
+City overlook   /   dcs-overlook.webp
+A-10 over Kabul   /   dcs-kabul.webp
+J-11A Formation   /   dcs-j11a-formation.webp
+Night Formation (NVG)   /   dcs-night-formation.webp
+City Overlook 2   /   dcs-overlook-2.webp
+F/A-18C Low Pass   /   dcs-hornet-low-pass.webp
+Canyon Formation   /   dcs-canyon-formation.webp
+Huey Sunset   /   dcs-huey-sunset.webp
 
 WALLPAPERS   /   Flight photography
 

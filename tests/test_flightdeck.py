@@ -82,7 +82,7 @@ class FlightDeckTests(unittest.TestCase):
                     self.assertTrue(deck.caption.text().endswith(expected))
                     seen.add(filename)
                 deck.timer.timeout.emit()
-            self.assertEqual(len(seen), 12)
+            self.assertEqual(len(seen), 18)
             self.assertEqual(deck.index, 0)
 
     def test_offline_photo_credits_and_cache(self):
@@ -91,7 +91,7 @@ class FlightDeckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             deck = FlightDeck(QSettings(str(Path(d)/'deck.ini'), QSettings.IniFormat))
             self.assertEqual(len(set(p[0] for p in PHOTOS)), len(PHOTOS))
-            self.assertEqual(len(PHOTOS), 22)
+            self.assertEqual(len(PHOTOS), 28)
             for i, (filename, _, title, author) in enumerate(PHOTOS):
                 if filename.endswith('.webp') and not filename.startswith('dcs-'):
                     self.assertIn(title + '   /   ' + filename, credits)
@@ -110,6 +110,14 @@ class FlightDeckTests(unittest.TestCase):
             deck = FlightDeck(QSettings(str(Path(folder)/'test.ini'), QSettings.IniFormat))
             names = set()
             for i, (filename, source, title, author) in enumerate(PHOTOS):
+                if author == 'deadlyfishes':
+                    self.assertEqual(source, 'DCS World')
+                    self.assertIn(title + '   /   ' + filename, credits)
+                    image = deck.images[i]
+                    if filename == 'dcs-j11a-formation.webp':
+                        self.assertEqual(wallpaper_frame(filename, image), image.rect().adjusted(36, 0, 0, -26))
+                    if filename in ('dcs-canyon-formation.webp', 'dcs-huey-sunset.webp'):
+                        self.assertEqual(wallpaper_frame(filename, image), image.rect().adjusted(32, 0, 0, 0))
                 if author != 'Eagle Dynamics':
                     continue
                 names.add(title)
