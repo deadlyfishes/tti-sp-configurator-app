@@ -101,7 +101,7 @@ def direct(source):
     return data
 
 
-def ships(source, carrier_units=None):
+def ships(source, carrier_units=None, cvn_groups=None):
     results = {}
     for path, a, b in tables(source):
         if path[-3:-1] != ('ship','group'):
@@ -110,6 +110,9 @@ def ships(source, carrier_units=None):
         name = direct(group).get('name')
         if name not in CARRIERS.values():
             continue
+        if (cvn_groups is not None and name == CARRIERS['Cvn']
+                and len(path) == 8 and path[1:4] == ('coalition','blue','country')):
+            cvn_groups.append((a, b))
         members = [(p,group[s:e]) for p,s,e in tables(group)]
         unit = next((direct(body) for p,body in members if p == ('','units','1')), {})
         # Only the carrier itself is a deck. Exclude the escorts in its group.
@@ -154,7 +157,8 @@ def fleet(model):
     """Reuse one DCS ship scan for radio cards and player deck links."""
     if not hasattr(model, '_fleet'):
         units = {}
-        model._fleet = ships(model.m, units), units
+        model._cvn_groups = []
+        model._fleet = ships(model.m, units, model._cvn_groups), units
     return model._fleet
 
 

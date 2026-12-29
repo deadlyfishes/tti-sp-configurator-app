@@ -5,7 +5,7 @@ from collections import Counter, namedtuple
 
 EditState = namedtuple('EditState', (
     'settings additions buildables use_saved options weather wind liveries disabled starts '
-    'player_options loadouts kneeboard startup_guides zones bullseye positions'
+    'player_options loadouts kneeboard startup_guides zones bullseye positions us_carrier'
 ))
 
 from tti import native_jtac, tic
@@ -293,6 +293,7 @@ class Mission:
             (10, lambda: blue_edits(self)),
             (2, lambda: list(player_edits(self))),
             (10, lambda: self.map_plan and self.map_plan.count() and list(self.map_plan.edits())),
+            (7, lambda: self.us_carrier and self.us_carrier.changed and self.us_carrier.edit(self.m)),
             (14, lambda: self.options.validate(self.options.changes)),
             (11, lambda: self.weather.validate(self.weather.changes)),
             (2, lambda: list(start_edits(self))),
@@ -348,6 +349,8 @@ class Mission:
         edits.extend(blue_edits(self))
         from tti.player_options import edits as player_edits
         edits.extend(player_edits(self))
+        if self.us_carrier and self.us_carrier.changed:
+            edits.append(self.us_carrier.edit(self.m))
         if self.map_plan:
             edits.extend(self.map_plan.edits())
         if self.map_plan and self.map_plan.has_zone_edits():
@@ -443,7 +446,7 @@ class Mission:
         state = EditState(self.changed_settings(), additions, self.ctld.rows, self.use_saved,
                  self.options.changes, self.weather.changes, self.wind, self.liveries.changes,
                  self.disabled, self.start_changes, self.player_options, self.ai.changes,
-                 self.kneeboard, self.startup_guides, self.zone_edit, self.bullseye, positions)
+                 self.kneeboard, self.startup_guides, self.zone_edit, self.bullseye, positions, self.us_carrier)
         return deepcopy(state) if freeze else state
 
     def restore_state(self, state):
@@ -461,6 +464,7 @@ class Mission:
         self.options.changes = state.options
         self.weather.changes = state.weather
         self.wind = state.wind
+        self.us_carrier = state.us_carrier
         self.liveries.changes = state.liveries
         self.disabled = state.disabled
         self.start_changes = state.starts
@@ -487,6 +491,7 @@ class Mission:
             'DCS options': len(self.options.changes),
             'Weather and time': len(self.weather.changes),
             'Wind over Deck': int(bool(self.wind)),
+            'US carrier': int(bool(self.us_carrier and self.us_carrier.changed)),
             'AI loadouts': len(self.ai.changes),
             'AI Liveries': len(self.liveries.changes),
             'Kneeboard': int(include_kneeboard and (self.kneeboard not in (None, MODES[0])

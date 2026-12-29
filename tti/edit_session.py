@@ -22,6 +22,7 @@ AREAS = {
     'additions': ('Spawn pools', 0), 'buildables': ('CTLD Buildables', 8),
     'use_saved': ('Settings source', 0), 'options': ('DCS options', 14),
     'weather': ('Weather and time', 11), 'wind': ('Wind over Deck', 7),
+    'us_carrier': ('US carrier type', 7),
     'liveries': ('AI Liveries', 9), 'disabled': ('Player slots', 2),
     'starts': ('Aircraft start types', 2), 'player_options': ('Aircraft Options', 2),
     'loadouts': ('AI loadouts', 9), 'kneeboard': ('Kneeboard', 15),

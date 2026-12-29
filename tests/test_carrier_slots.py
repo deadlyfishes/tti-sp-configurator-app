@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import Qt, QSettings
@@ -10,6 +11,9 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from app import Window, ROOT
 from tti.core import Mission
 from tti.carrier_slots import enabled, blocked_slots, SHIPS
+from tti.carrier_types import FREE, SHIPS as US_SHIPS
+from tti.map_plan import MapPlan
+from tti.recap import snapshot
 from tti.operations import CARRIER
 from tti.quickstart import deck_slots
 
@@ -59,6 +63,102 @@ class CarrierSlots(unittest.TestCase):
         self.assertEqual(self.ask.call_args.args[-1], QMessageBox.No)
         self.assertTrue(enabled(self.m, 'CVN-7X'))
         self.assertEqual(self.m.disabled, {908})
+
+    def test_us_carrier_filter_history_review_and_reset(self):
+        w, m = self.w, self.m
+        picker = w.us_carrier_picker
+        self.assertTrue(picker.isHidden())
+        w.nav.setCurrentRow(7)
+        self.assertFalse(picker.isHidden())
+        self.assertTrue(picker.owns.isChecked())
+        self.assertEqual(picker.ship.currentData(), 'CVN_73')
+        self.assertEqual(picker.ship.count(), 6)
+        self.assertFalse(m.edit_count())
+        preset = m.preset()
+        picker.owns.click()
+        self.assertEqual(tuple(picker.ship.itemData(i) for i in range(picker.ship.count())), FREE)
+        self.assertEqual(picker.ship.currentData(), 'Stennis')
+        self.assertTrue(w.has_pending_edits())
+        picker.ship.setCurrentIndex(picker.ship.findData('Forrestal'))
+        self.assertEqual(m.edit_count(), 1)
+        self.assertEqual(m.preset(), preset)
+        self.assertFalse(m.disabled)
+        self.assertFalse(m.changes)
+        entry = next(e for e in snapshot(m, w.pack)[0] if e.target == ('us_carrier',))
+        self.assertEqual((entry.original, entry.current), (US_SHIPS['CVN_73'], US_SHIPS['Forrestal']))
+        w.nav.setCurrentRow(0)
+        w.jump_target(entry.target)
+        self.assertEqual(w.nav.currentRow(), 7)
+        self.assertFalse(picker.owns.isChecked())
+        w.step_history()
+        self.assertEqual(picker.ship.currentData(), 'Stennis')
+        w.step_history()
+        self.assertTrue(picker.owns.isChecked())
+        self.assertFalse(w.has_pending_edits())
+        w.step_history(True)
+        self.assertFalse(picker.owns.isChecked())
+        picker.owns.click()
+        self.assertEqual(picker.ship.currentData(), 'CVN_73')
+        self.assertFalse(m.edit_count())
+        picker.owns.click()
+        picker.reset.click()
+        self.assertFalse(m.edit_count())
+        picker.owns.click()
+        self.ask.return_value = QMessageBox.Yes
+        w.reset_section()
+        self.assertTrue(picker.owns.isChecked())
+        self.assertFalse(m.edit_count())
+
+    def test_only_ship_type_changes_in_miz(self):
+        m = Mission(FIXTURE)
+        self.assertEqual(m.render(), m.m)
+        for key in US_SHIPS:
+            with self.subTest(key=key):
+                m.us_carrier = m.us_carrier.choose(key)
+                self.assertEqual(m.render(), m.m.replace('"CVN_73"', '"'+key+'"', 1))
+        m.us_carrier = m.us_carrier.ownership(False).choose('Forrestal')
+        with self.assertRaises(ValueError):
+            m.us_carrier.choose('CVN_71')
+        output = self.folder / 'forrestal.miz'
+        m.export(output)
+        with ZipFile(FIXTURE) as original, ZipFile(output) as new:
+            self.assertEqual(original.namelist(), new.namelist())
+            self.assertEqual([n for n in original.namelist() if original.read(n) != new.read(n)], ['mission'])
+        reopened = Mission(output)
+        self.assertEqual(reopened.us_carrier.original, 'Forrestal')
+        self.assertEqual(reopened.deck_slots, m.deck_slots)
+        self.assertFalse(reopened.validate())
+        reopened.us_carrier = reopened.us_carrier.ownership(False)
+        self.assertEqual(reopened.us_carrier.selected, 'Forrestal')
+        self.assertFalse(reopened.edit_count())
+
+    def test_us_carrier_with_map_move(self):
+        m = self.m
+        m.map_plan = MapPlan(m)
+        ship = 'CVN-7X'
+        x, y = m.map_plan.route(ship, 1)
+        m.map_plan.move((ship, 1), (x+100, y+300))
+        m.us_carrier = m.us_carrier.ownership(False)
+        output = self.folder / 'stennis.miz'
+        m.export(output)
+        reopened = Mission(output)
+        self.assertEqual(reopened.us_carrier.original, 'Stennis')
+        self.assertEqual(MapPlan(reopened).route(ship, 1), (x+100, y+300))
+        self.assertEqual(reopened.deck_slots, m.deck_slots)
+        self.assertFalse(reopened.validate())
+
+    def test_no_picker_for_inland_or_ambiguous_carrier(self):
+        from tti.carrier_types import read_carrier
+        from tti.carrier_slots import index_decks
+        m = self.m
+        self.assertIsNone(read_carrier(m.m, []))
+        self.assertIsNone(read_carrier(m.m, m._cvn_groups * 2))
+        self.assertIsNone(read_carrier(m.m.replace('"CVN_73"', '"UNKNOWN"'), m._cvn_groups))
+        with patch('tti.kneeboard.map_flags', return_value={'carrierOpsTheatre': 'false'}):
+            index_decks(m)
+        self.w.nav.setCurrentRow(7)
+        self.assertIsNone(m.us_carrier)
+        self.assertTrue(self.w.us_carrier_picker.isHidden())
 
     def test_yes_is_one_edit_and_export_keeps_land_slots(self):
         self.ask.return_value = QMessageBox.Yes

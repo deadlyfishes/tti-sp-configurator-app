@@ -88,7 +88,7 @@ Open a TTI MIZ, pick only the preferences you care about and jump to **Review** 
 | Air-to-Ground Missions | Objectives, Troops in Contact, convoys, reinforcements, ground pools and Home Airfield Defenses. |
 | Ground Mission Zones | Focus one band to see green squares and the count in range. Switch to Check and Manage Zones for numbering and repairs. |
 | Random Air Traffic | Control activity and edit pools by coalition and era. |
-| Carrier Settings | Configure carrier services, recovery behavior and wind over deck. |
+| Carrier Settings | Choose the US carrier, configure recovery support and set wind over deck. |
 | CTLD & CSAR | Set transport rules, construction costs, equipment and rescue encounters. |
 | AI Unit Loadouts & Liveries | Use **Loadouts** to change AI stores or enter a custom CLSID. Use **Liveries** to select a skin or enter its name from description.lua or the skin folder. Install custom skins separately. |
 | Weather & Time | Choose cloud presets, preview live or pasted METAR, and set mission time independently. |
@@ -185,6 +185,14 @@ Open **Mission Map Editor → Convoys** in the sidebar. This tab appears when th
 * Use **Zoom to Point** to inspect the 500 m search ring. **Snap to Road** previews the nearest candidate. Confirm the position with **Apply Position** or **Add Here**. A warning appears when the nearest candidate is outside the ring. DCS determines whether the road is connected and usable.
 
 Roads are read locally from the installed terrain. Choose your DCS installation in **Edit → App Settings** if needed. Uncheck **DCS Roads** to cancel loading. You can edit points and export without a road preview. **Export New MIZ** saves the starts. Presets and Saved Games Lua files exclude map edits. Road data stays on your computer.
+
+### Choosing a US Carrier
+
+Open **Carrier Settings** on a mission with a supported **CVN-7X** group. **I own DCS Supercarrier** starts checked and keeps the ship that came with the mission. The list includes Forrestal, Theodore Roosevelt, Abraham Lincoln, George Washington, John C. Stennis and Harry S. Truman.
+
+If you fly without Supercarrier, uncheck the box. It switches a Supercarrier ship to **CVN-74 John C. Stennis**. You can also choose **CV-59 Forrestal**. If the mission already uses either free ship, it stays selected. **Reset Carrier** restores the original ship and full list.
+
+Use **Export New MIZ** to save the ship in a new copy. The carrier keeps its CVN-7X name, route, escorts and linked aircraft. This choice applies only to that mission copy. It does not change the carrier activation switches, settings presets or Saved Games Lua files.
 
 ### Carrier Movement and Wind over Deck
 

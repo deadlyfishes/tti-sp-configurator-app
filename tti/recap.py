@@ -96,6 +96,11 @@ def snapshot(model,pack):
         entries.append(Entry(11,'Weather & Time',LIMITS.get(key,('Cloud preset',))[0],
                              describe(key,model.weather.original[key]),describe(key,value),
                              'MIZ only',('weather',key),True))
+    if model.us_carrier:
+        from tti.carrier_types import SHIPS
+        ship = model.us_carrier
+        entries.append(Entry(7,'Carrier Settings','US carrier type',SHIPS[ship.original],
+                             SHIPS[ship.selected],'CVN-7X • MIZ only',('us_carrier',),ship.changed))
     if model.wind:
         for key,value in model.wind.items():
             entries.append(Entry(7,'Wind over Deck',WIND_LABELS[key],'Imported script',value,

@@ -16,7 +16,7 @@ from tti.player_eras import ERA_NOTE
 from tti.band_references import REFERENCE_KEYS
 from tti.player_types import PlayerTypeFilter, player_order, player_type
 from tti.carrier_slots import SHIPS, blocked_slots
-from tti.carrier_ui import availability, lock_decks, slot_checkbox
+from tti.carrier_ui import availability, lock_decks, slot_checkbox, USCarrierPicker
 from tti.catalog import era_index,unit,player_era,origin,unit_type
 from tti.photos import player_picture,unit_picture
 from tti.datapack import empty,load,setting,decorate,player_details
@@ -494,6 +494,8 @@ class Window(ConfiguratorFrame):
             fl.addWidget(b)
             b.hide()
         main.addWidget(self.filters)
+        self.us_carrier_picker = USCarrierPicker(self)
+        main.addWidget(self.us_carrier_picker)
         self.player_types = PlayerTypeFilter()
         self.player_types.changed.connect(lambda: self.filter(self.search.text()))
         main.addWidget(self.player_types)
@@ -1086,6 +1088,9 @@ class Window(ConfiguratorFrame):
             self.livery_panel.side.setCurrentText(target[1].split('_')[0].title())
             self.livery_panel.search.setText(target[1])
             return
+        if target[0]=='us_carrier':
+            self.open_setting(('', 'us_carrier'))
+            return
         if target[0]=='wind':
             self.nav.setCurrentRow(7)
             self.edit_wind()
@@ -1353,6 +1358,7 @@ class Window(ConfiguratorFrame):
         self.band_table.setVisible(bands)
         self.band_table.setText('Visual editor' if self.band_table.isChecked() else 'Settings Table')
         self.wind_button.setVisible(i==7)
+        self.us_carrier_picker.bind(self.model.us_carrier if i == 7 and self.model else None)
         self.wind_button.setEnabled(bool(self.model))
         self.wind_button.setText('Wind over Deck • edited' if self.model and self.model.wind else 'Wind over Deck…')
         if i==6:
@@ -1956,7 +1962,10 @@ class Window(ConfiguratorFrame):
             self.model.ctld.reset()
             self.ctld_panel.refresh()
             return
-        if self.nav.currentRow()==7:self.model.wind.clear()
+        if self.nav.currentRow()==7:
+            self.model.wind.clear()
+            if self.model.us_carrier:
+                self.model.us_carrier = self.model.us_carrier.reset()
         if self.stack.currentWidget()==self.roster_page:
             n,t=self.roster_source,self.pool.currentData()
             for f in fields(self.model.scripts[n]):
@@ -2096,6 +2105,8 @@ class Window(ConfiguratorFrame):
                 self.section.setCurrentText('CTLD Buildables')
             elif key == 'wind':
                 self.edit_wind()
+            elif key == 'us_carrier':
+                self.us_carrier_picker.ship.setFocus()
             elif key == 'use_saved':
                 self.overview_tabs.setCurrentIndex(0)
             return
@@ -2150,6 +2161,8 @@ class Window(ConfiguratorFrame):
             self.model.bullseye=None
             self.model.weather.changes.clear()
             self.model.wind.clear()
+            if self.model.us_carrier:
+                self.model.us_carrier = self.model.us_carrier.reset()
             self.model.ctld.reset()
             self.model.liveries.changes.clear()
             self.model.ai.changes.clear()

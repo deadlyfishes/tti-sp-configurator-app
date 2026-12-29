@@ -8,15 +8,19 @@ SHIPS = {f'cv_{tag.lower()}_enable': name for tag, name in CARRIERS.items()}
 
 
 def index_decks(model):
+    from tti.carrier_types import read_carrier
     from tti.kneeboard import carrier_theatre, fleet, map_flags
+    model.us_carrier = None
     model.deck_slots = {}
     model.deck_fields = {SHIPS[f.key]: f for f in fields(model.scripts.get(CARRIER, ''))
                          if f.kind == 'bool' and f.key in SHIPS}
-    if not model.deck_fields or not any(start.link for start in model.starts.values()):
+    if not model.deck_fields:
         return
     if not carrier_theatre(model.weather.theatre, map_flags(model)):
         return
     _, units = fleet(model)
+    if CARRIERS['Cvn'] in model.deck_fields:
+        model.us_carrier = read_carrier(model.m, model._cvn_groups)
     for gid, start in model.starts.items():
         ship = units.get(start.link)
         if ship in model.deck_fields:
