@@ -648,6 +648,7 @@ class Window(ConfiguratorFrame):
         self.stack.addWidget(self.blue_panel)
         from tti.map_ui import MapEditor
         self.map_panel = MapEditor()
+        self.map_panel.edited.connect(self.capture_edits)
         self.stack.addWidget(self.map_panel)
         self.kneeboard_panel = Workshop(self.deck.settings)
         self.stack.addWidget(self.kneeboard_panel)

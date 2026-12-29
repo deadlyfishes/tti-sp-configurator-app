@@ -174,6 +174,17 @@ Open **General Mission Settings → Mission Map**. Select a layer and an object,
 * **Blue Bases** lets you move the main reference to a Blue airfield. Moving the helo reference carries its linked FARP offset. Select the FARP separately to fine-tune it. In Dynamic ATIS missions the main radio relay follows Main Blue.
 * **Carrier tracks** appear for supported missions. Cold War Germany supports carrier operations in Hannover. Ramstein is inland and excludes them. The mission map and kneeboard use the embedded map variant. Moving the first point carries escorts and linked deck starts. Check water depth and the wind-over-deck route in DCS.
 
+### Convoy Spawn Points
+
+In **General Mission Settings → Mission Map**, choose **Convoy Spawn Points**. This layer appears when the mission supports dynamic ground convoy starts. Each numbered point is an independent start. Gaps in the numbers are fine. TTI chooses the route in DCS, up to 100 statute miles.
+
+* Select a point on the map or in the list, then drag it or enter X and Y in metres. Choose **Apply Position**. Moving a point keeps its original visibility and properties.
+* Choose **Add Point**, place the crosshair and choose **Add Here**. New points are visible 5 m circular trigger zones. You can add the first point to an empty layer.
+* **Delete Point** removes the selected start. **Undo Map Edit** reverses the last map edit. **Reset Points** restores the original convoy starts and keeps changes to other layers.
+* Turn on **DCS Roads** and use **Zoom to Point** to inspect the 500 m search ring. **Snap to Road** previews the nearest candidate. Confirm the position with **Apply Position** or **Add Here**. A warning appears when the nearest candidate is outside the ring. DCS determines whether the road is connected and usable.
+
+Roads are read locally from the installed terrain. Choose your DCS installation in **App Settings** if needed. Uncheck **DCS Roads** to cancel loading. You can edit points and export without a road preview. **Export New MIZ** saves the starts. Presets and Saved Games Lua files exclude map edits. Road data stays on your computer.
+
 ### Carrier Movement and Wind over Deck
 
 In **Carrier Settings**, use **Carrier movement notifications** to choose **Everyone**, **Carrier aircraft only** or **Off**. The middle option sends each ship’s movement messages to Blue pilots flying an aircraft type assigned to that deck. The choice leaves audio, carrier activation and ship movement unchanged.

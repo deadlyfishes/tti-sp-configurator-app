@@ -9,6 +9,48 @@ from tti.core import TOKEN, STR, patches, unquote
 
 PREFIX = 'MissionZone-'
 NUMBER = re.compile(r'MissionZone-([1-9][0-9]*)')
+CONVOY = 'Convoy Spawn Points'
+CONVOY_NUMBER = re.compile(r'convoyPoint-([0-9]+)')
+
+
+def supports_convoys(script):
+    """Require the dynamic start reader, not a version number or a zone alone."""
+    source = re.sub(rb'--\[\[.*?\]\]|--[^\n]*', b'', script, flags=re.S)
+    return bool(re.search(rb'\bfunction\s+convoyAnchors\s*\(', source)
+                and b'^convoyPoint%-(%d+)$' in source)
+
+
+def convoy_number(name):
+    match = CONVOY_NUMBER.fullmatch(name)
+    if match:
+        try:
+            value = int(match[1])
+            if value > 0:
+                return value
+        except ValueError:
+            pass
+    return None
+
+
+def convoy_zone(name, uid, pos):
+    x, y = pos
+    return Zone.read(f'''{{
+                ["radius"] = 5,
+                ["zoneId"] = {uid},
+                ["color"] = {{ [1] = 1, [2] = 1, [3] = 0, [4] = 0.3 }},
+                ["properties"] = {{}},
+                ["hidden"] = false,
+                ["y"] = {y},
+                ["x"] = {x},
+                ["name"] = "{name}",
+                ["type"] = 0,
+            }}''')
+
+
+def zone_table(records):
+    return '{\n'+''.join(f'\t\t\t[{i}] = {z.raw}, -- end of [{i}]\n'
+                          for i,z in enumerate(records,1))+'\t\t}'
+
 KEY = re.compile(r'\[(?:"(\w+)"|(\d+))\]\s*=\s*$')
 VALUE = re.compile(r'\]\s*=\s*(' + STR + r'|[-+]?[\d.]+(?:[Ee][-+]?\d+)?)(?=\s*[,;}])')
 
@@ -98,6 +140,9 @@ class ZoneList:
     def __init__(self,body):
         self.all=[]
         self.by_number={}
+        self.convoys={}
+        self.convoy_ids=set()
+        self.convoy_issues=[]
         self.issues=[]
         self.missing=[]
         self.body=body
@@ -116,6 +161,22 @@ class ZoneList:
             indices.append(int(path[1]))
             z=Zone.read(body[a:b])
             self.all.append(z)
+            if z.name.casefold().startswith('convoypoint'):
+                number = convoy_number(z.name)
+                if number is None:
+                    self.convoy_issues.append('Check name '+z.name)
+                elif number in self.convoy_ids:
+                    self.convoy_issues.append('Duplicate convoy start number '+str(number))
+                    self.convoys.pop(number, None)
+                else:
+                    try:
+                        if not all(math.isfinite(v) and abs(v)<=5000000 for v in z.xy()):
+                            raise ValueError
+                        self.convoys[number] = z
+                    except (KeyError, ValueError):
+                        self.convoy_issues.append('Check coordinates of '+z.name)
+                if number is not None:
+                    self.convoy_ids.add(number)
             if z.number is not None:
                 if z.number in self.by_number:
                     self.issues.append('Duplicate '+z.name)
@@ -183,8 +244,7 @@ class ZoneList:
                 uid+=1
                 result.append(source.clone(number,uid,dx,dy))
                 occupied.append((x+dx,y+dy,radius))
-        body='{\n'+''.join(f'\t\t\t[{i}] = {z.raw}, -- end of [{i}]\n'
-                           for i,z in enumerate(result,1))+'\t\t}'
+        body=zone_table(result)
         checked=ZoneList(body)
         if checked.issues or (count is None and checked.missing):
             raise ValueError('Zone verification failed. No changes made.')
@@ -196,6 +256,28 @@ def current(model):
     a,b = plan.zone_span if plan else zone_span(model.m)
     body = model.zone_edit[2] if model.zone_edit else model.m[a:b]
     return ZoneList(plan.zone_body(body) if plan else body)
+
+
+def no_convoy_starts(model):
+    """Check the edited ground mission controls even if Mission Map was never opened."""
+    if not getattr(model, 'dynamic_convoys', False):
+        return False
+    from tti.core import fields
+    source = 'Mission Settings.lua'
+    values = model.changes.get(source, {})
+    # C8h also offers manual spawns when automatic and random starts are off.
+    enabled = model.convoys_enabled
+    if enabled is None:
+        enabled = any(values.get(f.line, f.value) == 'true' for f in fields(model.scripts[source])
+                      if f.key in ('convoy_missions_autostart', 'a2g_convoy_smm_enable'))
+    if not enabled:
+        return False
+    if model.map_plan:
+        return not model.map_plan.convoy_keys()
+    try:
+        return not current(model).convoys
+    except (ValueError, KeyError):
+        return True
 
 
 def apply(model,before,count=None,folder=None):

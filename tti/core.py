@@ -165,8 +165,13 @@ class Mission:
             self.use_saved = self.source.original
             self.scripts = self.source.scripts
             ground_script = 'l10n/DEFAULT/Ground Missions.lua'
-            self.free_angles = (ground_script in z.namelist() and z.getinfo(ground_script).file_size < 4*1024**2
-                                and b'-- TTI clockwise bearings.' in z.read(ground_script))
+            from tti.zones import supports_convoys
+            ground = (z.read(ground_script) if ground_script in z.namelist()
+                      and z.getinfo(ground_script).file_size < 4*1024**2 else b'')
+            self.free_angles = b'-- TTI clockwise bearings.' in ground
+            self.dynamic_convoys = supports_convoys(ground)
+            enabled = re.search(rb'(?m)^[ \t]*enable_convoy_missions\s*=\s*(true|false)\b', ground)
+            self.convoys_enabled = enabled[1] == b'true' if enabled else None
             from tti.ctld import Buildables, SOURCE
             self.ctld = Buildables(self.scripts.get(SOURCE,''),self.database)
             self.compatibility=compatibility_info(self.scripts.get(SETTINGS,''))
@@ -341,7 +346,7 @@ class Mission:
         edits.extend(player_edits(self))
         if self.map_plan:
             edits.extend(self.map_plan.edits())
-        if self.map_plan and self.map_plan.positions:
+        if self.map_plan and self.map_plan.has_zone_edits():
             a,b = self.map_plan.zone_span
             body = self.zone_edit[2] if self.zone_edit else self.m[a:b]
             edits.append((a,b,self.map_plan.zone_body(body)))
@@ -428,7 +433,7 @@ class Mission:
         """Freeze a checkpoint for export, or borrow live values for immediate comparison."""
         from copy import deepcopy
         plan = self.map_plan
-        positions = (plan.positions, plan.routes, plan.aircraft, plan.tankers) if plan and plan.count() else None
+        positions = plan.state() if plan and plan.count() else None
         additions = {(n, t): keys for n, tables in self.additions.items()
                      for t, keys in tables.items() if keys}
         state = EditState(self.changed_settings(), additions, self.ctld.rows, self.use_saved,
@@ -463,7 +468,7 @@ class Mission:
         self.bullseye = state.bullseye
         if self.map_plan:
             plan = self.map_plan
-            plan.positions, plan.routes, plan.aircraft, plan.tankers = state.positions or ({}, {}, {}, {})
+            plan.restore(state.positions)
 
     def edit_counts(self, *, include_kneeboard=True):
         """Count differences from the imported mission, grouped for the export preview."""

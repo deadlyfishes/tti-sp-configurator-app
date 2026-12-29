@@ -6,7 +6,8 @@ import re
 from functools import lru_cache
 from zipfile import ZipFile
 from tti.core import ROOT, TOKEN, patches, quote, unquote
-from tti.zones import tables, VALUE, zone_span, ZoneList, Zone
+from tti.zones import (tables, VALUE, zone_span, ZoneList, Zone, CONVOY,
+                       convoy_number, convoy_zone, zone_table)
 from tti.weather import AIRFIELDS
 from tti.band_references import CARRIERS
 from tti.kneeboard import direct, inputs, airfield, carrier_theatre, map_flags
@@ -152,6 +153,9 @@ class MapPlan:
         original = ZoneList(model.m[a:b])
         self.zones = {}
         self.layers = {}
+        self.convoy_issues = original.convoy_issues if model.dynamic_convoys else []
+        self.convoy_ids = original.convoy_ids
+        self.convoy_originals = {}
         for name,pattern in CATEGORIES.items():
             keys = []
             for z in original.all:
@@ -162,6 +166,10 @@ class MapPlan:
                     keys.append(z.name)
             if keys:
                 self.layers[name] = keys
+        if model.dynamic_convoys:
+            self.convoy_originals = {z.name:z.xy() for _,z in sorted(original.convoys.items())}
+            self.zones.update(self.convoy_originals)
+            self.layers[CONVOY] = list(self.convoy_originals)
         self.pad = next((k for k in self.zones if k.casefold() in {v.casefold() for v in PADS}),None)
         self.fields = {i:(n,(x,y)) for i,n,x,y,_ in AIRFIELDS.get(self.terrain,[])}
         with ZipFile(model.path) as archive:
@@ -223,24 +231,90 @@ class MapPlan:
         self.reset()
 
     def reset(self):
-        self.positions = {}
-        self.routes = {}
-        self.aircraft = {}
-        self.tankers = {}
+        self.restore(None)
         self.undo_stack = []
 
+    def state(self):
+        return (self.positions, self.routes, self.aircraft, self.tankers,
+                self.added_convoys, self.deleted_convoys)
+
+    def restore(self, state):
+        (self.positions, self.routes, self.aircraft, self.tankers,
+         self.added_convoys, self.deleted_convoys) = state or ({}, {}, {}, {}, {}, set())
+        self.sync_convoys()
+
     def save(self):
-        self.undo_stack.append(tuple(d.copy() for d in (self.positions,self.routes,self.aircraft,self.tankers)))
+        self.undo_stack.append(tuple(d.copy() for d in self.state()))
         self.undo_stack = self.undo_stack[-100:]
 
     def undo(self):
         if self.undo_stack:
-            self.positions,self.routes,self.aircraft,self.tankers = self.undo_stack.pop()
+            self.restore(self.undo_stack.pop())
 
     def count(self):
-        return len(self.positions)+len(self.routes)+len(self.aircraft)+len(self.tankers)
+        return sum(map(len, self.state()))
+
+    def has_zone_edits(self):
+        return bool(self.positions or self.added_convoys or self.deleted_convoys)
+
+    def convoy_keys(self):
+        return self.layers.get(CONVOY, [])
+
+    def sync_convoys(self):
+        if CONVOY in self.layers:
+            names = (self.convoy_originals.keys() - self.deleted_convoys) | self.added_convoys.keys()
+            self.layers[CONVOY] = sorted(names, key=convoy_number)
+
+    def next_convoy(self):
+        # Reserve original IDs, even after deletion. Never renumber surviving starts.
+        used = self.convoy_ids | {convoy_number(k) for k in self.added_convoys}
+        n = 1
+        while n in used:
+            n += 1
+        return f'convoyPoint-{n}'
+
+    @staticmethod
+    def check_position(xy):
+        if len(xy)!=2 or not all(math.isfinite(x) and abs(x)<=5000000 for x in xy):
+            raise ValueError('Position outside the supported DCS coordinate range.')
+
+    def add_convoy(self, xy):
+        if CONVOY not in self.layers:
+            raise ValueError('This mission does not support dynamic ground convoy starts.')
+        self.check_position(xy)
+        key = self.next_convoy()
+        self.save()
+        self.added_convoys[key] = tuple(xy)
+        self.sync_convoys()
+        return key
+
+    def delete_convoy(self, key):
+        if key not in self.convoy_keys():
+            raise ValueError('Select an existing convoy start.')
+        self.save()
+        if key in self.added_convoys:
+            del self.added_convoys[key]
+        else:
+            self.positions.pop(key, None)
+            self.deleted_convoys.add(key)
+        self.sync_convoys()
+
+    def convoy_changed(self):
+        return bool(self.added_convoys or self.deleted_convoys or
+                    self.positions.keys() & self.convoy_originals.keys())
+
+    def reset_convoys(self):
+        if self.convoy_changed():
+            self.save()
+            self.added_convoys.clear()
+            self.deleted_convoys.clear()
+            for key in self.convoy_originals:
+                self.positions.pop(key, None)
+            self.sync_convoys()
 
     def position(self,key):
+        if key in self.added_convoys:
+            return self.added_convoys[key]
         return self.positions.get(key,self.zones[key])
 
     def route(self,name,index):
@@ -274,8 +348,11 @@ class MapPlan:
         return sorted(free,key=lambda row:(row[5],math.dist(row[2:4],self.fields[airport][1]),row[0]))
 
     def move(self,key,xy,relay_stand=None):
-        if len(xy)!=2 or not all(math.isfinite(x) and abs(x)<=5000000 for x in xy):
-            raise ValueError('Position outside the supported DCS coordinate range.')
+        self.check_position(xy)
+        if key in self.added_convoys:
+            self.save()
+            self.added_convoys[key] = tuple(xy)
+            return
         if isinstance(key,tuple):
             if key[0] not in self.carrier_names():
                 raise ValueError('Carrier unavailable for this mission or disabled in Lua.')
@@ -286,6 +363,8 @@ class MapPlan:
             else:
                 self.routes[key]=xy
             return
+        if key not in self.zones or key in self.deleted_convoys:
+            raise ValueError('Select an available map zone.')
         parking=None
         if key==MAIN:
             airport=next((i for i,side in self.owners.items() if side=='Blue' and self.fields[i][1]==xy),None)
@@ -313,7 +392,7 @@ class MapPlan:
                 self.positions[name]=pos
 
     def zone_body(self,body):
-        if not self.positions:
+        if not self.has_zone_edits():
             return body
         edits = []
         for path,a,b in tables(body):
@@ -323,7 +402,22 @@ class MapPlan:
                     edits.append((a,b,moved(z,self.positions[z.name])))
         if len(edits)!=len(self.positions):
             raise ValueError('Map zone list changed. Review the mission before export.')
-        return patches(body,edits)
+        body = patches(body,edits)
+        if not self.added_convoys and not self.deleted_convoys:
+            return body
+        # Allocate IDs against the final ground-zone table, including gap repairs
+        # staged after a convoy edit. DCS array indices are independent of zoneId.
+        zones = ZoneList(body)
+        records = [z for z in zones.all if z.name not in self.deleted_convoys]
+        if len(records) + len(self.deleted_convoys) != len(zones.all):
+            raise ValueError('Convoy start list changed. Review Mission Map before exporting.')
+        uid = max((z.uid for z in zones.all), default=0)
+        for name, pos in self.added_convoys.items():
+            if convoy_number(name) in zones.convoy_ids:
+                raise ValueError('Duplicate convoy start '+name)
+            uid += 1
+            records.append(convoy_zone(name, uid, pos))
+        return zone_table(records)
 
     def set_type(self,key,typ):
         if key not in self.types:
@@ -417,6 +511,10 @@ class MapPlan:
             return 'X %.1f  Y %.1f m' % tuple(pos)
         for name,pos in self.positions.items():
             yield name,xy(self.zones[name]),xy(pos)
+        for name,pos in self.added_convoys.items():
+            yield name,'New start',xy(pos)
+        for name in sorted(self.deleted_convoys, key=convoy_number):
+            yield name,xy(self.zones[name]),'Deleted'
         for (name,index),pos in self.routes.items():
             yield f'{name} • point {index}',xy(self.carriers[name].route[index].xy()),xy(pos)
         for gid,(airport,stand) in self.aircraft.items():

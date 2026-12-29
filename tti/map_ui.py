@@ -1,9 +1,13 @@
 """Mission Map panel for the TTI Configurator."""
 import math
-from PySide6.QtCore import Qt, QPointF, QRectF, QSignalBlocker
+from PySide6.QtCore import Qt, QPointF, QRectF, QSignalBlocker, QSettings, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QWidget, QLabel, QHBoxLayout, QVBoxLayout, QPushButton,
-                               QScrollArea, QComboBox, QMessageBox)
+                               QScrollArea, QComboBox, QMessageBox, QCheckBox)
+from tti import dcs
+from tti.zones import CONVOY
+from tti.roads import SEARCH
+from tti.road_ui import RoadLayer, draw_search
 from tti.bullseye_ui import BullseyeMap
 from tti.inputs import Choice, DecimalField
 from tti.map_plan import MapPlan, TANKERS, MAIN, HELO
@@ -38,6 +42,9 @@ def bomber_paths(markers):
 
 
 class Canvas(BullseyeMap):
+    select_marker = Signal(str)
+    max_zoom = 4096
+
     def __init__(self):
         super().__init__()
         self.setAccessibleName('Mission objects and routes')
@@ -50,7 +57,30 @@ class Canvas(BullseyeMap):
         self.spawns = {}
         self.destinations = {}
         self.selected_airport = None
+        self.convoy = False
+        self.roads = RoadLayer(self)
+        self.candidate = None
         self.setMouseTracking(True)
+
+    def paint_underlay(self, painter, center, scale):
+        self.roads.paint(painter,self.size(),center,scale)
+        if self.convoy and self.target:
+            candidate = self.screen(self.candidate) if self.candidate else None
+            draw_search(painter,self.screen(self.target),SEARCH*scale,candidate)
+
+    def marker_at(self, pos):
+        if not self.convoy or self.focus is None:
+            return None
+        return min((k for k in self.markers if k!=self.focus and
+                    (self.screen(self.markers[k])-pos).manhattanLength()<=13),
+                   key=lambda k:(self.screen(self.markers[k])-pos).manhattanLength(), default=None)
+
+    def mousePressEvent(self, event):
+        if event.button()==Qt.LeftButton and not self.near_target(event.position()):
+            key = self.marker_at(event.position())
+            if key:
+                self.select_marker.emit(key)
+        super().mousePressEvent(event)
 
     def frame_points(self):
         return super().frame_points()+self.extra+list(self.spawns.values())+[xy for _,xy in self.destinations.values()]
@@ -76,6 +106,12 @@ class Canvas(BullseyeMap):
     def mouseMoveEvent(self,event):
         super().mouseMoveEvent(event)
         if self.drag:
+            return
+        if self.convoy:
+            key = self.marker_at(event.position())
+            if key:
+                self.setCursor(Qt.OpenHandCursor)
+            self.setToolTip(key or '')
             return
         spawn,airport=self.hit(event.position())
         if self.destinations:
@@ -214,6 +250,8 @@ class Canvas(BullseyeMap):
             if key==MAIN or key=='Current slot' and pos==self.target:
                 continue
             label = str(key) if not isinstance(key,tuple) else 'WP '+str(key[1])
+            if self.convoy:
+                label = label.removeprefix('convoyPoint-')
             if len(self.markers)>10 and label.startswith('CPS'):
                 continue
             label=label.replace('tanker_','').replace('a2a_bombing_','').replace('_',' ')
@@ -270,9 +308,14 @@ def fill(box, items, selected=None):
 
 
 class MapEditor(QScrollArea):
+    edited = Signal()
+
     def __init__(self):
         super().__init__()
         self.plan = None
+        self.adding = False
+        self.before_add = None
+        self.road_folder = ''
         self.setWidgetResizable(True)
         body=QWidget()
         self.setWidget(body)
@@ -285,6 +328,10 @@ class MapEditor(QScrollArea):
         self.item=combo()
         self.item.setAccessibleName('Object or aircraft')
         top.addWidget(self.item,1)
+        self.roads=QCheckBox('DCS Roads')
+        self.roads.setToolTip('Preview roads from your local DCS terrain. Uncheck to cancel loading. '
+                              'Choose the installation folder in App Settings.')
+        top.addWidget(self.roads)
         self.undo=QPushButton('Undo Map Move')
         self.undo.setToolTip('Revert the latest map edit. Sidebar Undo and Redo cover the whole mission.')
         top.addWidget(self.undo)
@@ -303,6 +350,28 @@ class MapEditor(QScrollArea):
         self.hint=QLabel()
         self.hint.setWordWrap(True)
         side.addWidget(self.hint)
+        self.convoy_tools = QWidget()
+        tools = QVBoxLayout(self.convoy_tools)
+        tools.setContentsMargins(0,0,0,0)
+        self.issues = QLabel()
+        self.issues.setTextFormat(Qt.PlainText)
+        self.issues.setWordWrap(True)
+        self.issues.setStyleSheet('color:#ffcf78')
+        tools.addWidget(self.issues)
+        actions = QHBoxLayout()
+        self.add_point = QPushButton('Add Point')
+        self.delete_point = QPushButton('Delete Point')
+        self.reset_points = QPushButton('Reset Points')
+        self.reset_points.setToolTip('Restore imported convoy starts. Other Mission Map edits stay in place.')
+        actions.addWidget(self.add_point,1)
+        actions.addWidget(self.delete_point,1)
+        tools.addLayout(actions)
+        self.zoom_point = QPushButton('Zoom to Point')
+        view_actions = QHBoxLayout()
+        view_actions.addWidget(self.zoom_point,1)
+        view_actions.addWidget(self.reset_points,1)
+        tools.addLayout(view_actions)
+        side.addWidget(self.convoy_tools)
         self.arrange = QPushButton('Arrange CPS Zones…')
         self.arrange.clicked.connect(self.arrange_cap)
         side.addWidget(self.arrange)
@@ -336,6 +405,15 @@ class MapEditor(QScrollArea):
         self.info.setStyleSheet('color:#aeddf9;font-size:13px')
         self.info.setTextInteractionFlags(Qt.TextSelectableByMouse)
         side.addWidget(self.info)
+        self.road_info = QLabel()
+        self.road_info.setWordWrap(True)
+        self.road_info.setTextFormat(Qt.PlainText)
+        side.addWidget(self.road_info)
+        self.choose_roads = QPushButton('Choose DCS Folder…')
+        side.addWidget(self.choose_roads)
+        self.snap = QPushButton('Snap to Road')
+        self.snap.setToolTip('Preview the closest road position. Choose Apply Position to stage it.')
+        side.addWidget(self.snap)
         side.addStretch()
         self.apply=QPushButton('Apply Position')
         side.addWidget(self.apply)
@@ -348,11 +426,26 @@ class MapEditor(QScrollArea):
         self.stand.currentIndexChanged.connect(self.select_stand)
         self.relay_stand.currentIndexChanged.connect(self.preview_relay)
         self.view.placed.connect(self.place)
+        self.view.select_marker.connect(self.pick_marker)
+        self.view.roads.changed.connect(self.road_preview)
+        self.view.navigated.connect(self.road_preview)
+        self.view.reset_requested.connect(self.road_preview)
+        self.roads.toggled.connect(self.toggle_roads)
+        self.choose_roads.clicked.connect(self.choose_folder)
+        self.add_point.clicked.connect(self.begin_add)
+        self.delete_point.clicked.connect(self.delete_convoy)
+        self.reset_points.clicked.connect(self.reset_convoys)
+        self.zoom_point.clicked.connect(self.zoom_convoy)
+        self.snap.clicked.connect(self.snap_to_road)
         self.apply.clicked.connect(self.commit)
         self.undo.clicked.connect(self.revert)
 
     def bind(self,model):
         old = self.layer.currentText()
+        if self.plan and self.plan.model is not model:
+            self.roads.setChecked(False)
+            self.view.roads.stop(clear=True)
+            old = ''
         try:
             if model.map_plan is None:
                 model.map_plan=MapPlan(model)
@@ -376,6 +469,11 @@ class MapEditor(QScrollArea):
             return
         name=self.layer.currentText()
         p=self.plan
+        self.adding = False
+        if name==CONVOY:
+            self.refresh_convoys(self.item.currentData())
+            return
+        self.item.setEnabled(True)
         if name==AIR:
             items=[(g.name,g.gid) for g in sorted(p.eligible(),key=lambda g:g.name)]
         elif name==TYPES:
@@ -393,6 +491,11 @@ class MapEditor(QScrollArea):
         name=self.layer.currentText()
         key=self.item.currentData()
         view=self.view
+        view.convoy = name==CONVOY
+        view.candidate = None
+        self.convoy_tools.setVisible(view.convoy)
+        self.snap.setVisible(view.convoy)
+        self.undo.setText('Undo Map Edit' if view.convoy else 'Undo Map Move')
         self.arrange.setVisible(name=='Enemy CAP')
         view.terrain=p.terrain
         view.show_crosshair=name!=AIR
@@ -435,6 +538,10 @@ class MapEditor(QScrollArea):
         self.apply.setText('Apply Position')
         view.target=None
         self.pending=None
+        if view.convoy:
+            self.show_convoys(key)
+            return
+        self.road_preview()
         if key is None:
             self.hint.setText('Select an enabled single-aircraft land slot. Carrier and mixed groups are excluded.')
             view.reset_view()
@@ -498,6 +605,143 @@ class MapEditor(QScrollArea):
         else:
             self.set_pos(view.markers[key])
         view.reset_view()
+
+    def refresh_convoys(self, selected=None, *, keep=False):
+        frame = self.view.frame() if keep else None
+        names = self.plan.convoy_keys()
+        items = [(name,name) for name in names]
+        if self.adding:
+            items = [('New • '+self.plan.next_convoy(),None)]
+        elif not names:
+            items = [('No convoy starts',None)]
+        fill(self.item,items,selected)
+        self.item.setEnabled(bool(names) and not self.adding)
+        self.select_item()
+        if frame:
+            self.view.view_center, scale = frame
+            self.view.zoom_factor = scale/self.view.frame()[1]
+            if self.adding:
+                self.set_pos(frame[0])
+            self.road_preview()
+
+    def show_convoys(self,key):
+        view,p = self.view,self.plan
+        keys = p.convoy_keys()
+        view.markers = {k:p.position(k) for k in keys}
+        view.extra = list(view.markers.values())
+        if not view.extra and not view.origin:
+            view.extra = [xy for _,xy in p.fields.values()]
+        view.setEnabled(True)
+        self.add_point.setText('Cancel Add' if self.adding else 'Add Point')
+        self.delete_point.setEnabled(key is not None)
+        self.reset_points.setEnabled(p.convoy_changed() or self.adding)
+        self.zoom_point.setEnabled(key is not None or self.adding)
+        self.apply.setEnabled(key is not None or self.adding)
+        self.apply.setText('Add Here' if self.adding else 'Apply Position')
+        self.issues.setVisible(bool(p.convoy_issues))
+        self.issues.setText((p.convoy_issues[0]+' • Check in DCS') if p.convoy_issues else '')
+        self.issues.setToolTip('\n'.join(p.convoy_issues))
+        self.hint.setText('Choose a location on the map or enter coordinates. Select Add Here to stage the new start.'
+                          if self.adding else
+                          'Select a start to move it, or choose Add Point. The ring shows the 500 m road search.'
+                          if keys else 'No ground convoy starts. Choose Add Point to place the first one.')
+        self.status.setText(f'{len(keys)} starts   •   {p.count()} map edits staged   •   '
+                            'TTI chooses a route at runtime. DCS checks which roads the convoy can use.')
+        if key or self.adding:
+            self.set_pos(view.markers[key] if key else view.frame()[0])
+        else:
+            for field in self.axes:
+                field.hide()
+        view.reset_view()
+        self.road_preview()
+
+    def pick_marker(self,key):
+        self.refresh_convoys(key,keep=True)
+
+    def begin_add(self):
+        if not self.adding:
+            self.before_add = self.item.currentData()
+        self.adding = not self.adding
+        self.refresh_convoys(self.before_add,keep=True)
+
+    def delete_convoy(self):
+        key = self.item.currentData()
+        if key:
+            self.plan.delete_convoy(key)
+            self.refresh_convoys()
+            self.edited.emit()
+
+    def reset_convoys(self):
+        self.adding = False
+        self.plan.reset_convoys()
+        self.refresh_convoys(self.item.currentData())
+        self.edited.emit()
+
+    def zoom_convoy(self):
+        if not self.pending:
+            return
+        v = self.view
+        v.view_center = self.pending
+        v.zoom_factor = 1
+        v.zoom_factor = min(v.max_zoom, min(v.width(),v.height()) / (2400*v.frame()[1]))
+        self.road_preview()
+
+    def hideEvent(self,event):
+        if self.view.roads.loading:
+            self.roads.setChecked(False)
+        super().hideEvent(event)
+
+    def toggle_roads(self,enabled):
+        if enabled and self.plan:
+            prefs = QSettings('Through The Inferno','Mission Configurator')
+            folder = self.road_folder or prefs.value(dcs.FOLDER,'',type=str)
+            self.view.roads.start(self.plan.terrain,folder)
+        else:
+            self.view.roads.stop()
+        self.road_preview()
+
+    def choose_folder(self):
+        folder = dcs.choose(self,self.road_folder)
+        if folder:
+            self.road_folder = folder
+            self.toggle_roads(True)
+
+    def road_preview(self):
+        view = self.view
+        layer = view.roads
+        view.candidate = None
+        self.road_info.setVisible(view.convoy or layer.enabled)
+        self.choose_roads.setVisible(bool(layer.error))
+        self.road_info.setToolTip(layer.error)
+        color = '#aeddf9'
+        if not layer.enabled:
+            message = 'Turn on DCS Roads to check the nearest road.'
+        elif layer.error:
+            message = 'Road preview unavailable. Check the DCS folder and installed terrain.'
+        elif layer.loading:
+            message = f'Loading {layer.terrain} roads • {layer.percent}%\nUncheck DCS Roads to cancel.'
+        else:
+            message = 'Local road preview'
+            if view.convoy and view.target and layer.ready():
+                view.candidate, squared = layer.index.nearest(view.target)
+                message = f'Nearest road • {math.sqrt(squared):,.1f} m'
+                if squared > SEARCH**2:
+                    message += '\nOutside the 500 m search radius.'
+                    color = '#ffcf78'
+                else:
+                    color = '#94e8c2'
+            if view.frame()[1] < .035:
+                message += '\nZoom in to see roads.'
+        self.snap.setEnabled(view.candidate is not None)
+        self.road_info.setText(message)
+        if self.road_info.styleSheet() != 'color:'+color:
+            self.road_info.setStyleSheet('color:'+color)
+        view.update()
+
+    def snap_to_road(self):
+        if self.view.candidate:
+            self.set_pos(self.view.candidate)
+            self.zoom_convoy()
 
     def select_airport(self,*args):
         p=self.plan
@@ -575,12 +819,14 @@ class MapEditor(QScrollArea):
             if p.pad=='farpNoFarp-1':
                 lines.append('Legacy farpNoFarp-1 name preserved. Verify CTLD support in DCS.')
         self.info.setText('\n'.join(lines))
+        if self.view.convoy:
+            self.road_preview()
 
     def manual(self,*args):
         self.set_pos(tuple(f.value() for f in self.axes))
 
     def place(self,x,y):
-        if self.item.currentData() is None:
+        if self.item.currentData() is None and not self.adding:
             return
         if self.layer.currentText()==AIR:
             spawn,airport=self.view.hit(self.view.screen((x,y)))
@@ -611,6 +857,15 @@ class MapEditor(QScrollArea):
         name=self.layer.currentText()
         p=self.plan
         try:
+            if name==CONVOY:
+                if self.adding:
+                    key = p.add_convoy(self.pending)
+                else:
+                    p.move(key,self.pending)
+                self.adding = False
+                self.refresh_convoys(key, keep=True)
+                self.edited.emit()
+                return
             if name==AIR:
                 message=(WARNING+'\n\n'+self.item.currentText()+' → '+self.airport.currentText()+
                          '\n'+self.stand.currentText()+'\nThis changes the start to ramp parking. The hot/cold setting stays the same. Continue?')
@@ -628,6 +883,11 @@ class MapEditor(QScrollArea):
 
     def revert(self):
         self.plan.undo()
+        if self.view.convoy:
+            self.adding = False
+            self.refresh_convoys(self.item.currentData())
+            self.edited.emit()
+            return
         self.select_item()
 
 

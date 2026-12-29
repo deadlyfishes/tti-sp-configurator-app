@@ -64,6 +64,7 @@ class MissionSave(QFileDialog):
         self.setLabelText(QFileDialog.Accept, 'Export MIZ')
         self.setDefaultSuffix('miz')
         self.source=source
+        self.model=model
         self.companion=companion
         self.stamp=datetime.now().strftime('%Y%m%d-%H%M%S')
         self.token=secrets.token_hex(4)
@@ -115,6 +116,14 @@ class MissionSave(QFileDialog):
         super().accept()
 
     def choose(self):
+        from tti.zones import no_convoy_starts
+        if no_convoy_starts(self.model):
+            from PySide6.QtWidgets import QMessageBox
+            if QMessageBox.warning(self.parentWidget(), 'No Ground Convoy Starts',
+                    'Ground convoy missions are enabled, but there are no usable spawn points. '
+                    'Add a start under Mission Map → Convoy Spawn Points to make them available.\n\n'
+                    'Export anyway?', QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel) != QMessageBox.Yes:
+                return ''
         if not self.exec():
             return ''
         self.prefs.setValue('export/label',self.tag.text())

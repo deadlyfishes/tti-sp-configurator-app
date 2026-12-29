@@ -174,6 +174,10 @@ class ZoneMap(QWidget):
     def frame_points(self):
         return list(self.points.values())
 
+    def paint_underlay(self, painter, center, scale):
+        """Optional terrain detail below labels and mission objects."""
+        pass
+
     def frame(self):
         coords=self.frame_points()
         origin = self.center()
@@ -213,6 +217,7 @@ class ZoneMap(QWidget):
             p.setBrush(QColor('#36443f'))
             p.setPen(QPen(QColor('#93a79e'),1))
             p.drawPath(land)
+        self.paint_underlay(p,(cx,cy),s)
         step=min([0.1,.25,.5,1,2,5,10,20,25,50,100,200,500,1000],key=lambda n:abs(n*s*NM-76))
         pixels=step*NM*s
         p.setPen(QPen(QColor(183,205,212,25),1))
@@ -381,7 +386,7 @@ class ZoneMap(QWidget):
         # X is north, Y is east. Keep the world point below the cursor fixed.
         (x,y),scale=self.frame()
         pos=event.position()
-        self.zoom_factor=max(.1,min(100,self.zoom_factor*1.25**max(-5,min(5,delta/120))))
+        self.zoom_factor=max(.1,min(getattr(self,'max_zoom',100),self.zoom_factor*1.25**max(-5,min(5,delta/120))))
         diff=1/scale-1/self.frame()[1]
         self.view_center=(x-(pos.y()-self.height()/2)*diff,y+(pos.x()-self.width()/2)*diff)
         self.hovered=None
