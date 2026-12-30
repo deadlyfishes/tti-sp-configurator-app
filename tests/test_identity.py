@@ -19,4 +19,8 @@ class IdentityTest(unittest.TestCase):
   self.assertEqual(flag_paths('Not catalogued'),[])
  def test_pack(self):
   pack=load(ROOT/'data'/'TTI-data.json')
-  self.assertEqual(pack['units']['F-104G']['name'],'F-104 Starfighter');self.assertEqual(len(pack['units']),402);self.assertEqual(len(pack['settings']),353)
+  self.assertEqual(pack['units']['F-104G']['name'],'F-104 Starfighter');self.assertEqual(len(pack['units']),402)
+  self.assertEqual(len(pack['settings']),357)
+  for key in ('enable_native_jtac', 'native_jtac_frequency', 'native_jtac_modulation',
+              'troops_in_contact_urban_preference'):
+   self.assertIn('Mission Settings.lua::' + key, pack['settings'])

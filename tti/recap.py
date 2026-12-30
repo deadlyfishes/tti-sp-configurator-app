@@ -201,7 +201,7 @@ def report(model,pack,changed=False):
             if e.section!=last:lines.append('  '+e.section);last=e.section
             lines.append('    '+e.label+': '+(e.original+' → ' if changed else '')+e.current)
             if e.target[0]=='pool' or e.note.startswith('Inactive'):lines.append('      '+e.note.replace('\n','\n      '))
-            elif e.note.startswith('AXEMAN 1-1'):lines.append('      '+e.note.splitlines()[0])
+            elif e.note.startswith(('AXEMAN 1-1', 'Native DCS JTAC')):lines.append('      '+e.note.splitlines()[0])
         lines.append('')
     if changed and not any(e.changed for e in entries):lines.append('No modifications from imported defaults.')
     return '\n'.join(lines)

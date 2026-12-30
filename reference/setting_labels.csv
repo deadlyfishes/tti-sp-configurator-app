@@ -107,7 +107,7 @@ redGroundConvoyMaxUnits,Red ground convoy max units,set the number of units in t
 ship_convoy_missions_autostart,Ship convoy missions automatic start,
 ship_convoy_map_markers,Ship convoy map markers,
 redSeaConvoyMaxUnits,Red sea convoy max units,set the number of units in the red sea convoy
-enable_native_jtac,Native DCS JTAC (9-line),"Request a radio 9-line from AXEMAN 1-1 in Modern or Cold War missions. One assignment at a time. Works with or without AFAC drones."
+enable_native_jtac,Native DCS JTAC (9-line),"Request a radio 9-line in Modern or Cold War. Check F10 for your assigned callsign and frequency. Works with or without AFAC drones."
 native_jtac_frequency,JTAC frequency,"Tune your aircraft to this frequency in MHz to check in with AXEMAN. FM uses 30.000 to 76.000 MHz in 0.025 MHz steps. Check that your aircraft can tune the selected channel."
 native_jtac_modulation,JTAC modulation,"Select FM or AM for AXEMAN. Use the same modulation on your aircraft radio."
 troops_in_contact_urban_preference,Urban search chance,"Chance of looking near buildings for a Troops in Contact site. Set 0% for random sites or 100% to always try an urban search. If no suitable site is found, the squads use clear ground."

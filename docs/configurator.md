@@ -135,6 +135,17 @@ The Configurator backs up **Scripts\MissionScripting.lua** outside the installat
 
 Only enable DCS File Access for trusted missions and scripts. Read **Documentation → DCS File Access** before changing anything. Saving completed zones is a separate option. Player slots, AI payloads and liveries, weather, standard options, zone geometry and embedded wind controller changes require a new MIZ.
 
+## Add Mod Aircraft
+
+Open a fresh TTI SP v2.9.2a mission. Choose **Player Aircraft → Add Mod Aircraft** or **File → Add Mod Aircraft**. Supported modules can come from a ZIP, an installed aircraft folder or a UnitPayloads file. You can also enter the exact DCS type manually.
+
+1. Check the aircraft, era, fuel and loadout. If the mod already works in another mission, choose **Import Reference MIZ** and select that mission. Pick separate templates for the player and AI as needed.
+2. Choose **Player slot** for an airborne Blue start or select **Blue pools** or **Red pools** for AI availability. Choose **Add Aircraft**. In a compatible spawn pool, move the aircraft from **Available Units** to the roster. The mod needs a flyable cockpit for player use and working AI for pool use.
+3. If the mod is missing from DCS, follow the developer’s installation instructions. For a trusted package you can close DCS and use **Install to Saved Games**. Check the profile and destination first. Existing folders stay untouched. Undo in the editor cannot uninstall a mod.
+4. Choose **Export New MIZ**. Test the new copy with the mod installed. If the import fails, place a Client or Player slot in a copy using the DCS Mission Editor and open that copy in the Configurator.
+
+**Match Mission Era** starts off. Filtering the aircraft list keeps your checkmarks, even for hidden aircraft. The briefing title identifies the era when you load the exported mission in DCS.
+
 ## Moving Aircraft, Bases and Mission Objects
 
 **Start in the Configurator.** Use **Mission Map Editor** for Blue Bases, enemy air spawns, bomber targets, tanker and AWACS tracks, and supported carriers. Drag a point, select **Apply Position** and repeat for each point. For a player slot, use **Player Aircraft → Move to Airbase**. Save a copy with **Export New MIZ**.
@@ -145,17 +156,17 @@ Only enable DCS File Access for trusted missions and scripts. Read **Documentati
 
 Use **Export New MIZ** and check clearance and radio reception in DCS. The reporting field and tower frequencies follow Main Blue. Moving a player slot or the helo reference leaves the relay alone. Fixed ATIS missions keep their original relay. Normandy and Mariana Islands WWII have no main ATIS.
 
-**When to use the DCS Mission Editor.** Use it if you prefer, or when adding new slots, reshaping numbered ground zones or rebuilding convoy routes. Open a copy and save it under a new name. Reopen that MIZ in the Configurator to review your changes.
+**When to use the DCS Mission Editor.** Use it if you prefer, or when placing a manual aircraft slot, reshaping numbered ground zones or rebuilding fixed routes in older missions. Open a copy and save it under a new name. Reopen that MIZ in the Configurator to review your changes.
 
 **Multiple slots of the same aircraft.** For two F-16 slots, create two separate groups in the DCS Mission Editor with one Client aircraft in each. Give each group its own name and parking spot. Reopen the MIZ in the Configurator to adjust each slot independently. If you use channel linking, link up during play.
 
 ## Preferred Mission Directions
 
-**Ground Mission Zones → Distance Bands** lets you favor different directions for Easy, Hard, Helo, Infantry Assault and SEAD in TTI SP v2.9.1c. Each band starts at **Any Direction**. Click that button and sweep across the map to select directions. Drag the gold area to rotate it. Drag either round endpoint to change the width while keeping the other end fixed. With one area selected you can type exact grid bearings under **From** and **To**. A range from 343.5° to 71.25° crosses north clockwise. Move the blue squares to set the near and far limits in NM. Hold Shift and drag to pan. Use the compass buttons for separate directions. Right-click a gold area to remove just that direction, or choose **Remove Direction** and hover over a bearing range to highlight it on the map. Removing the last area returns the band to **Any Direction**. The distance limits and mission zones stay in place. Apply Directions saves the preview to the current band. Cancel discards both direction and distance changes. The numbers count the zone centers in each sector. Gold squares mark preferred zones. Green squares are also eligible. The map uses grid north and the same reference as the band, including the helo reference or a moving carrier. The preview uses starting positions.
+**Ground Mission Zones → Distance Bands** lets you favor different directions for Easy, Hard, Helo, Infantry Assault and SEAD in TTI SP v2.9.2a. Each band starts at **Any Direction**. Click that button and sweep across the map to select directions. Drag the gold area to rotate it. Drag either round endpoint to change the width while keeping the other end fixed. With one area selected you can type exact grid bearings under **From** and **To**. A range from 343.5° to 71.25° crosses north clockwise. Move the blue squares to set the near and far limits in NM. Hold Shift and drag to pan. Use the compass buttons for separate directions. Right-click a gold area to remove just that direction, or choose **Remove Direction** and hover over a bearing range to highlight it on the map. Removing the last area returns the band to **Any Direction**. The distance limits and mission zones stay in place. Apply Directions saves the preview to the current band. Cancel discards both direction and distance changes. The numbers count the zone centers in each sector. Gold squares mark preferred zones. Green squares are also eligible. The map uses grid north and the same reference as the band, including the helo reference or a moving carrier. The preview uses starting positions.
 
 **Direction preference** applies to all five bands. By default, 75% of random selections draw from the preferred sectors when possible. The rest draw from the entire band and can also land in the preferred sectors. Active and completed zones stay excluded. With no available match, TTI uses the full band. If the band itself is empty, the existing fallback to any unused zone still applies. **Ignore Distance Band Limits** bypasses direction as well. Selecting a specific zone manually works as before.
 
-Choose **Any Direction** to clear one band, or set preference to 0% to pause all five. Older MIZs without the Lua settings retain the original distance controls. For free angles, use the refreshed v2.9.1c missions. Earlier v2.9.1c copies only understand compass sectors. The Configurator leaves the spawning logic in the mission intact. Changes are included in settings presets and the external Mission Settings.lua export.
+Choose **Any Direction** to clear one band, or set preference to 0% to pause all five. Older MIZs without the Lua settings retain the original distance controls. For free angles, use a fresh v2.9.2a mission. Some earlier missions only support compass sectors. The Configurator leaves the spawning logic in the mission intact. Changes are included in settings presets and the external Mission Settings.lua export.
 
 ### Arrange Enemy CAP Spawns
 

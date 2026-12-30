@@ -248,5 +248,8 @@ class KneeboardTests(unittest.TestCase):
         self.assertEqual(len(GUIDE),len({g.title for g in GUIDE}))
         for item in GUIDE:
             self.assertFalse(QImage(str(ROOT/'assets/guide'/(item.image+'.jpg'))).isNull())
-        for name in ('MissionZone-1','ShipConvoyWpt5','CPS_HELO','Convoy10','mainBlueAirbase_helo'):
+        for name in ('MissionZone-1','ShipConvoyWpt5','CPS_HELO','mainBlueAirbase_helo'):
             self.assertIn(name,str(GUIDE))
+        convoy = next(item for item in GUIDE if item.image == 'convoy-start')
+        for control in ('Zoom to Point', 'Add Point', 'Snap to Road', 'Apply Position', 'Add Here'):
+            self.assertIn(control, str(convoy.steps))

@@ -1,0 +1,175 @@
+1
+00:00:00,000 --> 00:00:02,600
+Open TTI SP v2.9.2a.
+
+2
+00:00:02,600 --> 00:00:04,150
+Browse the searchable guides.
+
+3
+00:00:04,150 --> 00:00:06,150
+Fly the defaults first. Try Quickstart next.
+
+4
+00:00:06,150 --> 00:00:07,750
+Filter aircraft by mission era.
+
+5
+00:00:07,750 --> 00:00:09,700
+Select just the jets you fly.
+
+6
+00:00:09,700 --> 00:00:11,450
+Set Hornet radios and options.
+
+7
+00:00:11,450 --> 00:00:13,350
+Set A-10C II Special Options.
+
+8
+00:00:13,350 --> 00:00:15,750
+Add a mod from a ZIP or folder.
+
+9
+00:00:15,750 --> 00:00:17,700
+Or import a reference MIZ.
+
+10
+00:00:17,700 --> 00:00:19,700
+Pick player and AI templates.
+
+11
+00:00:19,700 --> 00:00:21,950
+Add the A-4E-C Skyhawk mod to the Red spawn pool.
+
+12
+00:00:21,950 --> 00:00:24,550
+Review changed mission settings.
+
+13
+00:00:24,550 --> 00:00:26,850
+Search for the Native DCS JTAC option.
+
+14
+00:00:26,850 --> 00:00:29,400
+Set Troops in Contact urban search to 100%.
+
+15
+00:00:29,400 --> 00:00:33,300
+Drag the convoy starting point.
+
+16
+00:00:33,300 --> 00:00:37,150
+The dotted line shows which road it will snap to.
+
+17
+00:00:37,150 --> 00:00:39,400
+Snap to Road. TTI picks the route.
+
+18
+00:00:39,400 --> 00:00:40,800
+Locate enemy CAP spawns.
+
+19
+00:00:40,800 --> 00:00:42,550
+Move the tanker track offshore.
+
+20
+00:00:42,550 --> 00:00:44,500
+Move the A-10 player spawn to Sochi.
+
+21
+00:00:44,500 --> 00:00:46,550
+Add F-16s to the enemy air spawn pool.
+
+22
+00:00:46,550 --> 00:00:48,300
+Set SEAD missions to autostart.
+
+23
+00:00:48,300 --> 00:00:50,500
+Limit Red ground units to China and Russia.
+
+24
+00:00:50,500 --> 00:00:52,000
+Check unit photos and roles.
+
+25
+00:00:52,000 --> 00:00:53,650
+Set Easy to 45–100 NM.
+
+26
+00:00:53,650 --> 00:00:55,350
+Draw a preferred direction.
+
+27
+00:00:55,350 --> 00:00:56,900
+Drag a handle to widen it.
+
+28
+00:00:56,900 --> 00:00:58,700
+Rotate it northwest.
+
+29
+00:00:58,700 --> 00:01:00,650
+Bring A2G Hard spawns closer.
+
+30
+00:01:00,650 --> 00:01:02,150
+Add A-6Es to air traffic.
+
+31
+00:01:02,150 --> 00:01:04,600
+No Supercarrier? Choose Forrestal.
+
+32
+00:01:04,600 --> 00:01:06,450
+Enable rescue. Set 27 kt over the deck.
+
+33
+00:01:06,450 --> 00:01:09,800
+Customize CTLD Buildables. Add a Patriot for 5 crates.
+
+34
+00:01:09,800 --> 00:01:11,300
+Clear Su-27 pylons 3 and 8.
+
+35
+00:01:11,300 --> 00:01:12,850
+Give Red MiG-29As an IRIAF skin.
+
+36
+00:01:12,850 --> 00:01:15,350
+Browse clouds and import METARs.
+
+37
+00:01:15,350 --> 00:01:16,900
+F10 allies only. No labels.
+
+38
+00:01:16,900 --> 00:01:19,050
+Copy Zeus commands for the F10 map.
+
+39
+00:01:19,050 --> 00:01:20,950
+Try six kneeboard styles.
+
+40
+00:01:20,950 --> 00:01:23,100
+Add the Hornet startup guide.
+
+41
+00:01:23,100 --> 00:01:24,600
+Review every change.
+
+42
+00:01:24,600 --> 00:01:26,100
+Save a reusable preset.
+
+43
+00:01:26,100 --> 00:01:28,050
+Name and export your MIZ.
+
+44
+00:01:28,050 --> 00:01:30,000
+Check app and mission updates.

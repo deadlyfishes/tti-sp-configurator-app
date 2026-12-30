@@ -435,7 +435,7 @@
     },
     "Mission Settings.lua::enable_native_jtac": {
       "name": "Native DCS JTAC (9-line)",
-      "description": "Request a radio 9-line from AXEMAN 1-1 in Modern or Cold War missions. One assignment at a time. Works with or without AFAC drones."
+      "description": "Request a radio 9-line in Modern or Cold War. Check F10 for your assigned callsign and frequency. Works with or without AFAC drones."
     },
     "Mission Settings.lua::native_jtac_frequency": {
       "name": "JTAC frequency",

@@ -106,6 +106,12 @@ Ground task families in an earlier TTI menu. Current builds also offer Troops in
 
 ## 4. JTAC & Laser Codes
 
+### Native DCS JTAC
+
+In TTI SP v2.9.2a, enable **Native DCS JTAC** under **Air-to-Ground Missions → Mission Settings** in Modern or Cold War. In DCS, open **F10 → Other** and use **Request JTAC - 9-Line** for an active ground mission. Check the assigned callsign and frequency, tune the indicated 271–275 MHz UHF AM channel, then check in via the JTAC radio menu.
+
+### Drone reports and laser codes
+
 The JTAC/AFAC Drone Menu is under MISSION LOCATION INTEL MENU when the mission enables drones. Its controls are separate from the map marker commands for a Zeus drone.
 
 1. **Request the target report**<br>Select JTAC/AFAC Drone Menu → Show JTAC/AFAC Target Reports. Choose a duration. Match each entry to the active mission and the reporting drone before using its information.
@@ -346,7 +352,7 @@ Check the fixed-wing and helicopter origins independently.
 
 ## 18. Move Ground Convoys
 
-Open Mission Map Editor → Convoys to move or add a start. DCS Roads is on by default. Use Snap to Road to preview the nearest road. Choose Apply Position for an existing start or Add Here for a new one. Export a new MIZ. TTI chooses the route at runtime. The steps below apply only to older missions with fixed Convoy1 through Convoy10 groups.
+Open Mission Map Editor → Convoys to move or add a start. DCS Roads is on by default. Drag the point within 500 m of a road. The dotted line follows the nearest candidate. Choose **Snap to Road** to place the start on that road. Choose Apply Position for an existing start or Add Here for a new one. Export a new MIZ. TTI chooses the route at runtime. The steps below apply only to older missions with fixed Convoy1 through Convoy10 groups.
 
 1. **Select the group**<br>Open the mission copy in DCS Mission Editor. Find Convoy1 in the group list and select the vehicle group. Confirm its group name. A waypoint named convoy1 or a unit called Convoy1_temp-1-1 is not the group identifier.
 2. **Relocate the start**<br>Move the group’s start to the new road and inspect the remaining route. Reposition each waypoint that still points to the old area. Keep the group name, activation state and existing actions. Place the first segment where the entire column can form.

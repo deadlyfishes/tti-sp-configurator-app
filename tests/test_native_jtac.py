@@ -46,6 +46,12 @@ class NativeJTAC(unittest.TestCase):
         cls.addClassCleanup(folder.cleanup)
         cls.path = example(Path(folder.name)/'radio.miz')
 
+    def test_assigned_controller_with_no_radio_override(self):
+        status = jtac.status({jtac.ENABLE:'true', 'mission_era':'"modern"'})
+        self.assertIn('callsign and frequency in F10',status)
+        self.assertNotIn('AXEMAN',status)
+        self.assertNotIn('One assignment at a time',status)
+
     def test_channel_boundaries(self):
         for mode, valid, invalid in [
             ('"FM"', ('30.000','38.000','41.025','76.000'), ('29.975','38.001','76.025')),

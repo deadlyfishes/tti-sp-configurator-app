@@ -54,7 +54,8 @@ def frequency(value):
 
 def status(values):
     """Describe only radio settings present in this mission, including inactive choices."""
-    parts = ['AXEMAN 1-1']
+    fixed = any(key in values for key in RADIO)
+    parts = ['AXEMAN 1-1' if fixed else 'Native DCS JTAC']
     channel = []
     if FREQUENCY in values:
         channel.append(frequency(values[FREQUENCY]))
@@ -67,5 +68,5 @@ def status(values):
     if 'mission_era' in values and values['mission_era'] not in ERAS:
         parts.append(ERA_NOTE)
     elif values.get(ENABLE) == 'true':
-        parts.append('One assignment at a time')
+        parts.append('One assignment at a time' if fixed else 'Check the callsign and frequency in F10')
     return ' · '.join(parts)

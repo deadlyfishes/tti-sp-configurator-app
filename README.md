@@ -6,6 +6,8 @@ Take control of your DCS World experience with the Through The Inferno Single Pl
 
 **[Download the Windows launcher](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest/download/TTI-Mission-Configurator-Launcher.exe)** · **[Portable ZIP](https://github.com/deadlyfishes/tti-sp-configurator-app/releases/latest)** · **[Download TTI missions](https://throughtheinferno.com/single-player-missions/)**
 
+**[What’s new in v0.22a for TTI SP v2.9.2a](docs/releases/v0.22a/)** · [90-second tour](docs/releases/v0.22a/TTI-SP-Configurator-v0.22a-90s.mp4)
+
 [Quick Start PDF](Documentation/Quick%20Start%20Guide.pdf) · [Mission guide](docs/mission-features.md) · [Discord](https://discord.gg/throughtheinferno)
 
 ## Set Up Your Flight Without Opening the DCS Mission Editor
