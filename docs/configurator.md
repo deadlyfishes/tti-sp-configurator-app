@@ -164,7 +164,7 @@ Use **Export New MIZ** and check clearance and radio reception in DCS. The repor
 
 **Ground Mission Zones → Distance Bands** lets you favor different directions for Easy, Hard, Helo, Infantry Assault and SEAD in TTI SP v2.9.2a. Each band starts at **Any Direction**. Click that button and sweep across the map to select directions. Drag the gold area to rotate it. Drag either round endpoint to change the width while keeping the other end fixed. With one area selected you can type exact grid bearings under **From** and **To**. A range from 343.5° to 71.25° crosses north clockwise. Move the blue squares to set the near and far limits in NM. Hold Shift and drag to pan. Use the compass buttons for separate directions. Right-click a gold area to remove just that direction, or choose **Remove Direction** and hover over a bearing range to highlight it on the map. Removing the last area returns the band to **Any Direction**. The distance limits and mission zones stay in place. Apply Directions saves the preview to the current band. Cancel discards both direction and distance changes. The numbers count the zone centers in each sector. Gold squares mark preferred zones. Green squares are also eligible. The map uses grid north and the same reference as the band, including the helo reference or a moving carrier. The preview uses starting positions.
 
-**Direction preference** applies to all five bands. By default, 75% of random selections draw from the preferred sectors when possible. The rest draw from the entire band and can also land in the preferred sectors. Active and completed zones stay excluded. With no available match, TTI uses the full band. If the band itself is empty, the existing fallback to any unused zone still applies. **Ignore Distance Band Limits** bypasses direction as well. Selecting a specific zone manually works as before.
+**Direction preference** applies to all five bands. By default, 75% of random selections draw from the preferred sectors when possible. The rest draw from the entire band and can also land in the preferred sectors. Active and completed zones stay excluded. With no available match, TTI uses the full band. If no unused zone qualifies inside the distance band, TTI can fall back to an unused zone outside it. **Ignore Distance Band Limits** bypasses direction as well. Selecting a specific zone manually works as before.
 
 Choose **Any Direction** to clear one band, or set preference to 0% to pause all five. Older MIZs without the Lua settings retain the original distance controls. For free angles, use a fresh v2.9.2a mission. Some earlier missions only support compass sectors. The Configurator leaves the spawning logic in the mission intact. Changes are included in settings presets and the external Mission Settings.lua export.
 
@@ -244,6 +244,8 @@ Select **Apply Position** before switching sections. **Restore Original** undoes
 [![Blue Bullseye on the offline map with distance and coordinates](../assets/guide/bullseye.jpg)](../assets/guide/bullseye.jpg)
 
 ## Automatic Mission Starts
+
+To change the current session, open **F10 → Other → MISSION SETTINGS → Show Current Settings**. Choose **Air Auto-Spawn**, **Ground Auto-Spawn** or **Ground & Naval Auto-Spawn**, select the category and choose **Enable** or **Disable**. The [Mission Features Guide](mission-features.md#task-8) covers in-flight controls.
 
 Under **Air-to-Ground Missions → Automatic Starts**, choose which tasks start automatically. Mission Sequence mode and its six limits are hidden. Loading an older preset skips those settings and keeps the other supported edits. Exporting preserves any legacy sequence values in the source mission.
 
@@ -326,9 +328,18 @@ Open **CTLD & CSAR → CTLD Buildables** to edit the F10 menu in `CTLD and CSAR 
 
 The same list is used for MIZ export, Saved Games and presets. Reset Section restores the imported order and settings. Separate sections cover FARP, FOB and repair construction, CSAR Settings and CSAR Hostile Spawn Pools. Weight, rope length and smoke colors are visible without Advanced Settings. The embedded CTLD implementation and built-in troop groups are left unchanged.
 
+## Native DCS JTAC
+
+In Modern or Cold War, open **Air-to-Ground Missions → Mission Settings** and enable **Native DCS JTAC**. With a compatible aircraft and an active ground mission, open **F10 → Other**. Both paths request the same service.
+
+- **FRIENDLY AIR SUPPORT → Request JTAC - 9-Line**
+- **MISSION INTEL & NAVIGATION → JTAC / AFAC → Request JTAC - 9-Line**
+
+Each eligible mission can have its own controller, callsign and assigned 271–275 MHz AM frequency. Tune the frequency shown for your mission, then check in using the assigned callsign. See [JTAC and laser codes](mission-features.md#task-4) for drone reports and designation.
+
 ## Troops in Contact
 
-Open **Air-to-Ground Missions → Troops in Contact** in TEST v3 and later. Automatic events and the F10 force-start menu work independently. Set the time between attempts, simultaneous event limit, aircraft distances, infantry counts, squad separation and smoke markers. Equal minimum and maximum values give a fixed interval, distance or count.
+Open **Air-to-Ground Missions → Troops in Contact**. Automatic events and manual requests work independently. Under **F10 → Other**, use **MISSION SPAWNING → Start Troops in Contact** for a request and **MISSION INTEL & NAVIGATION → Troops in Contact** for a report. Set the time between attempts, simultaneous event limit, aircraft distances, infantry counts, squad separation and smoke markers. Equal minimum and maximum values give a fixed interval, distance or count.
 
 Select at least one spawn reference. Each event picks a reference. **PLAYER** uses an active Blue player’s current position. **POINT** uses the first Blue player’s spawn. **ZONE** ignores distance limits and requires a trigger zone such as `TroopsInContactZone-1`. Ordinary `MissionZone-#` triggers do not count. Check the zones in your mission before choosing ZONE.
 

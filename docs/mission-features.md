@@ -1,6 +1,6 @@
 # TTI SP Mission – Features Guide
 
-A cockpit and editor reference for Through The Inferno Single Player. The version you fly determines which features and menu labels you see.
+A cockpit and editor reference for Through The Inferno Single Player v2.9.2a. Every TTI radio path below starts at **F10 → Other**. Menu availability depends on the aircraft, terrain and mission settings.
 
 [Download TTI SP missions](https://throughtheinferno.com/single-player-missions/) · [Join Discord](https://discord.gg/throughtheinferno) · [Original illustrated tutorials](https://drive.google.com/drive/folders/177ydPq1tJsOli7tKKKAuPxybfOw2yAo5)
 
@@ -57,14 +57,14 @@ Use **Export New MIZ** and check clearance and radio reception in DCS. The repor
 
 Start with one ground mission. Aircraft, terrain, mission era and settings change which commands appear. Older screenshots show the layout. Follow the menu names in the text.
 
-1. **Enter the mission**<br>Extract the downloaded ZIP. Put the .miz in the Missions folder of your active DCS Saved Games profile. In DCS choose Mission → My Missions, open the file, select a playable slot and click Fly Mission. Unpause and let the scripts initialize.
-2. **Open the radio menu**<br>Use your aircraft’s communications menu and choose F10 Other. Pressing the map key by itself opens the F10 map. Follow command names because the function keys can change. Use Next or Previous to turn pages.
-3. **Check before requesting**<br>Open MISSION LOCATION INTEL MENU. If an Easy mission already has coordinates, fly that assignment. Otherwise open MISSION SPAWNING MENU → Air-to-Ground Missions → A2G Easy Mission → A2G Easy Mission - Random. Wait for the mission name.
-4. **Return to the field**<br>Use MISSION LOCATION INTEL MENU → Home Airbase Directions. For help with missing entries, open Misc Mission Tools + Utils → Display TTI Script and Settings Status.
+1. **Enter the Mission**<br>Extract the downloaded ZIP. Put the .miz in the Missions folder of your active DCS Saved Games profile. In DCS choose Mission → My Missions, open the file, select a playable slot and click Fly Mission. Unpause and let the scripts initialize.
+2. **Open the Radio Menu**<br>Open your aircraft’s communications menu and choose F10 → Other. All TTI radio paths in this guide start there. The F10 map opens separately. Use Next or Previous if a command is on another page.
+3. **Check Before Requesting**<br>Check MISSION INTEL & NAVIGATION → Detailed Mission Intel & Coordinates for an active Easy mission. If none is running, choose MISSION SPAWNING → Air-to-Ground Missions → Start A2G Easy. Wait for the mission name.
+4. **Return to the Field**<br>Open MISSION INTEL & NAVIGATION → Home Airbase Directions and choose your destination. For script status, open MISSION UTILITIES → Script and Settings Status.
 
-![The Other radio menu separates mission spawning, location intel and utilities.](../assets/guide/04image24.jpg)
+![Older F10 menu. Follow the command names above. The order and function keys can change.](../assets/guide/04image24.jpg)
 
-The Other radio menu separates mission spawning, location intel and utilities.
+Older F10 menu. Follow the command names above. The order and function keys can change.
 
 [Back to contents](#contents)
 
@@ -72,12 +72,12 @@ The Other radio menu separates mission spawning, location intel and utilities.
 
 ## 2. Intel & Navigation
 
-The spawning menu requests work. The location intel menu tells you where that work is. Get the assignment name first, especially when several mission families are active.
+Start at F10 → Other. Match the mission name in the report to your assignment. Choose a timed display, including 6 minutes or 8 minutes where offered.
 
-1. **Read the full report**<br>Under MISSION LOCATION INTEL MENU choose Ground Mission Intel and Coordinates Display (Detailed) → Intel for ALL Ground Missions or the relevant category. Pick a display duration. Use the reported coordinates, objective and mission name together.
-2. **Get a short steer**<br>Choose Ground Mission to HDG/RNG Display (Simple) → Display HDG/RNG to A2G Easy, or your active type. Choose a timed report or START Continuous HDG/RNG Loop. Return to that same branch and select STOP when finished.
-3. **Check the map**<br>Open the F10 map separately. Match the mission name to its marker. TTI map markers, drawn overlays and DCS map visibility are separate settings. The circle is a search area. A convoy marker can be its last known position.
-4. **Refresh when needed**<br>Use Smoke Active Ground Mission Zones, Flare Ground Convoy Position or Flare Ship Convoy Position where available. Recheck the moving contact’s bearing. A marker alone does not confirm mission completion.
+1. **Find Your Mission**<br>Open MISSION INTEL & NAVIGATION → Detailed Mission Intel & Coordinates. Choose All Ground Missions or All Ground & Naval Missions for a compact overview. Select an individual mission for the full report.
+2. **Enter the Coordinates**<br>Follow the entry line for your aircraft. The F-16C report gives degrees and decimal minutes with the ICP key sequence. In the F/A-18C, match UFC PRECISE or UFC STD to your waypoint setting. Use the corresponding degrees, minutes and seconds without rounding them yourself.
+3. **Get a Quick Steer**<br>Open MISSION INTEL & NAVIGATION → Quick Heading & Range. Pick your mission, then a duration or Start Continuous HDG/RNG. To end every loop, choose MISSION INTEL & NAVIGATION → Stop All Continuous HDG/RNG.
+4. **Find Your Way Home**<br>Open MISSION INTEL & NAVIGATION → Home Airbase Directions. Select Home Blue Airbase for fixed wing or Home Blue Airbase Helo for helicopters. Each Carrier - [ship] entry appears only after that carrier spawns.
 
 ![Match the reported mission name to the marked area on the F10 map.](../assets/guide/04image21.jpg)
 
@@ -89,16 +89,16 @@ Match the reported mission name to the marked area on the F10 map.
 
 ## 3. Ground Objectives
 
-In MISSION SPAWNING MENU → Air-to-Ground Missions, open one mission family and select its Random command. Each family has its own settings, units and availability.
+Under MISSION SPAWNING → Air-to-Ground Missions, select a Start command for the task you want. Mission settings determine which tasks appear.
 
-1. **Pick a task**<br>Easy and Hard draw from separate ground pools. Helo and Infantry Assault use the helicopter distance reference. SEAD selects the air-defense task. Convoy Hunt uses a moving route instead of the numbered ground zones.
-2. **Read the objective**<br>Check Detailed intel for the active type. When mission objectives are enabled, the settings can specify vehicles, structures or a random choice and an objective size. A cluster can contain several required objects.
-3. **Check progress**<br>Use the mission messages to confirm the objective is complete. Remaining defenders and the named objective are different things. If another request is refused, look for an active mission or a pending acceptance prompt.
-4. **Clear a test scenario**<br>The FORCE REMOVE Ground Missions Menu removes an active task of the chosen type. Use it deliberately when testing. It is separate from completing the objective or stopping future auto-starts.
+1. **Pick a Task**<br>Easy and Hard draw from separate ground pools. Helo and Infantry Assault use the helicopter distance reference. SEAD selects the air-defense task. Convoy Hunt uses a moving route instead of the numbered ground zones.
+2. **Read the Objective**<br>Check Detailed intel for the active type. When mission objectives are enabled, the settings can specify vehicles, structures or a random choice and an objective size. A cluster can contain several required objects.
+3. **Check Progress**<br>Use the mission messages to confirm the objective is complete. Remaining defenders and the named objective are different things. If another request is refused, look for an active mission or a pending acceptance prompt.
+4. **Remove an Active Mission**<br>Choose DEBUG MENU → Remove Active Missions. With the debug menu off, eligible commands appear under MISSION SETTINGS → Remove Active Missions. Removing a task does not complete it or disable future automatic starts.
 
-![Ground task families in an earlier TTI menu. Current builds also offer Troops in Contact.](../assets/guide/04image14.jpg)
+![Older F10 menu. Current commands start the selected mission directly.](../assets/guide/04image14.jpg)
 
-Ground task families in an earlier TTI menu. Current builds also offer Troops in Contact.
+Older F10 menu. Current commands start the selected mission directly.
 
 [Back to contents](#contents)
 
@@ -108,16 +108,21 @@ Ground task families in an earlier TTI menu. Current builds also offer Troops in
 
 ### Native DCS JTAC
 
-In TTI SP v2.9.2a, enable **Native DCS JTAC** under **Air-to-Ground Missions → Mission Settings** in Modern or Cold War. In DCS, open **F10 → Other** and use **Request JTAC - 9-Line** for an active ground mission. Check the assigned callsign and frequency, tune the indicated 271–275 MHz UHF AM channel, then check in via the JTAC radio menu.
+When Native DCS JTAC is enabled, compatible aircraft in Modern and Cold War can request a 9-line through either radio path below. Both start under F10 → Other.
+
+1. **Enable Native DCS JTAC**<br>In the Configurator, open Air-to-Ground Missions → Mission Settings and enable Native DCS JTAC. Check that your aircraft can tune 271–275 MHz AM.
+2. **Request a 9-Line**<br>Choose either path, then select the active ground mission.<br>FRIENDLY AIR SUPPORT → Request JTAC - 9-Line<br>MISSION INTEL & NAVIGATION → JTAC / AFAC → Request JTAC - 9-Line
+3. **Check in**<br>Each eligible mission can have its own controller, callsign and assigned 271–275 MHz AM frequency. Tune the channel in the reply. On the aircraft radio, select JTAC → the assigned callsign → Check In. Reselect the mission in F10 to recall the assignment.
+4. **Confirm the target**<br>The radio controller gives you the 9-line. A separate AFAC drone can provide laser designation or smoke when available. Compare its target with the controller’s instructions.
 
 ### Drone reports and laser codes
 
-The JTAC/AFAC Drone Menu is under MISSION LOCATION INTEL MENU when the mission enables drones. Its controls are separate from the map marker commands for a Zeus drone.
+Drone reports and laser codes appear when JTAC drones are enabled. These controls are separate from the native DCS 9-line and Zeus map commands.
 
-1. **Request the target report**<br>Select JTAC/AFAC Drone Menu → Show JTAC/AFAC Target Reports. Choose a duration. Match each entry to the active mission and the reporting drone before using its information.
-2. **Read the current code**<br>Choose Display JTAC/AFAC Laser Code(s). Check the code for the correct drone. If you change it, use the matching Change JTAC/AFAC-1 or -2 Laser Code submenu, then display the codes again.
-3. **Distinguish the marks**<br>A smoke request for an active mission marks the area. Drone target smoke has its own setting. If a report is empty, check for an active supported task and allow time for the drone to acquire a target.
-4. **Check SEAD separately**<br>Look for the JTAC drone switch and the separate SEAD drone option in the mission settings. Having JTAC available for Easy missions does not guarantee a SEAD report.
+1. **Request the Target Report**<br>Choose MISSION INTEL & NAVIGATION → JTAC / AFAC → Target Reports. Select a duration. Match the mission name and reporting drone to your assignment.
+2. **Read the Current Code**<br>Choose MISSION INTEL & NAVIGATION → JTAC / AFAC → Show Laser Codes. To change a code, use Change JTAC 1 Laser Code or Change JTAC 2 Laser Code when available. Check Show Laser Codes again before using it.
+3. **Distinguish the Marks**<br>A smoke request for an active mission marks the area. Drone target smoke has its own setting. If a report is empty, check for an active supported task and allow time for the drone to acquire a target.
+4. **Check SEAD Separately**<br>Look for the JTAC drone switch and the separate SEAD drone option in the mission settings. Having JTAC available for Easy missions does not guarantee a SEAD report.
 
 ![A JTAC report groups mission, designation and target information.](../assets/guide/04image7.jpg)
 
@@ -131,10 +136,11 @@ A JTAC report groups mission, designation and target information.
 
 Troops in Contact (TIC) can run on its own timer or by request. The menu switch and the automatic event switch are independent.
 
-1. **Request an event**<br>Choose MISSION SPAWNING MENU → Air-to-Ground Missions → Force Start TROOPS IN CONTACT. Open MISSION LOCATION INTEL MENU → Troops In Contact - Location Intel for a timed report.
-2. **Identify both groups**<br>In this build, orange smoke marks hostile infantry and blue smoke marks friendlies when their respective settings are on. Read the report before relying on smoke. Losing all friendly troops fails the event. Removing all hostile troops while friendlies survive ends it successfully.
-3. **Choose where events occur**<br>In Air-to-Ground Missions → Troops in Contact, PLAYER uses a live Blue player. POINT uses the first Blue player spawn location. ZONE samples land inside named trigger zones such as TroopsInContactZone-1. Choose only ZONE to constrain the test to those areas.
-4. **If nothing starts**<br>Check the active event limit, Blue player presence, suitable land and allowed references. For automatic calls, also check the time window and whether events can run without ground mission auto-starts.
+1. **Request an Event**<br>Choose MISSION SPAWNING → Start Troops in Contact. For a timed report, open MISSION INTEL & NAVIGATION → Troops in Contact.
+2. **Identify Both Groups**<br>Orange smoke marks hostile infantry and blue smoke marks friendlies when their respective settings are on. Read the report before relying on smoke. Losing all friendly troops fails the event. Removing all hostile troops while friendlies survive ends it successfully.
+3. **Choose Where Events Occur**<br>In Air-to-Ground Missions → Troops in Contact, PLAYER uses a live Blue player. POINT uses the first Blue player spawn location. ZONE samples land inside named trigger zones such as TroopsInContactZone-1. Choose only ZONE to constrain the test to those areas.
+4. **Set Urban Search Chance**<br>Under Spawn location, choose how often TTI looks near buildings for the two squads, especially the troops needing rescue. At 0% it picks random sites. At 100% it always tries an urban search. If that fails, both squads can use clear ground. The default 75% describes search attempts. It also applies to manual starts.
+5. **If Nothing Starts**<br>Check the active event limit, Blue player presence, suitable land and allowed references. For automatic calls, also check the time window and whether events can run without ground mission auto-starts.
 
 ![Air-to-Ground Missions contains the event and ground mission controls.](../assets/guide/ground.jpg)
 
@@ -146,16 +152,16 @@ Air-to-Ground Missions contains the event and ground mission controls.
 
 ## 6. Air Missions & Backup
 
-Use MISSION SPAWNING MENU → Air-to-Air Missions for an enemy flight. Use Friendly Air CAP/CAS Reinforcements for help. Random Air Traffic has its own controls.
+Use MISSION SPAWNING → Air-to-Air Missions for an enemy flight. Choose FRIENDLY AIR SUPPORT for help. Random Air Traffic has separate controls.
 
-1. **Request one flight**<br>Pick A2A Easy, Normal, Hard, Enemy Elite Sqn, Intercept Bomber, Helo or Random. Read the response before pressing again. Mission era and roster settings determine the available aircraft.
-2. **Manage repeated flights**<br>Set A2A Auto-Spawn On or Off controls the fighter cycle. Turning it off leaves groups already flying in the mission. Bomber and helicopter auto-spawns have their own switches.
-3. **Call friendly support**<br>Open Friendly Air CAP/CAS Reinforcements. For air cover select Request CAP Backup-Airfield, then MY CURRENT POSITION or NORMAL CAP ROUTE. Eligible carriers can offer additional launch points. For ground support use Request CAS Backup-Airfield.
-4. **Check what launched**<br>Read the launch message and use Friendly Picture if EWR is running. A request to your current position uses the location at the time of the request. Allow time for the flight to arrive.
+1. **Request One Flight**<br>Choose Start A2A Easy, Start A2A Normal, Start A2A Hard, Start Enemy Elite Squadron, Start Bomber Intercept, Start A2A Helo or Start Random A2A. Wait for the response before requesting another flight.
+2. **Manage Repeated Flights**<br>Open MISSION SETTINGS → Air Auto-Spawn. Select Enemy Fighters, Enemy Bombers, Enemy Helicopters or Friendly CAP where available. Choose Enable or Disable. Disabling a cycle leaves aircraft already in flight alone.
+3. **Call Friendly Support**<br>For cover, choose FRIENDLY AIR SUPPORT → Request CAP - Airfield. For ground support, choose FRIENDLY AIR SUPPORT → Request CAS - Airfield. Choose your current position or the normal route. Some carriers also offer CAP.
+4. **Check What Launched**<br>Read the launch message and use Friendly Picture if EWR is running. A request to your current position uses the location at the time of the request. Allow time for the flight to arrive.
 
-![The air mission list distinguishes individual requests from auto-spawn controls.](../assets/guide/04image13.jpg)
+![Older F10 menu. Air Auto-Spawn is now under MISSION SETTINGS.](../assets/guide/04image13.jpg)
 
-The air mission list distinguishes individual requests from auto-spawn controls.
+Older F10 menu. Air Auto-Spawn is now under MISSION SETTINGS.
 
 [Back to contents](#contents)
 
@@ -165,14 +171,14 @@ The air mission list distinguishes individual requests from auto-spawn controls.
 
 EWR gives text reports. AI AWACS is a radio aircraft. A quiet radio and missing automatic text reports have different causes.
 
-1. **Ask for one picture**<br>Under F10 Other → AWACS (EWR) Reports & Settings, choose Contact Report. Use Friendly Picture to identify the friendly picture separately. Read the report header for reference, units and column order.
-2. **Tune recurring reports**<br>Open Preferences and select the contact report setting. Adjust frequency, distance cutoff, units and line count where offered. A short cutoff or a small display count may hide contacts. Enable header help if the columns are unfamiliar.
-3. **Check the mission controls**<br>The EWR script switch, ongoing report preference and attention sound are distinct. Turning the tone off leaves the text system available. Some older missions override settings. Use Validate Mission to check for warnings.
-4. **Use the radio aircraft**<br>For a supported era, read the AWACS entry on the generated kneeboard and tune the indicated radio. Open the DCS communications menu for that aircraft. The example MIZ uses Overlord 1-1, while older reference cards say Focus.
+1. **Ask for One Picture**<br>Under F10 → Other → AWACS (EWR) Reports & Settings, choose Contact Report. Use Friendly Picture to identify the friendly picture separately. Read the report header for reference, units and column order.
+2. **Tune Recurring Reports**<br>Open Preferences and select the contact report setting. Adjust frequency, distance cutoff, units and line count where offered. A short cutoff or a small display count may hide contacts. Enable header help if the columns are unfamiliar.
+3. **Check the Mission Controls**<br>The EWR script switch, ongoing report preference and attention sound are distinct. Turning the tone off leaves the text system available. Some older missions override settings. Use Validate Mission to check for warnings.
+4. **Use the Radio Aircraft**<br>For a supported era, read the AWACS entry on the generated kneeboard and tune the indicated radio. Open the DCS communications menu for that aircraft. The example MIZ uses Overlord 1-1, while older reference cards say Focus.
 
-![An EWR report with the display header enabled.](../assets/guide/04image11.jpg)
+![Older EWR display. Read the reference, units and column headings on your own report.](../assets/guide/04image11.jpg)
 
-An EWR report with the display header enabled.
+Older EWR display. Read the reference, units and column headings on your own report.
 
 [Back to contents](#contents)
 
@@ -180,16 +186,16 @@ An EWR report with the display header enabled.
 
 ## 8. Auto-Start & Progress
 
-Decide whether the mission should generate work continuously, wait for acceptance or draw a single random task. Use the configurator for the next launch and the radio menu for the session in progress.
+Use the radio menu to adjust automatic starts during this flight. Use the Configurator to change the defaults for your next launch.
 
-1. **Inspect current state**<br>Open MISSION SPAWNING MENU → Display current Air/Ground Mission Auto-Spawn Settings. If available, open Air/Ground Mission Auto-Spawn Settings → A2A or A2G Missions Auto-Spawn Settings. Choose the category and Set TRUE or Set FALSE.
-2. **Accept the next task**<br>If the mission requires acceptance, open MISSION ACCEPT LIST MENU and select the offered task. A separate option can require acceptance of the first automatic mission. Single random mode can hide the normal ground family menus.
-3. **Check automatic starts**<br>In Air-to-Ground Missions, open Automatic Starts to choose which tasks start on their own. The configurator hides Mission Sequence mode and its limits. Older presets skip those settings.
-4. **Keep or reset progress**<br>Completed-zone persistence can exclude a zone on a later launch. Preserve your existing save before testing a rebuilt layout. For a clean test, turn persistence off in a separate mission copy and restart it.
+1. **Inspect Current State**<br>Check MISSION SETTINGS → Show Current Settings. Open MISSION SETTINGS → Air Auto-Spawn for aircraft. For surface missions choose MISSION SETTINGS → Ground Auto-Spawn or MISSION SETTINGS → Ground & Naval Auto-Spawn, depending on the map. Select a category, then Enable or Disable.
+2. **Accept the Next Task**<br>If the mission requires acceptance, open MISSION ACCEPT LIST and select the offered task. A separate option can require acceptance of the first automatic mission. Single random mode can hide the normal ground family menus.
+3. **Check Automatic Starts**<br>In Air-to-Ground Missions, open Automatic Starts to choose which tasks start on their own. The configurator hides Mission Sequence mode and its limits. Older presets skip those settings.
+4. **Keep or Reset Progress**<br>Completed-zone persistence can exclude a zone on a later launch. Preserve your existing save before testing a rebuilt layout. For a clean test, turn persistence off in a separate mission copy and restart it.
 
-![Check the current automatic settings before requesting another mission.](../assets/guide/04image2.jpg)
+![Older F10 menu. Use MISSION SETTINGS for the current status and automatic starts.](../assets/guide/04image2.jpg)
 
-Check the current automatic settings before requesting another mission.
+Older F10 menu. Use MISSION SETTINGS for the current status and automatic starts.
 
 [Back to contents](#contents)
 
@@ -218,14 +224,15 @@ Kneeboard Style applies to the preview, saved JPGs and generated pages in the ex
 
 A carrier group, AIRBOSS, the recovery tanker and ambient deck traffic have separate controls. Check the terrain and era before requesting a service.
 
-1. **Get field information**<br>Open Misc Mission Tools + Utils → ATIS Menu → Display ATIS Information. Use START ATIS for the named field if needed. Tune its broadcast frequency. Tower, ATIS and carrier marshal are different services.
-2. **Check the ship**<br>In Carrier Settings check the carrier enable switch and whether it waits for a player slot. Modern and Cold War use the CVN, LHA and Kuznetsov paths in this build. WWII uses Essex. Inland theatres may suppress carrier operations.
-3. **Read the recovery plan**<br>Use AIRBOSS messages for the active case. In this build, visibility above 5 NM with a cloud base above 3,000 m selects Case I. With the same visibility and a base above 1,000 through 3,000 m it selects Case II. Otherwise it selects III. A forced case overrides this.
-4. **Manage the deck**<br>If present, use Misc Mission Tools + Utils → Super Carrier Deck Layout Menu. Choose a layout and check occupied spots. Remove Statics Blocking AI clears obstructions. Remove ALL Statics clears the layout. The recovery tanker has its own switch.
+1. **Get Field Information**<br>Choose MISSION UTILITIES → ATIS → Station and Tower Frequencies. Select Start ATIS if needed. Tune the broadcast frequency. Tower and carrier marshal use separate channels.
+2. **Check the Ship**<br>In Carrier Settings check the carrier enable switch and whether it waits for a player slot. Modern and Cold War use the CVN, LHA and Kuznetsov paths in this build. WWII uses Essex. Inland theatres may suppress carrier operations.
+3. **Deck and Land Slots**<br>When you disable a deck slot in Player Aircraft, choose No to keep the ship available for other flights. Yes turns off that carrier and its other deck slots. Turning a ship off in Carrier Settings also disables its deck slots. Land starts stay available. To restore a deck slot, enable the ship and then select the slot in Player Aircraft. Undo reverses the whole change.
+4. **Read the Recovery Plan**<br>Use AIRBOSS messages for the active case. In this build, visibility above 5 NM with a cloud base above 3,000 m selects Case I. With the same visibility and a base above 1,000 through 3,000 m it selects Case II. Otherwise it selects III. A forced case overrides this.
+5. **Manage the Deck**<br>Open MISSION UTILITIES → Supercarrier Deck Layout when available. Choose a layout and check occupied spots. Remove All Deck Statics clears the layout. The recovery tanker has its own switch.
 
-![A Supercarrier layout changes parked aircraft and available deck space.](../assets/guide/04image10.jpg)
+![Older deck menu. Use MISSION UTILITIES → Supercarrier Deck Layout for the current commands.](../assets/guide/04image10.jpg)
 
-A Supercarrier layout changes parked aircraft and available deck space.
+Older deck menu. Use MISSION UTILITIES → Supercarrier Deck Layout for the current commands.
 
 [Back to contents](#contents)
 
@@ -235,14 +242,14 @@ A Supercarrier layout changes parked aircraft and available deck space.
 
 Ambient flights, mission fighters and friendly reinforcements can all be flying at once. Change one source at a time when troubleshooting traffic or performance.
 
-1. **Request ambient traffic**<br>Open Misc Mission Tools + Utils → Random Air Traffic In-Game Menu. Choose BLUE or RED Air Traffic Spawns, then a civilian, military or fighter airbase option. Blue carrier choices depend on the ship and mission. Each traffic type initializes only once per session. If already started, it will report that instead of adding a duplicate.
-2. **Change future traffic**<br>In Random Air Traffic choose the coalition and era, then adjust its roster and quantities. Test with the same aircraft, time and starting location. Reduce simultaneous automatic missions if the field is still crowded.
-3. **Inspect optional tools**<br>If Mission Enhancer Menu is present, its requests include drone, reconnaissance and support packages. Follow the prompts for the selected tool. Its DISMISS branch manages those requests separately from the TTI reinforcement menu.
-4. **Diagnose a missing feature**<br>Use Display TTI Script and Settings Status under Misc Mission Tools + Utils. DEBUG MENU appears only when allowed. Reset AWACS and Reset Tankers restart support. Remove/Stop Blue RAT + Backup CAP/CAS Planes affects reinforcements too. Use a test copy and restart it to restore traffic.
+1. **Request Ambient Traffic**<br>Open MISSION UTILITIES → Random Air Traffic → Blue Traffic or Red Traffic. Choose the flight type. Carrier choices depend on the ship and mission. Each traffic type starts only once per session.
+2. **Change Future Traffic**<br>In Random Air Traffic choose the coalition and era, then adjust its roster and quantities. Test with the same aircraft, time and starting location. Reduce simultaneous automatic missions if the field is still crowded.
+3. **Check Script Status**<br>Choose MISSION UTILITIES → Script and Settings Status. If a command is missing, check the relevant script and mission settings before trying again.
+4. **Restart Support or Clear Traffic**<br>With debugging enabled, open DEBUG MENU → AWACS & Tankers for Reset AWACS or Reset Tankers. Under DEBUG MENU → Remove Active Missions, Remove Blue Traffic & Reinforcements also affects support flights.
 
-![Random Air Traffic has separate Blue and Red branches.](../assets/guide/04image29.jpg)
+![Older F10 menu. Select Blue Traffic or Red Traffic under Random Air Traffic.](../assets/guide/04image29.jpg)
 
-Random Air Traffic has separate Blue and Red branches.
+Older F10 menu. Select Blue Traffic or Red Traffic under Random Air Traffic.
 
 [Back to contents](#contents)
 
@@ -252,10 +259,10 @@ Random Air Traffic has separate Blue and Red branches.
 
 A Zeus command is text inside a new F10 map marker. TTI reads it when the marker is removed. Use a private test copy while learning.
 
-1. **Check the command list**<br>Open Misc Mission Tools + Utils → Display Map Marker Help Command List Text. In Zeus Commands Workshop select a supported command and click the row to copy it. Check any reason shown for a disabled command.
-2. **Try a signal**<br>Place a new mark on the F10 map over open ground. Enter -smoke red as the entire text, finish editing and then delete that mark. Look for the smoke at that point. A mark left on the map has not triggered the command.
-3. **Request a mission**<br>If marker starts are enabled, try -start a2g_easy. TTI selects the mission area. Moving this marker does not select a particular MissionZone. A supported -create command instead uses the marker position and an exact registered group or template name.
-4. **If nothing happens**<br>Check F10 Map User Marks in Standard Mission Options, the Zeus master and coalition permissions, the exact spelling and whether the mission is already active. For help use -show commands.
+1. **Check the Command List**<br>Choose MISSION UTILITIES → Map Marker Commands. In Zeus Commands Workshop, select a supported command and click the row to copy it. Check the reason shown if a command is disabled.
+2. **Try a Signal**<br>Place a new mark on the F10 map over open ground. Enter -smoke red as the entire text, finish editing and then delete that mark. Look for the smoke at that point. A mark left on the map has not triggered the command.
+3. **Request a Mission**<br>If marker starts are enabled, try -start a2g_easy. TTI selects the mission area. Moving this marker does not select a particular MissionZone. A supported -create command instead uses the marker position and an exact registered group or template name.
+4. **If Nothing Happens**<br>Check F10 Map User Marks in Standard Mission Options, the Zeus master and coalition permissions, the exact spelling and whether the mission is already active. For help use -show commands.
 
 ![Finish entering a command, then remove the marker to run it.](../assets/guide/07image15.jpg)
 
@@ -286,10 +293,10 @@ Buildables show the menu name, template and crate requirements for this mission.
 
 A CSAR recovery carries a pilot. A Transport Cargo Mission checks delivered objects. Neither uses the CTLD build command.
 
-1. **Request a rescue**<br>Use MISSION SPAWNING MENU → CSAR Missions → Start CSAR Mission, then follow the survivor details in the CSAR menu and messages. A compatible helicopter may be needed to initialize the script. Enemies can spawn around a downed pilot.
-2. **Complete the pickup**<br>Use the reported location and smoke. Land close to the survivor and wait for the onboard confirmation. This sample allows the pilot to run toward you and uses a 30 m loading distance. Return to an eligible friendly base or FARP and wait for the rescue message.
-3. **Take a freight job**<br>In this build, the C-130J-30 and CH-47F can use F10 Other → Transport Cargo Missions → Accept Mission. Park with room behind you. Read the destination and load list, then load all spawned items with the aircraft cargo system. Status repeats the assignment.
-4. **Confirm delivery**<br>Unload near your aircraft at the named destination and remain there for the automatic check. The example searches within 120 m of the aircraft. Check for missing pieces before leaving. Abort Mission cancels the active assignment.
+1. **Request a Rescue**<br>Choose MISSION SPAWNING → Start CSAR Mission. Follow the survivor details in the CSAR menu and messages. A compatible helicopter may be needed to initialize the script. Enemies can spawn around a downed pilot.
+2. **Complete the Pickup**<br>Use the reported location and smoke. Land close to the survivor and wait for the onboard confirmation. This sample allows the pilot to run toward you and uses a 30 m loading distance. Return to an eligible friendly base or FARP and wait for the rescue message.
+3. **Take a Freight Job**<br>The C-130J-30 and CH-47F can use F10 → Other → Transport Cargo Missions → Accept Mission. Park with room behind you. Read the destination and load list, then load all spawned items with the aircraft cargo system. Status repeats the assignment.
+4. **Confirm Delivery**<br>Unload near your aircraft at the named destination and remain there for the automatic check. The example searches within 120 m of the aircraft. Check for missing pieces before leaving. Abort Mission cancels the active assignment.
 
 ![Select an appropriate slot before looking for aircraft-specific menus.](../assets/guide/players.jpg)
 
@@ -320,10 +327,10 @@ Verify the edited copy in Check and Manage Zones before changing distance limits
 
 A clean rebuild is often faster than relocating a hundred zones. Ground mission zones are shared by Easy, Hard, Helo, Infantry Assault and SEAD.
 
-1. **Keep a seed**<br>Make a backup. In Check and Manage Zones choose Delete All Except MissionZone-1. Undo restores the staged layout while the mission is open. Export the trimmed MIZ. Use the editor to relocate the remaining zone, then duplicate it and check each suffix.
-2. **Repair a gap**<br>If you only need a repair, use Add Missing Zones instead. For example, a new MissionZone-65 can be placed close to a numbered neighbor. It does not recover the old position. Export and inspect the repair in DCS.
-3. **Test overlapping ranges**<br>Use Distance Bands and focus one type. Green squares show centers in range. Try Easy at 15–35 NM and Hard at 30–60 NM. A center at 32 NM qualifies for either. Active or completed zones can still be unavailable in flight.
-4. **Explain an unexpected location**<br>Ignore Distance Band Limits applies to the selected family. Even with limits on, TEST v5 can fall back to any unused zone if the band is empty. For a controlled test, use a copy containing a single suitable zone, no saved progress and only one active task.
+1. **Keep a Seed**<br>Make a backup. In Check and Manage Zones choose Delete All Except MissionZone-1. Undo restores the staged layout while the mission is open. Export the trimmed MIZ. Use the editor to relocate the remaining zone, then duplicate it and check each suffix.
+2. **Repair a Gap**<br>If you only need a repair, use Add Missing Zones instead. For example, a new MissionZone-65 can be placed close to a numbered neighbor. It does not recover the old position. Export and inspect the repair in DCS.
+3. **Test Overlapping Ranges**<br>Use Distance Bands and focus one type. Green squares show centers in range. Try Easy at 15–35 NM and Hard at 30–60 NM. A center at 32 NM qualifies for either. Active or completed zones can still be unavailable in flight.
+4. **Explain an Unexpected Location**<br>Ignore Distance Band Limits applies to the selected family. Even with limits enabled, if no unused zone qualifies inside the band, TTI can fall back to an unused zone outside it. For a controlled test, try a copy with one suitable zone, no saved progress and one active task.
 
 ![Check the highlighted range and zone count after moving or rebuilding the layout.](../assets/guide/bands.jpg)
 
@@ -337,10 +344,10 @@ Check the highlighted range and zone count after moving or rebuilding the layout
 
 Missions are designed around the original Blue base. Moving the reference can change which zones qualify. Player slots, objectives and support tracks stay in place.
 
-1. **Find both anchors**<br>In Mission Map Editor → Blue Bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.
-2. **Try it without editing**<br>In flight use MISSION SPAWNING MENU → Ground Mission Spawn Reference Point Settings. Choose the regular or HELOS MY CURRENT POS. command. Request a new ground task and compare its bearing and range.
-3. **Follow a carrier**<br>In the same branch choose TO MOVING CARRIER POS. and an available ship for the desired reference. The STOP update commands stop following the ship. Use MY CURRENT POS. again to establish a particular fixed reference.
-4. **Cross-check**<br>For a permanent configuration set the carrier references and refresh interval in the configurator. The preview uses starting positions. Once the ship moves, the eligible set can change. Test with a fresh request, not an existing assignment.
+1. **Find Both Anchors**<br>In Mission Map Editor → Blue Bases, choose a field for mainBlueAirbase. Dynamic ATIS moves the relay with it. Moving mainBlueAirbase_helo moves its FARP separately.
+2. **Set a Fixed Reference**<br>Choose MISSION SETTINGS → Ground Mission Reference Points. Select Fixed Wing - My Current Position or Helos - My Current Position. Request a new ground mission to check the bearing and range.
+3. **Follow a Carrier**<br>Under Ground Mission Reference Points → Follow a Carrier, choose the fixed-wing or helo entry for your ship. Return to Follow a Carrier and choose Stop Following - Fixed Wing or Stop Following - Helos to stop updates. Set your current position again if you want a new fixed reference.
+4. **Cross-Check**<br>For a permanent configuration set the carrier references and refresh interval in the configurator. The preview uses starting positions. Once the ship moves, the eligible set can change. Test with a fresh request, not an existing assignment.
 
 ![Check the fixed-wing and helicopter origins independently.](../assets/guide/bluebases.jpg)
 
@@ -352,16 +359,16 @@ Check the fixed-wing and helicopter origins independently.
 
 ## 18. Move Ground Convoys
 
-Open Mission Map Editor → Convoys to move or add a start. DCS Roads is on by default. Drag the point within 500 m of a road. The dotted line follows the nearest candidate. Choose **Snap to Road** to place the start on that road. Choose Apply Position for an existing start or Add Here for a new one. Export a new MIZ. TTI chooses the route at runtime. The steps below apply only to older missions with fixed Convoy1 through Convoy10 groups.
+Each convoy point is an independent start. TTI chooses the route when the convoy spawns. You can change the starting area without rebuilding a route in the DCS Mission Editor.
 
-1. **Select the group**<br>Open the mission copy in DCS Mission Editor. Find Convoy1 in the group list and select the vehicle group. Confirm its group name. A waypoint named convoy1 or a unit called Convoy1_temp-1-1 is not the group identifier.
-2. **Relocate the start**<br>Move the group’s start to the new road and inspect the remaining route. Reposition each waypoint that still points to the old area. Keep the group name, activation state and existing actions. Place the first segment where the entire column can form.
-3. **Edit the path**<br>In the waypoint panel choose Edit to move a point, Add to extend the route or Del to remove an unnecessary point. Use On road where the road network should determine the path. Inspect bridges, junctions and any off-road sections. Check speed at each leg.
-4. **Test the route**<br>Save a new copy and request Air-to-Ground Missions → A2G Convoy Hunt Mission → Random. Refresh intel or use Flare Ground Convoy Position. A random request may pick any route. For a regional overhaul, relocate all ten groups and leave their names intact.
+1. **Choose a start**<br>Open Mission Map Editor → Convoys. Select a point and choose Zoom to Point. Drag the marker to relocate it. To keep that start and add another one, choose Add Point.
+2. **Follow the dotted line**<br>With DCS Roads on and the terrain installed locally, move the point toward a road. The dotted line shows the nearest candidate. The ring marks the 500 m search area.
+3. **Snap and confirm**<br>Choose Snap to Road, then Apply Position for an existing point or Add Here for a new one. Export New MIZ. A settings preset alone will not move the point.
+4. **Test the start**<br>Fly the exported copy and request a convoy hunt. DCS checks road access in the mission. Check nearby bridges and junctions if the column gets stuck.
 
-![Waypoint type and speed belong to the route. Keep the Convoy group name intact.](../assets/guide/06image18.jpg)
+![The dotted line points to a nearby road. TTI chooses the route at spawn time.](../assets/guide/convoy-start.jpg)
 
-Waypoint type and speed belong to the route. Keep the Convoy group name intact.
+The dotted line points to a nearby road. TTI chooses the route at spawn time.
 
 [Back to contents](#contents)
 
@@ -371,10 +378,10 @@ Waypoint type and speed belong to the route. Keep the Convoy group name intact.
 
 First identify the routing method in the MIZ you are editing. Some missions sample start and destination zones independently. Other revisions may instead spawn a named group with its editor route.
 
-1. **Find the start zones**<br>For the zone-based version, use Trigger Zones to locate ShipConvoyInit1 through ShipConvoyInit5. Move their centers and keep the full spawn footprint in navigable water. These are separate from the static anti-ship mission.
-2. **Move the destinations**<br>Find ShipConvoyWpt1 through ShipConvoyWpt5. Drag the centers offshore. The suffixes do not form pairs. Init5 can be sent toward Wpt4 or any other available destination.
-3. **Check every crossing**<br>Trace each start to every destination. Five starts and five destinations give 25 possible lines. Keep islands, shoals and land out of each corridor. If the active Ship_convoy_start instead uses named route groups, edit those groups’ waypoints and preserve their names.
-4. **Verify movement**<br>Use MISSION SPAWNING MENU → Anti-Ship Missions → Anti-Ship Convoy Mission on a supported map. Compare successive intel reports. This test script creates a route task, so verify movement in DCS before distributing changes. A valid spawn alone does not prove the route ran.
+1. **Find the Start Zones**<br>For the zone-based version, use Trigger Zones to locate ShipConvoyInit1 through ShipConvoyInit5. Move their centers and keep the full spawn footprint in navigable water. These are separate from the static anti-ship mission.
+2. **Move the Destinations**<br>Find ShipConvoyWpt1 through ShipConvoyWpt5. Drag the centers offshore. The suffixes do not form pairs. Init5 can be sent toward Wpt4 or any other available destination.
+3. **Check Every Crossing**<br>Trace each start to every destination. Five starts and five destinations give 25 possible lines. Keep islands, shoals and land out of each corridor. If the active Ship_convoy_start instead uses named route groups, edit those groups’ waypoints and preserve their names.
+4. **Verify Movement**<br>Choose MISSION SPAWNING → Anti-Ship Missions → Start Anti-Ship Convoy on a supported map. TTI assigns a route when the convoy spawns. Compare successive intel reports and confirm the ships move along the route in DCS before sharing your changes.
 
 ![Example crossing between independently selected ship start and destination zones.](../assets/guide/06image7.jpg)
 
@@ -422,10 +429,10 @@ The paired points define support tracks. Move one pair at a time.
 
 Separate the two home-base positions, random SAM areas and mission-specific defenses. Each uses different settings and different map objects.
 
-1. **Move the friendly groups**<br>In the DCS Mission Editor, select Trigger Zones. Move airbase_anti_air_spawn_1 and airbase_anti_air_spawn_2 onto suitable land at the new base. Leave room for the entire group. Moving mainBlueAirbase does not move either defensive position.
-2. **Choose the units**<br>In Air-to-Ground Missions → Home Airfield Defenses, enable the desired positions. Pick the mission era and assign a Blue template to each. Export and verify the placements in a test copy. A disabled position will stay empty.
-3. **Move random sites**<br>This mission picks one of SAM1, SAM2 and SAM3 for a random site event. Move those trigger zones individually. Review the random SAM enable switch, amounts and respawn timer. Ground missions also have separate Easy and Hard SAM counts per family.
-4. **Check optional systems**<br>When Skynet IADS and its radio menu are enabled, open Misc Mission Tools + Utils → SKYNET IADS for the relevant coalition. Toggle show IADS Status or show contacts, then hide the display. Splash Damage is a separate mission effect with its own enable switch.
+1. **Move the Friendly Groups**<br>In the DCS Mission Editor, select Trigger Zones. Move airbase_anti_air_spawn_1 and airbase_anti_air_spawn_2 onto suitable land at the new base. Leave room for the entire group. Moving mainBlueAirbase does not move either defensive position.
+2. **Choose the Units**<br>In Air-to-Ground Missions → Home Airfield Defenses, enable the desired positions. Pick the mission era and assign a Blue template to each. Export and verify the placements in a test copy. A disabled position will stay empty.
+3. **Move Random Sites**<br>This mission picks one of SAM1, SAM2 and SAM3 for a random site event. Move those trigger zones individually. Review the random SAM enable switch, amounts and respawn timer. Ground missions also have separate Easy and Hard SAM counts per family.
+4. **Check Optional Systems**<br>When Skynet and its radio menu are enabled, open MISSION UTILITIES → SKYNET IADS [coalition]. Select the entry for your side. Use show IADS Status or show contacts, then hide the display. Splash Damage has a separate switch.
 
 ![Assign the two home airfield groups separately from the random SAM areas.](../assets/guide/defenses.jpg)
 
