@@ -101,6 +101,68 @@ def delta(xy, old):
     return tuple(a-b for a,b in zip(xy,old))
 
 
+def deck_offsets(model, plan):
+    """Convert only the verified TTI parking 1 template, in the ship's local frame."""
+    from tti.carrier_types import CVN, carrier_era
+    ship = model.us_carrier
+    if (not ship or not ship.changed or 'Forrestal' not in (ship.original, ship.selected)
+            or model.compatibility.version != '2.9.2a' or not carrier_era(model)):
+        return
+    # TTI 2.9.2a CVN-72/73 and Heatblur F-14A Bone Strike (hot) and
+    # Heatblurring the Lines (cold). All four TTI clients share the same stand.
+    nimitz, forrestal = (59.954, 18.020), (82.414, 13.907)
+    old, new = (forrestal, nimitz) if ship.original == 'Forrestal' else (nimitz, forrestal)
+    group = plan.carriers.get(CVN) if plan else None
+    if group is None:
+        group = Group(model.m, *model._cvn_groups[0], 'ship')
+    deck = group.units.get(1)
+    if (group.name != CVN or deck is None or not {'type','heading','x','y','unitId'} <= deck.data.keys()
+            or deck.fields['type'].span(1) != ship.span):
+        raise ValueError('Cannot identify the original CVN-7X deck.')
+    heading = float(deck.data['heading'])
+    if not math.isfinite(heading):
+        raise ValueError('Invalid CVN-7X heading.')
+    c, s = math.cos(heading), math.sin(heading)
+
+    def rotate(x, y):
+        return c*x - s*y, s*x + c*y
+
+    for slot in model.slots:
+        gid = slot.group_id
+        if (model.deck_slots.get(gid) != CVN or gid in model.disabled or slot.pending
+                or not slot.safe or (plan and gid in plan.aircraft)):
+            continue
+        g = plan.groups[gid] if plan else Group(
+            model.m, model.m.index('{', slot.start, slot.end), slot.end, 'plane')
+        if (g.link != deck.data['unitId'] or g.first.data.get('helipadId') != g.link
+                or g.first.data.get('type') not in ('TakeOffParking', 'TakeOffParkingHot')
+                or set(g.units) != {1}):
+            continue
+        unit = g.units[1]
+        if (unit.data.get('type') not in ('F-14A-135-GR', 'F-14B', 'F-14BU', 'FA-18C_hornet')
+                or unit.data.get('parking') != '1' or unit.data.get('parking_id') != '1'):
+            continue
+        if all({'x','y'} <= r.data.keys() and math.dist(delta(r.xy(), deck.xy()), rotate(*old)) < 0.05
+               for r in (g, g.first, unit)):
+            yield g, rotate(*delta(new, old))
+
+
+def linked_start_edits(model, plan=None, links=None):
+    """Combine route translation and parking conversion before writing each coordinate once."""
+    moves = {}
+    if links:
+        moves = {g.gid: (g, links[g.link]) for g in plan.groups.values()
+                 if g.link in links and g.gid not in model.disabled and g.gid not in plan.aircraft}
+    for g, shift in deck_offsets(model, plan):
+        if g.gid in moves:
+            dx, dy = moves[g.gid][1]
+            shift = (dx + shift[0], dy + shift[1])
+        moves[g.gid] = (g, shift)
+    for g, shift in moves.values():
+        for record in (g, g.first, *g.units.values()):
+            yield from record.translate(shift)
+
+
 def moved(zone, xy):
     dx,dy = delta(xy, zone.xy())
     edits = []
@@ -487,10 +549,7 @@ class MapPlan:
                     for unit in g.units.values():
                         yield from unit.translate(shift)
                         links[unit.data['unitId']]=shift
-        for g in self.groups.values():
-            if g.link in links and g.gid not in self.model.disabled:
-                for record in (g,g.first,*g.units.values()):
-                    yield from record.translate(links[g.link])
+        yield from linked_start_edits(self.model, self, links)
         for gid,(airport,row) in self.aircraft.items():
             if gid in self.model.disabled:
                 continue

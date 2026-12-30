@@ -49,6 +49,10 @@ def export_summary(model, companion=False):
             mode += f' ({pages} page' + ('s' if pages != 1 else '') + ')'
     source = ('Requires matching Lua files in ' + model.source.directory
               if external else 'Settings embedded in the MIZ')
+    ship = model.us_carrier
+    if ship and ship.edited:
+        from tti.carrier_types import SHIPS
+        source += '\nCVN-7X • ' + SHIPS[ship.selected] + (' • Follow mission era' if ship.follow else '')
     if model.mod_types:
         source += '\nInstall the aircraft mods in DCS before flying • ' + ', '.join(model.mod_types)
     return '\n'.join((

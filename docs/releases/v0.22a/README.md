@@ -40,6 +40,8 @@ Fighters appear first, with clearer aircraft names, updated photos and helicopte
 
 The original US carrier stays selected by default. On supported missions, uncheck **I own DCS Supercarrier** to choose **CVN-74 John C. Stennis** or **CV-59 Forrestal**. The ship keeps its route and linked aircraft. If you disable a carrier, its deck slots turn off too. Your land starts stay available. If you turn off a deck slot first, you can choose whether the ship should still spawn.
 
+Enable **Follow mission era** to use Forrestal in Cold War and restore your previous ship in Modern. A manual pick turns Follow off. The updated v2.9.2a missions use F-14A for Cold War US carrier fighters and CAP backup, with A-6E, S-3B and E-2D traffic still available.
+
 ![Switching from George Washington to the free Forrestal in Carrier Settings](carrier.gif)
 
 Set a separate **wind over deck** target for the CVN, LHA, Kuznetsov and Essex where available. You can also send carrier movement messages to everyone, limit them to pilots flying aircraft assigned to that deck, or turn them off.
@@ -62,7 +64,7 @@ I’ve put together **52 aircraft startup guides** using the official DCS and de
 
 ## Moving your settings over
 
-Start with a fresh [TTI SP v2.9.2a mission](https://throughtheinferno.com/single-player-missions/). Load your preset and review the changes. Reapply map positions and your US carrier choice, then use **Export New MIZ** to save a separate copy. Those changes live in the MIZ. A preset cannot update the scripts inside an old mission.
+Start with a fresh [TTI SP v2.9.2a mission](https://throughtheinferno.com/single-player-missions/). Load your preset and review the changes. Presets can remember Follow and your Modern hull. Reapply manual ship choices and map positions, then use **Export New MIZ** to save a separate copy. Saved Games Lua alone cannot change a ship. A preset cannot update the scripts inside an old mission.
 
 [Quick Start](../../../Documentation/Quick%20Start%20Guide.pdf) · [Setup and Configuration](../../../Documentation/Setup%20and%20Configuration%20Guide.pdf) · [Mission Features](../../../Documentation/TTI-SP-Mission-Features-Guide.pdf)
 

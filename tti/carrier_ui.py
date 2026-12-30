@@ -1,10 +1,10 @@
 """Explain player deck dependencies before changing the exported mission."""
 from PySide6.QtCore import Qt, QSignalBlocker
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QMessageBox, QPushButton, QWidget
+from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QMessageBox, QPushButton, QWidget, QVBoxLayout
 
 from tti.carrier_slots import blocked_slots, disable_ships, enabled
 from tti.catalog import player_info
-from tti.carrier_types import SHIPS as US_SHIPS
+from tti.carrier_types import SHIPS as US_SHIPS, carrier_era
 from tti.dropdowns import MenuCombo
 
 
@@ -22,17 +22,27 @@ class USCarrierPicker(QWidget):
         self.ship.setSizeAdjustPolicy(MenuCombo.AdjustToMinimumContentsLengthWithIcon)
         self.owns = QCheckBox('I own DCS Supercarrier')
         self.owns.setToolTip('Uncheck to choose only Stennis or Forrestal. This applies to this mission only.')
+        self.follow = QCheckBox('Follow mission era')
+        self.follow.setToolTip('Cold War uses Forrestal. Modern restores your previous choice or Stennis. '
+                               'Choosing a ship manually turns Follow off. Export a MIZ to change the ship.')
         self.reset = QPushButton('Reset Carrier')
         self.reset.setAccessibleName('Reset US carrier')
         self.note = QLabel(objectName='muted')
         self.note.setAlignment(Qt.AlignVCenter | Qt.AlignRight)
         row.addWidget(QLabel('US Carrier'))
         row.addWidget(self.ship)
-        row.addWidget(self.owns)
+        options = QVBoxLayout()
+        options.setSpacing(3)
+        options.addWidget(self.owns)
+        options.addWidget(self.follow)
+        row.addLayout(options)
         row.addWidget(self.note, 1)
         row.addWidget(self.reset)
         self.owns.toggled.connect(self.filter_ships)
+        self.follow.toggled.connect(self.follow_era)
         self.ship.currentIndexChanged.connect(self.select_ship)
+        # An explicit click on the already selected Forrestal also overrides Follow.
+        self.ship.activated.connect(self.select_ship)
         self.reset.clicked.connect(self.restore)
         self.hide()
 
@@ -40,29 +50,39 @@ class USCarrierPicker(QWidget):
         self.setVisible(carrier is not None)
         if carrier is None:
             return
-        with QSignalBlocker(self.owns), QSignalBlocker(self.ship):
+        with QSignalBlocker(self.owns), QSignalBlocker(self.ship), QSignalBlocker(self.follow):
             self.owns.setChecked(carrier.owns)
+            era = carrier_era(self.window_owner.model)
+            self.follow.setVisible(bool(era) or carrier.follow)
+            self.follow.setChecked(carrier.follow)
             self.ship.clear()
             for key in carrier.choices:
                 self.ship.addItem(US_SHIPS[key], key)
             self.ship.setCurrentIndex(self.ship.findData(carrier.selected))
-        self.note.setText('Export New MIZ to save' if carrier.changed else 'Original ship')
-        self.reset.setEnabled(carrier.changed or not carrier.owns)
+        text = 'Export New MIZ to save' if carrier.changed else 'Original ship'
+        self.note.setText('Follow paused' if carrier.follow and not era else text)
+        self.reset.setEnabled(carrier.edited or not carrier.owns)
         self.reset.setToolTip('Restore ' + US_SHIPS[carrier.original] + ' and show all carriers.')
-        self.ship.setToolTip('Replaces only the CVN-7X ship type in the exported MIZ. '
-                             'The route, escorts and aircraft links stay in place.')
+        self.ship.setToolTip('Choosing a ship turns off Follow. The exported MIZ keeps the CVN-7X '
+                             'route, escorts and aircraft links.')
 
     def update_ship(self, carrier):
         self.window_owner.model.us_carrier = carrier
-        self.bind(carrier)
+        self.bind(self.window_owner.model.us_carrier)
         self.window_owner.sync_edit_status()
 
     def filter_ships(self, checked):
         self.update_ship(self.window_owner.model.us_carrier.ownership(checked))
 
+    def follow_era(self, checked):
+        self.update_ship(self.window_owner.model.us_carrier.following(checked))
+
     def select_ship(self, index):
-        if index >= 0:
-            self.update_ship(self.window_owner.model.us_carrier.choose(self.ship.itemData(index)))
+        if index >= 0 and self.window_owner.model:
+            carrier = self.window_owner.model.us_carrier
+            key = self.ship.itemData(index)
+            if carrier and (carrier.follow or key != carrier.selected):
+                self.update_ship(carrier.choose(key))
 
     def restore(self):
         self.update_ship(self.window_owner.model.us_carrier.reset())

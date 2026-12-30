@@ -203,7 +203,17 @@ Open **Carrier Settings** on a mission with a supported **CVN-7X** group. **I ow
 
 If you fly without Supercarrier, uncheck the box. It switches a Supercarrier ship to **CVN-74 John C. Stennis**. You can also choose **CV-59 Forrestal**. If the mission already uses either free ship, it stays selected. **Reset Carrier** restores the original ship and full list.
 
-Use **Export New MIZ** to save the ship in a new copy. The carrier keeps its CVN-7X name, route, escorts and linked aircraft. This choice applies only to that mission copy. It does not change the carrier activation switches, settings presets or Saved Games Lua files.
+**Follow mission era** starts off. Choose your Modern ship, then check the box. Changing **Current Mission Era** to **Cold War** selects **CV-59 Forrestal**. Returning to **Modern** restores your choice, with **Stennis** as the fallback if Supercarrier is unchecked. Choosing any ship manually turns Follow off, even if you pick Forrestal again.
+
+Follow applies to enabled US carriers on supported maps such as Georgian Coast and Hannover. It skips Ramstein, Mariana Islands WWII, Korean War and WWII operations. Other decks keep their original ships.
+
+Save a settings preset while Follow is on to remember the option and your Modern ship. Older presets leave Follow off. **Export New MIZ** saves the selected hull in a new copy and keeps the CVN-7X name, route, escorts, radios, navigation aids and player links. Opening that copy starts with the exported ship and Follow off. If you export Saved Games Lua, accept the companion MIZ prompt to fly with the new hull.
+
+### Cold War US Carrier Traffic
+
+In the updated v2.9.2a missions, **Random Air Traffic → Blue** shows the effective fighter stream for the current mission era. Cold War uses **F-14A only** for US carrier fighters and carrier CAP backup, regardless of the hull. Any of the F-14A, F-14B or F/A-18 switches requests a single automatic stream using the F-14A count and CVN group size. Turn all three off to stop that stream. Modern retains the individual fighter choices.
+
+A-6E, S-3B and E-2D traffic remains available. The random CVN stream uses eligible aircraft separately. Recovery tanker and rescue helicopter settings are independent. Browsing spawn pools does not change the mission era. Older mission copies keep their original scripts.
 
 ### Carrier Movement and Wind over Deck
 

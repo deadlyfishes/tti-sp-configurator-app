@@ -3,7 +3,8 @@ import re, zipfile, pathlib
 from tti.core import ROOT, STR, fields, unquote, quote
 ERAS={'modern':'Modern','cold_war':'Cold War','korean_war':'Korean War','ww2':'WW2'}
 def era_field(model):
-    return next((n,f) for n,s in model.scripts.items() for f in fields(s) if f.key=='mission_era')
+    return next((n,f) for n,s in model.scripts.items() if 'mission_era' in s
+                for f in fields(s) if f.key=='mission_era')
 def current_era(model):
     n,f=era_field(model)
     return unquote(model.changes.get(n,{}).get(f.line,f.value))

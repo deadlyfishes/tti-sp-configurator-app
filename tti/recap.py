@@ -99,8 +99,11 @@ def snapshot(model,pack):
     if model.us_carrier:
         from tti.carrier_types import SHIPS
         ship = model.us_carrier
+        detail = 'CVN-7X • MIZ only'
+        if ship.follow:
+            detail += ' • Follow mission era • Modern ' + SHIPS[ship.manual]
         entries.append(Entry(7,'Carrier Settings','US carrier type',SHIPS[ship.original],
-                             SHIPS[ship.selected],'CVN-7X • MIZ only',('us_carrier',),ship.changed))
+                             SHIPS[ship.selected],detail,('us_carrier',),ship.edited))
     if model.wind:
         for key,value in model.wind.items():
             entries.append(Entry(7,'Wind over Deck',WIND_LABELS[key],'Imported script',value,

@@ -132,6 +132,62 @@ class CarrierSlots(unittest.TestCase):
         self.assertEqual(reopened.us_carrier.selected, 'Forrestal')
         self.assertFalse(reopened.edit_count())
 
+    def test_follow_era_picker_undo_review_and_reset(self):
+        from tti.mission_save import export_summary
+        w, m = self.w, self.m
+        w.nav.setCurrentRow(7)
+        picker = w.us_carrier_picker
+        self.assertFalse(picker.follow.isChecked())
+        picker.ship.setCurrentIndex(picker.ship.findData('CVN_75'))
+        picker.follow.click()
+        w.current_era_combo.setCurrentIndex(w.current_era_combo.findData('cold_war'))
+        self.assertEqual(picker.ship.currentData(), 'Forrestal')
+        self.assertEqual(m.edit_counts()['US carrier'], 1)
+        self.assertIn('CV-59 Forrestal', export_summary(m))
+        row = next(e for e in snapshot(m, w.pack)[0] if e.target == ('us_carrier',))
+        self.assertTrue(row.changed)
+        self.assertIn('Follow mission era', row.note)
+        self.assertEqual(row.current, US_SHIPS['Forrestal'])
+        w.step_history()
+        self.assertTrue(picker.follow.isChecked())
+        self.assertEqual(picker.ship.currentData(), 'CVN_75')
+        w.step_history(True)
+        picker.ship.activated.emit(picker.ship.currentIndex())
+        self.assertFalse(picker.follow.isChecked())
+        w.step_history()
+        self.assertTrue(picker.follow.isChecked())
+        picker.owns.click()
+        self.assertEqual(picker.ship.currentData(), 'Forrestal')
+        w.current_era_combo.setCurrentIndex(w.current_era_combo.findData('modern'))
+        self.assertEqual(picker.ship.currentData(), 'Stennis')
+        picker.owns.click()
+        self.assertEqual(picker.ship.currentData(), 'CVN_75')
+        picker.reset.click()
+        self.assertFalse(picker.follow.isChecked())
+        self.assertEqual(picker.ship.currentData(), 'CVN_73')
+        self.assertEqual(m.edit_counts()['US carrier'], 0)
+
+    def test_companion_prompt_and_external_hull(self):
+        m, w = self.m, self.w
+        m.us_carrier = m.us_carrier.following(True)
+        w.current_era_combo.setCurrentIndex(w.current_era_combo.findData('cold_war'))
+        path = self.folder / 'companion.miz'
+        (self.folder/'one').mkdir()
+        (self.folder/'two').mkdir()
+        with patch('app.QFileDialog.getExistingDirectory', side_effect=[str(self.folder/'one'), str(self.folder/'two')]), \
+             patch.object(w, 'run', side_effect=lambda fn: fn()), \
+             patch('tti.mission_save.MissionSave.choose', return_value=str(path)) as choose:
+            self.assertTrue(w.saved())
+            self.assertIn('companion MIZ with CV-59 Forrestal', self.ask.call_args.args[2])
+            choose.assert_not_called()
+            self.ask.return_value = QMessageBox.Yes
+            self.assertTrue(w.saved())
+            choose.assert_called_once()
+        companion = Mission(path)
+        self.assertTrue(companion.use_saved)
+        self.assertEqual(companion.us_carrier.original, 'Forrestal')
+        self.assertFalse(companion.us_carrier.follow)
+
     def test_us_carrier_with_map_move(self):
         m = self.m
         m.map_plan = MapPlan(m)

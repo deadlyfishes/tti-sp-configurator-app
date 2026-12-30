@@ -133,6 +133,15 @@ def groups(m):
     return slots
 
 class Mission:
+    @property
+    def us_carrier(self):
+        # Era and ship activation may be edited directly, by Quickstart or by a preset.
+        return self._us_carrier and self._us_carrier.effective(self)
+
+    @us_carrier.setter
+    def us_carrier(self, carrier):
+        self._us_carrier = carrier
+
     def __init__(self,path):
         self.kneeboard=None  # Non-UI exports preserve all original pages by default.
         self.kneeboard_style = None  # Local print preference, outside mission history and presets.
@@ -184,6 +193,10 @@ class Mission:
                       and z.getinfo(ground_script).file_size < 4*1024**2 else b'')
             self.free_angles = b'-- TTI clockwise bearings.' in ground
             self.dynamic_convoys = supports_convoys(ground)
+            # Both script revisions use the same mission version.
+            rat = 'l10n/DEFAULT/RAT.lua'
+            self.cold_war_cvn = (rat in z.namelist() and z.getinfo(rat).file_size < 4*1024**2
+                                 and b'local function startCvnTraffic(' in z.read(rat))
             enabled = re.search(rb'(?m)^[ \t]*enable_convoy_missions\s*=\s*(true|false)\b', ground)
             self.convoys_enabled = enabled[1] == b'true' if enabled else None
             from tti.ctld import Buildables, SOURCE
@@ -248,6 +261,16 @@ class Mission:
                 edited = self.ctld.render(edited)
             result[name]=edited
         return result
+    def carrier_edits(self):
+        ship = self.us_carrier
+        if ship and ship.edited:
+            hull = ship.edit(self.m)
+            if ship.changed:
+                yield hull
+                if not self.map_plan:
+                    from tti.map_plan import linked_start_edits
+                    yield from linked_start_edits(self)
+
     def validate(self, *, by_page=None):
         from tti.qol import location
         errors=[]; vals={}; sources={}
@@ -309,8 +332,9 @@ class Mission:
         checks = [
             (10, lambda: blue_edits(self)),
             (2, lambda: list(player_edits(self))),
-            (10, lambda: self.map_plan and self.map_plan.count() and list(self.map_plan.edits())),
-            (7, lambda: self.us_carrier and self.us_carrier.changed and self.us_carrier.edit(self.m)),
+            (7, lambda: list(self.carrier_edits())),
+            (10, lambda: self.map_plan and (self.map_plan.count() or (self.us_carrier and self.us_carrier.changed))
+                         and list(self.map_plan.edits())),
             (14, lambda: self.options.validate(self.options.changes)),
             (11, lambda: self.weather.validate(self.weather.changes)),
             (2, lambda: list(start_edits(self))),
@@ -366,8 +390,7 @@ class Mission:
         edits.extend(blue_edits(self))
         from tti.player_options import edits as player_edits
         edits.extend(player_edits(self))
-        if self.us_carrier and self.us_carrier.changed:
-            edits.append(self.us_carrier.edit(self.m))
+        edits.extend(self.carrier_edits())
         if self.map_plan:
             edits.extend(self.map_plan.edits())
         if self.map_plan and self.map_plan.has_zone_edits():
@@ -523,7 +546,7 @@ class Mission:
             'DCS options': len(self.options.changes),
             'Weather and time': len(self.weather.changes),
             'Wind over Deck': int(bool(self.wind)),
-            'US carrier': int(bool(self.us_carrier and self.us_carrier.changed)),
+            'US carrier': int(bool(self.us_carrier and self.us_carrier.edited)),
             'AI loadouts': len(self.ai.changes),
             'AI Liveries': len(self.liveries.changes),
             'Kneeboard': int(include_kneeboard and (self.kneeboard not in (None, MODES[0])
@@ -535,6 +558,9 @@ class Mission:
 
     def preset(self):
         result = {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+        ship = self.us_carrier
+        if ship and ship.follow:
+            result['us_carrier'] = {'follow_mission_era': True, 'modern': ship.manual}
         if self.mods:
             from dataclasses import asdict
             # Generated IDs depend on the destination map. Store disabled mods by type.
@@ -595,8 +621,13 @@ class Mission:
         self.start_changes,self.liveries.changes,self.wind=starts,skins,wind
         old=self.changes,self.disabled,self.additions; self.changes,self.disabled,self.additions=changes,disabled,{n:{t:set(v) for t,v in ts.items()} for n,ts in p.get("additions",{}).items()}
         self.ctld.rows = new_ctld
+        old_carrier = self._us_carrier
         try:
             from tti.carrier_slots import blocked_slots
+            from tti.carrier_types import carrier_era
+            if old_carrier:
+                data = p.get('us_carrier') if carrier_era(self) else None
+                self.us_carrier = old_carrier.from_preset(data)
             if mods != old_mods:
                 stage(self, mods)
             available = {s.aircraft: s.group_id for s in self.slots if s.aircraft in self.mod_types}
@@ -607,6 +638,7 @@ class Mission:
             self.disabled.update(blocked_slots(self))
             if self.validate(): raise ValueError('\n'.join(self.validate()))
         except Exception:
+            self.us_carrier = old_carrier
             if self.mods != old_mods:
                 stage(self, old_mods)
             self.ctld.rows = previous_ctld

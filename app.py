@@ -503,6 +503,10 @@ class Window(ConfiguratorFrame):
         main.addWidget(self.filters)
         self.us_carrier_picker = USCarrierPicker(self)
         main.addWidget(self.us_carrier_picker)
+        self.rat_carrier_note = QLabel(objectName='muted')
+        self.rat_carrier_note.setWordWrap(True)
+        self.rat_carrier_note.hide()
+        main.addWidget(self.rat_carrier_note)
         self.player_types = PlayerTypeFilter()
         self.mod_button = QPushButton('Add Mod Aircraft…')
         self.mod_button.setToolTip('Drop a mod ZIP, folder or reference MIZ onto Player Aircraft, or click to browse.')
@@ -1412,6 +1416,7 @@ class Window(ConfiguratorFrame):
         self.band_table.setText('Visual editor' if self.band_table.isChecked() else 'Settings Table')
         self.wind_button.setVisible(i==7)
         self.us_carrier_picker.bind(self.model.us_carrier if i == 7 and self.model else None)
+        self.sync_carrier_traffic()
         self.wind_button.setEnabled(bool(self.model))
         self.wind_button.setText('Wind over Deck • edited' if self.model and self.model.wind else 'Wind over Deck…')
         if i==6:
@@ -1878,11 +1883,23 @@ class Window(ConfiguratorFrame):
             if self.table.currentRow() >= 0 and self.table.isRowHidden(self.table.currentRow()):
                 self.clear_player_detail()
             self.update_slot_count()
+    def sync_carrier_traffic(self):
+        from tti.carrier_types import traffic_note
+        visible = (self.model and self.nav.currentRow() == 6 and self.rat_side.currentText() == 'Blue'
+                   and (not self.is_roster() or self.rat_era.currentText() == 'Carrier'))
+        note = traffic_note(self.model) if visible else ''
+        self.rat_carrier_note.setText(note)
+        self.rat_carrier_note.setVisible(bool(note))
+
     def store(self,n,obj,val):
         self.model.changes.setdefault(n,{})[obj.line]=val
         if not different(self.model,n,obj):reset_field(self.model,n,obj)
         if obj.key in SHIPS and val == 'false':
             lock_decks(self, self.model)
+        if obj.key in ('cv_cvn_enable', 'mission_era') and self.nav.currentRow() == 7:
+            self.us_carrier_picker.bind(self.model.us_carrier)
+        if self.nav.currentRow() == 6:
+            self.sync_carrier_traffic()
         if self.stack.currentWidget() not in (self.band_editor,self.defense_pool):
             self.apply_dependencies()
         if obj.key=="mission_era":self.sync_header()
@@ -2326,10 +2343,19 @@ class Window(ConfiguratorFrame):
         if p:
             def work():
                 out=self.model.save_games(p)
-                QMessageBox.information(self,'Settings exported',
-                    f'Exported {len(self.model.scripts)} Lua files to\n{out}\n\nRequired location for this mission\n'
+                message = (f'Exported {len(self.model.scripts)} Lua files to\n{out}\n\nRequired location for this mission\n'
                     +self.model.source.directory+'\\\n\nUse your active profile. DCS must allow the file access used by persistence. '
                     'Only load trusted Lua files.')
+                ship = self.model.us_carrier
+                if companion and ship and ship.changed:
+                    from tti.carrier_types import SHIPS as US_SHIPS
+                    message += ('\n\nSaved Games Lua files cannot change the CVN-7X ship. '
+                                f'Export a companion MIZ with {US_SHIPS[ship.selected]} now?')
+                    if QMessageBox.question(self, 'Lua settings exported', message,
+                                            QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) != QMessageBox.Yes:
+                        return True
+                else:
+                    QMessageBox.information(self,'Settings exported',message)
                 if companion:
                     from tti.mission_save import MissionSave
                     target=MissionSave(self,self.model.path,True,model=self.model).choose()
