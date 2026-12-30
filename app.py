@@ -12,7 +12,7 @@ from tti.rosters import pool_name,pool_side
 from tti.operations import rat_group, rat_side, Liveries
 from tti.carrier_settings import AUDIENCES, WIND_LABELS
 from tti.operation_ui import WindDialog, LiveryDialog
-from tti.player_eras import ERA_NOTE
+from tti.player_eras import ERA_NOTE, matches_era
 from tti.band_references import REFERENCE_KEYS
 from tti.player_types import PlayerTypeFilter, player_order, player_type
 from tti.carrier_slots import SHIPS, blocked_slots
@@ -197,6 +197,7 @@ class Window(ConfiguratorFrame):
         self.setWindowTitle(f'TTI Mission Configurator · v{VERSION}')
         self.setWindowIcon(QIcon(str(BRAND / 'tti.ico')))
         self.install_frame()
+        self.setAcceptDrops(True)
         self.notice = QStatusBar()
         self.notice.setSizeGripEnabled(False)
         self.notice.hide()
@@ -427,6 +428,10 @@ class Window(ConfiguratorFrame):
         self.my_only=QCheckBox('My Aircraft Only')
         self.my_only.toggled.connect(lambda _:self.filter(self.search.text()))
         toolbar.addWidget(self.my_only)
+        self.match_era = QCheckBox('Match Mission Era')
+        self.match_era.setToolTip('Show slots tagged for the current mission era. Hidden aircraft keep their checkmarks.')
+        self.match_era.toggled.connect(lambda _: self.filter(self.search.text()))
+        toolbar.addWidget(self.match_era)
         self.quick_bar = QFrame(objectName='quickBar')
         quick = QHBoxLayout(self.quick_bar)
         quick.setContentsMargins(0,0,0,0)
@@ -497,6 +502,10 @@ class Window(ConfiguratorFrame):
         self.us_carrier_picker = USCarrierPicker(self)
         main.addWidget(self.us_carrier_picker)
         self.player_types = PlayerTypeFilter()
+        self.mod_button = QPushButton('Add Mod Aircraft…')
+        self.mod_button.setToolTip('Drop a mod ZIP, folder or reference MIZ onto Player Aircraft, or click to browse.')
+        self.mod_button.clicked.connect(self.add_mod_aircraft)
+        self.player_types.layout().addWidget(self.mod_button)
         self.player_types.changed.connect(lambda: self.filter(self.search.text()))
         main.addWidget(self.player_types)
         self.player_types.hide()
@@ -896,6 +905,8 @@ class Window(ConfiguratorFrame):
         self.overview_tabs.setCurrentIndex(0)
         with QSignalBlocker(self.player_types):
             self.player_types.clear()
+        with QSignalBlocker(self.match_era):
+            self.match_era.setChecked(False)
         if self.nav.currentRow() == destination:
             self.page(destination)
         else:
@@ -1051,6 +1062,9 @@ class Window(ConfiguratorFrame):
 
     def jump_target(self, target):
         if not target:return
+        if target[0]=='page':
+            self.nav.setCurrentRow(target[1])
+            return
         if target[0]=='kneeboard':
             self.nav.setCurrentRow(15)
             return
@@ -1105,6 +1119,7 @@ class Window(ConfiguratorFrame):
         if target[0]=='slot':
             self.nav.setCurrentRow(2)
             self.my_only.setChecked(False)
+            self.match_era.setChecked(False)
             self.player_types.clear()
             for r,(f,_,_) in enumerate(self.rows):
                 if f.group_id==target[1]:self.table.selectRow(r);self.table.scrollToItem(self.table.item(r,1));break
@@ -1234,11 +1249,45 @@ class Window(ConfiguratorFrame):
         if self.model and Modules(self,self.model).exec():
             self.refresh_page()
 
+    def dragEnterEvent(self, event):
+        from tti.mod_aircraft_ui import dropped_mod
+        if self.model and self.nav.currentRow() == 2 and dropped_mod(event):
+            event.setDropAction(Qt.CopyAction)
+            event.accept()
+
+    def dropEvent(self, event):
+        from tti.mod_aircraft_ui import dropped_mod
+        if self.model and self.nav.currentRow() == 2 and (path := dropped_mod(event)):
+            event.setDropAction(Qt.CopyAction)
+            event.accept()
+            QTimer.singleShot(0, lambda: self.add_mod_aircraft(path=path))
+
+    def add_mod_aircraft(self, *, path=None):
+        if not self.model:
+            return
+        from tti.mod_aircraft_ui import AddModAircraft
+        self.capture_edits()
+        dialog = AddModAircraft(self, self.model)
+        if path:
+            dialog.read_package(path)
+        if dialog.exec():
+            self.capture_edits()
+            self.refresh_page()
+            if dialog.mod.player:
+                self.jump_target(('slot', self.model.slots[-1].group_id))
+                self.table.scrollToItem(self.table.currentItem(), QAbstractItemView.PositionAtCenter)
+            self.sync_edit_status()
+            tip = ' Choose it in compatible spawn pools under Available Units.' if dialog.mod.templates() else ''
+            self.notice.showMessage(dialog.mod.label + ' added to the next MIZ export.' + tip, 9000)
+        dialog.deleteLater()
+
     def open_slot_options(self):
         from tti.player_ui import PlayerOptions
         r=self.table.currentRow()
         if self.model and self.nav.currentRow()==2 and 0<=r<len(self.rows):
             slot=self.rows[r][0]
+            if slot.pending:
+                return
             self.run(lambda:PlayerOptions(self,self.model,slot).exec())
             self.detail_update()
 
@@ -1324,6 +1373,7 @@ class Window(ConfiguratorFrame):
             self.advanced.hide()
         self.my_modules.setVisible(i==2)
         self.my_only.setVisible(i==2)
+        self.match_era.setVisible(i==2)
         self.advanced.setVisible(i not in (2,13))
         if reset:
             self.pool_filters.reset(refresh=False)
@@ -1458,6 +1508,8 @@ class Window(ConfiguratorFrame):
                 name,role,country,era=player_details(self.pack,slot,player_era(self.model,slot,self.era_index))
                 start=self.model.starts.get(slot.group_id)
                 start_location=(start.location+' · '+self.model.start_changes.get(slot.group_id,start.mode)) if start else 'As authored'
+                if slot.aircraft in self.model.mod_types:
+                    start_location = 'Air start · Mod'
                 if self.model.map_plan and slot.group_id in self.model.map_plan.aircraft:
                     start_location='Ramp · '+self.model.start_changes.get(slot.group_id,start.mode)
                 category = player_type(self.player_class(slot))
@@ -1752,7 +1804,7 @@ class Window(ConfiguratorFrame):
         r=self.table.currentRow()
         if self.nav.currentRow()!=2 or not 0<=r<len(self.rows) or self.table.isRowHidden(r):return
         self.air_photo.setEnabled(True); slot=self.rows[r][0]
-        self.slot_options.setEnabled(slot.safe and slot.count==1)
+        self.slot_options.setEnabled(slot.safe and slot.count==1 and not slot.pending)
         self.slot_options.setText('Aircraft Options…' + (' • edited' if self.model.player_options.get(slot.group_id) else ''))
         name,role,country,era=player_details(self.pack,slot,player_era(self.model,slot,self.era_index))
         image, credit = player_picture(self.pack, slot.aircraft, self.player_class(slot))
@@ -1761,6 +1813,8 @@ class Window(ConfiguratorFrame):
         self.detail_image.setPixmap(image.scaled(size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         self.detail_credit.setText(credit)
         note = 'This aircraft slot can be disabled.' if slot.safe else 'Mixed AI/client group; availability is locked.'
+        if slot.pending:
+            note = 'Air start near the Blue base. Export and reopen the new MIZ to edit individual aircraft options.'
         if slot.group_id in self.model.deck_slots:
             ship = self.model.deck_slots[slot.group_id]
             note = (f'Cannot spawn without {ship}. Enable it in Carrier Settings first.'
@@ -1803,14 +1857,17 @@ class Window(ConfiguratorFrame):
         from tti.modules_ui import favorites
         user_types = favorites() if players and self.my_only.isChecked() else None
         selected = self.player_types.selected() if players else set()
+        era = current_era(self.model) if players and self.match_era.isChecked() else None
         for r,(obj,cols,n) in enumerate(self.rows):
             wrong_type = bool(selected) and cols[-1] not in selected
+            if era and not matches_era(cols[1], era):
+                wrong_type = True
             if user_types is not None and obj.aircraft not in user_types:
                 wrong_type=True
             search_key = obj.aircraft if players else getattr(obj,'key','')
             match = s.casefold() in (' '.join(cols)+' '+search_key).casefold()
             advanced_only = n and self.nav.currentRow()!=8 and not self.advanced.isChecked() and advanced(obj.key)
-            unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes or obj.group_id in self.model.player_options or (self.model.map_plan and obj.group_id in self.model.map_plan.aircraft))
+            unchanged = self.modified.isChecked() and not (different(self.model,n,obj) if n else obj.pending or obj.group_id in self.model.disabled or obj.group_id in self.model.start_changes or obj.group_id in self.model.player_options or (self.model.map_plan and obj.group_id in self.model.map_plan.aircraft))
             self.table.setRowHidden(r, bool(wrong_type or not match or advanced_only or unchanged))
         self.table_resize.start()
         self.update_pin()
@@ -2166,6 +2223,9 @@ class Window(ConfiguratorFrame):
             self.model.ctld.reset()
             self.model.liveries.changes.clear()
             self.model.ai.changes.clear()
+            if self.model.mods:
+                from tti.mod_aircraft import stage
+                stage(self.model, ())
             self.model.changes.clear();self.model.disabled.clear();self.model.additions.clear();self.page(self.nav.currentRow())
             self.sync_edit_status()
     def save(self):
@@ -2238,7 +2298,7 @@ class Window(ConfiguratorFrame):
         p=MissionSave(self,self.model.path,model=self.model).choose()
         if p:
             def work():
-                self.model.export(p)
+                self.model.export(p, tag_briefing=True)
                 if self.model.use_saved:
                     prompt = ('The MIZ is configured for Saved Games. Export the matching Lua files now?\n\n'
                               +self.model.source.directory+'\\\n\nDCS persistence file access is required.')
@@ -2254,6 +2314,11 @@ class Window(ConfiguratorFrame):
 
     def saved(self, _clicked=False, *, companion=True):
         if not self.model:return
+        if self.model.mod_types and QMessageBox.question(self, 'Mod aircraft in Saved Games',
+                'Player slots and the mod database travel in the exported MIZ. Using these pool settings with '
+                'a stock mission can leave aircraft missing. Continue with matching modded missions only?',
+                QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel) != QMessageBox.Yes:
+            return
         p=QFileDialog.getExistingDirectory(self,'Select the DCS profile folder or a staging directory')
         if p:
             def work():
@@ -2266,7 +2331,7 @@ class Window(ConfiguratorFrame):
                     from tti.mission_save import MissionSave
                     target=MissionSave(self,self.model.path,True,model=self.model).choose()
                     if target:
-                        self.model.export(target,saved=True)
+                        self.model.export(target,saved=True,tag_briefing=True)
                         if self.model.use_saved:
                             self.mark_exported(target)
                 return True

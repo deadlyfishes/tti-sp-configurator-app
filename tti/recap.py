@@ -118,6 +118,17 @@ def snapshot(model,pack):
             desc=native_jtac.status(vals)+'\n'+desc
         note=('Inactive under current configuration: '+', '.join(inactive)+'. ' if inactive else '')+desc
         entries.append(Entry(p,sec,name,pretty(f,f.value),pretty(f,v),note,('setting',n,f.key),different(model,n,f)))
+    for mod in model.mods:
+        uses = [label for label, active in [('Player', mod.player), ('Blue pools', mod.blue), ('Red pools', mod.red)] if active]
+        slot = next((s for s in model.slots if s.pending and s.aircraft == mod.aircraft), None)
+        details = [mod.era]
+        for label, active, fit in [('Player', mod.player, mod), ('Blue AI', mod.blue, mod.blue_loadout or mod),
+                                   ('Red AI', mod.red, mod.red_loadout or mod)]:
+            if active:
+                details.append(f'{label} {fit.fuel:g} kg' + (f' ({fit.livery})' if fit.livery else ''))
+        entries.append(Entry(2, 'Mod aircraft', mod.label, 'Not added', ', '.join(uses),
+                             ' • '.join([*details, 'Requires the installed mod']),
+                             ('slot', slot.group_id) if slot else ('page', 2), True))
     for s in model.slots:
         if s.group_id not in model.disabled:
             for option,value in model.player_options.get(s.group_id,[]):

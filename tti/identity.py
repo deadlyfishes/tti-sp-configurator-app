@@ -1,12 +1,39 @@
 """Read mission identity without executing Lua or extracting archive paths."""
 import re, zipfile, pathlib
-from tti.core import ROOT,fields,unquote
+from tti.core import ROOT, STR, fields, unquote, quote
 ERAS={'modern':'Modern','cold_war':'Cold War','korean_war':'Korean War','ww2':'WW2'}
 def era_field(model):
     return next((n,f) for n,s in model.scripts.items() for f in fields(s) if f.key=='mission_era')
 def current_era(model):
     n,f=era_field(model)
     return unquote(model.changes.get(n,{}).get(f.line,f.value))
+
+
+def tag_sortie(data, archive, replacements, era):
+    """Update the displayed DCS sortie title, leaving the localization key intact."""
+    mission = data.decode('utf-8')
+    sortie = re.search(r'(?m)^[ \t]*\["sortie"\]\s*=\s*('+STR+r')', mission)
+    if not sortie or era not in ERAS:
+        return data
+
+    def tagged(text, match):
+        title = unquote(match[1]).rstrip()
+        if not title:
+            return text
+        title = re.sub(r'(?:\s*-\s*\[(?:MODERN|COLD WAR|KOREAN WAR|WW2|WWII)\])+$', '', title, flags=re.I)
+        return text[:match.start(1)] + quote(f'{title} - [{ERAS[era].upper()}]') + text[match.end(1):]
+
+    key = unquote(sortie[1])
+    if not key.startswith('DictKey_'):
+        return tagged(mission, sortie).encode('utf-8')
+    pattern = re.compile(r'(?m)^[ \t]*\['+re.escape(sortie[1])+r'\]\s*=\s*('+STR+r')')
+    for path in archive.namelist():
+        if re.fullmatch(r'l10n/[^/]+/dictionary', path):
+            text = archive.read(path).decode('utf-8')
+            if match := pattern.search(text):
+                replacements[path] = tagged(text, match).encode('utf-8')
+    return data
+
 def identity(model):
     stem=model.path.stem
     v=re.search(r'(?i)(?<!\w)v(\d+(?:\.\d+)+(?:[a-z])?)(?=$|[^a-z0-9])',stem)

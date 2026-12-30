@@ -3,7 +3,7 @@ from collections import Counter
 
 from PySide6.QtCore import Signal, QSize, QSignalBlocker
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton
+from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QPushButton
 
 from tti.unit_icons import unit_pixmap
 
@@ -31,8 +31,8 @@ class PlayerTypeFilter(QFrame):
         super().__init__(objectName='panel')
         line = QHBoxLayout(self)
         line.setContentsMargins(12, 6, 10, 6)
-        line.setSpacing(13)
-        line.addWidget(QLabel('TYPE', objectName='metricLabel'))
+        line.setSpacing(9)
+        self.setAccessibleName('Aircraft type filters')
         self.boxes = {}
         for key, name in TYPES.items():
             box = QCheckBox(name)

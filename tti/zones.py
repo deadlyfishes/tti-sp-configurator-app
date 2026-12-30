@@ -55,17 +55,23 @@ KEY = re.compile(r'\[(?:"(\w+)"|(\d+))\]\s*=\s*$')
 VALUE = re.compile(r'\]\s*=\s*(' + STR + r'|[-+]?[\d.]+(?:[Ee][-+]?\d+)?)(?=\s*[,;}])')
 
 
-def tables(source):
+def tables(source, *, max_depth=None):
     stack=[]
     for token in TOKEN.finditer(source):
         if token[0]=='{':
+            if max_depth and len(stack) >= max_depth:
+                raise ValueError('Too many nested tables in the mission.')
             m=KEY.search(source[max(0,token.start()-128):token.start()])
             key=(m[1] or m[2]) if m else ''
             stack.append((key,token.start()))
         elif token[0]=='}':
+            if not stack:
+                raise ValueError('Unexpected closing brace in the mission.')
             path=tuple(k for k,_ in stack)
             _,start=stack.pop()
             yield path,start,token.end()
+    if max_depth and stack:
+        raise ValueError('Incomplete mission table.')
 
 
 def zone_span(source):

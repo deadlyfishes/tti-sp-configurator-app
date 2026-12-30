@@ -1,5 +1,12 @@
 """TTI player recommendations keyed by exact DCS type. Independent of AI pools."""
 
+
+def matches_era(label, era):
+    """Match the displayed recommendations, including dual-era aircraft."""
+    from tti.identity import ERAS
+    target = 'World War II' if era == 'ww2' else ERAS.get(era)
+    return target in label.removesuffix(' (general estimate)').split(' / ')
+
 ERA_NOTE = ('Eras are approximate and reflect the aircraft and variants available in DCS. '
             'TTI focuses on the early-to-mid Cold War, so some later Cold War aircraft appear under Modern.')
 

@@ -49,6 +49,8 @@ def export_summary(model, companion=False):
             mode += f' ({pages} page' + ('s' if pages != 1 else '') + ')'
     source = ('Requires matching Lua files in ' + model.source.directory
               if external else 'Settings embedded in the MIZ')
+    if model.mod_types:
+        source += '\nInstall the aircraft mods in DCS before flying • ' + ', '.join(model.mod_types)
     return '\n'.join((
         f'{slots} {slot_label}   •   Kneeboard ({mode})   •   {source}',
         'Changes from imported mission\n'+changed if changed else 'No changes from the imported mission.',

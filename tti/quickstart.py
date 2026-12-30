@@ -101,7 +101,8 @@ class Proposal:
             if not slot.safe:
                 self.notes.append('Protected slot left unchanged: '+slot.name)
                 continue
-            tags = PLAYER_ERAS.get(slot.aircraft,'').split(' / ')
+            mod = m.mod_types.get(slot.aircraft)
+            tags = (mod.era if mod else PLAYER_ERAS.get(slot.aircraft,'')).split(' / ')
             role = classify(slot)
             fits = (not era or any(t in eras[era] for t in tags))
             fits &= (not kind or (kind=='fixed' and role!='Helicopter') or role==kind)

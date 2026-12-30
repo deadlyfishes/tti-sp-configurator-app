@@ -31,6 +31,8 @@ class WorkspaceMenus(QMenuBar):
         self.unload = command(self.file, 'Unload Mission', window.unload_mission, mission=True,
                               tip='Close this mission and return to the welcome screen.')
         self.file.addSeparator()
+        command(self.file, 'Add Mod Aircraft…', window.add_mod_aircraft, mission=True,
+                tip='Use a mod package or reference MIZ to add a player slot and optional Blue and Red spawn pool candidates.')
         command(self.file, 'Load Preset…', window.load, mission=True,
                 tip='Apply a compatible JSON preset. Load aircraft profiles from Player Aircraft → Aircraft Options.')
         command(self.file, 'Save Settings Preset…', window.save, mission=True,

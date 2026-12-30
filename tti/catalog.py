@@ -18,7 +18,7 @@ def era_index(model):
 def recommended(eras):return ' / '.join('WWII' if e=='WW2' else e for e in ERAS if e in eras) or 'Not listed by default'
 def origin(typ):
     if re.match(r'^(MiG|Su-|Mi-|Ka-|Yak-|Tu-|Il-|An-|BMD|BMP|BTR|T-\d)',typ):return 'Soviet Union / Russia'
-    if re.match(r'^(F[-A/]|A-10|AH-|UH-|CH-|OH-|OH58D|P-51|P-47|B-52|M1A)',typ):return 'United States'
+    if re.match(r'^(F[-A/]|A-4E|A-10|AH-|UH-|CH-|OH-|OH58D|P-51|P-47|B-52|M1A)',typ):return 'United States'
     if typ.startswith(('Mirage','M-2000','SA342','Roland','Leclerc','TPZ')):return 'France' if not typ.startswith('TPZ') else 'Germany'
     if re.match(r'^(GAZ|Ural|ZIL|ZiL|UAZ|VAZ|KAMAZ|MAZ|KrAZ|ATMZ|ATZ|TZ-22|SAU |Grad|Smerch|Uragan|ZSU|ZU-23|MTLB|BRDM|PT_76|2B11|2S6|Strela|Tor |Osa |S-300|SA-11|SA-18|SNR_|snr s-|Kub |1L13|55G6|IL-)',typ):return 'Soviet Union / Russia'
     if re.match(r'^(M[ -]?\d|HEMTT|AAV7|LAV-25|Hummer|CCKW|Willys|Vulcan|Patriot|Hawk|E-2C|C-130|C-17|B-1B|A6E|A-20G|B-17G|S-3B|F4U|MQ-9|SH-60|USS_|TICONDEROG|PERRY)',typ):return 'United States'
@@ -36,6 +36,9 @@ def origin(typ):
     return 'Not catalogued'
 def unit(model,key,index):
     side,domain,typ=model.database.get(key,('','air' if key.split('_')[1] in ('cap','cas','helo','transport','bombing') else 'ground',unit_type(model,key)))
+    mod = getattr(model, 'mod_types', {}).get(typ)
+    if mod and key in mod.templates():
+        return mod.label + ' • Mod', mod.kind, origin(typ), mod.era, domain
     parts=key.split('_'); family=parts[1] if len(parts)>1 else ''
     role={'cap':'Fighter','cas':'Ground attack aircraft','helo':'Helicopter','transport':'Transport aircraft','bombing':'Strike aircraft','bomber':'Bomber','antiship':'Maritime strike aircraft','ar':'Armored vehicle','arty':'Artillery','ua':'Support vehicle','aa':'Air defense','ship':'Naval vessel'}.get(family,'Unit')
     if '_mbt_' in key:role='Main battle tank'
@@ -52,6 +55,8 @@ def unit(model,key,index):
     return name,role,country,recommended(index.get(key,set())),domain
 
 def player_era(model,slot,index):
+    if mod := getattr(model, 'mod_types', {}).get(slot.aircraft):
+        return mod.era
     if slot.aircraft in PLAYER_ERAS:
         return PLAYER_ERAS[slot.aircraft]
     eras=set().union(*(index.get(k,set()) for k,v in model.database.items() if v[1]=='air' and v[2]==slot.aircraft))

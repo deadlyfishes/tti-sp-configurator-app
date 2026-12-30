@@ -5,7 +5,7 @@ from collections import Counter, namedtuple
 
 EditState = namedtuple('EditState', (
     'settings additions buildables use_saved options weather wind liveries disabled starts '
-    'player_options loadouts kneeboard startup_guides zones bullseye positions us_carrier'
+    'player_options loadouts kneeboard startup_guides zones bullseye positions us_carrier mods'
 ))
 
 from tti import native_jtac, tic
@@ -101,6 +101,7 @@ def script_tokens(m, anchors):
 @dataclass
 class Slot:
     group_id:int; name:str; aircraft:str; count:int; start:int; end:int; parent:int; index:int; safe:bool; reason:str
+    pending:bool=False
 def groups(m):
     # Scan balanced Lua tables without interpreting any executable script.
     stack=[]; slots=[]
@@ -146,6 +147,17 @@ class Mission:
             from tti.startup import existing_guides
             self.original_guides = self.startup_guides = existing_guides(z.namelist())
             self.m=z.read('mission').decode('utf-8'); self.entries=len(z.namelist()); self.database=databases(z)
+            from tti.mod_aircraft import imported
+            self.mods = ()
+            self.mod_keys = set()
+            self.first_mod_id = None
+            self.imported_mods = imported(z)
+            self.mod_types = {}
+            for mod in self.imported_mods:
+                if mod.aircraft in self.mod_types or mod.templates().keys() & self.database.keys():
+                    raise ValueError('Conflicting mod aircraft in this mission.')
+                self.mod_types[mod.aircraft] = mod
+                self.database.update(mod.templates())
             from tti.ai_loadouts import AIModel
             from tti.operations import Liveries, controller, start_of
             self.liveries=Liveries(z)
@@ -189,6 +201,11 @@ class Mission:
         self._original_fields = {}
         from tti.carrier_slots import index_decks
         index_decks(self)
+    def add_mod(self, mod):
+        from tti.mod_aircraft import resource_plan, stage
+        resource_plan(self)
+        stage(self, (*self.mods, mod))
+
     def airbase_defenses(self):
         return sorted(k for k, (side, domain, _) in self.database.items()
                       if side == 'blue' and domain == 'ground' and k.startswith('blue_aa_'))
@@ -329,7 +346,7 @@ class Mission:
             new=switch(old,saved)
             if old!=new: edits.append((start,end,quote('a_do_script('+quote(new)+')'+(';' if semi else '')) if wrapped else quote(new)))
         # Remove complete client groups and compact all subsequent numeric keys in their parent group array.
-        removed=[s for s in self.slots if s.group_id in self.disabled]
+        removed=[s for s in self.slots if not s.pending and s.group_id in self.disabled]
         for s in removed: edits.append((s.start,s.end,''))
         for parent in set(s.parent for s in removed):
             depth=0
@@ -359,8 +376,9 @@ class Mission:
             edits.append((a,b,self.map_plan.zone_body(body)))
         elif self.zone_edit:
             edits.append(self.zone_edit)
-        return patches(self.m,edits)
-    def export(self,target,saved=None):
+        from tti.mod_aircraft import inject
+        return inject(self, patches(self.m,edits))
+    def export(self,target,saved=None,*,tag_briefing=False):
         if saved is None: saved=self.use_saved
         target=pathlib.Path(target)
         if target.resolve()==self.path.resolve() or target.exists(): raise ValueError('Choose a new output filename; originals are never overwritten.')
@@ -371,6 +389,10 @@ class Mission:
             script = ai_data[key].decode('utf8') if key in ai_data else self.ai.sources[key]
             ai_data[key] = tanker_source(script,self.map_plan.tankers).encode('utf8')
         ai_data.update(self.source.replacements(self.edited(),saved))
+        if self.mods:
+            from tti.mod_aircraft import RESOURCE, SCRIPT, database_script, resource_plan
+            ai_data[RESOURCE] = resource_plan(self)[0].encode('utf-8')
+            ai_data[SCRIPT] = database_script(self)
         from tti.operations import FILES,BOSS
         if self.liveries.changes:
             if not self.liveries.path:
@@ -399,10 +421,16 @@ class Mission:
         try:
             with zipfile.ZipFile(self.path) as src,zipfile.ZipFile(tmp,'w') as dest:
                 dest.comment=src.comment
+                # Player-facing copies include the era. Internal zone backups preserve the title.
+                if tag_briefing:
+                    from tti.identity import current_era, tag_sortie
+                    data = tag_sortie(data, src, ai_data, current_era(self))
                 for info in src.infolist():
                     if pages and (owns(info.filename) or info.filename.replace('\\','/').casefold() in replaced):
                         continue
                     dest.writestr(info,data if info.filename=='mission' else ai_data.get(info.filename,src.read(info)))
+                if self.mods and not self.imported_mods:
+                    dest.writestr(SCRIPT, ai_data[SCRIPT], compress_type=zipfile.ZIP_DEFLATED)
                 for name, image in pages.items():
                     dest.writestr(name,image)
             with zipfile.ZipFile(tmp) as check:
@@ -446,13 +474,16 @@ class Mission:
         state = EditState(self.changed_settings(), additions, self.ctld.rows, self.use_saved,
                  self.options.changes, self.weather.changes, self.wind, self.liveries.changes,
                  self.disabled, self.start_changes, self.player_options, self.ai.changes,
-                 self.kneeboard, self.startup_guides, self.zone_edit, self.bullseye, positions, self.us_carrier)
+                 self.kneeboard, self.startup_guides, self.zone_edit, self.bullseye, positions, self.us_carrier, self.mods)
         return deepcopy(state) if freeze else state
 
     def restore_state(self, state):
         """Restore session data only. Exports and zone backups stay on disk."""
         from copy import deepcopy
         state = deepcopy(state)
+        if state.mods != self.mods:
+            from tti.mod_aircraft import stage
+            stage(self, state.mods)
         self.changes = {}
         for (name, line), value in state.settings.items():
             self.changes.setdefault(name, {})[line] = value
@@ -487,6 +518,7 @@ class Mission:
             'Mission Settings': len(self.changed_settings()) + added + int(self.ctld.changed),
             'Settings source': int(self.use_saved != self.source.original),
             'Player slots and options': slot_edits + len(self.disabled) + len(self.start_changes),
+            'Mod aircraft': len(self.mods),
             'Map and zones': (self.map_plan.count() if self.map_plan else 0) + int(bool(self.zone_edit)) + int(self.bullseye is not None),
             'DCS options': len(self.options.changes),
             'Weather and time': len(self.weather.changes),
@@ -502,7 +534,15 @@ class Mission:
         return sum(self.edit_counts(include_kneeboard=include_kneeboard).values())
 
     def preset(self):
-        return {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+        result = {'version':1,'ctld_buildables':self.ctld.preset(),'use_saved':self.use_saved,'options':dict(self.options.changes),'weather':dict(self.weather.changes),'starts':{str(k):v for k,v in self.start_changes.items()},'liveries':dict(self.liveries.changes),'wind':dict(self.wind),'settings':{n:[{'key':f.key,'table':f.table,'line':f.line,'value':v} for f in fields(self.scripts[n]) if (v:=c.get(f.line)) is not None] for n,c in self.changes.items()},'disabled':sorted(self.disabled),'additions':{n:{t:sorted(v) for t,v in tables.items() if v} for n,tables in self.additions.items() if any(tables.values())}}
+        if self.mods:
+            from dataclasses import asdict
+            # Generated IDs depend on the destination map. Store disabled mods by type.
+            pending = {s.group_id: s.aircraft for s in self.slots if s.pending}
+            result['mod_aircraft'] = [asdict(mod) for mod in self.mods]
+            result['disabled_mods'] = sorted(pending[gid] for gid in self.disabled & pending.keys())
+            result['disabled'] = sorted(self.disabled - pending.keys())
+        return result
     def load_preset(self,p):
         from tti.operations import CARRIER, apply_native_wind, validate_wind
         if isinstance(p,dict) and p.get("format")=="tti-aircraft":
@@ -529,7 +569,7 @@ class Mission:
                     value = native_jtac.preset_frequency(value)
                 changes.setdefault(n,{})[fs[k].line]=value
         disabled=set(p['disabled'])
-        if not disabled <= {s.group_id for s in self.slots}: raise ValueError('Unknown slot IDs')
+        if not disabled <= {s.group_id for s in self.slots if not s.pending}: raise ValueError('Unknown slot IDs')
         starts={int(k):v for k,v in p.get('starts',{}).items()}
         skins=dict(p.get('liveries',{}))
         wind=dict(p.get('wind',{}))
@@ -546,15 +586,29 @@ class Mission:
         self.weather.validate(weather)
         previous_ctld = self.ctld.rows
         new_ctld = self.ctld.from_preset(p.get('ctld_buildables'))
+        from tti.mod_aircraft import read_mods, resource_plan, stage
+        old_mods = self.mods
+        mods = tuple(m for m in read_mods(p.get('mod_aircraft', [])) if m not in self.imported_mods)
+        if mods:
+            resource_plan(self)
         old_ops=self.start_changes,self.liveries.changes,self.wind
         self.start_changes,self.liveries.changes,self.wind=starts,skins,wind
         old=self.changes,self.disabled,self.additions; self.changes,self.disabled,self.additions=changes,disabled,{n:{t:set(v) for t,v in ts.items()} for n,ts in p.get("additions",{}).items()}
         self.ctld.rows = new_ctld
         try:
             from tti.carrier_slots import blocked_slots
+            if mods != old_mods:
+                stage(self, mods)
+            available = {s.aircraft: s.group_id for s in self.slots if s.aircraft in self.mod_types}
+            hidden = set(p.get('disabled_mods', []))
+            if not hidden <= available.keys():
+                raise ValueError('Unknown mod aircraft in disabled slots.')
+            self.disabled.update(available[typ] for typ in hidden)
             self.disabled.update(blocked_slots(self))
             if self.validate(): raise ValueError('\n'.join(self.validate()))
         except Exception:
+            if self.mods != old_mods:
+                stage(self, old_mods)
             self.ctld.rows = previous_ctld
             self.start_changes,self.liveries.changes,self.wind=old_ops
             self.changes,self.disabled,self.additions=old; raise
