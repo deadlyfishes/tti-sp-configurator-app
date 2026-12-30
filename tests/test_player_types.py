@@ -41,6 +41,20 @@ class PlayerTypesTest(unittest.TestCase):
         return [(slot, cols[-1]) for i, (slot, cols, _) in enumerate(self.w.rows)
                 if not self.w.table.isRowHidden(i)]
 
+    def test_search_returns_to_aircraft_actions_after_inline_search(self):
+        w = self.w
+        for page in (3, 13):
+            w.nav.setCurrentRow(page)
+            self.app.processEvents()
+            self.assertEqual(w.settings_toolbar.layout().indexOf(w.search), 0)
+            w.nav.setCurrentRow(2)
+            self.app.processEvents()
+            self.assertTrue(w.search.isVisible())
+            self.assertEqual(w.search_row.indexOf(w.search), 0)
+            self.assertLess(w.search.geometry().right(), w.my_modules.geometry().left())
+            self.assertLess(w.my_modules.geometry().right(), w.mod_button.geometry().left())
+            self.assertLess(w.search.geometry().bottom(), w.settings_toolbar.geometry().top())
+
     def test_player_names_and_type_search(self):
         w = self.w
         before = w.model.preset()

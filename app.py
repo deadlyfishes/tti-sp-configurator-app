@@ -412,9 +412,9 @@ class Window(ConfiguratorFrame):
         source_layout.addWidget(setup)
         main.addWidget(self.source_panel)
         self.search=QLineEdit(); self.search.setPlaceholderText('Search by setting, template, aircraft, or description…'); self.search.textChanged.connect(self.filter)
-        search_row = QHBoxLayout()
-        search_row.addWidget(self.search, 1)
-        main.addLayout(search_row)
+        self.search_row = QHBoxLayout()
+        self.search_row.addWidget(self.search, 1)
+        main.addLayout(self.search_row)
         self.settings_toolbar=QWidget(); toolbar=QHBoxLayout(self.settings_toolbar); toolbar.setContentsMargins(0,0,0,0); main.addWidget(self.settings_toolbar)
         self.advanced=QCheckBox('Advanced Settings'); self.advanced.setChecked(self.deck.settings.value('settings/advanced',False,type=bool))
         self.advanced.toggled.connect(self.refresh_page)
@@ -427,7 +427,7 @@ class Window(ConfiguratorFrame):
             if name=='Reset Selected':self.reset_selected_button=b
         self.my_modules=QPushButton('My Modules…')
         self.my_modules.clicked.connect(self.choose_modules)
-        search_row.addWidget(self.my_modules)
+        self.search_row.addWidget(self.my_modules)
         self.my_only=QCheckBox('My Aircraft Only')
         self.my_only.toggled.connect(lambda _:self.filter(self.search.text()))
         toolbar.addWidget(self.my_only)
@@ -449,7 +449,6 @@ class Window(ConfiguratorFrame):
         main.insertWidget(0,self.quick_bar)
         self.quick_bar.hide()
         self.main_layout = main
-        self.search_index = main.indexOf(self.search)
         toolbar.setSpacing(9)
         toolbar.addStretch()
         self.collapse=QPushButton('Collapse Section'); self.collapse.clicked.connect(self.toggle_section)
@@ -508,7 +507,7 @@ class Window(ConfiguratorFrame):
         self.mod_button = QPushButton('Add Mod Aircraft…')
         self.mod_button.setToolTip('Drop a mod ZIP, folder or reference MIZ onto Player Aircraft, or click to browse.')
         self.mod_button.clicked.connect(self.add_mod_aircraft)
-        search_row.addWidget(self.mod_button)
+        self.search_row.addWidget(self.mod_button)
         self.player_types.changed.connect(lambda: self.filter(self.search.text()))
         main.addWidget(self.player_types)
         self.player_types.hide()
@@ -1397,10 +1396,10 @@ class Window(ConfiguratorFrame):
         self.reset_selected_button.setVisible(not pool)
         if pool:self.advanced.hide()
         inline_search = bands or pool or i == 3
-        if inline_search and self.main_layout.indexOf(self.search) >= 0:
+        if inline_search and self.search_row.indexOf(self.search) >= 0:
             self.settings_toolbar.layout().insertWidget(0, self.search, 1)
-        elif not inline_search and self.main_layout.indexOf(self.search) < 0:
-            self.main_layout.insertWidget(self.search_index, self.search)
+        elif not inline_search and self.search_row.indexOf(self.search) < 0:
+            self.search_row.insertWidget(0, self.search, 1)
             self.search.setPlaceholderText('Search by setting, template, aircraft, or description…')
         if i == 3:self.search.setPlaceholderText('Search this section…')
         if bands:self.search.setPlaceholderText('Find a band or reference…')

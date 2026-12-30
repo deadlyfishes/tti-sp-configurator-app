@@ -134,8 +134,14 @@ class Report:
 
 def scan(roots, stop, opened=None):
     report = Report()
+    opened_path = None
     if opened:
         report.items.append(opened)
+        # Match the resolved scan root even for Windows short names or a relative path.
+        try:
+            opened_path = opened.path.resolve()
+        except (OSError, RuntimeError):
+            opened_path = opened.path
 
     def skipped(_):
         report.skipped += 1
@@ -155,7 +161,7 @@ def scan(roots, stop, opened=None):
                 if not name.lower().endswith('.miz'):
                     continue
                 path = base / name
-                if opened and opened.path == path:
+                if path == opened_path:
                     continue
                 try:
                     if not linked(path) and (item := read_mission(path)):

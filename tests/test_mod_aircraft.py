@@ -110,7 +110,7 @@ class AircraftMods(unittest.TestCase):
                 install(package, profile, cancel)
             self.assertEqual(list(profile.iterdir()), [profile/'Config'])
             target = install(package, profile)
-            self.assertEqual(target, profile/'Mods'/'aircraft'/'Example')
+            self.assertEqual(target, profile.resolve()/'Mods'/'aircraft'/'Example')
             self.assertEqual((target/'bin'/'test.dll').read_bytes(), b'data')
             self.assertFalse((profile/'Scripts').exists())
             self.assertTrue(source.is_file())

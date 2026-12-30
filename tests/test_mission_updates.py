@@ -43,7 +43,7 @@ class MissionChecks(unittest.TestCase):
                 z.writestr('mission', 'non-TTI mission')
             with ZipFile(root/'Old v2.2.7b.miz', 'w') as z:
                 z.writestr(mr.PREFIX+'TTI_DatabaseSpawning_Blue_Air_SP.lua','')
-            opened = mr.Local(root/'pilot.MIZ', '2.10.1A')
+            opened = mr.Local(root/'Exports'/'..'/'pilot.MIZ', '2.10.1A')
             report = mr.scan([root/'Exports'/'..'], Event(), opened)
             self.assertEqual((report.newest, report.skipped, len(report.items)), ('2.10.1b', 1, 6))
             self.assertEqual(report.items[0], opened)
